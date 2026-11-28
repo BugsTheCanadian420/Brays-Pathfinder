@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.48-beta.3: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.49-beta.1: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -267,7 +267,9 @@ async function api(p, auth = true) {
   return j.Response;
 }
 let DEFS = null;
-const PSNEED = new Set(), COLNEED = new Set(); // perk pools Finder needs, filled while the item table is read
+// One download at a time: several pages asking for the item data at once used to run two downloads side by side that
+// shared these lists, so one could save a copy with no perk pools (every Finder weapon then showed one fixed perk per column).
+let DEFSP = null;
 // Speed: the manifest index (which game version is live) is asked for once every 10 minutes, not before every lookup.
 let MFQ = null;
 function manifest() {
@@ -276,12 +278,17 @@ function manifest() {
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
-async function defs() {
+function defs() {
+  if (!DEFSP) DEFSP = defsLoad().finally(() => { DEFSP = null; });
+  return DEFSP;
+}
+async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.15';
+  const v = m.version + '.16'; // .16: rebuilds copies saved without perk pools
   if (DEFS && DEFS.v === v) return DEFS;
-  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (DEFS = o); } catch (e) { /* download below */ }
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
+  const PSNEED = new Set(), COLNEED = new Set(); // perk pools and collectibles the Finder needs, filled while the item table is read
   send('Downloading item data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
   const get = (k) => tableObj(P[k]);
@@ -336,7 +343,6 @@ async function defs() {
       });
     } catch (e) { /* Finder falls back to the fixed perks */ }
   }
-  PSNEED.clear();
   // Finder "How to get": the Collections source line for each weapon ("Source: Solo Ops", "Source: Trials of Osiris" ...)
   const srcs = [], srcI = {}, csrc = {};
   if (P.DestinyCollectibleDefinition) {
@@ -350,13 +356,13 @@ async function defs() {
     } catch (e) { /* no sources then */ }
   }
   for (const k in d) if (d[k].ch !== undefined) { const i = csrc[d[k].ch]; if (i !== undefined) d[k].so = i; delete d[k].ch; }
-  COLNEED.clear();
   for (const k in dtRaw) { const q = dtRaw[k]; if (q.enumValue !== undefined && q.displayProperties && q.displayProperties.icon) dm[q.enumValue] = q.displayProperties.icon; }
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric }));
   const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs };
-  fs.writeFileSync(f, JSON.stringify(o));
+  // Perk pools that failed to load are not saved, so the next start tries again instead of keeping fixed perks until the next game update.
+  if (Object.keys(psd).length) fs.writeFileSync(f, JSON.stringify(o));
   return (DEFS = o);
 }
 
