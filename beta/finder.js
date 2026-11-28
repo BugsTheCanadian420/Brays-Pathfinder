@@ -63,6 +63,11 @@
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
     if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
+    // Attunable (Bungie's attunement lists): drops from that activity, and attuning to it there raises its drop chance a lot.
+    const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
+    if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
+    // Loot tables (each activity's "<Activity> Gear" list in Bungie's data): what drops it today.
+    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
@@ -83,8 +88,8 @@
     if (/\braid\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured raid can drop it more often).' : 'It drops in that raid: finish its encounters (the weekly featured raid can drop it more often).';
     if (/\bdungeon\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured dungeon can drop it more often).' : 'It drops in that dungeon: finish its encounters (the weekly featured dungeon can drop it more often).';
     if (/trials/i.test(t)) return adept ? 'Win seven matches on one card without a loss, then open the chest at the Lighthouse.' : 'Win Trials matches and rank up with Saint-14 in the Tower.';
-    if (/grandmaster/i.test(t)) return 'Finish Grandmaster Nightfalls while this is the weekly Nightfall weapon.';
-    if (/nightfall/i.test(t)) return 'Finish Nightfall strikes while this is the weekly Nightfall weapon.';
+    if (/grandmaster/i.test(t)) return 'Adept copies only drop from Grandmaster Nightfalls.';
+    if (/nightfall/i.test(t)) return '';
     if (/iron banner/i.test(t)) return 'Play Iron Banner matches while it is on and rank up with Saladin.';
     if (/gambit/i.test(t)) return 'Play Gambit matches and rank up with the Drifter.';
     if (/crucible/i.test(t)) return 'Play Crucible matches and rank up with Lord Shaxx.';
@@ -147,7 +152,8 @@
 #finder .fdfl select{width:auto!important;min-height:40px;height:auto!important;margin:0!important;padding:6px 32px 6px 12px!important;line-height:1.3;box-sizing:border-box}#finder .fdfl input{margin:0!important}
 #finder .fdfl label{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#aeb4bd;white-space:nowrap;cursor:pointer}#finder .fdfl label input{width:16px!important;height:16px!important;min-width:0!important;flex:none;padding:0!important}
 #finder .fdl{padding:30px;text-align:center;color:#9aa1ab}
-#fdm{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:calc(max(24px,4vh) + var(--gt-sat,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
+html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:none}#fdm:focus{outline:none}
+#fdm{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:calc(max(24px,4vh) + var(--gt-sat,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
 #fdm .fvp{--gc:#b07cff;position:relative;width:min(1080px,100%);border-radius:20px;border:1px solid color-mix(in srgb,var(--gc) 40%,var(--g-line,#2b2e33));background:radial-gradient(70% 60% at 100% 0,color-mix(in srgb,var(--gc) 14%,transparent),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 30%),var(--g-panel,#15171b);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:20px 22px 22px;color:#e8ecf2}
 #fdm.enter .fvp{animation:fdIn .18s ease-out}
 @keyframes fdIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
@@ -243,9 +249,20 @@ ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button typ
 ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<span class="fdtag col">${esc(w.col)}</span>` : ''}${w.newest ? '' : '<span class="fdtag old" title="Only an older version of this weapon rolls it, and older versions no longer drop">Older version, no longer drops</span>'}`)).join('')}</div>` : '<div class="fdempty">No weapons of that type.</div>'}`;
   }
   function draw() {
-    const foc = document.activeElement && document.activeElement.id === 'fdq', sel = foc ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-    s.innerHTML = `<div class="fdw">${head()}${st.perk ? `<button type="button" class="fdback" data-fback>&#8592; Back${st.q ? ' to results' : ''}</button>${perkPage()}` : results()}</div>`;
-    if (foc) { const i = document.getElementById('fdq'); if (i) { i.focus(); try { i.setSelectionRange(sel[0], sel[1]); } catch (e) { /* type=search */ } } }
+    const body = st.perk ? `<button type="button" class="fdback" data-fback>&#8592; Back${st.q ? ' to results' : ''}</button>${perkPage()}` : results();
+    // The search box is drawn once and then left alone: redrawing it on every result replaced the box you were typing in,
+    // which dropped letters (and closed the keyboard for a moment on phones) unless you typed slowly.
+    const w = s.querySelector('.fdw'), inp = document.getElementById('fdq');
+    if (w && inp && w.querySelector('.fdbody')) {
+      const t = document.createElement('div'); t.innerHTML = head();
+      const om = w.querySelector('.fdm'), nm = t.querySelector('.fdm'); if (om && nm) om.replaceWith(nm);
+      const os = w.querySelector('.fdsug'), ns = t.querySelector('.fdsug'), hd = w.querySelector('.fdh');
+      if (os && !ns) os.remove(); else if (ns && !os && hd) hd.appendChild(ns);
+      if (document.activeElement !== inp && inp.value !== st.q) inp.value = st.q;
+      w.querySelector('.fdbody').innerHTML = body;
+      return;
+    }
+    s.innerHTML = `<div class="fdw">${head()}<div class="fdbody">${body}</div></div>`;
   }
   async function search() {
     const q = st.q.trim(), my = ++seq;
@@ -268,11 +285,14 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
   }
   // Switching tabs (the bar at the bottom on phones) closes the view, so it can never be left stuck on top.
   new MutationObserver(() => { const m = document.getElementById('fdm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) wClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
-  function wClose() { const m = document.getElementById('fdm'); if (m) m.remove(); WV.d = null; document.removeEventListener('keydown', wKey, true); }
+  function wClose() { const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
   function wKey(e) { if (e.key === 'Escape' && document.getElementById('fdm')) { e.stopPropagation(); e.preventDefault(); wClose(); } }
   function wDraw(fresh) {
     let m = document.getElementById('fdm');
-    if (!m) { m = document.createElement('div'); m.id = 'fdm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.className = 'enter'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
+    if (!m) { m = document.createElement('div'); m.id = 'fdm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.className = 'enter'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); // The search box keeps the phone keyboard (and the page's scrolling) until something else is tapped, which left the
+      // pop-up stuck at the top. Let go of it, and give the pop-up the focus so swipes scroll it straight away.
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      m.tabIndex = -1; document.body.appendChild(m); document.documentElement.classList.add('gtfdopen'); try { m.focus({ preventScroll: true }); } catch (e) { /* fine */ } document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
     else if (fresh) m.className = '';
     const d = WV.d;
     if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button><div class="fdl">${WV.err ? esc(WV.err) : 'Reading the perk pools…'}</div></div>`; m.setAttribute('aria-label', 'Weapon'); return; }
@@ -287,6 +307,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
       return `<div class="fvc"><h5>${esc(c.label)}<small>${c.opts.length === 1 ? 'fixed' : c.opts.length + ' options'}</small></h5><div class="fvos">${opts}</div>${o ? `<p class="fvd">${esc(o.d || '')}${o.d ? '<br>' : ''}<a data-fpk="${esc(o.n)}">Every weapon with ${esc(o.n)} &#8250;</a></p>` : ''}</div>`;
     }).join('');
     const am = AMMO[d.am] ? esc(AMMO[d.am]) + ' ammo' : '';
+    const sy = fresh ? 0 : m.scrollTop; // tapping a perk redraws the pop-up: stay where you were instead of jumping to the top
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(d.r)}">
 <div class="fvh">${icon({ i: d.i, wm: d.wm })}<div class="fvn"><h3>${esc(d.n)}</h3><small>${[esc(d.t), elem(d.e), am].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(d.r || 'Weapon')}</span>${(howTo(d) || {}).gone ? '<span class="tag gone">No longer drops</span>' : ''}${d.fr ? `<span class="tag">${img(d.fr.i) ? `<img src="${esc(img(d.fr.i))}" alt="">` : ''}${esc(d.fr.n)}</span>` : ''}${img(d.bi) ? `<span class="tag"><img src="${esc(img(d.bi))}" alt="">Champion</span>` : ''}${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
@@ -297,6 +318,7 @@ ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This w
 ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}
 <p class="fvhint">Every perk this version can drop with today. Click a perk for what it does.</p>
 <div class="fva">${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
+    if (sy) m.scrollTop = sy;
   }
   document.addEventListener('click', async (e) => {
     const m = document.getElementById('fdm'); if (!m || !m.contains(e.target)) return;

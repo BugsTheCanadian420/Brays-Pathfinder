@@ -79,8 +79,18 @@
         <span class="mute">${n ? (n > 64 ? 'Too many combinations (more than 64): pick fewer perks.' : `Adds ${n} roll${n === 1 ? '' : 's'}.`) : 'Pick at least one perk.'}</span></div>
         ${st.msg ? `<div class="wmmsg${/^Could not/.test(st.msg) ? ' bad' : ''}">${esc(st.msg)}</div>` : ''}</div>
       <div class="wmmine"><div class="wmcl">Your rolls for this weapon (${mine.length})</div>${mine.map((r, i) => `<div class="wmmr"><span>${r.trash ? '&#128078;' : '&#128077;'} ${esc(r.names)}${r.note ? ` <small>${esc(r.note)}</small>` : ''}${r.tags ? ` <small>${esc(r.tags)}</small>` : ''}</span><button class="g" data-wdel="${i}" type="button">Remove</button></div>`).join('') || '<p class="mute">None yet.</p>'}</div>`;
+    const resH = st.busy ? '<p class="mute">Searching…</p>' : results || (st.q.length >= 2 ? '<p class="mute">No weapons found.</p>' : '<p class="mute">Type at least 2 letters.</p>');
+    // The search box is drawn once and left alone (redrawing it dropped letters while typing); only the results and the right side change.
+    const q0 = document.getElementById('wmq'), r0 = wm.s.querySelector('.wmres'), rt0 = wm.s.querySelector('.wmrt');
+    if (q0 && r0 && rt0 && wm.s.contains(q0)) {
+      if (document.activeElement !== q0 && q0.value !== st.q) q0.value = st.q;
+      r0.innerHTML = resH;
+      const nk = (P ? P.h : 0) + '|' + JSON.stringify(Object.keys(st.sel)), ae = document.activeElement, keepNote = ae && ae.id === 'wmnote';
+      if (keepNote) { const sv = ae.selectionStart; rt0.innerHTML = right; const n2 = document.getElementById('wmnote'); if (n2) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(sv, sv); } catch (e) { /* fine */ } } } else rt0.innerHTML = right;
+      void nk; return;
+    }
     wm.s.innerHTML = `<div class="wmw2"><div class="wml"><div class="wmcl">Weapon</div><input type="search" id="wmq" placeholder="Search every weapon, e.g. fatebringer or pulse rifle" value="${esc(st.q)}" autocomplete="off">
-      <div class="wmres">${st.busy ? '<p class="mute">Searching…</p>' : results || (st.q.length >= 2 ? '<p class="mute">No weapons found.</p>' : '<p class="mute">Type at least 2 letters.</p>')}</div></div><div class="wmrt">${right}</div></div>`;
+      <div class="wmres">${resH}</div></div><div class="wmrt">${right}</div></div>`;
   }
   async function search(q) {
     const my = ++qN; st.busy = true; drawKeepFocus();

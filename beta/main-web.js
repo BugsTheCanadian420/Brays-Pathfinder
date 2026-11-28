@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.49-beta.2: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.49-beta.3: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -285,10 +285,11 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.16'; // .16: rebuilds copies saved without perk pools
+  const v = m.version + '.18'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables
   if (DEFS && DEFS.v === v) return DEFS;
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
   const PSNEED = new Set(), COLNEED = new Set(); // perk pools and collectibles the Finder needs, filled while the item table is read
+  const ATTL = [], ATTN = {}; // attunement: [activity, item hashes] from each "<Activity> Attunement" item, and the names of those items
   send('Downloading item data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
   const get = (k) => tableObj(P[k]);
@@ -304,6 +305,9 @@ async function defsLoad() {
     if (x.perks) for (const q of x.perks) if (brk[q.perkHash]) { plugBrk[k] = brk[q.perkHash]; break; }
     const dp = x.displayProperties;
     if (!dp || !dp.name) return;
+    // Attunement (Inventory > Accessories): "Pinnacle Ops Attunement" and the like list the weapons that activity can be attuned to.
+    if (/ Attunement$/.test(dp.name) && x.preview && Array.isArray(x.preview.derivedItemCategories)) ATTL.push([dp.name.replace(/ Attunement$/, ''), x.preview.derivedItemCategories.flatMap((c) => (c.items || []).map((q) => q.itemHash))]);
+    else if (!x.itemType && x.itemTypeDisplayName) ATTN[k] = dp.name; // the entries are stand-in items named after the weapon
     const b = x.inventory && x.inventory.bucketTypeHash;
     if (b === 1506418338 || x.itemTypeDisplayName === 'Artifact') ar[k] = 1;
     if (XB.has(b)) gx[k] = { n: dp.name, i: dp.icon, r: (x.inventory && x.inventory.tierTypeName) || 'Common', t: x.itemTypeDisplayName || '', b, c: x.classType, mx: (x.inventory && x.inventory.maxStackSize > 1) ? x.inventory.maxStackSize : undefined };
@@ -319,6 +323,8 @@ async function defsLoad() {
       if (x.itemType === 3 && x.sockets && Array.isArray(x.sockets.socketCategories)) { const c = x.sockets.socketCategories.find((q) => q.socketCategoryHash === 4241085061); if (c && c.socketIndexes && c.socketIndexes.length) d[k].ps = c.socketIndexes; }
       // Finder: each perk socket's perk pool (the plug set the game rolls from, or the one fixed perk), the built-in frame and the element.
       if (x.itemType === 3 && x.sockets && Array.isArray(x.sockets.socketEntries)) {
+        // Which release the copy came with (traitIds "releases.v970.core"): the real order of reissues, newest = highest.
+        const rel = (x.traitIds || []).map((q) => /^releases\.v(\d+)/.exec(q)).find(Boolean); if (rel) d[k].rv = +rel[1];
         const ents = x.sockets.socketEntries, cats = x.sockets.socketCategories || [];
         const pi = ((cats.find((q) => q.socketCategoryHash === 4241085061) || {}).socketIndexes) || [], ii = ((cats.find((q) => q.socketCategoryHash === 3956125808) || {}).socketIndexes) || [];
         const pp = pi.map((si) => { const en = ents[si] || {}, ps = en.randomizedPlugSetHash || en.reusablePlugSetHash || 0; if (ps) PSNEED.add(ps); return [ps, en.singleInitialItemHash || 0]; }).filter((q) => q[0] || q[1]);
@@ -360,7 +366,22 @@ async function defsLoad() {
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric }));
-  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs };
+  // Loot tables: each activity's "<Activity> Gear" vendor (Pinnacle Ops Gear, Fireteam Ops Gear ...) lists what it drops,
+  // as stand-in items named after each weapon. Weapon name (lower case) -> the activities that drop it.
+  const lt = {};
+  if (P.DestinyVendorDefinition) {
+    try {
+      await table(P.DestinyVendorDefinition, (k, x) => {
+        const n = ((x.displayProperties || {}).name || '').trim(); if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
+        const act = n.replace(/ Gear$/, '');
+        for (const q of x.itemList || []) { const wn = ATTN[q.itemHash] || (d[q.itemHash] && d[q.itemHash].n); if (!wn) continue; const kk = wn.toLowerCase(); (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act); }
+      });
+    } catch (e) { /* no loot tables then */ }
+  }
+  // Weapon name (lower case) -> the activities you can attune it from.
+  const att = {};
+  for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n); if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
+  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, lt };
   // Perk pools that failed to load are not saved, so the next start tries again instead of keeping fixed perks until the next game update.
   if (Object.keys(psd).length) fs.writeFileSync(f, JSON.stringify(o));
   return (DEFS = o);
@@ -3549,7 +3570,17 @@ const fdWi = (d) => (d.wl ? d.wl[d.wl.length - 1] : d.w !== undefined ? d.w : -1
 // The current version of a weapon: the copy whose perk columns actually roll (more than one perk), then the newest season
 // mark, then the most columns. The newest mark alone picked reissued copies with one fixed perk per column (The Slammer).
 const fdRand = (df, d) => (d.pp || []).reduce((a, [ps]) => a + (ps && df.psd && df.psd[ps] && df.psd[ps].length > 1 ? 1 : 0), 0);
-const fdBetter = (df, a, b) => { const ra = fdRand(df, a), rb = fdRand(df, b); if (ra !== rb) return ra > rb; const wa = fdWi(a), wb = fdWi(b); if (wa !== wb) return wa > wb; return (a.pp || []).length > (b.pp || []).length; };
+// Order: copies that roll random perks at all, then the newest release (rv, from Bungie's release tags), then more random
+// columns, then the season mark. (The season mark's number is only its place in a list, not a date: it picked the old Eyasluna.)
+const fdBetter = (df, a, b) => {
+  const ra = fdRand(df, a), rb = fdRand(df, b);
+  if ((ra > 0) !== (rb > 0)) return ra > 0;
+  const va = a.rv || 0, vb = b.rv || 0; if (va !== vb) return va > vb;
+  if (ra !== rb) return ra > rb;
+  if ((a.so !== undefined) !== (b.so !== undefined)) return a.so !== undefined; // the copy with a Collections entry (and so a source line)
+  const wa = fdWi(a), wb = fdWi(b); if (wa !== wb) return wa > wb;
+  return (a.pp || []).length > (b.pp || []).length;
+};
 // one row per weapon name (the game keeps reissues and old copies under the same name); the newest version is shown
 const FD_GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
 function fdGroups(df, test) {
@@ -3623,7 +3654,11 @@ H('fd:weapon', async (e, v) => {
   const h = hs.reduce((b, x) => (fdBetter(df, df.d[x], df.d[b]) ? x : b), h0), d = df.d[h];
   const versions = [{ h, wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', wi: fdWi(d), i: d.i || '', cols: (d.pp || []).length }];
   const fr = d.fi && df.p[d.fi] ? { n: df.p[d.fi].n, i: df.p[d.fi].i || '', d: String(df.p[d.fi].d || '').slice(0, 300) } : null;
-  return { h, src: d.so !== undefined && df.srcs ? df.srcs[d.so] || '' : '', n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
+  // A reissue often has no Collections entry of its own (Last Wish reprises, Dawning, Solstice, Guardian Games): use the newest
+  // earlier copy that has one, since it drops from the same place.
+  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
+  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
