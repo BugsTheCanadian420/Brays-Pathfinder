@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.49-beta.1: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.49-beta.2: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -1989,19 +1989,34 @@ H('wl:clear', async () => { WLC = null; wlTouch(); wlQ = wlQ.then(() => Promise.
 // ---------------- wish list maker: "My wish list" is a list you build from your own weapons ----------------
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
 const mineCount = (l) => { l.n = Object.values(l.rolls).reduce((a, r) => a + r.length, 0); l.at = Date.now(); };
-H('wl:addRoll', (e, v) => {
+// One roll into My wish list (in memory; the caller saves).
+function wlPut(l, v) {
   OBJ(v); const h = HASH(v.h); if (!h) throw bad();
   const perks = ARR(v.perks, 12).map(HASH).filter((x) => x > 0);
   const note = v.note === undefined ? '' : TXT(v.note, 200), tags = v.tags === undefined ? '' : TXT(v.tags, 40), name = v.name === undefined ? '' : TXT(v.name, 80);
   if (tags && !/^[a-z,]*$/.test(tags)) throw bad();
   if (!perks.length) throw new Error('Pick at least one perk first.');
-  const lists = wlRead(), l = mineOf(lists);
   const arr = (l.rolls[h] = l.rolls[h] || []);
   const key = perks.slice().sort().join(',');
   const i = arr.findIndex((r) => r[0].slice().sort().join(',') === key && !!r[2] === !!v.trash);
   const roll = [perks, note.replace(/[\r\n#|]/g, ' '), v.trash ? 1 : 0, tags, name];
   if (i >= 0) arr[i] = roll; else arr.push(roll);
+}
+H('wl:addRoll', (e, v) => {
+  const lists = wlRead(), l = mineOf(lists);
+  wlPut(l, v);
   mineCount(l); wlWrite(lists); wlTouch(); return wlPub(lists);
+});
+// Many rolls in one save (Wish list maker: every combination for every version of a weapon). Saving each one separately
+// rewrote every wish list you have each time, which on a phone could run out of memory and reload the page before anything was saved.
+H('wl:addRolls', async (e, v) => {
+  OBJ(v); const rs = ARR(v.rolls, 1024);
+  if (!rs.length) throw new Error('Pick at least one perk first.');
+  const lists = wlRead(), l = mineOf(lists);
+  for (const r of rs) wlPut(l, r);
+  mineCount(l); wlWrite(lists); wlTouch();
+  await wlQ; // saved before the page is told it worked
+  return { n: rs.length };
 });
 H('wl:delRoll', (e, v) => {
   OBJ(v); const h = HASH(v.h), i = INT(v.i, 0, 10000);
@@ -3531,16 +3546,20 @@ const fdCols = (df, h) => {
 };
 const fdIsWeapon = (d) => d && d.pp && TF_WB0.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n;
 const fdWi = (d) => (d.wl ? d.wl[d.wl.length - 1] : d.w !== undefined ? d.w : -1);
+// The current version of a weapon: the copy whose perk columns actually roll (more than one perk), then the newest season
+// mark, then the most columns. The newest mark alone picked reissued copies with one fixed perk per column (The Slammer).
+const fdRand = (df, d) => (d.pp || []).reduce((a, [ps]) => a + (ps && df.psd && df.psd[ps] && df.psd[ps].length > 1 ? 1 : 0), 0);
+const fdBetter = (df, a, b) => { const ra = fdRand(df, a), rb = fdRand(df, b); if (ra !== rb) return ra > rb; const wa = fdWi(a), wb = fdWi(b); if (wa !== wb) return wa > wb; return (a.pp || []).length > (b.pp || []).length; };
 // one row per weapon name (the game keeps reissues and old copies under the same name); the newest version is shown
 const FD_GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
 function fdGroups(df, test) {
   const by = {};
   for (const k in df.d) {
     const d = df.d[k]; if (!fdIsWeapon(d) || (test && !test(d, +k))) continue;
-    const key = d.n + '|' + (d.t || '') + '|' + (d.r || ''), wi = fdWi(d);
-    const g = by[key] || (by[key] = { h: +k, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, am: d.am || 0, wi: -2, hs: [] });
+    const key = d.n + '|' + (d.t || '') + '|' + (d.r || ''), wi = fdWi(d), nw = !by[key];
+    const g = by[key] || (by[key] = { h: +k, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, am: d.am || 0, wi, hs: [] });
     g.hs.push(+k);
-    if (wi > g.wi || (wi === g.wi && (d.pp || []).length > ((df.d[g.h] || {}).pp || []).length)) { g.wi = wi; g.h = +k; g.i = d.i || g.i; g.e = d.e || g.e; }
+    if (!nw && fdBetter(df, d, df.d[g.h] || {})) { g.wi = wi; g.h = +k; g.i = d.i || g.i; g.e = d.e || g.e; }
   }
   return Object.values(by).map((g) => {
     const d = df.d[g.h] || {}, fr = d.fi && df.p[d.fi] ? df.p[d.fi].n : '';
@@ -3551,9 +3570,9 @@ function fdGroups(df, test) {
 }
 function fdIndex(df) {
   if (FDX && FDX.v === df.v) return FDX;
-  const m = new Map();
+  const m = new Map(), cur = new Set(fdGroups(df).map((g) => g.h)); // only the current version of each weapon counts
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsWeapon(d)) continue;
+    const d = df.d[k]; if (!fdIsWeapon(d) || !cur.has(+k)) continue;
     for (const [ps, init] of d.pp) {
       const hs = ps && df.psd && df.psd[ps] ? df.psd[ps] : init ? [init] : [];
       for (const x of hs) {
@@ -3568,7 +3587,7 @@ function fdIndex(df) {
   // the Finder finds "Lightweight Frame" like a perk and lists every weapon built on it.
   const f = new Map();
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsWeapon(d) || !d.fi) continue;
+    const d = df.d[k]; if (!fdIsWeapon(d) || !d.fi || !cur.has(+k)) continue;
     const p = df.p[d.fi]; if (!p || !p.n || /^(empty|default)\b/i.test(p.n)) continue;
     const key = p.n.toLowerCase(); let e = f.get(key);
     if (!e) { e = { n: p.n, i: p.i || '', d: String(p.d || '').replace(/\s{2,}/g, ' ').trim().slice(0, 400), w: new Set(), frame: /frame$/i.test(p.n) }; f.set(key, e); }
@@ -3597,10 +3616,12 @@ H('fd:find', async (e, v) => {
   return { weapons, perks: perks.slice(0, 40) };
 });
 H('fd:weapon', async (e, v) => {
-  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h];
-  if (!d) throw new Error('That weapon is not in the item data.');
-  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
-  const versions = hs.map((x) => { const q = df.d[x], wi = fdWi(q); return { h: x, wm: wi >= 0 ? df.W[wi] || '' : '', wi, i: q.i || '', cols: (q.pp || []).length }; }).sort((a, b) => b.wi - a.wi || b.cols - a.cols);
+  OBJ(v); const h0 = HASH(v.h), df = await defs();
+  if (!df.d[h0]) throw new Error('That weapon is not in the item data.');
+  // Only the current version is shown (older copies no longer drop, and their perks would only confuse).
+  const hs = v.hs === undefined ? [h0] : [h0].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const h = hs.reduce((b, x) => (fdBetter(df, df.d[x], df.d[b]) ? x : b), h0), d = df.d[h];
+  const versions = [{ h, wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', wi: fdWi(d), i: d.i || '', cols: (d.pp || []).length }];
   const fr = d.fi && df.p[d.fi] ? { n: df.p[d.fi].n, i: df.p[d.fi].i || '', d: String(df.p[d.fi].d || '').slice(0, 300) } : null;
   return { h, src: d.so !== undefined && df.srcs ? df.srcs[d.so] || '' : '', n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
 });

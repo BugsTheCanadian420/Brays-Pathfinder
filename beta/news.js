@@ -13,6 +13,9 @@
   // entry for every small change.
   const ALL = [
     { id: 20, draft: true, date: 'Nov 2026', items: [
+      'Wish list maker saves every roll at once, so adding a roll on a phone no longer leaves a blank page or loses the roll.',
+      'Finder shows only the current version of each weapon, with every perk it can roll today (The Slammer showed an old copy with one fixed perk per column), and fixes item data that had saved only the fixed perks.',
+      'The Pathfinder Classic style is gone. If you used it, you are moved to Custom with your colours kept.',
       'Create build: make a build in the Builds tab with any weapon or armor in the game, even gear you do not own yet, then share it.',
       'Every build has its own page with the loadout picture, plus how to play it and its strengths and weaknesses when the person who shared it adds them. Owners can edit the name, tags, notes, strengths and weaknesses.',
       'Refreshing keeps you on the page you were on, including an open build.',

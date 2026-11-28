@@ -28,6 +28,10 @@
   };
   gr.b.onclick = () => { if (!allowed('godrolls')) return; window.show('godrolls'); drawGr(); };
   window.addEventListener('gtwl', () => { if (gr.s.classList.contains('on')) drawGr(); });
+  // A page opened without its tab button (the app reopening on the last tab you used, after a reload) drew nothing and
+  // stayed blank: draw these two whenever they come on screen empty.
+  const onShow = (s, draw) => new MutationObserver(() => { if (s.classList.contains('on') && !s.firstElementChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { onShow(gr.s, drawGr); onShow(wm.s, () => { loadMine().then(drawWm); drawWm(); }); if (gr.s.classList.contains('on') && !gr.s.firstElementChild) drawGr(); if (wm.s.classList.contains('on') && !wm.s.firstElementChild) { loadMine().then(drawWm); drawWm(); } }, 0);
 
   // ---------- Wish list maker ----------
   // Pick any weapon, pick the perks you want in each column (more than one in a column = any of them), add it as a wish list
@@ -100,13 +104,17 @@
     try {
       // Save the roll for every version of the weapon, with that version's own perk hashes.
       const byH = {}; st.pool.cols.forEach((c) => c.opts.forEach((o) => { byH[o.h] = o; }));
+      const rolls = [];
       for (const vh of (st.pool.hs || [st.pool.h])) {
         for (const combo of cs) {
           const perks = combo.map((x) => { const o = byH[x]; return o && o.hm ? o.hm[vh] : (vh === st.pool.h ? x : 0); });
           if (perks.some((x) => !x)) continue; // that version cannot roll one of these perks
-          await gt.wlAddRoll({ h: vh, perks, note: st.note, tags, trash: !!trash, name: st.pool.n });
+          rolls.push({ h: vh, perks, note: st.note, tags, trash: !!trash, name: st.pool.n });
         }
       }
+      if (!rolls.length) throw new Error('none of the versions of this weapon can roll those perks together.');
+      // All in one save: one at a time rewrote every wish list each time and could crash the page on a phone.
+      if (gt.wlAddRolls) await gt.wlAddRolls({ rolls }); else for (const r of rolls) await gt.wlAddRoll(r);
       st.msg = `Added ${cs.length} ${trash ? 'trash' : 'wish list'} roll${cs.length === 1 ? '' : 's'} to My wish list.`;
       if (V() && V().wlReload) V().wlReload(); window.dispatchEvent(new Event('gtwl'));
     } catch (e) { st.msg = 'Could not add: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
