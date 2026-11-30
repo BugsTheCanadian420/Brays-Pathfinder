@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.48: preload.js for the browser */
+/* Pathfinder 0.3.49: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {
@@ -84,7 +84,7 @@ contextBridge.exposeInMainWorld('gt', {
   wlClear: () => ipcRenderer.invoke('wl:clear'),
   wlRemove: (v) => ipcRenderer.invoke('wl:remove', v),
   wlRefresh: () => ipcRenderer.invoke('wl:refresh'),
-  wlAddRoll: (v) => ipcRenderer.invoke('wl:addRoll', v),
+  wlAddRoll: (v) => ipcRenderer.invoke('wl:addRoll', v), wlAddRolls: (v) => ipcRenderer.invoke('wl:addRolls', v),
   wlDelRoll: (v) => ipcRenderer.invoke('wl:delRoll', v),
   wlMine: () => ipcRenderer.invoke('wl:mine'),
   wlSyncGet: () => ipcRenderer.invoke('wl:syncGet'),

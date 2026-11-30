@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.48: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.49: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -267,7 +267,9 @@ async function api(p, auth = true) {
   return j.Response;
 }
 let DEFS = null;
-const PSNEED = new Set(), COLNEED = new Set(); // perk pools Finder needs, filled while the item table is read
+// One download at a time: several pages asking for the item data at once used to run two downloads side by side that
+// shared these lists, so one could save a copy with no perk pools (every Finder weapon then showed one fixed perk per column).
+let DEFSP = null;
 // Speed: the manifest index (which game version is live) is asked for once every 10 minutes, not before every lookup.
 let MFQ = null;
 function manifest() {
@@ -276,12 +278,18 @@ function manifest() {
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
-async function defs() {
+function defs() {
+  if (!DEFSP) DEFSP = defsLoad().finally(() => { DEFSP = null; });
+  return DEFSP;
+}
+async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.15';
+  const v = m.version + '.18'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables
   if (DEFS && DEFS.v === v) return DEFS;
-  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (DEFS = o); } catch (e) { /* download below */ }
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
+  const PSNEED = new Set(), COLNEED = new Set(); // perk pools and collectibles the Finder needs, filled while the item table is read
+  const ATTL = [], ATTN = {}; // attunement: [activity, item hashes] from each "<Activity> Attunement" item, and the names of those items
   send('Downloading item data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
   const get = (k) => tableObj(P[k]);
@@ -297,6 +305,9 @@ async function defs() {
     if (x.perks) for (const q of x.perks) if (brk[q.perkHash]) { plugBrk[k] = brk[q.perkHash]; break; }
     const dp = x.displayProperties;
     if (!dp || !dp.name) return;
+    // Attunement (Inventory > Accessories): "Pinnacle Ops Attunement" and the like list the weapons that activity can be attuned to.
+    if (/ Attunement$/.test(dp.name) && x.preview && Array.isArray(x.preview.derivedItemCategories)) ATTL.push([dp.name.replace(/ Attunement$/, ''), x.preview.derivedItemCategories.flatMap((c) => (c.items || []).map((q) => q.itemHash))]);
+    else if (!x.itemType && x.itemTypeDisplayName) ATTN[k] = dp.name; // the entries are stand-in items named after the weapon
     const b = x.inventory && x.inventory.bucketTypeHash;
     if (b === 1506418338 || x.itemTypeDisplayName === 'Artifact') ar[k] = 1;
     if (XB.has(b)) gx[k] = { n: dp.name, i: dp.icon, r: (x.inventory && x.inventory.tierTypeName) || 'Common', t: x.itemTypeDisplayName || '', b, c: x.classType, mx: (x.inventory && x.inventory.maxStackSize > 1) ? x.inventory.maxStackSize : undefined };
@@ -312,6 +323,8 @@ async function defs() {
       if (x.itemType === 3 && x.sockets && Array.isArray(x.sockets.socketCategories)) { const c = x.sockets.socketCategories.find((q) => q.socketCategoryHash === 4241085061); if (c && c.socketIndexes && c.socketIndexes.length) d[k].ps = c.socketIndexes; }
       // Finder: each perk socket's perk pool (the plug set the game rolls from, or the one fixed perk), the built-in frame and the element.
       if (x.itemType === 3 && x.sockets && Array.isArray(x.sockets.socketEntries)) {
+        // Which release the copy came with (traitIds "releases.v970.core"): the real order of reissues, newest = highest.
+        const rel = (x.traitIds || []).map((q) => /^releases\.v(\d+)/.exec(q)).find(Boolean); if (rel) d[k].rv = +rel[1];
         const ents = x.sockets.socketEntries, cats = x.sockets.socketCategories || [];
         const pi = ((cats.find((q) => q.socketCategoryHash === 4241085061) || {}).socketIndexes) || [], ii = ((cats.find((q) => q.socketCategoryHash === 3956125808) || {}).socketIndexes) || [];
         const pp = pi.map((si) => { const en = ents[si] || {}, ps = en.randomizedPlugSetHash || en.reusablePlugSetHash || 0; if (ps) PSNEED.add(ps); return [ps, en.singleInitialItemHash || 0]; }).filter((q) => q[0] || q[1]);
@@ -336,7 +349,6 @@ async function defs() {
       });
     } catch (e) { /* Finder falls back to the fixed perks */ }
   }
-  PSNEED.clear();
   // Finder "How to get": the Collections source line for each weapon ("Source: Solo Ops", "Source: Trials of Osiris" ...)
   const srcs = [], srcI = {}, csrc = {};
   if (P.DestinyCollectibleDefinition) {
@@ -350,13 +362,28 @@ async function defs() {
     } catch (e) { /* no sources then */ }
   }
   for (const k in d) if (d[k].ch !== undefined) { const i = csrc[d[k].ch]; if (i !== undefined) d[k].so = i; delete d[k].ch; }
-  COLNEED.clear();
   for (const k in dtRaw) { const q = dtRaw[k]; if (q.enumValue !== undefined && q.displayProperties && q.displayProperties.icon) dm[q.enumValue] = q.displayProperties.icon; }
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric }));
-  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs };
-  fs.writeFileSync(f, JSON.stringify(o));
+  // Loot tables: each activity's "<Activity> Gear" vendor (Pinnacle Ops Gear, Fireteam Ops Gear ...) lists what it drops,
+  // as stand-in items named after each weapon. Weapon name (lower case) -> the activities that drop it.
+  const lt = {};
+  if (P.DestinyVendorDefinition) {
+    try {
+      await table(P.DestinyVendorDefinition, (k, x) => {
+        const n = ((x.displayProperties || {}).name || '').trim(); if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
+        const act = n.replace(/ Gear$/, '');
+        for (const q of x.itemList || []) { const wn = ATTN[q.itemHash] || (d[q.itemHash] && d[q.itemHash].n); if (!wn) continue; const kk = wn.toLowerCase(); (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act); }
+      });
+    } catch (e) { /* no loot tables then */ }
+  }
+  // Weapon name (lower case) -> the activities you can attune it from.
+  const att = {};
+  for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n); if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
+  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, lt };
+  // Perk pools that failed to load are not saved, so the next start tries again instead of keeping fixed perks until the next game update.
+  if (Object.keys(psd).length) fs.writeFileSync(f, JSON.stringify(o));
   return (DEFS = o);
 }
 
@@ -1081,6 +1108,44 @@ H('vault:load', async () => {
   const ARB = new Set([3448274439, 3551918588, 14239492, 20886954, 1585787867]);
   const SH = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218]; // weapons, health, class, grenade, super, melee
   const astats = (id) => { const o = ist[id] && ist[id].stats; return o ? SH.map((h) => (o[h] && o[h].value) || 0) : undefined; };
+  // Loadout Optimizer (works like DIM's): each armor piece's own stats without the mods in it right now (stat mods,
+  // artifice +3, Tier 5 tuning), the tuning choices it can take, and which sockets take a stat mod, an artifice mod and the tuning.
+  const OPC = { g: 'enhancements.v2_general', a: 'enhancements.artifice', t: 'core.gear_systems.armor_tiering.plugs.tuning.mods' };
+  const aopt = (id, cur) => {
+    const ss = (sk[id] && sk[id].sockets) || []; if (!ss.length || !cur) return undefined;
+    const o = {}, rem = [0, 0, 0, 0, 0, 0];
+    ss.forEach((q, i) => {
+      const pl = q.plugHash && df.p[q.plugHash], c = pl ? pl.c || '' : '';
+      if (c === OPC.g) { if (o.gi === undefined) o.gi = i; } else if (c === OPC.a) o.ai = i; else if (c === OPC.t) o.ti = i; else return;
+      (pl.s || []).forEach(([sh, v]) => { const k = SH.indexOf(sh); if (k >= 0) rem[k] += v; });
+    });
+    // Bungie never shows a stat below 0, so a stat the tuning took 5 from is only given back when it shows above 0.
+    o.sb = cur.map((v, k) => (rem[k] < 0 && v === 0 ? 0 : Math.max(0, v - rem[k])));
+    // Balanced tuning (+1 to the three lowest stats) has no fixed stats in Bungie's data: take its +1s back by hand.
+    const tp = o.ti !== undefined && df.p[ss[o.ti].plugHash];
+    if (tp && !(tp.s || []).length && /balanced/i.test(tp.n || '')) [0, 1, 2, 3, 4, 5].sort((a, b) => o.sb[a] - o.sb[b]).slice(0, 3).forEach((k) => { o.sb[k] = Math.max(0, o.sb[k] - 1); });
+    if (o.ti !== undefined) {
+      const opts = new Set([ss[o.ti].plugHash]); (((rp[id] && rp[id].plugs) || {})[o.ti] || []).forEach((p) => p.plugItemHash && p.enabled !== false && opts.add(p.plugItemHash));
+      const tu = [];
+      opts.forEach((h) => { const pl = df.p[h]; if (!pl || pl.c !== OPC.t) return; if (!(pl.s || []).length) { if (/balanced/i.test(pl.n || '')) tu.push([h, null, pl.n, pl.i || '']); return; } const dl = [0, 0, 0, 0, 0, 0]; pl.s.forEach(([sh, v]) => { const k = SH.indexOf(sh); if (k >= 0) dl[k] += v; }); if (dl.some((v) => v)) tu.push([h, dl, pl.n, pl.i || '']); });
+      if (tu.length) o.tu = tu;
+    }
+    return o;
+  };
+  // the stat mods (+10 major, +5 minor) and artifice mods (+3) the optimizer can suggest, per stat
+  if (!df.opm) {
+    const g = SH.map(() => [0, 0]), a = SH.map(() => 0);
+    for (const k in df.p) {
+      const pl = df.p[k]; if (!pl.s || !pl.s.length) continue;
+      const cost = (pl.s.find((q) => q[0] === 3578062600) || [0, 0])[1];
+      pl.s.forEach(([sh, v]) => { const i = SH.indexOf(sh); if (i < 0) return;
+        if (pl.c === OPC.g && v === 10 && cost === 3 && +k > g[i][0]) g[i][0] = +k;
+        if (pl.c === OPC.g && v === 5 && cost === 1 && +k > g[i][1]) g[i][1] = +k;
+        if (pl.c === OPC.a && v === 3 && +k > a[i]) a[i] = +k; });
+    }
+    const ic = {}; [...g.flat(), ...a].forEach((h) => { if (h && df.p[h]) ic[h] = df.p[h].i || ''; });
+    df.opm = { g, a, ic };
+  }
   // Armor and subclasses: only the plugs in their sockets right now (archetype, exotic perk, mods, aspects, fragments...), for search.
   // Kept apart from pk (weapon perks and their options), which the wish lists and targets read.
   const SUBB = 3284755031;
@@ -1097,7 +1162,7 @@ H('vault:load', async () => {
     const o = ovd && (ovd.fg || ovd.i) ? { n: ovd.n, i: ovd.fg || ovd.i, fg: !!ovd.fg } : orn(it.itemInstanceId);
     const s = it.itemInstanceId && inst[it.itemInstanceId] && inst[it.itemInstanceId].primaryStat;
     const wmi = f.wl && f.wl.length ? f.wl[Math.min(it.versionNumber || 0, f.wl.length - 1)] : f.w, stt = it.state || 0, gti = it.itemInstanceId && inst[it.itemInstanceId] && inst[it.itemInstanceId].gearTier;
-    return { wm: wmi >= 0 && df.W ? df.W[wmi] : undefined, bt: f.bt || undefined, fc: f.f || undefined, lk: stt & 1 ? 1 : undefined, mw: stt & 4 ? 1 : undefined, cr: stt & 8 ? 1 : undefined, gt: gti || undefined, id: it.itemInstanceId, h: it.itemHash, n: f.n, i: o ? o.i : f.i, bi: o ? f.i : undefined, orn: o ? o.n : undefined, of: o && o.fg ? 1 : undefined, pk: WB.has(f.b) && it.itemInstanceId ? perks(it.itemInstanceId) : undefined, fr: WB.has(f.b) && it.itemInstanceId ? frI(it.itemInstanceId) : undefined, pc: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? pcol(it.itemInstanceId, it.itemHash) : undefined, og: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ogh(it.itemInstanceId) : undefined, oo: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ooh(it.itemInstanceId) : undefined, ep: WB.has(f.b) && it.itemInstanceId ? epl(it.itemInstanceId) : undefined, ah: WB.has(f.b) && it.itemInstanceId ? ((sk[it.itemInstanceId] && sk[it.itemInstanceId].sockets) || []).map((q) => (q.isEnabled !== false && q.plugHash) || 0).filter(Boolean) : undefined, st: ARB.has(f.b) && it.itemInstanceId ? astats(it.itemInstanceId) : undefined, ap: (ARB.has(f.b) || f.b === SUBB) && it.itemInstanceId ? aplugs(it.itemInstanceId) : undefined, am: f.am || undefined, en: (ARB.has(f.b) && inst[it.itemInstanceId] && inst[it.itemInstanceId].energy && inst[it.itemInstanceId].energy.energyCapacity) || undefined, ds: stt & 16 ? 1 : undefined, r: f.r, t: f.t, b: f.b, c: f.c, p: s ? s.value : 0, el: (inst[it.itemInstanceId] && inst[it.itemInstanceId].damageType) || 0 };
+    return { wm: wmi >= 0 && df.W ? df.W[wmi] : undefined, bt: f.bt || undefined, fc: f.f || undefined, lk: stt & 1 ? 1 : undefined, mw: stt & 4 ? 1 : undefined, cr: stt & 8 ? 1 : undefined, gt: gti || undefined, id: it.itemInstanceId, h: it.itemHash, n: f.n, i: o ? o.i : f.i, bi: o ? f.i : undefined, orn: o ? o.n : undefined, of: o && o.fg ? 1 : undefined, pk: WB.has(f.b) && it.itemInstanceId ? perks(it.itemInstanceId) : undefined, fr: WB.has(f.b) && it.itemInstanceId ? frI(it.itemInstanceId) : undefined, pc: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? pcol(it.itemInstanceId, it.itemHash) : undefined, og: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ogh(it.itemInstanceId) : undefined, oo: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ooh(it.itemInstanceId) : undefined, ep: WB.has(f.b) && it.itemInstanceId ? epl(it.itemInstanceId) : undefined, ah: WB.has(f.b) && it.itemInstanceId ? ((sk[it.itemInstanceId] && sk[it.itemInstanceId].sockets) || []).map((q) => (q.isEnabled !== false && q.plugHash) || 0).filter(Boolean) : undefined, st: ARB.has(f.b) && it.itemInstanceId ? astats(it.itemInstanceId) : undefined, op: ARB.has(f.b) && it.itemInstanceId ? aopt(it.itemInstanceId, astats(it.itemInstanceId)) : undefined, ap: (ARB.has(f.b) || f.b === SUBB) && it.itemInstanceId ? aplugs(it.itemInstanceId) : undefined, am: f.am || undefined, en: (ARB.has(f.b) && inst[it.itemInstanceId] && inst[it.itemInstanceId].energy && inst[it.itemInstanceId].energy.energyCapacity) || undefined, ds: stt & 16 ? 1 : undefined, r: f.r, t: f.t, b: f.b, c: f.c, p: s ? s.value : 0, el: (inst[it.itemInstanceId] && inst[it.itemInstanceId].damageType) || 0 };
   };
   { // ornament definitions the cached item data does not have (new universal ornaments): look them up once
     const all = [...((pr.profileInventory.data || {}).items || [])]; for (const k in pr.characterEquipment.data) all.push(...(pr.characterEquipment.data[k].items || [])); for (const k in pr.characterInventories.data) all.push(...(pr.characterInventories.data[k].items || []));
@@ -1201,7 +1266,7 @@ H('vault:load', async () => {
   // In an activity right now (Bungie's "transitory" data only exists while you are playing): the page checks for new drops more often then.
   const trn = (pr.profileTransitoryData && pr.profileTransitoryData.data) || null;
   const play = trn ? 1 : 0;
-  const res = { play, ts: Date.parse(pr.responseMintedTimestamp) || 0, ts2: Date.parse(pr.secondaryComponentsMintedTimestamp) || 0, chars, sti, items, gen, cur, ic: { el: df.dm || {}, bk: df.bk || {} }, pm, lo, art, pn, name: m.bungieGlobalDisplayName || m.displayName };
+  const res = { play, ts: Date.parse(pr.responseMintedTimestamp) || 0, ts2: Date.parse(pr.secondaryComponentsMintedTimestamp) || 0, chars, sti, items, gen, cur, ic: { el: df.dm || {}, bk: df.bk || {} }, pm, lo, art, pn, opm: df.opm, name: m.bungieGlobalDisplayName || m.displayName };
   xdSave(df);
   { const mid = (rd().tok || {}).mid, f = apath('vcache.json'); setTimeout(() => { fs.promises.writeFile(f, JSON.stringify({ v: 1, at: Date.now(), mid, d: res })).catch(() => {}); }, 50); }
   return res;
@@ -1945,19 +2010,34 @@ H('wl:clear', async () => { WLC = null; wlTouch(); wlQ = wlQ.then(() => Promise.
 // ---------------- wish list maker: "My wish list" is a list you build from your own weapons ----------------
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
 const mineCount = (l) => { l.n = Object.values(l.rolls).reduce((a, r) => a + r.length, 0); l.at = Date.now(); };
-H('wl:addRoll', (e, v) => {
+// One roll into My wish list (in memory; the caller saves).
+function wlPut(l, v) {
   OBJ(v); const h = HASH(v.h); if (!h) throw bad();
   const perks = ARR(v.perks, 12).map(HASH).filter((x) => x > 0);
   const note = v.note === undefined ? '' : TXT(v.note, 200), tags = v.tags === undefined ? '' : TXT(v.tags, 40), name = v.name === undefined ? '' : TXT(v.name, 80);
   if (tags && !/^[a-z,]*$/.test(tags)) throw bad();
   if (!perks.length) throw new Error('Pick at least one perk first.');
-  const lists = wlRead(), l = mineOf(lists);
   const arr = (l.rolls[h] = l.rolls[h] || []);
   const key = perks.slice().sort().join(',');
   const i = arr.findIndex((r) => r[0].slice().sort().join(',') === key && !!r[2] === !!v.trash);
   const roll = [perks, note.replace(/[\r\n#|]/g, ' '), v.trash ? 1 : 0, tags, name];
   if (i >= 0) arr[i] = roll; else arr.push(roll);
+}
+H('wl:addRoll', (e, v) => {
+  const lists = wlRead(), l = mineOf(lists);
+  wlPut(l, v);
   mineCount(l); wlWrite(lists); wlTouch(); return wlPub(lists);
+});
+// Many rolls in one save (Wish list maker: every combination for every version of a weapon). Saving each one separately
+// rewrote every wish list you have each time, which on a phone could run out of memory and reload the page before anything was saved.
+H('wl:addRolls', async (e, v) => {
+  OBJ(v); const rs = ARR(v.rolls, 1024);
+  if (!rs.length) throw new Error('Pick at least one perk first.');
+  const lists = wlRead(), l = mineOf(lists);
+  for (const r of rs) wlPut(l, r);
+  mineCount(l); wlWrite(lists); wlTouch();
+  await wlQ; // saved before the page is told it worked
+  return { n: rs.length };
 });
 H('wl:delRoll', (e, v) => {
   OBJ(v); const h = HASH(v.h), i = INT(v.i, 0, 10000);
@@ -3487,16 +3567,30 @@ const fdCols = (df, h) => {
 };
 const fdIsWeapon = (d) => d && d.pp && TF_WB0.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n;
 const fdWi = (d) => (d.wl ? d.wl[d.wl.length - 1] : d.w !== undefined ? d.w : -1);
+// The current version of a weapon: the copy whose perk columns actually roll (more than one perk), then the newest season
+// mark, then the most columns. The newest mark alone picked reissued copies with one fixed perk per column (The Slammer).
+const fdRand = (df, d) => (d.pp || []).reduce((a, [ps]) => a + (ps && df.psd && df.psd[ps] && df.psd[ps].length > 1 ? 1 : 0), 0);
+// Order: copies that roll random perks at all, then the newest release (rv, from Bungie's release tags), then more random
+// columns, then the season mark. (The season mark's number is only its place in a list, not a date: it picked the old Eyasluna.)
+const fdBetter = (df, a, b) => {
+  const ra = fdRand(df, a), rb = fdRand(df, b);
+  if ((ra > 0) !== (rb > 0)) return ra > 0;
+  const va = a.rv || 0, vb = b.rv || 0; if (va !== vb) return va > vb;
+  if (ra !== rb) return ra > rb;
+  if ((a.so !== undefined) !== (b.so !== undefined)) return a.so !== undefined; // the copy with a Collections entry (and so a source line)
+  const wa = fdWi(a), wb = fdWi(b); if (wa !== wb) return wa > wb;
+  return (a.pp || []).length > (b.pp || []).length;
+};
 // one row per weapon name (the game keeps reissues and old copies under the same name); the newest version is shown
 const FD_GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
 function fdGroups(df, test) {
   const by = {};
   for (const k in df.d) {
     const d = df.d[k]; if (!fdIsWeapon(d) || (test && !test(d, +k))) continue;
-    const key = d.n + '|' + (d.t || '') + '|' + (d.r || ''), wi = fdWi(d);
-    const g = by[key] || (by[key] = { h: +k, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, am: d.am || 0, wi: -2, hs: [] });
+    const key = d.n + '|' + (d.t || '') + '|' + (d.r || ''), wi = fdWi(d), nw = !by[key];
+    const g = by[key] || (by[key] = { h: +k, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, am: d.am || 0, wi, hs: [] });
     g.hs.push(+k);
-    if (wi > g.wi || (wi === g.wi && (d.pp || []).length > ((df.d[g.h] || {}).pp || []).length)) { g.wi = wi; g.h = +k; g.i = d.i || g.i; g.e = d.e || g.e; }
+    if (!nw && fdBetter(df, d, df.d[g.h] || {})) { g.wi = wi; g.h = +k; g.i = d.i || g.i; g.e = d.e || g.e; }
   }
   return Object.values(by).map((g) => {
     const d = df.d[g.h] || {}, fr = d.fi && df.p[d.fi] ? df.p[d.fi].n : '';
@@ -3507,9 +3601,9 @@ function fdGroups(df, test) {
 }
 function fdIndex(df) {
   if (FDX && FDX.v === df.v) return FDX;
-  const m = new Map();
+  const m = new Map(), cur = new Set(fdGroups(df).map((g) => g.h)); // only the current version of each weapon counts
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsWeapon(d)) continue;
+    const d = df.d[k]; if (!fdIsWeapon(d) || !cur.has(+k)) continue;
     for (const [ps, init] of d.pp) {
       const hs = ps && df.psd && df.psd[ps] ? df.psd[ps] : init ? [init] : [];
       for (const x of hs) {
@@ -3524,7 +3618,7 @@ function fdIndex(df) {
   // the Finder finds "Lightweight Frame" like a perk and lists every weapon built on it.
   const f = new Map();
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsWeapon(d) || !d.fi) continue;
+    const d = df.d[k]; if (!fdIsWeapon(d) || !d.fi || !cur.has(+k)) continue;
     const p = df.p[d.fi]; if (!p || !p.n || /^(empty|default)\b/i.test(p.n)) continue;
     const key = p.n.toLowerCase(); let e = f.get(key);
     if (!e) { e = { n: p.n, i: p.i || '', d: String(p.d || '').replace(/\s{2,}/g, ' ').trim().slice(0, 400), w: new Set(), frame: /frame$/i.test(p.n) }; f.set(key, e); }
@@ -3553,12 +3647,18 @@ H('fd:find', async (e, v) => {
   return { weapons, perks: perks.slice(0, 40) };
 });
 H('fd:weapon', async (e, v) => {
-  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h];
-  if (!d) throw new Error('That weapon is not in the item data.');
-  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
-  const versions = hs.map((x) => { const q = df.d[x], wi = fdWi(q); return { h: x, wm: wi >= 0 ? df.W[wi] || '' : '', wi, i: q.i || '', cols: (q.pp || []).length }; }).sort((a, b) => b.wi - a.wi || b.cols - a.cols);
+  OBJ(v); const h0 = HASH(v.h), df = await defs();
+  if (!df.d[h0]) throw new Error('That weapon is not in the item data.');
+  // Only the current version is shown (older copies no longer drop, and their perks would only confuse).
+  const hs = v.hs === undefined ? [h0] : [h0].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const h = hs.reduce((b, x) => (fdBetter(df, df.d[x], df.d[b]) ? x : b), h0), d = df.d[h];
+  const versions = [{ h, wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', wi: fdWi(d), i: d.i || '', cols: (d.pp || []).length }];
   const fr = d.fi && df.p[d.fi] ? { n: df.p[d.fi].n, i: df.p[d.fi].i || '', d: String(df.p[d.fi].d || '').slice(0, 300) } : null;
-  return { h, src: d.so !== undefined && df.srcs ? df.srcs[d.so] || '' : '', n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
+  // A reissue often has no Collections entry of its own (Last Wish reprises, Dawning, Solstice, Guardian Games): use the newest
+  // earlier copy that has one, since it drops from the same place.
+  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
+  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);

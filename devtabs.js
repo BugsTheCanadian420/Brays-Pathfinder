@@ -28,6 +28,10 @@
   };
   gr.b.onclick = () => { if (!allowed('godrolls')) return; window.show('godrolls'); drawGr(); };
   window.addEventListener('gtwl', () => { if (gr.s.classList.contains('on')) drawGr(); });
+  // A page opened without its tab button (the app reopening on the last tab you used, after a reload) drew nothing and
+  // stayed blank: draw these two whenever they come on screen empty.
+  const onShow = (s, draw) => new MutationObserver(() => { if (s.classList.contains('on') && !s.firstElementChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { onShow(gr.s, drawGr); onShow(wm.s, () => { loadMine().then(drawWm); drawWm(); }); if (gr.s.classList.contains('on') && !gr.s.firstElementChild) drawGr(); if (wm.s.classList.contains('on') && !wm.s.firstElementChild) { loadMine().then(drawWm); drawWm(); } }, 0);
 
   // ---------- Wish list maker ----------
   // Pick any weapon, pick the perks you want in each column (more than one in a column = any of them), add it as a wish list
@@ -75,8 +79,18 @@
         <span class="mute">${n ? (n > 64 ? 'Too many combinations (more than 64): pick fewer perks.' : `Adds ${n} roll${n === 1 ? '' : 's'}.`) : 'Pick at least one perk.'}</span></div>
         ${st.msg ? `<div class="wmmsg${/^Could not/.test(st.msg) ? ' bad' : ''}">${esc(st.msg)}</div>` : ''}</div>
       <div class="wmmine"><div class="wmcl">Your rolls for this weapon (${mine.length})</div>${mine.map((r, i) => `<div class="wmmr"><span>${r.trash ? '&#128078;' : '&#128077;'} ${esc(r.names)}${r.note ? ` <small>${esc(r.note)}</small>` : ''}${r.tags ? ` <small>${esc(r.tags)}</small>` : ''}</span><button class="g" data-wdel="${i}" type="button">Remove</button></div>`).join('') || '<p class="mute">None yet.</p>'}</div>`;
+    const resH = st.busy ? '<p class="mute">Searching…</p>' : results || (st.q.length >= 2 ? '<p class="mute">No weapons found.</p>' : '<p class="mute">Type at least 2 letters.</p>');
+    // The search box is drawn once and left alone (redrawing it dropped letters while typing); only the results and the right side change.
+    const q0 = document.getElementById('wmq'), r0 = wm.s.querySelector('.wmres'), rt0 = wm.s.querySelector('.wmrt');
+    if (q0 && r0 && rt0 && wm.s.contains(q0)) {
+      if (document.activeElement !== q0 && q0.value !== st.q) q0.value = st.q;
+      r0.innerHTML = resH;
+      const nk = (P ? P.h : 0) + '|' + JSON.stringify(Object.keys(st.sel)), ae = document.activeElement, keepNote = ae && ae.id === 'wmnote';
+      if (keepNote) { const sv = ae.selectionStart; rt0.innerHTML = right; const n2 = document.getElementById('wmnote'); if (n2) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(sv, sv); } catch (e) { /* fine */ } } } else rt0.innerHTML = right;
+      void nk; return;
+    }
     wm.s.innerHTML = `<div class="wmw2"><div class="wml"><div class="wmcl">Weapon</div><input type="search" id="wmq" placeholder="Search every weapon, e.g. fatebringer or pulse rifle" value="${esc(st.q)}" autocomplete="off">
-      <div class="wmres">${st.busy ? '<p class="mute">Searching…</p>' : results || (st.q.length >= 2 ? '<p class="mute">No weapons found.</p>' : '<p class="mute">Type at least 2 letters.</p>')}</div></div><div class="wmrt">${right}</div></div>`;
+      <div class="wmres">${resH}</div></div><div class="wmrt">${right}</div></div>`;
   }
   async function search(q) {
     const my = ++qN; st.busy = true; drawKeepFocus();
@@ -100,13 +114,17 @@
     try {
       // Save the roll for every version of the weapon, with that version's own perk hashes.
       const byH = {}; st.pool.cols.forEach((c) => c.opts.forEach((o) => { byH[o.h] = o; }));
+      const rolls = [];
       for (const vh of (st.pool.hs || [st.pool.h])) {
         for (const combo of cs) {
           const perks = combo.map((x) => { const o = byH[x]; return o && o.hm ? o.hm[vh] : (vh === st.pool.h ? x : 0); });
           if (perks.some((x) => !x)) continue; // that version cannot roll one of these perks
-          await gt.wlAddRoll({ h: vh, perks, note: st.note, tags, trash: !!trash, name: st.pool.n });
+          rolls.push({ h: vh, perks, note: st.note, tags, trash: !!trash, name: st.pool.n });
         }
       }
+      if (!rolls.length) throw new Error('none of the versions of this weapon can roll those perks together.');
+      // All in one save: one at a time rewrote every wish list each time and could crash the page on a phone.
+      if (gt.wlAddRolls) await gt.wlAddRolls({ rolls }); else for (const r of rolls) await gt.wlAddRoll(r);
       st.msg = `Added ${cs.length} ${trash ? 'trash' : 'wish list'} roll${cs.length === 1 ? '' : 's'} to My wish list.`;
       if (V() && V().wlReload) V().wlReload(); window.dispatchEvent(new Event('gtwl'));
     } catch (e) { st.msg = 'Could not add: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
