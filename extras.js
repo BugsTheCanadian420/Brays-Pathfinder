@@ -97,7 +97,9 @@
 #optimizer .o2row select{width:100%;padding:3px 4px!important;font-size:12px}
 #optimizer .o2f{display:block;min-width:0}#optimizer .o2f small{display:none;font-size:10.5px;color:#9aa0a8;margin-bottom:1px}
 #optimizer .o2n{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13.5px;cursor:pointer}
-#optimizer .o2bar{position:relative;height:16px;background:#1b1d22;border:1px solid #2c2f35;border-radius:3px;overflow:hidden}
+#optimizer .o2bar{position:relative;height:16px;background:#1b1d22;border:1px solid #2c2f35;border-radius:3px;overflow:visible;cursor:pointer;touch-action:none;user-select:none}
+#optimizer .o2bar.off{cursor:default;opacity:.55}
+#optimizer .o2bar b{position:absolute;top:-3px;bottom:-3px;width:8px;margin-left:-4px;background:#f0be46;border-radius:3px;box-shadow:0 0 0 1px #000;pointer-events:none}
 #optimizer .o2bar i{position:absolute;top:0;bottom:0}
 #optimizer .o2bar i.want{background:rgba(240,190,70,.16);border-left:1px solid rgba(240,190,70,.5);border-right:1px solid rgba(240,190,70,.5)}
 #optimizer .o2bar i.can{top:4px;bottom:4px;background:#e6e7ea;border-radius:2px}
@@ -444,7 +446,7 @@ ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class=
 <label class="o2n"><input type="checkbox" data-on="${k}"${OP.on[k] ? ' checked' : ''} aria-label="Count ${stn[k]}"> ${stn[k]}</label>
 <label class="o2f"><small>Min</small><input type="number" min="0" max="200" step="5" value="${OP.mn[k]}" data-mn="${k}" aria-label="${stn[k]} minimum"${OP.on[k] ? '' : ' disabled'}></label>
 <label class="o2f"><small>Max</small><input type="number" min="0" max="200" step="5" value="${OP.mx[k]}" data-mx="${k}" aria-label="${stn[k]} maximum"${OP.on[k] ? '' : ' disabled'}></label>
-<span class="o2bar" title="${rng ? `${stn[k]} goes from ${rng.lo[k]} to ${rng.hi[k]} in the sets found` : 'Find sets to see the range of each stat in them'}"><i style="left:${(OP.mn[k] / 2)}%;width:${Math.max(0, (OP.mx[k] - OP.mn[k]) / 2)}%" class="want"></i>${rng ? `<i class="can" style="left:${rng.lo[k] / 2}%;width:${Math.max(1, (rng.hi[k] - rng.lo[k]) / 2)}%"></i><em>${rng.lo[k]}-${rng.hi[k]}</em>` : ''}</span>
+<span class="o2bar${OP.on[k] ? '' : ' off'}" data-bar="${k}" title="Drag the gold handles to set the ${stn[k]} minimum and maximum.${rng ? ` In the sets found it goes from ${rng.lo[k]} to ${rng.hi[k]} (the white bar).` : ''}"><i style="left:${(OP.mn[k] / 2)}%;width:${Math.max(0, (OP.mx[k] - OP.mn[k]) / 2)}%" class="want"></i><b data-h="mn" style="left:${OP.mn[k] / 2}%"></b><b data-h="mx" style="left:${OP.mx[k] / 2}%"></b>${rng ? `<i class="can" style="left:${rng.lo[k] / 2}%;width:${Math.max(1, (rng.hi[k] - rng.lo[k]) / 2)}%"></i><em>${rng.lo[k]}-${rng.hi[k]}</em>` : ''}</span>
 <label class="o2f"><small>Fonts</small><select data-font="${k}" aria-label="${stn[k]} Font mods" title="${stn[k]} Font mods: count only while you have Armor Charge">${FONTV.map((v, n) => `<option value="${n}"${OP.font[k] === n ? ' selected' : ''}>${n ? n + ' (+' + v + ')' : 'None'}</option>`).join('')}</select></label>
 <label class="o2f"><small>Bonus</small><input type="number" min="-100" max="100" step="1" value="${OP.bon[k]}" data-bon="${k}" aria-label="${stn[k]} bonus"></label></div>`).join('')}</div>
 ${pinned.length || excl.length ? `<div class="o2pins">${pinned.map((x) => `<span class="o2chip pin" title="${esc(x.n)}">Pinned: ${esc(x.n)} <button data-unpin="${esc(x.id)}" aria-label="Unpin">&times;</button></span>`).join('')}${excl.map((x) => `<span class="o2chip exc" title="${esc(x.n)}">Excluded: ${esc(x.n)} <button data-unexc="${esc(x.id)}" aria-label="Stop excluding">&times;</button></span>`).join('')}${excl.length > 1 ? '<button data-unexc="*">Clear excluded</button>' : ''}</div>` : ''}
@@ -475,6 +477,27 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     drawOpt();
   });
   opt.s.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'pq') { e.target.blur(); } });
+  // The stat bars are sliders: press or drag to move the nearer handle (minimum or maximum), in steps of 5.
+  opt.s.addEventListener('pointerdown', (e) => {
+    const bar = e.target.closest('.o2bar[data-bar]'); if (!bar || e.button > 0) return;
+    const k = +bar.dataset.bar; if (!OP.on[k]) return;
+    e.preventDefault();
+    const row = bar.closest('.o2row') || opt.s, inMn = row.querySelector(`[data-mn="${k}"]`), inMx = row.querySelector(`[data-mx="${k}"]`);
+    const want = bar.querySelector('i.want'), hMn = bar.querySelector('b[data-h="mn"]'), hMx = bar.querySelector('b[data-h="mx"]');
+    const at = (x) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(200, Math.round(((x - r.left) / r.width) * 40) * 5)); };
+    const v0 = at(e.clientX), which = Math.abs(v0 - OP.mn[k]) <= Math.abs(v0 - OP.mx[k]) && !(v0 > OP.mx[k]) ? 'mn' : 'mx';
+    const put = (v) => {
+      if (which === 'mn') { OP.mn[k] = Math.min(v, OP.mx[k]); } else { OP.mx[k] = Math.max(v, OP.mn[k]); }
+      if (inMn) inMn.value = OP.mn[k]; if (inMx) inMx.value = OP.mx[k];
+      if (want) { want.style.left = OP.mn[k] / 2 + '%'; want.style.width = Math.max(0, (OP.mx[k] - OP.mn[k]) / 2) + '%'; }
+      if (hMn) hMn.style.left = OP.mn[k] / 2 + '%'; if (hMx) hMx.style.left = OP.mx[k] / 2 + '%';
+    };
+    put(v0);
+    try { bar.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+    const mv = (ev) => put(at(ev.clientX));
+    const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); saveOP(); OP.res = null; OP.msg = ''; drawOpt(); };
+    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  });
   // the small menu on a piece in the results: pin it, exclude it, or show it
   const pmenu = document.createElement('div'); pmenu.className = 'o2menu'; document.body.appendChild(pmenu);
   document.addEventListener('click', (e) => { if (!pmenu.contains(e.target) && !e.target.closest('.o2t')) pmenu.classList.remove('on'); });
