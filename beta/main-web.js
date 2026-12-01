@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.52-beta.1: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.53-beta.1: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -928,6 +928,26 @@ H('look:set', async (e, v) => {
   if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
   FLAGS_LOOKS = j.looks || FLAGS_LOOKS; return { looks: FLAGS_LOOKS || {} };
 });
+// Anonymous usage count: a random id made on first run and, at most once a day, app or website, desktop or phone, stable or
+// beta, the version and whether a Pathfinder account is signed in. No names, no Bungie account. Off in Settings (usageOff).
+const usageRnd = () => { try { return globalThis.crypto.randomUUID().replace(/-/g, ''); } catch (e) { return Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); } };
+async function usagePing() {
+  try {
+    const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+    const c = rd(); if (!base || c.usageOff) return;
+    const day = new Date().toISOString().slice(0, 10); if (c.usageDay === day) return;
+    if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
+    const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
+    const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
+    const body = { i: c.uid, k: WEB ? 'web' : 'app', d: WEB && /Mobi|Android|iPhone|iPad/i.test(ua) ? 'phone' : 'desktop', c: beta ? 'beta' : 'stable', v: String(app.getVersion ? app.getVersion() : '').slice(0, 24), a: c.pfa && c.pfa.sess ? 1 : 0 };
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(base + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(tm));
+    if (r.ok) { const c2 = rd(); c2.usageDay = day; wr(c2); }
+  } catch (e) { /* try again later */ }
+}
+setTimeout(usagePing, 20000); setInterval(usagePing, 3 * 36e5);
+H('usage:get', () => !rd().usageOff);
+H('usage:set', (e, v) => { const c = rd(); c.usageOff = !v; wr(c); return !c.usageOff; });
 H('flags:get', async (e, v) => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const force = !!(v && typeof v === 'object' && v.force);

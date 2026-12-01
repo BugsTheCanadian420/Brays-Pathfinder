@@ -672,6 +672,7 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .hhere{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 6px;font-size:12.5px;color:#dfe4ea}.hhere:empty{display:none}.hhp{display:inline-flex;align-items:center;gap:6px}.hhp i{width:8px;height:8px;border-radius:50%;background:#5fd38a;box-shadow:0 0 0 3px rgba(95,211,138,.18)}.hhp.ty i{background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 3px var(--g-accent-soft,rgba(122,184,232,.2));animation:hhp 1s ease-in-out infinite alternate}@keyframes hhp{to{opacity:.35}}@media (prefers-reduced-motion:reduce){.hhp.ty i{animation:none}}.hslow{color:var(--mute,#9aa1ab);font-size:12px}
 .hclaim{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute,#9aa1ab)}.hclaim b{color:var(--g-accent,#e8b84a)}
 .hrow .hcl{font-style:normal;font-size:11px;color:var(--g-accent,#e8b84a);margin-left:6px}
+.admuse{margin:0 0 8px}.admusel{margin:2px 0;font-size:12.5px}.admusel b{color:var(--text,#e8ecf2)}.admbars{display:flex;align-items:flex-end;gap:2px;height:42px;margin:6px 0 4px;max-width:520px}.admbars i{flex:1;background:var(--accent,#f0be46);opacity:.75;border-radius:2px 2px 0 0;min-width:3px}
 .admstats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 8px;font-size:13px;color:var(--mute,#9aa1ab)}.admstats b{color:var(--text,#e8ecf2);font-size:15px;margin-right:4px}
 .admann{padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--g-accent,#7ab8e8) 45%,#2b2e33);background:rgba(255,255,255,.02);margin:4px 0 8px}.admann.warn{border-color:#8a6a24}.admann p{margin:0 0 4px}.admann small{color:var(--mute,#9aa1ab)}
 #settings textarea#admanntext,#settings textarea#dnote{width:100%;box-sizing:border-box;margin:4px 0 6px}
@@ -1008,6 +1009,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // Pictures that were removed as duplicates: anyone who had one gets the one it duplicated.
   const BGREN = { 'rust-yard': 'cosmodrome-wall' };
   const BGS = [['', 'None'], ['topo', 'Contour lines'], ['blossom-tower', 'Blossom Tower'], ['memorial-garden', 'Memorial Garden'], ['europa-frost', 'Lunar Frost'], ['crimson-spire', 'Crimson Spire'], ['cube-mist', 'Cube Mist'], ['aurora-grove', 'Aurora Grove'], ['vortex', 'Vortex'], ['emerald-lake', 'Emerald Lake'], ['hanging-gardens', 'Hanging Gardens'], ['jupiter-rise', 'Jupiter Rise'], ['cosmodrome-wall', 'Cosmodrome Wall'], ['throne-marsh', 'Nessus'], ['shrouded-statue', 'Shrouded Statue'], ['frozen-array', 'Frozen Array'], ['europa-pyramid', 'Europa Pyramid'], ['tower-sunrise', 'Tower Sunrise'], ['open-valley', 'Open Valley'], ['traveler', 'The Traveler'], ['lantern-gate', 'Lantern Gate'], ['galaxy-pools', 'Galaxy Pools']];
+  // A picture replaced under the same name gets a new version here, so browsers load the new one instead of their saved copy.
+  const BGV = { 'galaxy-pools': 2 }, bgQ = (id) => (BGV[id] ? '?v=' + BGV[id] : '');
   // Bray and Manta are looks their owners set for everyone. Each owner unlocks their style, changes anything (colour, accent, picture,
   // dimming, animations, card pictures, glow), and locking it sends the look to every copy of Pathfinder (it comes with the feature
   // switches). The picture a locked Bray or Manta look uses is that style's own: nobody else can pick it while it is (anyone who
@@ -1097,7 +1100,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const veil = t.id === 'black' ? [`rgba(0,0,0,${(d - .12).toFixed(2)})`, `rgba(0,0,0,${Math.min(.97, d + .12).toFixed(2)})`] : t.id === 'beta' ? [`rgba(6,8,12,${(d - .12).toFixed(2)})`, `rgba(6,8,12,${Math.min(.97, d + .12).toFixed(2)})`] : [hs(t, 4, (d - .12).toFixed(2)), hs(t, 4, Math.min(.97, d + .12).toFixed(2))];
     const glow = `radial-gradient(1400px 800px at 50% -10%,hsl(${t.h} ${Math.max(t.s, 40)}% 45% / .22),transparent 70%)`;
     if (L.bg === 'topo') return `url(topo.svg),${glow},${t.id === 'beta' ? '#06080c' : t.id === 'black' ? '#000' : hs(t, 4)}`;
-    return `linear-gradient(180deg,${veil[0]},${veil[1]}),url("themes/${L.bg}.jpg"),${glow},${hs(t, 4)}`;
+    return `linear-gradient(180deg,${veil[0]},${veil[1]}),url("themes/${L.bg}.jpg${bgQ(L.bg)}"),${glow},${hs(t, 4)}`;
   }
   function applySet() {
     migTheme();
@@ -1292,7 +1295,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   let LKBUSY = false, LKMSG = '';
   const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
-  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : ''; return `<div class="bgs">${BGS.map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id ? ` style="background-image:url(themes/${id}_t.jpg)"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : ''}</span></div>`; }).join('')}</div>`; };
+  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : ''; return `<div class="bgs">${BGS.map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id ? ` style="background-image:url(themes/${id}_t.jpg${bgQ(id)})"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : ''}</span></div>`; }).join('')}</div>`; };
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
     if (own && myLook()) return lkDraft(k)
@@ -1959,12 +1962,27 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function admLoad() {
     ADM.busy = true; aDraw();
-    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fr.catalog || null; } ADM.on = true; ADM.msg = ''; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
+    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; ADM.use = await admCall('GET', '/usage').catch(() => null); { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fr.catalog || null; } ADM.on = true; ADM.msg = ''; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
   // The admin activity list (who did what) follows every change made here.
   const admLogNow = () => admCall('GET', '/log').then((r) => { if (r && r.log) { ADM.log = r.log; aDraw(); } }).catch(() => {});
+  // Settings > Updates: the switch for the anonymous usage count (on unless turned off).
+  try { if (window.gt && window.gt.usageGet) window.gt.usageGet().then((v) => { window.__gtUsage = !!v; const c = document.getElementById('usageopt'); if (c) c.checked = !!v; }).catch(() => {}); } catch (e) { /* fine */ }
+  document.addEventListener('change', (e) => { if (e.target && e.target.id === 'usageopt' && window.gt && window.gt.usageSet) { window.__gtUsage = !!e.target.checked; window.gt.usageSet(!!e.target.checked); } });
+  // Usage: anonymous daily check-ins from every copy of Pathfinder, with or without an account (see the worker's /ping).
+  function useH() {
+    const u = ADM.use; if (!u || u.off) return '';
+    const KN = { app: 'PC app', web: 'Website' }, lbl = (r) => `${KN[r.k] || r.k}${r.k === 'web' ? (r.d === 'phone' ? ' (phone)' : ' (desktop)') : ''}${r.c === 'beta' ? ', beta' : ''}`;
+    const mx = Math.max(1, ...(u.days || []).map((x) => x.n));
+    const bars = (u.days || []).map((x) => `<i style="height:${Math.max(3, Math.round((x.n / mx) * 100))}%" title="${esc(x.day)}: ${x.n}"></i>`).join('');
+    return `<div class="admuse"><div class="admstats"><span><b>${u.today}</b>using it today</span><span><b>${u.week}</b>this week</span><span><b>${u.month}</b>this month</span><span><b>${u.monthAcc}</b>of this month's with an account</span></div>
+      ${(u.kinds || []).length ? `<p class="mute admusel">This week: ${u.kinds.map((r) => `${esc(lbl(r))} <b>${r.n}</b>`).join(' &middot; ')}</p>` : ''}
+      ${(u.vers || []).length ? `<p class="mute admusel">Versions this week: ${u.vers.map((r) => `${esc(r.v)} <b>${r.n}</b>`).join(' &middot; ')}</p>` : ''}
+      ${bars ? `<div class="admbars" title="People each day, last 30 days">${bars}</div>` : ''}
+      <p class="mute admusel">Counted anonymously once a day from every copy of Pathfinder, with or without an account${u.since ? `, since ${esc(u.since)}` : ''}. People can turn it off in Settings.</p></div>`;
+  }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
     if (!ADM.on) return `<div class="card sc"><h2>Founder</h2><p class="mute">Manage Pathfinder accounts, feature switches, help requests and announcements. For founder and owner accounts, with an access key from the owner. The key is kept only until you close Pathfinder.</p>
@@ -2001,7 +2019,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
     return `<div class="card sc"><h2>Founder</h2><p class="mute">Signed in as ${PFA.owner ? 'the owner' : 'founder'} ${esc(pdn() || '')}. Passwords are never shown here. ${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'}</p>
       ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
-      ${statsH}
+      ${statsH}${useH()}
       ${sec('Accounts', String(ADM.acc.length), `${rfH}
       <div class="pfaf"><input type="search" id="admq" placeholder="Filter by display or login name" value="${esc(ADM.q)}"><input type="text" id="admfind" class="pfmask${ADM.eye ? ' show' : ''}" placeholder="Find by exact login name" autocomplete="off" spellcheck="false"><button class="g" data-adm="find">Find</button><button class="g" data-adm="reload">${ADM.busy ? 'Loading…' : 'Reload'}</button><button class="g pfeye" data-adm="eye" title="${ADM.eye ? 'Hide' : 'Show'} login names" aria-label="${ADM.eye ? 'Hide' : 'Show'} login names" aria-pressed="${!!ADM.eye}">${EYE}</button></div>
       <div class="adml">${rows}</div>`)}
@@ -2106,7 +2124,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     let upd = '';
     if (g.updInfo) {
       const st = { idle: 'Up to date.', current: 'You have the latest version.', checking: 'Checking...', downloading: 'Downloading ' + (UPD.pct || 0) + '%...', ready: 'Update ready. Restart to install.', error: 'Could not check: ' + (UPD.error || 'unknown error') }[UPD.state] || '';
-      upd = `<div class="card sc"><h2>Updates</h2><p class="mute">Version ${esc(UPD.current || '')}. ${window.__GT_WEB__ ? 'This is the website: it is always the latest version when you open or reload it.' : UPD.canUpdate ? esc(st) : 'Updates work in the installed app.'}</p>${UPD.canUpdate ? '<button class="g" data-sa="upd">Check for updates</button>' : ''}${UPD.state === 'ready' ? ' <button class="b" data-sa="inst">Restart to install</button>' : ''}</div>`;
+      upd = `<div class="card sc"><h2>Updates</h2><p class="mute">Version ${esc(UPD.current || '')}. ${window.__GT_WEB__ ? 'This is the website: it is always the latest version when you open or reload it.' : UPD.canUpdate ? esc(st) : 'Updates work in the installed app.'}</p>${UPD.canUpdate ? '<button class="g" data-sa="upd">Check for updates</button>' : ''}${UPD.state === 'ready' ? ' <button class="b" data-sa="inst">Restart to install</button>' : ''}${g.usageGet ? `<label class="chk" style="display:block;margin-top:10px"><input type="checkbox" id="usageopt"${window.__gtUsage === false ? '' : ' checked'}> Help count how many people use Pathfinder</label><p class="mute" style="margin:2px 0 0;font-size:12.5px">Once a day Pathfinder sends a random number made on this device, whether it is the app or the website, the version and whether you are signed in to a Pathfinder account. Never your name or Bungie account.</p>` : ''}</div>`;
     }
     const wlc = window.gt && window.gt.wlGet ? wlCard() : '';
     let pv = '';
