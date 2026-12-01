@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.3: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.53-beta.4: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -984,15 +984,23 @@ H('bungie:status', async () => {
 // Admin from inside the app (founder accounts only). The admin key is typed in the app each time and only passed along;
 // the token service checks both the founder role and the key.
 const ADMP = { 'GET /ping': 1, 'GET /usage': 1, 'GET /keys': 1, 'POST /keys': 1, 'POST /keyrevoke': 1, 'GET /accounts': 1, 'POST /find': 1, 'POST /quickreset': 1, 'POST /rename': 1, 'POST /role': 1, 'POST /unlock': 1, 'POST /delete': 1, 'GET /flags': 1, 'PUT /flags': 1, 'POST /signout': 1, 'GET /log': 1, 'GET /announce': 1, 'POST /announce': 1, 'POST /suspend': 1, 'GET /help/blocks': 1, 'POST /help/unblock': 1, 'GET /backup': 1 };
+// The founder access key, remembered on this device when asked (30 days, and only for the same Pathfinder account). It sits in
+// the settings file next to the sign-in (encrypted on the PC app) and is never handed back to the page.
+const admRemKey = (c) => { const r = c && c.admRem; return r && r.k && r.exp > Date.now() && c.pfa && r.who === pfaName(c.pfa).toLowerCase() ? r.k : ''; };
+H('adm:rem', (e, v) => { OBJ(v); const c = rd(); if (v.forget) { if (c.admRem) { delete c.admRem; wr(c); } return false; } const k = TXT(v.key, 200); if (!k || !c.pfa) return false; c.admRem = { k, exp: Date.now() + 30 * 864e5, who: pfaName(c.pfa).toLowerCase() }; wr(c); return true; });
+H('adm:remHas', () => !!admRemKey(rd()));
 H('adm:call', async (e, v) => {
-  OBJ(v); const method = TXT(v.method, 6).toUpperCase(), p = TXT(v.path, 30), key = TXT(v.key, 200);
+  OBJ(v); const method = TXT(v.method, 6).toUpperCase(), p = TXT(v.path, 30), given = TXT(v.key, 200);
   if (!ADMP[method + ' ' + p]) throw bad();
-  const c = rd(); if (!c.pfa || !c.pfa.sess || !['founder', 'owner'].includes(c.pfa.role)) throw new Error('Only founder and owner accounts can use admin.');
+  const c = rd(), key = given || admRemKey(c); if (!c.pfa || !c.pfa.sess || !['founder', 'owner'].includes(c.pfa.role)) throw new Error('Only founder and owner accounts can use admin.');
   let body = method === 'GET' ? null : (v.body && typeof v.body === 'object' ? { ...v.body } : {});
   // Quick reset and rename set the password to 123456: the login check for it is worked out here, from the (new) name.
   if (p === '/quickreset') { const n = typeof body.name === 'string' ? body.name.slice(0, 200).trim() : ''; if (!n) throw new Error('This account has no saved name yet: find it by name first.'); body = { id: TXT(body.id, 80), auth: (await pfaKeys(n, PFA_TMP)).auth }; }
   if (p === '/rename') { body = { id: TXT(body.id, 80), to: pfaDn(TXT(body.to, 60)) }; } // the display name only; the login name and password stay
-  return pfaReq(method, '/admin' + p, body, c.pfa.sess, { 'X-Admin-Key': key });
+  try { return await pfaReq(method, '/admin' + p, body, c.pfa.sess, { 'X-Admin-Key': key }); } catch (er) {
+    if (!given && /wrong admin key/i.test(String((er && er.message) || ''))) { const c3 = rd(); delete c3.admRem; wr(c3); } // a remembered key that was taken back
+    throw er;
+  }
 });
 H('dev:tools', () => { if (!pfaStatus().dev) throw new Error('Developer accounts only.'); if (win && !win.isDestroyed() && win.webContents && win.webContents.openDevTools) win.webContents.openDevTools({ mode: 'detach' }); return true; });
 H('pfa:logout', async () => { const c = rd(); if (c.pfa && c.pfa.sess) { try { await pfaReq('POST', '/logout', {}, c.pfa.sess); } catch (e) { /* signed out here anyway */ } } delete c.pfa; wr(c); PFA_ERR = ''; return pfaStatus(); });

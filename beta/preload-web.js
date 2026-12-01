@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.3: preload.js for the browser */
+/* Pathfinder 0.3.53-beta.4: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {
@@ -71,7 +71,7 @@ contextBridge.exposeInMainWorld('gt', {
   flagsGet: (v) => ipcRenderer.invoke('flags:get', v), usageGet: () => ipcRenderer.invoke('usage:get'), usageSet: (v) => ipcRenderer.invoke('usage:set', !!v),
   bungieStatus: () => ipcRenderer.invoke('bungie:status'),
   devTools: () => ipcRenderer.invoke('dev:tools'),
-  admCall: (v) => ipcRenderer.invoke('adm:call', v),
+  admCall: (v) => ipcRenderer.invoke('adm:call', v), admRem: (v) => ipcRenderer.invoke('adm:rem', v), admRemHas: () => ipcRenderer.invoke('adm:remHas'),
   writeClipboard: (t) => ipcRenderer.invoke('clip:write', t),
   dimFetch: (v) => ipcRenderer.invoke('dim:fetch', v),
   itemSlots: (v) => ipcRenderer.invoke('item:slots', v),
