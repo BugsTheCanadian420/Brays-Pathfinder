@@ -1969,7 +1969,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // The admin activity list (who did what) follows every change made here.
   const admLogNow = () => admCall('GET', '/log').then((r) => { if (r && r.log) { ADM.log = r.log; aDraw(); } }).catch(() => {});
   // Settings > Updates: the switch for the anonymous usage count (on unless turned off).
-  try { if (window.gt && window.gt.usageGet) window.gt.usageGet().then((v) => { window.__gtUsage = !!v; const c = document.getElementById('usageopt'); if (c) c.checked = !!v; }).catch(() => {}); } catch (e) { /* fine */ }
+  try { if (window.gt && window.gt.usageGet) window.gt.usageGet().then((v) => { window.__gtUsage = !!v; document.querySelectorAll('#usageopt, [data-ab="usage"]').forEach((c) => { c.checked = !!v; }); }).catch(() => {}); } catch (e) { /* fine */ }
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'usageopt' && window.gt && window.gt.usageSet) { window.__gtUsage = !!e.target.checked; window.gt.usageSet(!!e.target.checked); } });
   // Usage: anonymous daily check-ins from every copy of Pathfinder, with or without an account (see the worker's /ping).
   function useH() {

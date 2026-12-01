@@ -275,7 +275,7 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
 <p><a class="gtdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener" data-ab="discord">Join our Discord</a></p>
 <h3 class="gth">Help</h3><p class="mute">Questions, bugs or ideas: <a href="mailto:${HELP}" data-ab="mail">${HELP}</a></p>
 <p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new${(+lsGet('gt_news_seen', 0) || 0) < LATEST ? ' <em class="gtnd">new</em>' : ''}</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>
-<div class="sx gtna"><div class="sxt"><b>Show What's new after updates</b><small>The list of changes after each update. What's new above always shows it.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="auto"${auto() ? ' checked' : ''}><i></i></label></div></div></div>`;
+<div class="sx gtna"><div class="sxt"><b>Show What's new after updates</b><small>The list of changes after each update. What's new above always shows it.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="auto"${auto() ? ' checked' : ''}><i></i></label></div></div>${window.gt && window.gt.usageGet ? `<div class="sx gtna"><div class="sxt"><b>Help count how many people use Pathfinder</b><small>Once a day Pathfinder sends a random number made on this device, app or website, the version and whether you are signed in to a Pathfinder account. Never your name or Bungie account.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="usage"${window.__gtUsage === false ? '' : ' checked'}><i></i></label></div></div>` : ''}</div>`;
   }
   // Problems (the error log) is its own card under About & help, after Help, so asking the team comes first.
   function probHTML() {
@@ -296,6 +296,7 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
       if (a === 'news') { showNews((+lsGet('gt_news_seen', 0) || 0) >= LATEST); setTimeout(drawCard, 0); return; }
       if (a === 'tour') { if (window.show) window.show('vault'); setTimeout(() => tour(0), 400); return; }
       if (a === 'auto') { lsSet('gt_news_auto', !!b.checked); return; }
+      if (a === 'usage') { window.__gtUsage = !!b.checked; if (window.gt && window.gt.usageSet) window.gt.usageSet(!!b.checked); return; }
       if (a === 'beta') { location.href = 'beta/'; return; }
       if (a === 'betaapp') { window.open(BETA_APP_URL, '_blank', 'noopener'); return; }
       if (a === 'unbeta') { location.href = '../'; return; }
