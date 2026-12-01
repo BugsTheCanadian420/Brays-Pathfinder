@@ -672,7 +672,7 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .hhere{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 6px;font-size:12.5px;color:#dfe4ea}.hhere:empty{display:none}.hhp{display:inline-flex;align-items:center;gap:6px}.hhp i{width:8px;height:8px;border-radius:50%;background:#5fd38a;box-shadow:0 0 0 3px rgba(95,211,138,.18)}.hhp.ty i{background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 3px var(--g-accent-soft,rgba(122,184,232,.2));animation:hhp 1s ease-in-out infinite alternate}@keyframes hhp{to{opacity:.35}}@media (prefers-reduced-motion:reduce){.hhp.ty i{animation:none}}.hslow{color:var(--mute,#9aa1ab);font-size:12px}
 .hclaim{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute,#9aa1ab)}.hclaim b{color:var(--g-accent,#e8b84a)}
 .hrow .hcl{font-style:normal;font-size:11px;color:var(--g-accent,#e8b84a);margin-left:6px}
-.admuse{margin:0 0 8px}.admusel{margin:2px 0;font-size:12.5px}.admusel b{color:var(--text,#e8ecf2)}.admbars{display:flex;align-items:flex-end;gap:2px;height:42px;margin:6px 0 4px;max-width:520px}.admbars i{flex:1;background:var(--accent,#f0be46);opacity:.75;border-radius:2px 2px 0 0;min-width:3px}
+.admuse{margin:0 0 8px}.admusel{margin:2px 0;font-size:12.5px}.admusel b{color:var(--text,#e8ecf2)}.admch{display:grid;grid-template-columns:auto 1fr;grid-template-rows:56px auto;column-gap:6px;max-width:420px;margin:8px 0 4px}.admchy{display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;color:var(--mute,#9aa1ab);text-align:right;line-height:1}.admchb{display:flex;align-items:flex-end;gap:3px;height:56px;border-bottom:1px solid rgba(255,255,255,.12);padding:0 1px}.admchb i{flex:1 1 0;max-width:10px;background:var(--accent,#f0be46);opacity:.55;border-radius:2px 2px 0 0;transition:opacity .15s}.admchb i:hover{opacity:1}.admchb i.z{background:rgba(255,255,255,.14);opacity:1}.admchb i.t{opacity:.95;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.admchx{grid-column:2;display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute,#9aa1ab);margin-top:3px}
 .admstats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 8px;font-size:13px;color:var(--mute,#9aa1ab)}.admstats b{color:var(--text,#e8ecf2);font-size:15px;margin-right:4px}
 .admann{padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--g-accent,#7ab8e8) 45%,#2b2e33);background:rgba(255,255,255,.02);margin:4px 0 8px}.admann.warn{border-color:#8a6a24}.admann p{margin:0 0 4px}.admann small{color:var(--mute,#9aa1ab)}
 #settings textarea#admanntext,#settings textarea#dnote{width:100%;box-sizing:border-box;margin:4px 0 6px}
@@ -1975,13 +1975,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function useH() {
     const u = ADM.use; if (!u || u.off) return '';
     const KN = { app: 'PC app', web: 'Website' }, lbl = (r) => `${KN[r.k] || r.k}${r.k === 'web' ? (r.d === 'phone' ? ' (phone)' : ' (desktop)') : ''}${r.c === 'beta' ? ', beta' : ''}`;
-    const mx = Math.max(1, ...(u.days || []).map((x) => x.n));
-    const bars = (u.days || []).map((x) => `<i style="height:${Math.max(3, Math.round((x.n / mx) * 100))}%" title="${esc(x.day)}: ${x.n}"></i>`).join('');
+    // Last 30 days, one column each (days with nobody show as a stub), oldest on the left, today highlighted.
+    const per = {}; (u.days || []).forEach((x) => { per[x.day] = x.n; });
+    const D30 = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+    const mx = Math.max(1, ...D30.map((d) => per[d] || 0)), fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const bars = (u.days || []).length ? `<div class="admch"><div class="admchy"><span>${mx}</span><span>0</span></div><div class="admchb">${D30.map((d, i) => { const n = per[d] || 0; return `<i class="${n ? '' : 'z'}${i === 29 ? ' t' : ''}" style="height:${n ? Math.max(8, Math.round((n / mx) * 100)) : 4}%" title="${esc(fmt(d))}: ${n} ${n === 1 ? 'person' : 'people'}"></i>`; }).join('')}</div><div class="admchx"><span>${esc(fmt(D30[0]))}</span><span>Today</span></div></div>` : '';
     return `<div class="admuse"><div class="admstats"><span><b>${u.today}</b>using it today</span><span><b>${u.week}</b>this week</span><span><b>${u.month}</b>this month</span><span><b>${u.monthAcc}</b>of this month's with an account</span></div>
       ${(u.kinds || []).length ? `<p class="mute admusel">This week: ${u.kinds.map((r) => `${esc(lbl(r))} <b>${r.n}</b>`).join(' &middot; ')}</p>` : ''}
       ${(u.vers || []).length ? `<p class="mute admusel">Versions this week: ${u.vers.map((r) => `${esc(r.v)} <b>${r.n}</b>`).join(' &middot; ')}</p>` : ''}
-      ${bars ? `<div class="admbars" title="People each day, last 30 days">${bars}</div>` : ''}
-      <p class="mute admusel">Counted anonymously once a day from every copy of Pathfinder, with or without an account${u.since ? `, since ${esc(u.since)}` : ''}. People can turn it off in Settings.</p></div>`;
+      ${bars}
+      <p class="mute admusel">Counted anonymously once a day from every copy of Pathfinder, with or without an account${u.since ? `, since ${esc(fmt(u.since))}` : ''}. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
