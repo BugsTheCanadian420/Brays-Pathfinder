@@ -14,6 +14,7 @@
   const ALL = [
     { id: 20, draft: true, date: 'Nov 2026', items: [
       'Loadout Optimizer: drag the bar next to each stat to set its minimum and maximum.',
+      'Loadout Optimizer: pick Build for PvE or PvP to set a recommended stat order, minimums and caps, with a short reason for each stat. Change anything to make it your own.',
       'Wish list maker saves every roll at once, so adding a roll on a phone no longer leaves a blank page or loses the roll.',
       'Finder shows only the current version of each weapon, with every perk it can roll today (The Slammer showed an old copy with one fixed perk per column), and fixes item data that had saved only the fixed perks.',
       'Finder and Wish list maker keep up with fast typing (letters no longer go missing), and the Finder weapon pop-up scrolls smoothly on phones and stays in place when you tap a perk.',
