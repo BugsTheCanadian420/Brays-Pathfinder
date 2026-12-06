@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.6: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.53-beta.7: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -940,6 +940,8 @@ async function usagePing() {
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
     const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
     const body = { i: c.uid, k: WEB ? 'web' : 'app', d: WEB && /Mobi|Android|iPhone|iPad/i.test(ua) ? 'phone' : 'desktop', c: beta ? 'beta' : 'stable', v: String(app.getVersion ? app.getVersion() : '').slice(0, 24), a: c.pfa && c.pfa.sess ? 1 : 0 };
+    // Signed in: add a one-way hash of the account so the server can count a person once across devices. The name itself is never sent.
+    if (body.a && pfaName(c.pfa) && globalThis.crypto && globalThis.crypto.subtle) { try { const hb = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode('pathfinder-usage:' + pfaName(c.pfa).toLowerCase())); body.u = Array.from(new Uint8Array(hb)).map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32); } catch (e) { /* count by device only */ } }
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
     const r = await fetch(base + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(tm));
     if (r.ok) { const c2 = rd(); c2.usageDay = day; wr(c2); }
