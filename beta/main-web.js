@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.9: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.54-beta.1: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3674,8 +3674,10 @@ H('fd:find', async (e, v) => {
   const perks = [];
   for (const [k, p] of X.m) {
     if (!words.every((w) => k.includes(w))) continue;
-    const names = new Set(); p.w.forEach((h) => { const d = df.d[h]; if (d) names.add(d.n + '|' + d.t); });
-    perks.push({ n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), cnt: names.size, st: k.startsWith(q) ? 0 : 1 });
+    // A name can be both a frame and a perk in a column (Ergo Sum rolls "Lightweight Frame"): count both lists as one result.
+    const fp = X.f.get(k), names = new Set(), add = (h) => { const d = df.d[h]; if (d) names.add(d.n + '|' + d.t); };
+    p.w.forEach(add); if (fp) fp.w.forEach(add);
+    perks.push({ n: p.n, i: fp ? fp.i || p.i : p.i, d: fp ? fp.d || p.d : p.d, kind: fp ? (fp.frame ? 'Frame' : 'Intrinsic') : fdKind(p.c), cnt: names.size, st: fp && k.startsWith(q) ? -1 : k.startsWith(q) ? 0 : 1 });
   }
   for (const [k, p] of X.f) { // frames: listed first when they match, they are what people usually mean by "lightweight"
     if (X.m.has(k) || !words.every((w) => k.includes(w))) continue;
@@ -3701,21 +3703,18 @@ H('fd:weapon', async (e, v) => {
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
-  if (!X.m.has(n) && X.f.has(n)) { // a frame: every weapon built on it
-    const fp = X.f.get(n), allF = {}; fdGroups(df).forEach((g) => { allF[g.n + '|' + g.t + '|' + g.r] = g; });
-    const weapons = fdGroups(df, (d, h) => fp.w.has(h)).map((g) => { const all = allF[g.n + '|' + g.t + '|' + g.r] || g; return { ...g, col: 'Frame', newest: all.h === g.h ? 1 : 0 }; })
-      .sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
-    return { n: fp.n, i: fp.i, d: fp.d, kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
-  }
-  const p = X.m.get(n);
-  if (!p) throw new Error('No weapon can roll that perk right now.');
+  // A frame (every weapon built on it) and/or a perk in a column. Some names are both: "Lightweight Frame" is the frame of many
+  // weapons and also a perk Ergo Sum rolls, so both lists are joined (it used to show only Ergo Sum).
+  const fp = X.f.get(n), p = X.m.get(n);
+  if (!p && !fp) throw new Error('No weapon can roll that perk right now.');
   // where on each weapon it sits (its column), and whether the newest version of the weapon rolls it
-  const where = (h) => { for (const c of fdCols(df, h)) if (c.opts.some((o) => o.n.toLowerCase() === n)) return c.label; return ''; };
+  const where = (h) => { if (fp && fp.w.has(h)) return 'Frame'; for (const c of fdCols(df, h)) if (c.opts.some((o) => o.n.toLowerCase() === n)) return c.label; return ''; };
   const allG = {}; fdGroups(df).forEach((g) => { allG[g.n + '|' + g.t + '|' + g.r] = g; });
-  const weapons = fdGroups(df, (d, h) => p.w.has(h)).map((g) => {
+  const weapons = fdGroups(df, (d, h) => (p && p.w.has(h)) || (fp && fp.w.has(h))).map((g) => {
     const all = allG[g.n + '|' + g.t + '|' + g.r] || g;
     return { ...g, col: where(g.h), newest: all.h === g.h ? 1 : 0 };
   }).sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+  if (fp) return { n: fp.n, i: fp.i || (p && p.i) || '', d: fp.d || (p && p.d) || '', kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
   return { n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), weapons };
 });
 

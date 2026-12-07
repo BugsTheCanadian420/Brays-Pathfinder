@@ -139,8 +139,8 @@ body.pv .msg.on{display:inline-block}
       var sc = bucket(BK.sub);
       if (sc) {
         var sd = await def('DestinyInventoryItemDefinition', sc.itemHash);
-        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects)$/.test(c); });
-        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /aspects$/.test(d.c); }) };
+        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects|totems)$/.test(c); });
+        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /(aspects|totems)$/.test(d.c); }) };
       }
     }
     if (on('w')) {
