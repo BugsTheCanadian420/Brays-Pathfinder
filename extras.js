@@ -761,7 +761,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
       const [oh, p, m] = ob, od = DEF.obj[oh] || {}, mm = m || od.m || 1, pc = Math.round(obFrac(h, ob) * 100);
       return `<div class="ob"><span>${esc(od.d || '')} ${mm > 1 ? esc(p + ' / ' + mm) : ''}</span><div class="bar"><i style="width:${pc}%"></i></div></div>`;
     }).join('');
-    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? 'Hidden until unlocked.' : esc(r.d)}</div>${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2"><button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button><button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
+    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until unlocked.') : esc(r.d)}</div>${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2"><button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button><button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
   }
   const pass = (h) => { const r = DEF.rec[h]; if (!r || hidden(h)) return false; const d = isDone(h); if (filt === 'todo' && d) return false; if (filt === 'done' && !d) return false; return true; };
   function nodeHTML(nh, depth) {
@@ -952,8 +952,8 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="drw">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : '<i></i>'}<span>${o ? esc(o.n || 'Reward') : 'Loading...'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
     const path = crumbs(h);
     m.innerHTML = `<div class="trdp" role="dialog" aria-label="${esc(r.n)}"><button class="dx" data-dx="1" title="Close (Esc)">&times;</button>
-      <div class="dl"><div class="dhd">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}<div><h3>${obs ? '???' : esc(r.n)}</h3>${path.length ? `<small>${path.map(esc).join(' &rsaquo; ')}</small>` : ''}</div></div>
-        <p class="dd">${obs ? 'Hidden until the game reveals it.' : esc(r.d)}</p>
+      <div class="dl"><div class="dhd">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}<div><h3>${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}</h3>${path.length ? `<small>${path.map(esc).join(' &rsaquo; ')}</small>` : ''}</div></div>
+        <p class="dd">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until the game reveals it.') : esc(r.d)}</p>
         <div class="dmeta">${r.s ? `<span>${r.s} points</span>` : ''}${done ? '<span class="ok">&#10003; Completed</span>' : '<span>Not completed yet</span>'}</div>
         ${obj ? `<h5>Objectives</h5>${obj}` : ''}
         ${r.t && r.ti ? `<h5>Title</h5><p class="dd">Unlocks the title <b>${esc(r.ti)}</b>.</p>` : ''}
@@ -1010,7 +1010,8 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     } else if (tab === 'cat') {
       const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length));
       const ids = [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => pass(h) && /catalyst/i.test(DEF.rec[h].n));
-      body = sortRecs(ids).map(recHTML).join('') || '<p class="mute">No catalyst triumphs found.</p>';
+      const hid = (h) => ((state(h) || [0])[0] & 8 ? 1 : 0); // Bungie hides catalysts you have not found yet: list them last
+      body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || '<p class="mute">No catalyst triumphs found.</p>';
     } else if (tab === 'exo') body = exoHTML();
     else if (tab === 'plan') body = planHTML();
     else if (tab === 'seal') body = sealsHTML();
