@@ -3921,13 +3921,13 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const NOTES = () => { try { return JSON.parse(localStorage.getItem('gt_notes')) || {}; } catch (e) { return {}; } };
   const pimg = (p) => (p && p.i ? `<img src="${esc(icon(p.i))}" alt="">` : '');
   // "Preview Wishlist Perks": like DIM, the weapon's wish list roll (the first roll that fits, the one its thumbs come from) is put
-  // in the preview, perk by perk. A Farming target for this weapon comes first.
+  // in the preview, perk by perk. A shopping list item for this weapon comes first.
   function bestRoll(x, d) {
     const P = new Set(x.pk || []), name = (h) => (D && D.pn && D.pn[h]) || '';
     const cols = []; d.groups.forEach((gr, gi) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col, ci) => cols.push({ k: gi + '-' + ci, col, on: col.find((p) => p.on) || col[0] })); });
     const cand = [];
     const T = window.__gtt, th = T && T.hit ? T.hit(x) : null;
-    if (th && th.perks && th.perks.size) cand.push({ hs: [...th.perks].filter((v) => typeof v === 'number'), names: [...th.perks].filter((v) => typeof v === 'string'), note: 'Farming target: ' + th.name, pri: 1 });
+    if (th && th.perks && th.perks.size) cand.push({ hs: [...th.perks].filter((v) => typeof v === 'number'), names: [...th.perks].filter((v) => typeof v === 'string'), note: 'Shopping list: ' + th.name, pri: 1 });
     const gi = godInfo(x), wr = (gi && gi.roll) || wishRoll(x); void P;
     if (wr && !wr[2]) cand.push({ hs: wr[0], names: [], note: typeof wr[1] === 'number' ? (WL.notes || [])[wr[1]] || '' : wr[1] || '', pri: 0 });
     let best = null;

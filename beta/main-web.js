@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.56-beta.2: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.58-beta.1: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3764,6 +3764,7 @@ const tfClean = (o) => {
   OBJ(o); const k = o.k === 'a' ? 'a' : 'w';
   const out = { id: TXT(String(o.id || ''), 20).replace(/[^a-z0-9]/gi, '').slice(0, 20) || ('t' + crypto.randomBytes(4).toString('hex')), k, name: TXT(String(o.name || ''), 80), i: TXT(String(o.i || ''), 200), on: o.on === false ? false : true, at: Number(o.at) || Date.now(), note: TXT(String(o.note || ''), 200) };
   if (!/^[\w/.\-]*$/.test(out.i)) out.i = '';
+  const ls = TXT(String(o.ls || ''), 40).replace(/\s+/g, ' ').trim(); if (ls) out.ls = ls;   // which shopping list it is on
   if (k === 'w') {
     out.cols = ARR(o.cols || [], 6).map((c) => ARR(c, 4).map(HASH)).filter((a) => a.length);
     out.cn = ARR(o.cn || [], 6).map((s) => TXT(String(s), 60)).slice(0, out.cols.length);
@@ -3865,7 +3866,7 @@ H('bk:import', async () => {
 let TFD = null;
 // Weapons (grouped by name) and armor groups (by raid/activity source and by armor set) for the pickers.
 async function tfdefs() {
-  const df = await defs(), m = await manifest(), v = m.version + '.f1';
+  const df = await defs(), m = await manifest(), v = m.version + '.f2';
   if (TFD && TFD.v === v) return TFD;
   const f = path.join(app.getPath('userData'), 'tfdefs.json');
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (TFD = o); } catch (e) { /* build below */ }
@@ -3895,10 +3896,19 @@ async function tfdefs() {
     (s.setItems || []).forEach((h) => add('set:' + k, n, 'Set', h));
   }
   const groups = Object.values(gmap).filter((g) => g.hs.length >= 3).map((g) => ({ ...g, hs: [...new Set(g.hs)] })).sort((a, b) => a.n.localeCompare(b.n));
-  const o = { v, weapons, groups };
+  // Exotic armor, one entry per name and class (every re-release merged), for the shopping list's exotic picker.
+  const emap = {};
+  for (const k in df.d) {
+    const x = df.d[k]; if (!TF_ARB.has(x.b) || x.r !== 'Exotic' || !x.n || /ornament/i.test(x.t || '')) continue;
+    const key = 'exo:' + x.n.toLowerCase() + '|' + (x.c == null ? 3 : x.c);
+    const e = (emap[key] = emap[key] || { k: key, n: x.n, i: x.i, c: x.c == null ? 3 : x.c, b: x.b, hs: [] });
+    e.hs.push(+k); e.i = x.i;
+  }
+  const exotics = Object.values(emap).map((e) => ({ ...e, hs: e.hs.slice(-40) })).sort((a, b) => a.n.localeCompare(b.n));
+  const o = { v, weapons, groups, exotics };
   fs.writeFileSync(f, JSON.stringify(o)); return (TFD = o);
 }
-H('tf:lists', async () => { const o = await tfdefs(); return { weapons: o.weapons, groups: o.groups }; });
+H('tf:lists', async () => { const o = await tfdefs(); return { weapons: o.weapons, groups: o.groups, exotics: o.exotics || [] }; });
 
 // Perk columns for one weapon (every re-release merged). Normal and Enhanced versions of a perk are one choice.
 H('tf:perks', async (e, v) => {
