@@ -948,7 +948,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
   // ---------------- settings, update toast ----------------
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'classic', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'classic', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   // Item sort rules, like DIM: a checked list in order. d = 1 normal, -1 flipped.
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
@@ -1141,7 +1141,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const settingsSec = document.createElement('section'); settingsSec.id = 'settings'; settingsSec.className = 'gdark';
   document.querySelector('main').appendChild(settingsSec);
   const sBtn = document.createElement('button'); sBtn.textContent = 'Settings'; sBtn.dataset.t = 'settings'; sBtn.onclick = () => { if (window.gt && gt.pfaStatus && PFA) gt.pfaStatus().then((r) => { if (r && JSON.stringify(r) !== JSON.stringify(PFA)) { PFA = r; flagsLoad(); if (settingsSec.classList.contains('on')) drawSettings(); } }).catch(() => {}); const had = settingsSec.firstChild; if (!had) drawSettings(); show('settings'); if (had) requestAnimationFrame(() => setTimeout(drawSettings, 0)); }; nav.appendChild(sBtn);
-  let WL = null, WLMSG = '', WLV = 0;
+  let WL = null, WLMSG = '', WLV = 0, OWNBUSY = false;
   const WLD = { wlurl: '', wltext: '' }; // what you typed or pasted, kept across redraws (update checks redraw this page)
   // Ready-made lists: click to turn one on, click again to turn it off. The four Aegis lists (MrCharles, from Aegis's endgame
   // weapon grades) are turned on the first time Pathfinder runs; the 4th field marks those.
@@ -1267,7 +1267,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const have = new Set(lists.map((l) => wlKey(l.url)).filter(Boolean));
     const rows = lists.map((l) => `<div class="wlr${l.err ? ' bad' : ''}"><span class="wlk" title="${l.err ? esc(l.err) : 'Loaded'}">${l.err ? WL_BAD : WL_OK}</span><div class="wlt"><b>${esc(l.title || (l.url ? l.url.split('/').pop() : 'Wish list'))}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}<small>${(+l.n || 0).toLocaleString()} roll${+l.n === 1 ? '' : 's'} &middot; ${l.url ? 'updated ' + wlAgo(l.at) : 'pasted or uploaded'}${l.err ? ' &middot; <i class="er">' + esc(String(l.err).replace(/\.$/, '')) + '. Using the saved copy.</i>' : ''}</small></div><button class="g" data-sa="wlrm" data-id="${esc(l.id)}" title="Remove this list">Remove</button></div>`).join('');
     return `<div class="card"><h2>Wish lists</h2><p class="mute">Weapons with a roll from one of your lists get a thumbs up in the vault and in the weapon's perk list, like DIM. Trash rolls get a thumbs down. Search with <code>is:wishlist</code>, <code>is:trashlist</code> or <code>wishlistnotes:word</code>. Lists are saved on ${GT_HERE} and linked ones refresh on their own every few hours.</p>
-    ${lists.length ? `<div class="wll">${rows}</div><p class="mute">${WL.n} rolls in total from ${lists.length} list${lists.length === 1 ? '' : 's'}.</p>` : '<p class="mute"><b>No wish lists yet.</b> Add one below.</p>'}
+    <div class="sx"><div class="sxt"><b>Use only my own rolls</b><small>For players who already know what they want. Turns off the linked wish lists, the community perk ratings and the ? mark on unrated weapons, so only your own rolls (My wish list, below) and any lists you pasted or uploaded decide thumbs up and god rolls. Turn it off again to get everything back.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-own="1"${SET.ownonly ? ' checked' : ''}${OWNBUSY ? ' disabled' : ''}><i></i></label></div></div>
+    ${lists.length ? `<div class="wll">${rows}</div><p class="mute">${(+WL.n || 0).toLocaleString()} roll${+WL.n === 1 ? '' : 's'} in total from ${lists.length} list${lists.length === 1 ? '' : 's'}.</p>` : '<p class="mute"><b>No wish lists yet.</b> Add one below.</p>'}
     ${WLMSG ? `<p class="wlmsg${/^(Could not|Enter|Paste|Nothing|No |That|The |Wish|Failed|https)/.test(WLMSG) ? ' bad' : ''}">${esc(WLMSG)}</p>` : ''}
     <div class="thh">Ready-made lists</div><p class="mute" style="margin:2px 0 6px">Click to turn a list on or off.</p>
     <div class="sg wlps">${WLPRE.map((p, i) => { const on = have.has(wlKey(p[1])); return `<div class="th${on ? ' on' : ''}" data-wp="${i}" role="switch" aria-checked="${on}" tabindex="0">${on ? '&#10003; ' : '+ '}${esc(p[0])}</div>`; }).join('')}</div>
@@ -1278,6 +1279,30 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     ${window.gt && window.gt.dropShow && !document.documentElement.classList.contains('gtweb') ? `<div class="sx"><div class="sxt"><b>Show new drops over the game</b><small>A small card in the bottom-right corner for a few seconds while the game is in front. Works with windowed and borderless games; in exclusive fullscreen only the Windows notification can show. It is a normal window of this app and never touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropover"${SET.dropover !== false ? ' checked' : ''}><i></i></label></div></div>` : ''}
     <p><button class="b" data-sa="grf">&#128269; Open the god roll finder</button></p>
     <textarea id="wltext" placeholder="Or paste wish list text here (lines starting with dimwishlist:)" style="width:100%;height:56px">${esc(WLD.wltext)}</textarea><p><button class="g" data-sa="wlpt">Paste from clipboard</button> <button class="g" data-sa="wlpaste">Add pasted text</button></p></div>`;
+  }
+  // "Use only my own rolls": one switch for veterans. Remembers which linked lists and community options were on, so turning it
+  // off puts them all back. Pasted or uploaded lists stay (they cannot be fetched again, and they are usually the player's own).
+  async function ownToggle(on) {
+    if (OWNBUSY || !window.gt || !gt.wlRemove || !gt.wlSet) return;
+    OWNBUSY = true; WLMSG = on ? 'Switching to only your own rolls...' : 'Bringing the lists back...'; drawSettings();
+    try {
+      if (on) {
+        const linked = ((WL && WL.lists) || []).filter((l) => l.url);
+        SET.ownprev = { urls: linked.map((l) => l.url).slice(0, 20), commrate: SET.commrate !== false, nrmark: SET.nrmark !== false };
+        SET.ownonly = true; SET.commrate = false; SET.nrmark = false; saveSet();
+        let n = 0;
+        for (const l of linked) { try { const o = await gt.wlRemove({ id: l.id }); WL = o && o.lists && o.lists.length ? o : null; n++; } catch (er) { /* left on */ } }
+        WLMSG = (n ? 'Turned off ' + n + ' linked list' + (n === 1 ? '' : 's') + '. ' : '') + 'Only your own rolls count now.';
+      } else {
+        const p = SET.ownprev || {};
+        SET.ownonly = false; SET.commrate = p.commrate !== false; SET.nrmark = p.nrmark !== false; delete SET.ownprev; saveSet();
+        const have = new Set(((WL && WL.lists) || []).map((l) => wlKey(l.url)).filter(Boolean));
+        let n = 0;
+        for (const u of (Array.isArray(p.urls) ? p.urls : [])) { if (have.has(wlKey(u))) continue; try { const o = await gt.wlSet({ url: u }); if (o && o.lists && o.lists.length) WL = o; n++; } catch (er) { /* can be turned on again by hand */ } }
+        WLMSG = n ? 'Turned ' + n + ' list' + (n === 1 ? '' : 's') + ' and the community ratings back on.' : 'Community ratings are back on.';
+      }
+    } catch (er) { WLMSG = wlClean(er); }
+    OWNBUSY = false; WLV++; window.dispatchEvent(new Event('gtwl')); applySet(); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   const CSTN = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
   const NUMK = new Set(['invw', 'farmspaces']);
@@ -2395,6 +2420,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const CSSONLY = new Set(['accent', 'bgdim', 'tile', 'scale', 'glow']);
   const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow']);
   let cssRaf = 0, cssSave = 0;
+  settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
     const k = e.target.dataset.sk; if (!k) return;
@@ -3921,13 +3947,13 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const NOTES = () => { try { return JSON.parse(localStorage.getItem('gt_notes')) || {}; } catch (e) { return {}; } };
   const pimg = (p) => (p && p.i ? `<img src="${esc(icon(p.i))}" alt="">` : '');
   // "Preview Wishlist Perks": like DIM, the weapon's wish list roll (the first roll that fits, the one its thumbs come from) is put
-  // in the preview, perk by perk. A Farming target for this weapon comes first.
+  // in the preview, perk by perk. A shopping list item for this weapon comes first.
   function bestRoll(x, d) {
     const P = new Set(x.pk || []), name = (h) => (D && D.pn && D.pn[h]) || '';
     const cols = []; d.groups.forEach((gr, gi) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col, ci) => cols.push({ k: gi + '-' + ci, col, on: col.find((p) => p.on) || col[0] })); });
     const cand = [];
     const T = window.__gtt, th = T && T.hit ? T.hit(x) : null;
-    if (th && th.perks && th.perks.size) cand.push({ hs: [...th.perks].filter((v) => typeof v === 'number'), names: [...th.perks].filter((v) => typeof v === 'string'), note: 'Farming target: ' + th.name, pri: 1 });
+    if (th && th.perks && th.perks.size) cand.push({ hs: [...th.perks].filter((v) => typeof v === 'number'), names: [...th.perks].filter((v) => typeof v === 'string'), note: 'Shopping list: ' + th.name, pri: 1 });
     const gi = godInfo(x), wr = (gi && gi.roll) || wishRoll(x); void P;
     if (wr && !wr[2]) cand.push({ hs: wr[0], names: [], note: typeof wr[1] === 'number' ? (WL.notes || [])[wr[1]] || '' : wr[1] || '', pri: 0 });
     let best = null;
