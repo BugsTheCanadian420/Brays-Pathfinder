@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.7: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.53-beta.8: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -948,6 +948,15 @@ async function usagePing() {
   } catch (e) { /* try again later */ }
 }
 setTimeout(usagePing, 20000); setInterval(usagePing, 3 * 36e5);
+// ---- Stream overlay (Settings > Stream overlay): the signed-in player and their characters, plus the overlay page's address.
+// The overlay itself reads equipped gear straight from Bungie (public data), so nothing is sent anywhere from here.
+H('stream:me', async () => {
+  await ensureM();
+  let chars = [];
+  try { const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=200`); chars = Object.values((pr.characters && pr.characters.data) || {}).sort((a, b) => new Date(b.dateLastPlayed) - new Date(a.dateLastPlayed)).map((c) => ({ id: String(c.characterId), cls: c.classType, light: c.light || 0 })); } catch (e) { /* 'whoever I'm playing' still works */ }
+  const base = WEB ? siteBase() + '/overlay' : 'https://' + WEBDOM + (IS_BETA ? '/beta' : '') + '/overlay';
+  return { mt: M.membershipType, mid: String(M.membershipId), name: M.bungieGlobalDisplayName || M.displayName || '', chars, base };
+});
 H('usage:get', () => !rd().usageOff);
 H('usage:set', (e, v) => { const c = rd(); c.usageOff = !v; wr(c); return !c.usageOff; });
 H('flags:get', async (e, v) => {

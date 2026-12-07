@@ -13,6 +13,7 @@
   // entry for every small change.
   const ALL = [
     { id: 20, draft: true, date: 'Nov 2026', items: [
+      'Stream overlay for streamers: Settings > Stream overlay makes a link you add to OBS (or Streamlabs) as a Browser Source. It shows your subclass, weapons and their perks, exotic armor and what you are playing, over your stream with a see-through background, and updates by itself within about 20 seconds (a swapped weapon lights up). Pick a character or let it follow whoever you are playing, and choose Bar, Column or Icons. Pathfinder doesn\'t need to be open while you stream.',
       'Loadout Optimizer: drag the bar next to each stat to set its minimum and maximum.',
       'Loadout Optimizer: pick Build for PvE or PvP to set a recommended stat order, minimums and caps, with a short reason for each stat. Change anything to make it your own.',
       'Wish list maker saves every roll at once, so adding a roll on a phone no longer leaves a blank page or loses the roll.',

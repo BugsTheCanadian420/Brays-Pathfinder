@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53-beta.7: preload.js for the browser */
+/* Pathfinder 0.3.53-beta.8: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {
@@ -68,7 +68,7 @@ contextBridge.exposeInMainWorld('gt', {
   pfaDelete: () => ipcRenderer.invoke('pfa:delete'),
   pfaAvatar: (v) => ipcRenderer.invoke('pfa:avatar', v),
   pfaProfile: (v) => ipcRenderer.invoke('pfa:profile', v), pfaChangePw: (v) => ipcRenderer.invoke('pfa:changepw', v), pfaLoginName: (v) => ipcRenderer.invoke('pfa:loginname', v),
-  flagsGet: (v) => ipcRenderer.invoke('flags:get', v), usageGet: () => ipcRenderer.invoke('usage:get'), usageSet: (v) => ipcRenderer.invoke('usage:set', !!v),
+  flagsGet: (v) => ipcRenderer.invoke('flags:get', v), usageGet: () => ipcRenderer.invoke('usage:get'), streamMe: () => ipcRenderer.invoke('stream:me'), usageSet: (v) => ipcRenderer.invoke('usage:set', !!v),
   bungieStatus: () => ipcRenderer.invoke('bungie:status'),
   devTools: () => ipcRenderer.invoke('dev:tools'),
   admCall: (v) => ipcRenderer.invoke('adm:call', v), admRem: (v) => ipcRenderer.invoke('adm:rem', v), admRemHas: () => ipcRenderer.invoke('adm:remHas'),
