@@ -97,6 +97,7 @@
 #optimizer .o2row select{width:100%;padding:3px 4px!important;font-size:12px}
 #optimizer .o2f{display:block;min-width:0}#optimizer .o2f small{display:none;font-size:10.5px;color:#9aa0a8;margin-bottom:1px}
 #optimizer .o2n{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13.5px;cursor:pointer}
+#optimizer .o2goal{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:10px 0 12px}#optimizer .o2gl{font-weight:600;font-size:13.5px}#optimizer .o2seg{display:inline-flex;border:1px solid #2c2f35;border-radius:8px;overflow:hidden;background:#15171b}#optimizer .o2seg button{background:none;border:0;border-right:1px solid #2c2f35;color:inherit;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:0}#optimizer .o2seg button:last-child{border-right:0}#optimizer .o2seg button:hover{background:#1f2227}#optimizer .o2seg button.on{background:var(--accent,#f0be46);color:#16130a}#optimizer .o2seg button:focus-visible{outline:2px solid var(--accent,#f0be46);outline-offset:-2px}#optimizer .o2gt{font-size:12.5px;flex:1 1 260px}#optimizer .o2why{margin:10px 0 2px;padding:8px 12px;border:1px solid #2c2f35;border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}#optimizer .o2why summary{cursor:pointer;font-weight:600}#optimizer .o2why ol{margin:6px 0 2px;padding-left:20px}#optimizer .o2why li{margin:3px 0;line-height:1.45;color:var(--mute,#aab1bb)}#optimizer .o2why li b{color:var(--text,#e8ecf2)}#optimizer .o2wt{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;background:#24272d;color:var(--text,#e8ecf2);margin-left:2px}
 #optimizer .o2bar{position:relative;height:16px;background:#1b1d22;border:1px solid #2c2f35;border-radius:3px;overflow:visible;cursor:pointer;touch-action:none;user-select:none}
 #optimizer .o2bar.off{cursor:default;opacity:.55}
 #optimizer .o2bar b{position:absolute;top:-3px;bottom:-3px;width:8px;margin-left:-4px;background:#f0be46;border-radius:3px;box-shadow:0 0 0 1px #000;pointer-events:none}
@@ -158,11 +159,34 @@
     cls: 0, pri: Array.isArray(OPS.pri) && OPS.pri.length === 6 && [0, 1, 2, 3, 4, 5].every((k) => OPS.pri.includes(k)) ? OPS.pri : [1, 5, 3, 4, 2, 0],
     mn: arr6(OPS.mn, 0, 0, 200), mx: arr6(OPS.mx, 200, 0, 200), on: Array.isArray(OPS.on) && OPS.on.length === 6 ? OPS.on.map((v) => !!v) : [true, true, true, true, true, true],
     font: arr6(OPS.font, 0, 0, 3), bon: arr6(OPS.bon, 0, -100, 100),
+    goal: OPS.goal === 'pve' || OPS.goal === 'pvp' ? OPS.goal : '',
     auto: OPS.auto !== false, tune: OPS.tune !== false, art: OPS.art !== false, mwa: !!OPS.mwa, junk: OPS.junk !== false, q: typeof OPS.q === 'string' ? OPS.q.slice(0, 200) : '',
     ex: '', sets: [], pin: {}, exc: new Set(),
     res: null, near: false, msg: '', busy: false, run: 0, rng: null, shown: 30, SI: null, SD: {}, sLoad: false,
   };
-  const saveOP = () => { try { localStorage.setItem('gt.opt2', JSON.stringify({ pri: OP.pri, mn: OP.mn, mx: OP.mx, on: OP.on, font: OP.font, bon: OP.bon, auto: OP.auto, tune: OP.tune, art: OP.art, mwa: OP.mwa, junk: OP.junk, q: OP.q })); } catch (e) { /* storage off */ } };
+  const saveOP = () => { try { localStorage.setItem('gt.opt2', JSON.stringify({ goal: OP.goal, pri: OP.pri, mn: OP.mn, mx: OP.mx, on: OP.on, font: OP.font, bon: OP.bon, auto: OP.auto, tune: OP.tune, art: OP.art, mwa: OP.mwa, junk: OP.junk, q: OP.q })); } catch (e) { /* storage off */ } };
+  // "Build for" presets: stat order, minimums and caps for PvE or PvP (stat order in data: weapons, health, class, grenade, super, melee).
+  // From the Armor 3.0 stat effects and current community advice (Dec 2026). Changing any stat setting switches back to Custom.
+  const GOALS = {
+    pve: { n: 'PvE', pri: [0, 4, 3, 2, 5, 1], mn: [0, 0, 0, 0, 0, 0], mx: [200, 200, 200, 200, 200, 200],
+      why: ['Reload, handling and damage against enemies; above 100, more boss damage and a chance of extra ammo. The best PvE stat.', 'Orb healing and flinch resistance: little use in PvE, so it is the stat Tier 5 tuning takes from.', 'Faster class ability; above 100, an overshield when you use it.', 'Faster grenades (the gain slows after 70); above 100, up to 65% more grenade damage.', 'More Super energy; above 100, up to 45% more Super damage. Key for raids and endgame.', 'Faster melee (the gain slows after 70); above 100, up to 30% more melee damage.'] },
+    pvp: { n: 'PvP', pri: [1, 4, 2, 3, 5, 0], mn: [0, 150, 0, 0, 0, 0], mx: [200, 200, 200, 100, 100, 100],
+      why: ['Small gains below 100 and only about 6% more damage against players above it, so it comes last.', 'Above 100 your shields start recharging sooner and refill faster: the stat that wins fights. Aim for 150 or more.', 'Faster dodge, barricade or rift; around 100 is a good target.', 'Faster grenades; the gain slows after 70, so it is capped at 100.', 'Supers decide close games: 70 to 100. Above 100 adds almost nothing in PvP, so it is capped there.', 'Faster melee; the gain slows after 70, so it is capped at 100.'] },
+  };
+  function setGoal(g) {
+    const G = GOALS[g]; OP.goal = G ? g : '';
+    if (G) { OP.pri = G.pri.slice(); OP.mn = G.mn.slice(); OP.mx = G.mx.slice(); OP.on = [true, true, true, true, true, true]; }
+    saveOP(); OP.res = null; OP.msg = '';
+  }
+  function goalHTML() {
+    const G = GOALS[OP.goal];
+    const btns = [['pve', 'PvE'], ['pvp', 'PvP'], ['', 'Custom']].map(([g, n]) => `<button type="button" data-goal="${g}" class="${OP.goal === g ? 'on' : ''}" aria-pressed="${OP.goal === g}">${n}</button>`).join('');
+    return `<div class="o2goal"><span class="o2gl">Build for</span><span class="o2seg" role="group" aria-label="Build for">${btns}</span><span class="mute o2gt">${G ? `Stat order, minimums and caps set for ${G.n}. Change anything to make it your own.` : 'Your own stat order, minimums and caps. Pick PvE or PvP to start from a recommended setup.'}</span></div>`;
+  }
+  function whyHTML() {
+    const G = GOALS[OP.goal]; if (!G) return '';
+    return `<details class="o2why" open><summary>Why this order for ${G.n}</summary><ol>${G.pri.map((k) => `<li><b>${stn[k]}</b>${G.mn[k] ? ` <span class="o2wt">min ${G.mn[k]}</span>` : ''}${G.mx[k] < 200 ? ` <span class="o2wt">max ${G.mx[k]}</span>` : ''} &ndash; ${G.why[k]}</li>`).join('')}</ol></details>`;
+  }
   // Font mods add to a stat while you have any Armor Charge: +20 for one copy, +40 for two, +50 for three
   // (Bungie, This Week in Destiny 07/10/2025). Each goes in a slot mod socket of one piece and costs 1 energy (the cheap version).
   const FONTV = [0, 20, 40, 50];
@@ -436,6 +460,7 @@ ${mods.length ? `<div class="o2mods">${mods.join('')}</div>` : ''}</div>
     const set0 = OP.sets[0] || { sh: 0, n: 2 }, set1 = OP.sets[1] || { sh: 0, n: 2 };
     opt.s.innerHTML = `<div class="card lo2"><h2 style="margin:0 0 4px">Loadout Optimizer</h2>
 <p class="mute o2help">Finds the best armor sets from everything you own for one class. Each piece counts with its own stats (mods in it now are left out). Set a minimum and maximum for each stat, switch off stats you do not care about, and use the arrows to put them in order: the best total of the stats you switched on wins, ties go to the stat nearer the top. Stat mods, artifice (+3) and Tier 5 tuning are picked for each set.</p>
+${goalHTML()}
 <div class="otools"><label>Class <select id="pcls">${X.CL.map((c, i) => `<option value="${i}"${OP.cls === i ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
 <label>Exotic <select id="pex"><option value=""${!OP.ex ? ' selected' : ''}>Any (at most one)</option><option value="req"${OP.ex === 'req' ? ' selected' : ''}>Must have an exotic</option><option value="none"${OP.ex === 'none' ? ' selected' : ''}>No exotic</option>${exo.map((g) => `<optgroup label="${SLN[g.si]}">${g.l.map((x) => `<option value="${x.h}"${OP.ex === String(x.h) ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
 <label>Set bonus <select id="pset0"${OP.SI ? '' : ' disabled'}><option value="0">${OP.SI ? 'None' : OP.setErr ? 'Could not load armor sets' : 'Loading armor sets...'}</option>${setOpts(set0.sh)}</select></label>${set0.sh ? `<select id="pneed0" aria-label="Pieces"><option value="2"${set0.n === 2 ? ' selected' : ''}>2-piece</option><option value="4"${set0.n === 4 ? ' selected' : ''}${setSlots(set0.sh) < 4 ? ' disabled' : ''}>4-piece</option></select>${set0.n === 2 ? `<label>and <select id="pset1"><option value="0">no second set</option>${setOpts(set1.sh)}</select></label>` : ''}` : ''}</div>
@@ -449,6 +474,7 @@ ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class=
 <span class="o2bar${OP.on[k] ? '' : ' off'}" data-bar="${k}" title="Drag the gold handles to set the ${stn[k]} minimum and maximum.${rng ? ` In the sets found it goes from ${rng.lo[k]} to ${rng.hi[k]} (the white bar).` : ''}"><i style="left:${(OP.mn[k] / 2)}%;width:${Math.max(0, (OP.mx[k] - OP.mn[k]) / 2)}%" class="want"></i><b data-h="mn" style="left:${OP.mn[k] / 2}%"></b><b data-h="mx" style="left:${OP.mx[k] / 2}%"></b>${rng ? `<i class="can" style="left:${rng.lo[k] / 2}%;width:${Math.max(1, (rng.hi[k] - rng.lo[k]) / 2)}%"></i><em>${rng.lo[k]}-${rng.hi[k]}</em>` : ''}</span>
 <label class="o2f"><small>Fonts</small><select data-font="${k}" aria-label="${stn[k]} Font mods" title="${stn[k]} Font mods: count only while you have Armor Charge">${FONTV.map((v, n) => `<option value="${n}"${OP.font[k] === n ? ' selected' : ''}>${n ? n + ' (+' + v + ')' : 'None'}</option>`).join('')}</select></label>
 <label class="o2f"><small>Bonus</small><input type="number" min="-100" max="100" step="1" value="${OP.bon[k]}" data-bon="${k}" aria-label="${stn[k]} bonus"></label></div>`).join('')}</div>
+${whyHTML()}
 ${pinned.length || excl.length ? `<div class="o2pins">${pinned.map((x) => `<span class="o2chip pin" title="${esc(x.n)}">Pinned: ${esc(x.n)} <button data-unpin="${esc(x.id)}" aria-label="Unpin">&times;</button></span>`).join('')}${excl.map((x) => `<span class="o2chip exc" title="${esc(x.n)}">Excluded: ${esc(x.n)} <button data-unexc="${esc(x.id)}" aria-label="Stop excluding">&times;</button></span>`).join('')}${excl.length > 1 ? '<button data-unexc="*">Clear excluded</button>' : ''}</div>` : ''}
 <div class="orun"><button class="on orbtn" id="prun"${OP.busy ? ' disabled' : ''}>${OP.busy ? 'Searching...' : 'Find best sets'}</button>${OP.busy ? '<button id="pstop">Stop</button>' : ''}<span class="mute" id="pmsg">${esc(OP.msg)}</span></div>
 ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => resHTML(r, i, d, !R.sets.length)).join('')}</div>${list.length > OP.shown ? `<button id="pmore">Show more (${list.length - OP.shown} left)</button>` : ''}` : ''}</div>`;
@@ -468,13 +494,15 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     else if (id === 'pmwa') { OP.mwa = t.checked; saveOP(); reset(); }
     else if (id === 'pjunk') { OP.junk = t.checked; saveOP(); reset(); }
     else if (id === 'pq') { OP.q = t.value.slice(0, 200); saveOP(); reset(); }
-    else if (t.dataset.on !== undefined) { OP.on[+t.dataset.on] = t.checked; if (!OP.on.some(Boolean)) OP.on[+t.dataset.on] = true; saveOP(); reset(); }
-    else if (t.dataset.mn !== undefined) { const k = +t.dataset.mn; OP.mn[k] = num(t, 0, 200); if (OP.mx[k] < OP.mn[k]) OP.mx[k] = OP.mn[k]; saveOP(); reset(); }
-    else if (t.dataset.mx !== undefined) { const k = +t.dataset.mx; OP.mx[k] = num(t, 0, 200); if (OP.mn[k] > OP.mx[k]) OP.mn[k] = OP.mx[k]; saveOP(); reset(); }
+    else if (t.dataset.on !== undefined) { OP.goal = ''; OP.on[+t.dataset.on] = t.checked; if (!OP.on.some(Boolean)) OP.on[+t.dataset.on] = true; saveOP(); reset(); }
+    else if (t.dataset.mn !== undefined) { OP.goal = ''; const k = +t.dataset.mn; OP.mn[k] = num(t, 0, 200); if (OP.mx[k] < OP.mn[k]) OP.mx[k] = OP.mn[k]; saveOP(); reset(); }
+    else if (t.dataset.mx !== undefined) { OP.goal = ''; const k = +t.dataset.mx; OP.mx[k] = num(t, 0, 200); if (OP.mn[k] > OP.mx[k]) OP.mn[k] = OP.mx[k]; saveOP(); reset(); }
     else if (t.dataset.font !== undefined) { OP.font[+t.dataset.font] = num(t, 0, 3); saveOP(); reset(); }
     else if (t.dataset.bon !== undefined) { OP.bon[+t.dataset.bon] = num(t, -100, 100); saveOP(); reset(); }
     else return;
-    drawOpt();
+    // Redraw after the browser finishes moving focus: a change that fires as a box loses focus (clicking a button straight
+    // after typing) must not rebuild the page in the middle of that, which threw an error and lost the click.
+    setTimeout(drawOpt, 0);
   });
   opt.s.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'pq') { e.target.blur(); } });
   // The stat bars are sliders: press or drag to move the nearer handle (minimum or maximum), in steps of 5.
@@ -495,7 +523,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     put(v0);
     try { bar.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
     const mv = (ev) => put(at(ev.clientX));
-    const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); saveOP(); OP.res = null; OP.msg = ''; drawOpt(); };
+    const up = () => { OP.goal = ''; bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); saveOP(); OP.res = null; OP.msg = ''; drawOpt(); };
     bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
   });
   // the small menu on a piece in the results: pin it, exclude it, or show it
@@ -512,6 +540,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   function curList() { const R = OP.res; return R ? (R.sets.length ? R.sets : R.near || []) : []; }
   opt.s.addEventListener('click', async (e) => {
     const t = e.target;
+    const gb = t.closest('[data-goal]'); if (gb) { setGoal(gb.dataset.goal); drawOpt(); return; }
     if (t.id === 'prun') {
       const token = ++OP.run; OP.busy = true; OP.msg = 'Searching...'; OP.shown = 30; drawOpt();
       const t0 = performance.now();
@@ -527,7 +556,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     if (t.id === 'pstop') { OP.run++; OP.busy = false; OP.msg = 'Stopped.'; drawOpt(); return; }
     if (t.id === 'pmore') { OP.shown += 30; drawOpt(); return; }
     const up = t.closest('[data-up]'), dn = t.closest('[data-dn]');
-    if (up || dn) { const r = +(up || dn).dataset[up ? 'up' : 'dn'], o = up ? r - 1 : r + 1; if (o >= 0 && o < 6) { const a = OP.pri; [a[r], a[o]] = [a[o], a[r]]; saveOP(); OP.res = null; OP.msg = ''; drawOpt(); } return; }
+    if (up || dn) { const r = +(up || dn).dataset[up ? 'up' : 'dn'], o = up ? r - 1 : r + 1; if (o >= 0 && o < 6) { OP.goal = ''; const a = OP.pri; [a[r], a[o]] = [a[o], a[r]]; saveOP(); OP.res = null; OP.msg = ''; drawOpt(); } return; }
     const unp = t.closest('[data-unpin]'); if (unp) { Object.keys(OP.pin).forEach((si) => { if (OP.pin[si] === unp.dataset.unpin) delete OP.pin[si]; }); OP.res = null; drawOpt(); return; }
     const une = t.closest('[data-unexc]'); if (une) { if (une.dataset.unexc === '*') OP.exc.clear(); else OP.exc.delete(une.dataset.unexc); OP.res = null; drawOpt(); return; }
     const tile = t.closest('.o2t');

@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.53: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.54: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -928,6 +928,37 @@ H('look:set', async (e, v) => {
   if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
   FLAGS_LOOKS = j.looks || FLAGS_LOOKS; return { looks: FLAGS_LOOKS || {} };
 });
+// Anonymous usage count: a random id made on first run and, at most once a day, app or website, desktop or phone, stable or
+// beta, the version and whether a Pathfinder account is signed in. No names, no Bungie account. Off in Settings (usageOff).
+const usageRnd = () => { try { return globalThis.crypto.randomUUID().replace(/-/g, ''); } catch (e) { return Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); } };
+async function usagePing() {
+  try {
+    const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+    const c = rd(); if (!base || c.usageOff) return;
+    const day = new Date().toISOString().slice(0, 10); if (c.usageDay === day) return;
+    if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
+    const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
+    const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
+    const body = { i: c.uid, k: WEB ? 'web' : 'app', d: WEB && /Mobi|Android|iPhone|iPad/i.test(ua) ? 'phone' : 'desktop', c: beta ? 'beta' : 'stable', v: String(app.getVersion ? app.getVersion() : '').slice(0, 24), a: c.pfa && c.pfa.sess ? 1 : 0 };
+    // Signed in: add a one-way hash of the account so the server can count a person once across devices. The name itself is never sent.
+    if (body.a && pfaName(c.pfa) && globalThis.crypto && globalThis.crypto.subtle) { try { const hb = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode('pathfinder-usage:' + pfaName(c.pfa).toLowerCase())); body.u = Array.from(new Uint8Array(hb)).map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32); } catch (e) { /* count by device only */ } }
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(base + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(tm));
+    if (r.ok) { const c2 = rd(); c2.usageDay = day; wr(c2); }
+  } catch (e) { /* try again later */ }
+}
+setTimeout(usagePing, 20000); setInterval(usagePing, 3 * 36e5);
+// ---- Stream overlay (Settings > Stream overlay): the signed-in player and their characters, plus the overlay page's address.
+// The overlay itself reads equipped gear straight from Bungie (public data), so nothing is sent anywhere from here.
+H('stream:me', async () => {
+  await ensureM();
+  let chars = [];
+  try { const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=200`); chars = Object.values((pr.characters && pr.characters.data) || {}).sort((a, b) => new Date(b.dateLastPlayed) - new Date(a.dateLastPlayed)).map((c) => ({ id: String(c.characterId), cls: c.classType, light: c.light || 0 })); } catch (e) { /* 'whoever I'm playing' still works */ }
+  const base = WEB ? siteBase() + '/overlay' : 'https://' + WEBDOM + (IS_BETA ? '/beta' : '') + '/overlay';
+  return { mt: M.membershipType, mid: String(M.membershipId), name: M.bungieGlobalDisplayName || M.displayName || '', chars, base };
+});
+H('usage:get', () => !rd().usageOff);
+H('usage:set', (e, v) => { const c = rd(); c.usageOff = !v; wr(c); return !c.usageOff; });
 H('flags:get', async (e, v) => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const force = !!(v && typeof v === 'object' && v.force);
@@ -963,16 +994,24 @@ H('bungie:status', async () => {
 // Developer tools (the PC app only, developer accounts only).
 // Admin from inside the app (founder accounts only). The admin key is typed in the app each time and only passed along;
 // the token service checks both the founder role and the key.
-const ADMP = { 'GET /ping': 1, 'GET /keys': 1, 'POST /keys': 1, 'POST /keyrevoke': 1, 'GET /accounts': 1, 'POST /find': 1, 'POST /quickreset': 1, 'POST /rename': 1, 'POST /role': 1, 'POST /unlock': 1, 'POST /delete': 1, 'GET /flags': 1, 'PUT /flags': 1, 'POST /signout': 1, 'GET /log': 1, 'GET /announce': 1, 'POST /announce': 1, 'POST /suspend': 1, 'GET /help/blocks': 1, 'POST /help/unblock': 1, 'GET /backup': 1 };
+const ADMP = { 'GET /ping': 1, 'GET /usage': 1, 'GET /keys': 1, 'POST /keys': 1, 'POST /keyrevoke': 1, 'GET /accounts': 1, 'POST /find': 1, 'POST /quickreset': 1, 'POST /rename': 1, 'POST /role': 1, 'POST /unlock': 1, 'POST /delete': 1, 'GET /flags': 1, 'PUT /flags': 1, 'POST /signout': 1, 'GET /log': 1, 'GET /announce': 1, 'POST /announce': 1, 'POST /suspend': 1, 'GET /help/blocks': 1, 'POST /help/unblock': 1, 'GET /backup': 1 };
+// The founder access key, remembered on this device when asked (30 days, and only for the same Pathfinder account). It sits in
+// the settings file next to the sign-in (encrypted on the PC app) and is never handed back to the page.
+const admRemKey = (c) => { const r = c && c.admRem; return r && r.k && r.exp > Date.now() && c.pfa && r.who === pfaName(c.pfa).toLowerCase() ? r.k : ''; };
+H('adm:rem', (e, v) => { OBJ(v); const c = rd(); if (v.forget) { if (c.admRem) { delete c.admRem; wr(c); } return false; } const k = TXT(v.key, 200); if (!k || !c.pfa) return false; c.admRem = { k, exp: Date.now() + 30 * 864e5, who: pfaName(c.pfa).toLowerCase() }; wr(c); return true; });
+H('adm:remHas', () => !!admRemKey(rd()));
 H('adm:call', async (e, v) => {
-  OBJ(v); const method = TXT(v.method, 6).toUpperCase(), p = TXT(v.path, 30), key = TXT(v.key, 200);
+  OBJ(v); const method = TXT(v.method, 6).toUpperCase(), p = TXT(v.path, 30), given = TXT(v.key, 200);
   if (!ADMP[method + ' ' + p]) throw bad();
-  const c = rd(); if (!c.pfa || !c.pfa.sess || !['founder', 'owner'].includes(c.pfa.role)) throw new Error('Only founder and owner accounts can use admin.');
+  const c = rd(), key = given || admRemKey(c); if (!c.pfa || !c.pfa.sess || !['founder', 'owner'].includes(c.pfa.role)) throw new Error('Only founder and owner accounts can use admin.');
   let body = method === 'GET' ? null : (v.body && typeof v.body === 'object' ? { ...v.body } : {});
   // Quick reset and rename set the password to 123456: the login check for it is worked out here, from the (new) name.
   if (p === '/quickreset') { const n = typeof body.name === 'string' ? body.name.slice(0, 200).trim() : ''; if (!n) throw new Error('This account has no saved name yet: find it by name first.'); body = { id: TXT(body.id, 80), auth: (await pfaKeys(n, PFA_TMP)).auth }; }
   if (p === '/rename') { body = { id: TXT(body.id, 80), to: pfaDn(TXT(body.to, 60)) }; } // the display name only; the login name and password stay
-  return pfaReq(method, '/admin' + p, body, c.pfa.sess, { 'X-Admin-Key': key });
+  try { return await pfaReq(method, '/admin' + p, body, c.pfa.sess, { 'X-Admin-Key': key }); } catch (er) {
+    if (!given && /wrong admin key/i.test(String((er && er.message) || ''))) { const c3 = rd(); delete c3.admRem; wr(c3); } // a remembered key that was taken back
+    throw er;
+  }
 });
 H('dev:tools', () => { if (!pfaStatus().dev) throw new Error('Developer accounts only.'); if (win && !win.isDestroyed() && win.webContents && win.webContents.openDevTools) win.webContents.openDevTools({ mode: 'detach' }); return true; });
 H('pfa:logout', async () => { const c = rd(); if (c.pfa && c.pfa.sess) { try { await pfaReq('POST', '/logout', {}, c.pfa.sess); } catch (e) { /* signed out here anyway */ } } delete c.pfa; wr(c); PFA_ERR = ''; return pfaStatus(); });
@@ -3635,8 +3674,10 @@ H('fd:find', async (e, v) => {
   const perks = [];
   for (const [k, p] of X.m) {
     if (!words.every((w) => k.includes(w))) continue;
-    const names = new Set(); p.w.forEach((h) => { const d = df.d[h]; if (d) names.add(d.n + '|' + d.t); });
-    perks.push({ n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), cnt: names.size, st: k.startsWith(q) ? 0 : 1 });
+    // A name can be both a frame and a perk in a column (Ergo Sum rolls "Lightweight Frame"): count both lists as one result.
+    const fp = X.f.get(k), names = new Set(), add = (h) => { const d = df.d[h]; if (d) names.add(d.n + '|' + d.t); };
+    p.w.forEach(add); if (fp) fp.w.forEach(add);
+    perks.push({ n: p.n, i: fp ? fp.i || p.i : p.i, d: fp ? fp.d || p.d : p.d, kind: fp ? (fp.frame ? 'Frame' : 'Intrinsic') : fdKind(p.c), cnt: names.size, st: fp && k.startsWith(q) ? -1 : k.startsWith(q) ? 0 : 1 });
   }
   for (const [k, p] of X.f) { // frames: listed first when they match, they are what people usually mean by "lightweight"
     if (X.m.has(k) || !words.every((w) => k.includes(w))) continue;
@@ -3662,21 +3703,18 @@ H('fd:weapon', async (e, v) => {
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
-  if (!X.m.has(n) && X.f.has(n)) { // a frame: every weapon built on it
-    const fp = X.f.get(n), allF = {}; fdGroups(df).forEach((g) => { allF[g.n + '|' + g.t + '|' + g.r] = g; });
-    const weapons = fdGroups(df, (d, h) => fp.w.has(h)).map((g) => { const all = allF[g.n + '|' + g.t + '|' + g.r] || g; return { ...g, col: 'Frame', newest: all.h === g.h ? 1 : 0 }; })
-      .sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
-    return { n: fp.n, i: fp.i, d: fp.d, kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
-  }
-  const p = X.m.get(n);
-  if (!p) throw new Error('No weapon can roll that perk right now.');
+  // A frame (every weapon built on it) and/or a perk in a column. Some names are both: "Lightweight Frame" is the frame of many
+  // weapons and also a perk Ergo Sum rolls, so both lists are joined (it used to show only Ergo Sum).
+  const fp = X.f.get(n), p = X.m.get(n);
+  if (!p && !fp) throw new Error('No weapon can roll that perk right now.');
   // where on each weapon it sits (its column), and whether the newest version of the weapon rolls it
-  const where = (h) => { for (const c of fdCols(df, h)) if (c.opts.some((o) => o.n.toLowerCase() === n)) return c.label; return ''; };
+  const where = (h) => { if (fp && fp.w.has(h)) return 'Frame'; for (const c of fdCols(df, h)) if (c.opts.some((o) => o.n.toLowerCase() === n)) return c.label; return ''; };
   const allG = {}; fdGroups(df).forEach((g) => { allG[g.n + '|' + g.t + '|' + g.r] = g; });
-  const weapons = fdGroups(df, (d, h) => p.w.has(h)).map((g) => {
+  const weapons = fdGroups(df, (d, h) => (p && p.w.has(h)) || (fp && fp.w.has(h))).map((g) => {
     const all = allG[g.n + '|' + g.t + '|' + g.r] || g;
     return { ...g, col: where(g.h), newest: all.h === g.h ? 1 : 0 };
   }).sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+  if (fp) return { n: fp.n, i: fp.i || (p && p.i) || '', d: fp.d || (p && p.d) || '', kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
   return { n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), weapons };
 });
 

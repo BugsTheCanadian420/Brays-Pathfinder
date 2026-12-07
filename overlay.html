@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pathfinder stream overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Pathfinder stream overlay: added to OBS (or Streamlabs, Twitch Studio...) as a Browser Source. The page background is
+   transparent, so only the panels show over the game. Everything it shows comes straight from Bungie: the streamer's
+   equipped gear is public, so no sign-in and no Pathfinder service is involved. Settings live in the link (made in
+   Pathfinder: Settings > Stream overlay). */
+:root{--ink:#eef1f6;--mute:#a9b0bd;--panel:rgba(9,11,16,.80);--edge:rgba(255,255,255,.13);--kin:#e8e8e8;--arc:#79e2f2;--sol:#f2843a;--void:#b98ae6;--sta:#5d8dff;--str:#3fe38a;--exo:#e8c74a}
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.ov{display:inline-flex;gap:8px;padding:6px;zoom:var(--z,1)}
+.ov.bar{flex-direction:row;align-items:stretch}
+.ov.col{flex-direction:column;width:350px}
+.ov.mini{flex-direction:row;align-items:center;gap:6px}
+.p{background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 10px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center}
+.ov.solid{--panel:#0b0d12;--edge:rgba(255,255,255,.16)}
+.ov.clear .p{background:none;border-color:transparent;box-shadow:none}
+.ov.clear{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
+.p::before{content:'';position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc,transparent)}
+.it{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;min-width:0}
+.ic{width:52px;height:52px;border-radius:3px;display:block;background:#1b1f27;box-shadow:inset 0 -3px 0 var(--acc,transparent);object-fit:cover}
+.ic.exo{outline:1px solid rgba(232,199,74,.55);outline-offset:-1px}
+.tx{min-width:0}
+.nm{font-weight:600;font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb{font-size:13px;color:var(--mute);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
+.pk span{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.pk img{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.07)}
+.ov.bar .w{max-width:300px}
+.hd{display:flex;align-items:baseline;gap:10px}
+.hd .nm{font-size:20px}
+.pw{font-weight:700;font-size:18px;color:var(--exo)}
+.act .nm{font-size:16px}
+/* mini: icons only */
+.ov.mini .p{padding:5px}
+.mi{position:relative;width:46px;height:46px}
+.mi .ic{width:46px;height:46px}
+.mi .mp{position:absolute;right:-4px;bottom:-4px;display:flex;gap:1px}
+.mi .mp img{width:18px;height:18px;border-radius:50%;background:rgba(9,11,16,.92);border:1px solid var(--edge)}
+.ov.mini .grp{display:flex;gap:8px;align-items:center}
+/* a piece of gear that just changed lights up once, so viewers notice the swap */
+@keyframes swap{0%{box-shadow:0 0 0 2px var(--acc,#fff),0 0 22px var(--acc,#fff)}100%{box-shadow:0 2px 10px rgba(0,0,0,.35)}}
+.p.new{animation:swap 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.p.new{animation:none}}
+.msg{display:none;font-size:14px;color:var(--mute);background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 12px;margin:6px;max-width:420px}
+body.pv .msg.on{display:inline-block}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"></div>
+<div id="ov" class="ov"></div>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var P = (Q.get('p') || '').split('-'), MT = /^\d{1,2}$/.test(P[0] || '') ? P[0] : '', MID = /^\d{5,25}$/.test(P[1] || '') ? P[1] : '';
+  var CH = /^\d{5,25}$/.test(Q.get('c') || '') ? Q.get('c') : 'last';
+  var SHOW = Q.get('s') || 'swkax', LAY = ({ bar: 1, col: 1, mini: 1 })[Q.get('l')] ? Q.get('l') : 'bar';
+  var Z = Math.min(200, Math.max(50, parseInt(Q.get('z'), 10) || 100)) / 100;
+  var PREVIEW = Q.get('pv') === '1', LOOK = ({ solid: 1, clear: 1 })[Q.get('b')] ? Q.get('b') : '';
+  if (PREVIEW) document.body.classList.add('pv');
+  var ov = document.getElementById('ov'), msgEl = document.getElementById('msg');
+  ov.className = 'ov ' + LAY + (LOOK ? ' ' + LOOK : ''); ov.style.setProperty('--z', Z);
+  var on = function (k) { return SHOW.indexOf(k) >= 0; };
+  var msg = function (t) { msgEl.textContent = t || ''; msgEl.classList.toggle('on', !!t); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var B = 'https://www.bungie.net', KEY = '';
+  var BK = { sub: 3284755031, kin: 1498876634, en: 2465295065, pow: 953998645, arm: [3448274439, 3551918588, 14239492, 20886954, 1585787867] };
+  var DMG = { 1: 'var(--kin)', 2: 'var(--arc)', 3: 'var(--sol)', 4: 'var(--void)', 6: 'var(--sta)', 7: 'var(--str)' };
+  var CLS = ['Titan', 'Hunter', 'Warlock'];
+  var ORBIT = 82913930;
+
+  if (!MT || !MID) { msg('This overlay link is missing the player. Make a new one in Pathfinder: Settings > Stream overlay.'); document.body.classList.add('pv'); return; }
+
+  function timed(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
+  async function api(path) {
+    var r = await timed(fetch(B + '/Platform' + path, { headers: { 'X-API-Key': KEY }, cache: 'no-store' }), 15000);
+    var j = await r.json().catch(function () { return {}; });
+    if (j.ErrorCode && j.ErrorCode !== 1) { var e = new Error(j.Message || 'Bungie error'); e.code = j.ErrorCode; throw e; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return j.Response;
+  }
+  // Item, activity and mode definitions, one at a time from Bungie's manifest. Kept in memory and in this browser source's
+  // storage (tagged with the manifest version), so after the first load only new gear is looked up.
+  var DEF = {}, MV = '';
+  try { var sv = JSON.parse(localStorage.getItem('pfov_defs') || 'null'); if (sv && sv.v) { DEF = sv.d || {}; MV = sv.v; } } catch (e) { /* no storage */ }
+  var saveT = 0;
+  function saveDefs() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('pfov_defs', JSON.stringify({ v: MV, d: DEF })); } catch (e) { DEF = {}; } }, 500); }
+  async function def(type, h) {
+    var k = type[0] + h; if (DEF[k]) return DEF[k];
+    var d = await api('/Destiny2/Manifest/' + type + '/' + (h >>> 0) + '/').catch(function () { return null; });
+    if (!d) return null;
+    var dp = d.displayProperties || {}, o = { n: dp.name || '', i: dp.icon || '' };
+    if (type === 'DestinyInventoryItemDefinition') {
+      o.t = d.itemTypeDisplayName || ''; o.x = d.inventory && d.inventory.tierType === 6 ? 1 : 0;
+      o.c = (d.plug && d.plug.plugCategoryIdentifier) || '';
+      o.dm = (d.talentGrid && d.talentGrid.hudDamageType) || d.defaultDamageType || 0;
+    } else if (type === 'DestinyActivityDefinition') {
+      o.n = (d.originalDisplayProperties && d.originalDisplayProperties.name) || o.n; o.pg = d.placeHash || 0; o.mt = d.directActivityModeHash || 0;
+    }
+    DEF[k] = o; saveDefs(); return o;
+  }
+  async function defs(type, list) { return Promise.all(list.map(function (h) { return def(type, h); })); }
+
+  async function sockets(sk, want) {
+    var hs = (sk || []).filter(function (s) { return s.plugHash && s.isEnabled !== false && s.isVisible !== false; }).map(function (s) { return s.plugHash; });
+    var ds = await defs('DestinyInventoryItemDefinition', hs);
+    return ds.filter(function (d) { return d && d.n && want(d.c); });
+  }
+  var isTrait = function (c) { return c === 'frames'; }; // the two main perk columns (origin traits left out to keep cards short)
+
+  var last = {}, first = true, failN = 0;
+  async function load() {
+    if (!KEY) {
+      var cfg = await timed(fetch('web-config.json', { cache: 'no-store' }), 10000).then(function (r) { return r.json(); }).catch(function () { return null; });
+      KEY = (cfg && cfg.bungie && cfg.bungie.apiKey) || '';
+      if (!KEY) throw new Error('Pathfinder is not set up on this site.');
+      try { var mf = await api('/Destiny2/Manifest/'); if (mf && mf.version && mf.version !== MV) { MV = mf.version; DEF = {}; saveDefs(); } } catch (e) { /* keep what we have */ }
+    }
+    var pr = await api('/Destiny2/' + MT + '/Profile/' + MID + '/?components=100,200,204,205,300,305');
+    var chars = (pr.characters && pr.characters.data) || {};
+    var cid = CH;
+    if (cid === 'last' || !chars[cid]) { cid = Object.keys(chars).sort(function (a, b) { return new Date(chars[b].dateLastPlayed) - new Date(chars[a].dateLastPlayed); })[0]; }
+    if (!cid) throw new Error('No characters found for this player.');
+    var ch = chars[cid], eq = ((pr.characterEquipment && pr.characterEquipment.data && pr.characterEquipment.data[cid]) || {}).items || [];
+    if (!eq.length) throw new Error('Bungie is not sharing this player\'s gear. In Destiny or on bungie.net, privacy must allow others to see what you have equipped.');
+    var inst = (pr.itemComponents && pr.itemComponents.instances && pr.itemComponents.instances.data) || {};
+    var sock = (pr.itemComponents && pr.itemComponents.sockets && pr.itemComponents.sockets.data) || {};
+    var bucket = function (b) { return eq.filter(function (i) { return i.bucketHash === b; })[0]; };
+    var out = { ch: ch, name: (pr.profile && pr.profile.data && pr.profile.data.userInfo && (pr.profile.data.userInfo.bungieGlobalDisplayName || pr.profile.data.userInfo.displayName)) || '' };
+
+    if (on('s')) {
+      var sc = bucket(BK.sub);
+      if (sc) {
+        var sd = await def('DestinyInventoryItemDefinition', sc.itemHash);
+        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects|totems)$/.test(c); });
+        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /(aspects|totems)$/.test(d.c); }) };
+      }
+    }
+    if (on('w')) {
+      out.w = await Promise.all([BK.kin, BK.en, BK.pow].map(async function (b) {
+        var it = bucket(b); if (!it) return null;
+        var d = await def('DestinyInventoryItemDefinition', it.itemHash), ins = inst[it.itemInstanceId] || {};
+        var pk = on('k') ? await sockets(sock[it.itemInstanceId] && sock[it.itemInstanceId].sockets, function (c) { return isTrait(c) || (d && d.x && c === 'intrinsics'); }) : [];
+        // exotic weapons: the exotic perk first, then the traits
+        pk.sort(function (a, b2) { return (a.c === 'intrinsics' ? 0 : 1) - (b2.c === 'intrinsics' ? 0 : 1); });
+        return { h: it.itemHash + ':' + it.itemInstanceId, d: d, dm: ins.damageType || (d && d.dm) || 1, pk: pk.slice(0, 3) };
+      }));
+      out.w = out.w.filter(Boolean);
+    }
+    if (on('a')) {
+      for (var i = 0; i < BK.arm.length; i++) {
+        var a = bucket(BK.arm[i]); if (!a) continue;
+        var ad = await def('DestinyInventoryItemDefinition', a.itemHash);
+        if (ad && ad.x) { var ap = await sockets(sock[a.itemInstanceId] && sock[a.itemInstanceId].sockets, function (c) { return c === 'intrinsics'; }); out.arm = { h: a.itemHash, d: ad, pk: ap.filter(function (p) { return p.n !== ad.n; })[0] }; break; }
+      }
+    }
+    if (on('x')) {
+      var ca = pr.characterActivities && pr.characterActivities.data && pr.characterActivities.data[cid];
+      if (ca && ca.currentActivityHash) {
+        if (ca.currentActivityHash === ORBIT) out.act = { n: 'In orbit' };
+        else {
+          var adf = await def('DestinyActivityDefinition', ca.currentActivityHash), md = ca.currentActivityModeHash ? await def('DestinyActivityModeDefinition', ca.currentActivityModeHash) : null;
+          if (adf && adf.n) out.act = { n: adf.n, m: md && md.n && md.n !== adf.n ? md.n : '', at: ca.dateActivityStarted };
+        }
+      }
+    }
+    return out;
+  }
+
+  function img(i, cls) { return i ? '<img class="' + (cls || 'ic') + '" src="' + B + esc(i) + '" alt="">' : '<span class="' + (cls || 'ic') + '"></span>'; }
+  function perks(list) { return list && list.length ? '<div class="pk">' + list.map(function (p) { return '<span>' + img(p.i, '') + esc(p.n) + '</span>'; }).join('') + '</div>' : ''; }
+  function mins(at) { var m = Math.floor((Date.now() - new Date(at)) / 60000); return isFinite(m) && m >= 1 ? (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') : ''; }
+  function card(key, acc, inner, extra) { var nw = !first && last[key.split('=')[0]] !== undefined && last[key.split('=')[0]] !== key; return { k: key, h: '<div class="p' + (extra ? ' ' + extra : '') + (nw ? ' new' : '') + '" style="--acc:' + acc + '">' + inner + '</div>' }; }
+
+  function draw(o) {
+    var parts = [], mini = LAY === 'mini';
+    var subAcc = function (d) { return /prismatic/i.test(d.n) ? 'linear-gradient(var(--sol),var(--arc),var(--void))' : (DMG[d.dm] || 'var(--kin)'); };
+    if (on('g') && !mini) parts.push(card('g=' + o.ch.characterId, 'var(--exo)', '<div class="hd"><span class="nm">' + esc(o.name) + '</span><span class="sb">' + esc(CLS[o.ch.classType] || '') + '</span><span class="pw">' + esc(o.ch.light) + '</span></div>'));
+    if (o.sub) {
+      var s = o.sub, acc = subAcc(s.d);
+      if (mini) parts.push(card('s=' + s.h, acc, '<div class="grp"><div class="mi">' + img(s.d.i) + '</div>' + (s.sup ? '<div class="mi">' + img(s.sup.i) + '</div>' : '') + '</div>'));
+      else parts.push(card('s=' + s.h + (s.sup ? s.sup.n : ''), acc, '<div class="it">' + img(s.d.i) + '<div class="tx"><div class="nm">' + esc(s.sup ? s.sup.n : s.d.n) + '</div><div class="sb">' + esc(s.d.n) + '</div>' + perks(s.asp) + '</div></div>'));
+    }
+    (o.w || []).forEach(function (w, i) {
+      var acc = DMG[w.dm] || 'var(--kin)', d = w.d || {};
+      if (mini) parts.push(card('w' + i + '=' + w.h, acc, '<div class="mi">' + img(d.i, 'ic' + (d.x ? ' exo' : '')) + (w.pk.length ? '<div class="mp">' + w.pk.slice(-2).map(function (p) { return img(p.i, ''); }).join('') + '</div>' : '') + '</div>'));
+      else parts.push(card('w' + i + '=' + w.h, acc, '<div class="it">' + img(d.i, 'ic' + (d.x ? ' exo' : '')) + '<div class="tx"><div class="nm">' + esc(d.n) + '</div><div class="sb">' + esc(d.t) + '</div>' + perks(w.pk) + '</div></div>', 'w'));
+    });
+    if (o.arm) {
+      var a = o.arm;
+      if (mini) parts.push(card('a=' + a.h, 'var(--exo)', '<div class="mi">' + img(a.d.i, 'ic exo') + '</div>'));
+      else parts.push(card('a=' + a.h, 'var(--exo)', '<div class="it">' + img(a.d.i, 'ic exo') + '<div class="tx"><div class="nm">' + esc(a.d.n) + '</div><div class="sb">' + esc(a.pk ? a.pk.n : a.d.t) + '</div></div></div>'));
+    }
+    if (o.act && !mini) {
+      var t = o.act.at ? mins(o.act.at) : '';
+      parts.push(card('x=' + o.act.n, 'rgba(255,255,255,.45)', '<div class="tx"><div class="sb">' + esc(o.act.m || 'Playing') + (t ? ', ' + esc(t) : '') + '</div><div class="nm">' + esc(o.act.n) + '</div></div>', 'act'));
+    }
+    var nl = {}; parts.forEach(function (p) { nl[p.k.split('=')[0]] = p.k; });
+    ov.innerHTML = parts.map(function (p) { return p.h; }).join('');
+    last = nl; first = false;
+  }
+
+  async function tick() {
+    var wait = 20000;
+    try { var o = await load(); draw(o); msg(''); failN = 0; }
+    catch (e) {
+      failN++;
+      if (e.code === 51 || e.code === 36) wait = 60000; // Bungie asks us to slow down
+      if (e.code === 5) { msg('Destiny is down for maintenance. The overlay comes back by itself.'); wait = 120000; }
+      else msg(String(e.message || e));
+      if (failN > 5) wait = Math.max(wait, 60000);
+    }
+    setTimeout(tick, wait);
+  }
+  tick();
+})();
+</script>
+</body></html>
