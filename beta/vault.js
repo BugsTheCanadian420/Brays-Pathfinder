@@ -1999,15 +1999,17 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 #settings .admtop p{margin:0}
 #settings .admtop button{flex:none}
-#settings .admnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:8px;margin:14px 0 2px}
+#settings .admnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:8px;margin:14px 0 2px}
 #settings button.admtile{display:flex;gap:11px;align-items:center;text-align:left;margin:0;padding:11px 13px;min-height:62px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text,#e8ecf2);cursor:pointer;box-shadow:none;font:inherit;letter-spacing:0;text-transform:none;transition:border-color .15s,background-color .15s}
 #settings button.admtile:hover{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent);background:rgba(255,255,255,.045)}
-#settings button.admtile.on{border-color:var(--g-accent,#e8b84a);background:color-mix(in srgb,var(--g-accent,#e8b84a) 13%,transparent)}
+#settings button.admtile.on{border-color:var(--g-accent,#e8b84a)!important;background:color-mix(in srgb,var(--g-accent,#e8b84a) 14%,transparent)!important;color:var(--text,#e8ecf2)!important;box-shadow:inset 0 0 0 1px var(--g-accent,#e8b84a)}
+#settings button.admtile.on small{color:var(--mute,#9aa1ab)!important}
+#settings button.admtile.on .admi{color:var(--g-accent,#e8b84a)!important}
 #settings button.admtile:focus-visible{outline:2px solid var(--g-accent,#e8b84a);outline-offset:2px}
 #settings .admtile .admi{flex:none;color:var(--g-accent,#e8b84a)}
 #settings .admtile span{min-width:0;display:flex;flex-direction:column;gap:2px}
 #settings .admtile b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
-#settings .admtile small{font-size:12px;color:var(--mute,#9aa1ab);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .admtile small{font-size:12px;line-height:1.3;color:var(--mute,#9aa1ab);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #settings .admbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--g-accent,#e8b84a);color:var(--g-on-accent,#111);font-size:11px;font-style:normal;font-weight:800}
 #settings .admpane{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--g-line,#2b2e33)}
 #settings .admpane h3.admh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:16px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text,#e8ecf2)}
@@ -2020,15 +2022,17 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
 #settings #admfq{flex:1 1 220px;max-width:360px}
 #settings button.admchip{margin:0;padding:6px 13px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:transparent;color:var(--mute,#9aa1ab);cursor:pointer;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;box-shadow:none}
-#settings button.admchip.on{border-color:var(--g-accent,#e8b84a);color:var(--g-accent,#e8b84a);background:color-mix(in srgb,var(--g-accent,#e8b84a) 12%,transparent)}
-#settings .admfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:8px;margin:6px 0 4px}
-#settings .admfc{display:flex;flex-direction:column;gap:9px;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-left:3px solid var(--lvc,#47c27a);border-radius:10px;background:rgba(255,255,255,.02);min-width:0}
-#settings .admfc .admseg{align-self:flex-start}
+#settings button.admchip.on{border-color:var(--g-accent,#e8b84a)!important;color:var(--g-accent,#e8b84a)!important;background:color-mix(in srgb,var(--g-accent,#e8b84a) 12%,transparent)!important}
+#settings .admfg{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}
+#settings .admfc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px 12px;border:1px solid var(--g-line,#2b2e33);border-left:3px solid var(--lvc,#47c27a);border-radius:10px;background:rgba(255,255,255,.02);min-width:0}
+#settings .admfc .admn{flex:1 1 240px}
+#settings .admfc .admseg{flex:none;flex-wrap:nowrap}
+#settings .admfc .admseg button{padding:5px 10px;font-size:12.5px}
 #settings .admfc.lv-on{--lvc:#47c27a}#settings .admfc.lv-tester{--lvc:#b49cf5}#settings .admfc.lv-dev{--lvc:#5fd38a}#settings .admfc.lv-founder{--lvc:#35e3cf}#settings .admfc.lv-owner{--lvc:#f2b441}#settings .admfc.lv-off{--lvc:#ef6461}
 #settings .admcards{gap:6px}
 #settings .admcards>.admr,#settings .admpane .adml>.admr[data-kid]{padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.02)}
 #settings .admpane .adml:has(>.admr[data-kid]){gap:6px}
-@media (max-width:640px){#settings .admnav{grid-template-columns:1fr 1fr}#settings button.admtile{min-height:0;padding:9px 10px}#settings .admtile small{white-space:normal}#settings .admtop{flex-direction:column}}
+@media (max-width:640px){#settings .admfc .admseg{flex-wrap:wrap;width:100%}#settings .admnav{grid-template-columns:1fr 1fr}#settings button.admtile{min-height:0;padding:9px 10px}#settings .admtop{flex-direction:column}}
 `; document.head.appendChild(ac); }
   const admWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
   async function admCall(method, path, body) {
