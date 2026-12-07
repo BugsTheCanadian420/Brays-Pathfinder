@@ -18,7 +18,10 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .ov.bar{flex-direction:row;align-items:stretch}
 .ov.col{flex-direction:column;width:350px}
 .ov.mini{flex-direction:row;align-items:center;gap:6px}
-.p{background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 10px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.p{background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 10px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center}
+.ov.solid{--panel:#0b0d12;--edge:rgba(255,255,255,.16)}
+.ov.clear .p{background:none;border-color:transparent;box-shadow:none}
+.ov.clear{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
 .p::before{content:'';position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc,transparent)}
 .it{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;min-width:0}
 .ic{width:52px;height:52px;border-radius:3px;display:block;background:#1b1f27;box-shadow:inset 0 -3px 0 var(--acc,transparent);object-fit:cover}
@@ -60,10 +63,10 @@ body.pv .msg.on{display:inline-block}
   var CH = /^\d{5,25}$/.test(Q.get('c') || '') ? Q.get('c') : 'last';
   var SHOW = Q.get('s') || 'swkax', LAY = ({ bar: 1, col: 1, mini: 1 })[Q.get('l')] ? Q.get('l') : 'bar';
   var Z = Math.min(200, Math.max(50, parseInt(Q.get('z'), 10) || 100)) / 100;
-  var PREVIEW = Q.get('pv') === '1';
+  var PREVIEW = Q.get('pv') === '1', LOOK = ({ solid: 1, clear: 1 })[Q.get('b')] ? Q.get('b') : '';
   if (PREVIEW) document.body.classList.add('pv');
   var ov = document.getElementById('ov'), msgEl = document.getElementById('msg');
-  ov.className = 'ov ' + LAY; ov.style.setProperty('--z', Z);
+  ov.className = 'ov ' + LAY + (LOOK ? ' ' + LOOK : ''); ov.style.setProperty('--z', Z);
   var on = function (k) { return SHOW.indexOf(k) >= 0; };
   var msg = function (t) { msgEl.textContent = t || ''; msgEl.classList.toggle('on', !!t); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -110,7 +113,7 @@ body.pv .msg.on{display:inline-block}
     var ds = await defs('DestinyInventoryItemDefinition', hs);
     return ds.filter(function (d) { return d && d.n && want(d.c); });
   }
-  var isTrait = function (c) { return c === 'frames' || c === 'origins'; };
+  var isTrait = function (c) { return c === 'frames'; }; // the two main perk columns (origin traits left out to keep cards short)
 
   var last = {}, first = true, failN = 0;
   async function load() {

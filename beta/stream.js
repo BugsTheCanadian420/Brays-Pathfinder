@@ -22,7 +22,8 @@
     ['col', 'Column', 'Stacked down one side.', '380 x 720'],
     ['mini', 'Icons', 'Small icons only: subclass, weapons and exotic.', '520 x 80'],
   ];
-  let ST = (() => { try { return { c: 'last', s: 'swkax', l: 'bar', z: 100, ...JSON.parse(localStorage.getItem(LSK) || '{}') }; } catch (e) { return { c: 'last', s: 'swkax', l: 'bar', z: 100 }; } })();
+  const LOOKS = [['dark', 'Dark panels'], ['solid', 'Solid panels'], ['clear', 'No panels, text only']];
+  let ST = (() => { try { return { c: 'last', s: 'swkax', l: 'bar', z: 100, b: 'dark', ...JSON.parse(localStorage.getItem(LSK) || '{}') }; } catch (e) { return { c: 'last', s: 'swkax', l: 'bar', z: 100, b: 'dark' }; } })();
   const save = () => { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) { /* kept for this session */ } };
   let ME = null, busy = false, err = '', note = '';
 
@@ -33,6 +34,7 @@
     q.set('s', PARTS.map((p) => p[0]).filter((k) => ST.s.includes(k)).join('') || 'w');
     q.set('l', ST.l);
     if (+ST.z !== 100) q.set('z', String(ST.z));
+    if (ST.b && ST.b !== 'dark') q.set('b', ST.b);
     if (pv) q.set('pv', '1');
     return ME.base + '?' + q.toString();
   }
@@ -50,6 +52,7 @@
       body = `
 <div class="sx"><div class="sxt"><b>Character</b><small>"Whoever I'm playing" follows you when you switch characters.</small></div><div class="sxc"><select data-so="c">${chars.map((c) => `<option value="${esc(c[0])}"${String(ST.c) === String(c[0]) ? ' selected' : ''}>${esc(c[1])}</option>`).join('')}</select></div></div>
 <div class="sx"><div class="sxt"><b>Layout</b><small>${esc(lay[2])}</small></div><div class="sxc"><select data-so="l">${LAYS.map((x) => `<option value="${x[0]}"${ST.l === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div></div>
+<div class="sx"><div class="sxt"><b>Look</b><small>Solid is easiest to read over bright scenes. No panels keeps just the icons and text.</small></div><div class="sxc"><select data-so="b">${LOOKS.map((x) => `<option value="${x[0]}"${ST.b === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div></div>
 <div class="sx"><div class="sxt"><b>Size</b><small>Makes everything bigger or smaller. You can also resize the source in OBS.</small></div><div class="sxc"><input type="range" data-so="z" min="60" max="160" step="10" value="${+ST.z || 100}"><output>${+ST.z || 100}%</output></div></div>
 <h3 class="gth">Show</h3>
 ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim' : ''}"><div class="sxt"><b>${esc(p[1])}</b></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sop="${p[0]}"${ST.s.includes(p[0]) ? ' checked' : ''}${p[0] === 'k' && !ST.s.includes('w') ? ' disabled' : ''}><i></i></label></div></div>`).join('')}
@@ -68,7 +71,9 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
   }
   function draw() {
     const old = document.getElementById('gtstream'), tmp = document.createElement('div'); tmp.innerHTML = cardHTML();
-    if (old) old.replaceWith(tmp.firstChild); else setEl.appendChild(tmp.firstChild);
+    const nw = tmp.firstChild;
+    // Settings shows only the open section's cards (class son); a redrawn card keeps that, or it would vanish until you switch sections.
+    if (old) { if (old.classList.contains('son')) nw.classList.add('son'); old.replaceWith(nw); } else setEl.appendChild(nw);
   }
   // Only the link changes while you pick options, so the slider or a box keeps the focus.
   function relink() {
@@ -85,7 +90,7 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
   });
   setEl.addEventListener('change', (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtstream')) return;
-    if (t.dataset.so === 'c' || t.dataset.so === 'l') { ST[t.dataset.so] = t.value; save(); if (t.dataset.so === 'l') draw(); else relink(); return; }
+    if (t.dataset.so === 'c' || t.dataset.so === 'l' || t.dataset.so === 'b') { ST[t.dataset.so] = t.value; save(); if (t.dataset.so === 'l') draw(); else relink(); return; }
     if (t.dataset.sop) {
       const k = t.dataset.sop; ST.s = t.checked ? (ST.s.includes(k) ? ST.s : ST.s + k) : ST.s.replace(k, '');
       if (!ST.s.replace('k', '').replace('g', '')) { ST.s += 'w'; } // keep at least something on screen
