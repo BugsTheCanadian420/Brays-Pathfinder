@@ -1430,7 +1430,12 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
     let socks = mod.data.sockets;
     if (have.size) socks = socks.filter((q) => have.has(q.si));
     const cnt = {}, rows = socks.map((q) => {
-      let lab = catLabel(q.opts[0][4]); if (lab === 'Ability') lab = q.opts.length > 8 ? 'Fragment' : 'Aspect'; cnt[lab] = (cnt[lab] || 0) + 1;
+      // Prismatic adds two one-option sockets: Transcendence and the transcendent grenade (after the normal grenade row).
+      const cat = String(q.opts[0][4] || ''); let lab = catLabel(cat);
+      if (/transcend/i.test(cat)) lab = /grenade/i.test(cat) ? 'Transcendent grenade' : 'Transcendence';
+      else if (lab === 'Grenade' && cnt.Grenade && q.opts.length === 1) lab = 'Transcendent grenade';
+      else if (lab === 'Ability') lab = q.opts.length > 8 ? 'Fragment' : q.opts.length === 1 ? 'Transcendence' : 'Aspect';
+      cnt[lab] = (cnt[lab] || 0) + 1;
       return `<div class="dl-sr"><div class="dl-gl">${lab}${['Fragment', 'Aspect'].includes(lab) ? ' ' + cnt[lab] : ''}</div><div class="dl-so">${q.opts.map((o) => `<span class="ap md${have.get(q.si) === o[0] ? ' on' : ''}" data-sp="${q.si}:${o[0]}" title="${esc(o[1] + (o[3] ? '\n' + o[3] : ''))}">${o[2] ? `<img src="${esc(V.icon(o[2]))}" alt="">` : ''}</span>`).join('')}</div></div>`;
     }).join('');
     return `<div class="dl-mc dl-sub"><h3>Customize subclass</h3><p class="mute">Click an option to use it. These are written to the subclass when the loadout is applied.${have.size ? '' : ' Nothing was saved from the game, so every socket is shown.'}</p>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-sw">${rows || '<span class="mute">No options found.</span>'}</div><div class="dl-bt"><button class="g" data-md="subcur">Use current from game</button><span class="dl-sp"></span><button class="b" data-md="x">Done</button></div></div>`;
