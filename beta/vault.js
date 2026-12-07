@@ -1647,9 +1647,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   window.__gtFlagsNow = () => flagsLoad(true);
   // Redraw just one settings card in place (help, help desk, admin), so clicking around there never rebuilds the whole page.
   function redrawCard(t, fn) {
-    if (!settingsSec.classList.contains('on')) return;
+    // Settings closed: still swap a card that is already built (so Founder unlocked by a remembered key is unlocked when you
+    // open it), but never build the whole page for it.
     const c = [...settingsSec.querySelectorAll('.card')].find((x) => ((x.querySelector('h2') || {}).textContent || '').trim() === t);
-    if (!c) { drawSettings(); return; }
+    if (!c) { if (settingsSec.classList.contains('on')) drawSettings(); return; }
     const box = document.createElement('div'); box.innerHTML = fn(); const n = box.firstElementChild;
     const act = document.activeElement, aid = act && act.id && c.contains(act) ? act.id : '', pos = aid && act.selectionStart != null ? act.selectionStart : null;
     if (!n) { c.remove(); return; }
