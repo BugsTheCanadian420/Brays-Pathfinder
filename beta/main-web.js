@@ -517,7 +517,33 @@ function restartApp() {
   return { restart: 1 };
 }
 const acctRow = (t, on) => ({ from: isForeign(t) ? (t.app === 'web' ? 'web' : 'pc') : '', mid: String(t.mid || ''), n: t.n || (t.m && (t.m.bungieGlobalDisplayName || t.m.displayName)) || 'Bungie account', code: t.m && t.m.bungieGlobalDisplayNameCode ? String(t.m.bungieGlobalDisplayNameCode).padStart(4, '0') : '', on: on ? 1 : 0, ok: t.refresh && Date.now() < (t.rexp || 0) ? 1 : 0 });
-H('acct:list', () => {
+let ANAT = 0, ANP = null;
+async function acctNames() {
+  if (Date.now() - ANAT < 600000) return; if (ANP) return ANP;
+  ANP = (async () => {
+    const c = rd(), all = [c.tok, ...Object.values(c.accts || {})].filter((t) => t && t.mid);
+    const got = {};
+    await pool(all, 4, async (t) => {
+      try {
+        const r = await api(`/User/GetMembershipsById/${t.mid}/${(t.m && t.m.membershipType) || -1}/`, false);
+        const d = (r.destinyMemberships || []).find((x) => String(x.membershipId) === String(t.mid)) || (r.destinyMemberships || [])[0] || {}, u = r.bungieNetUser || {};
+        const n = d.bungieGlobalDisplayName || u.cachedBungieGlobalDisplayName || '', code = d.bungieGlobalDisplayNameCode != null ? d.bungieGlobalDisplayNameCode : u.cachedBungieGlobalDisplayNameCode;
+        if (n) got[t.mid] = { n, code };
+      } catch (e) {   }
+    });
+    const c2 = rd(); let ch = false; const now = Date.now();
+    for (const t of [c2.tok, ...Object.values(c2.accts || {})]) {
+      const g = t && got[t.mid]; if (!g) continue;
+      const cur = (t.m && t.m.bungieGlobalDisplayName) || t.n || '', cc = t.m && t.m.bungieGlobalDisplayNameCode;
+      if (cur !== g.n || String(cc == null ? '' : cc) !== String(g.code == null ? '' : g.code)) { t.m = { ...(t.m || {}), bungieGlobalDisplayName: g.n, bungieGlobalDisplayNameCode: g.code }; t.n = g.n; t.nat = now; ch = true; }
+    }
+    if (ch) { wr(c2); if (c2.pfa && c2.pfa.sess) pfaRun().catch(() => {}); }
+    ANAT = Date.now();
+  })().finally(() => { ANP = null; });
+  return ANP;
+}
+H('acct:list', async () => {
+  await Promise.race([acctNames().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   const c = rd(), out = [];
   if (c.tok) out.push(acctRow(c.tok, true));
   Object.values(c.accts || {}).forEach((t) => { if (t && t.mid && (!c.tok || String(t.mid) !== String(c.tok.mid))) out.push(acctRow(t, false)); });
@@ -644,10 +670,11 @@ async function pfaSync(boxIn, verIn) {
       } else if (own && isForeign(L, c)) {
         ['cid', 'app', 'key', 'ori'].forEach((k) => delete L[k]); Object.assign(L, { access: e.access, refresh: e.refresh, exp: e.exp, rexp: e.rexp, cid }); changed = true;
       } else if (String(L.cid || cid) === String(e.cid || cid) && (e.rexp || 0) > (L.rexp || 0) + 60000) { Object.assign(L, { access: e.access, refresh: e.refresh, exp: e.exp, rexp: e.rexp }); changed = true; }
+      if (L && e && (e.nat || 0) > (L.nat || 0) && e.n && e.m) { L.n = e.n; L.m = { ...(L.m || {}), bungieGlobalDisplayName: e.m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: e.m.bungieGlobalDisplayNameCode }; L.nat = e.nat; changed = true; }
     }
     for (const L of local) {
       const lc = String(L.cid || cid), mid = String(L.mid), e = B[mid] && B[mid][lc], mine = lc === cid;
-      if (!e || ((L.rexp || 0) > (e.rexp || 0) + 60000 && L.refresh !== e.refresh) || (!e.n && L.n) || (mine && !e.key)) {
+      if (!e || ((L.rexp || 0) > (e.rexp || 0) + 60000 && L.refresh !== e.refresh) || (!e.n && L.n) || (mine && !e.key) || (L.nat || 0) > (e.nat || 0)) {
         const { part, ...t } = L; void part; B[mid] = B[mid] || {};
         B[mid][lc] = mine ? { ...t, cid, app: APPN, key: c.apiKey, ...(myOri() ? { ori: myOri() } : {}) } : { ...t, cid: lc };
         push = true;
@@ -2458,6 +2485,7 @@ function nameSync(m) {
     if (cur === m.bungieGlobalDisplayName && String(code || '') === String(m.bungieGlobalDisplayNameCode || '')) return;
     t.m = { ...(t.m || {}), bungieGlobalDisplayName: m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: m.bungieGlobalDisplayNameCode, displayName: m.displayName || (t.m && t.m.displayName) || '' };
     if (t.n) t.n = m.bungieGlobalDisplayName;
+    t.nat = Date.now();
     wr(c);
   } catch (e) {   }
 }
