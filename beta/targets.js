@@ -94,8 +94,8 @@
   css.textContent = `
 :root[data-gsec="targets"] main > #targets{max-width:none!important;margin:0!important;zoom:1!important;padding:0 12px}
 #targets .tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 4px}
-#targets .tbar h2{margin:0 12px 0 0;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#cfd2d8;font-weight:600}
-#targets button.tb{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn,#202226);padding:6px 14px;cursor:pointer;letter-spacing:1px;font-size:12px;text-transform:uppercase}
+#targets .tbar h2{margin:0 12px 0 0;font-size:14px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
+#targets button.tb{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn,#202226);padding:6px 14px;cursor:pointer;letter-spacing:0;font-size:12px;text-transform:none}
 #targets button.tb:hover{border-color:#8fb3d9;color:#fff}
 #targets button.tb.pri{background:var(--g-accent2,#2b4a6b);border-color:#8fb3d9;color:var(--g-on-accent,#fff)}
 #targets button.tb.sm{padding:3px 9px;letter-spacing:0;text-transform:none}
@@ -112,9 +112,9 @@
 #targets button.lchip.on i{color:#cfe9d4}
 #targets #tfln{width:200px}
 #targets .tpn{background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:3px;padding:12px 14px;margin:0 0 12px}
-#targets .tpn h3{margin:0 0 8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfd2d8}
+#targets .tpn h3{margin:0 0 8px;font-size:13px;letter-spacing:0;text-transform:none;color:#cfd2d8}
 #targets .lhd{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px}
-#targets .lhd h3{margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfd2d8}
+#targets .lhd h3{margin:0;font-size:13px;letter-spacing:0;text-transform:none;color:#cfd2d8}
 #targets .lhd span{color:var(--mute,#9aa0a8);font-size:12.5px}
 #targets .mute,#targets .note{color:var(--mute,#9aa0a8);font-size:12px}
 #targets .msg{padding:22px;text-align:center;color:var(--mute,#9aa0a8)}
@@ -150,7 +150,7 @@
 #targets .pit small{color:var(--mute,#9aa0a8);display:block;font-size:12.5px;font-weight:400;margin-top:3px}
 #targets .tfcols{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
 #targets .tfcol{flex:1 1 200px;min-width:180px;max-width:300px}
-#targets .tfcol h4{margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute,#9aa0a8);font-weight:600}
+#targets .tfcol h4{margin:0 0 6px;font-size:11px;letter-spacing:0;text-transform:none;color:var(--mute,#9aa0a8);font-weight:600}
 #targets .tperk,:root #targets button.tperk{display:flex;gap:9px;align-items:center;width:100%;padding:6px 8px!important;margin:0 0 5px;border:1px solid #2b2e33;background:#14161a;cursor:pointer;border-radius:6px!important;color:#cfd2d8;font:inherit;font-size:14px!important;letter-spacing:0!important;text-transform:none!important;height:auto!important;text-align:left}
 #targets .tperk img{width:38px;height:38px;border-radius:50%;background:#0d0f12;flex:none}
 #targets .tperk:hover{border-color:#8fb3d9}
@@ -159,7 +159,7 @@
 #targets .tslots .tperk{width:auto;margin:0}
 #targets .amode{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
 #targets .tstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
-#targets .tstats label{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute,#9aa0a8)}
+#targets .tstats label{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:0;text-transform:none;color:var(--mute,#9aa0a8)}
 #targets .tstats input{width:100%;box-sizing:border-box}
 #targets .confirm{border:1px solid #8a3b3b;background:#2a1717;border-radius:3px;padding:9px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
 #tftoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9998;background:#1b3a22;border:1px solid #4caf50;color:#fff;padding:10px 16px;border-radius:4px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:80vw;font-size:14px}

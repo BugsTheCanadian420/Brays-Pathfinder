@@ -116,7 +116,7 @@
 #builds .bdcols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 #builds .bdmain,#builds .bdside{display:flex;flex-direction:column;gap:14px;min-width:0}
 #builds .bdbox{border:1px solid var(--g-line,#2b2e33);border-radius:14px;background:var(--g-panel,#16181d);overflow:hidden}
-#builds .bdbox>h3{margin:0;padding:12px 16px;font-size:12.5px;letter-spacing:.06em;color:#e6e7ea;border-bottom:1px solid var(--g-line,#2b2e33);text-transform:uppercase;font-weight:700}
+#builds .bdbox>h3{margin:0;padding:12px 16px;font-size:12.5px;letter-spacing:0;color:#e6e7ea;border-bottom:1px solid var(--g-line,#2b2e33);text-transform:none;font-weight:700}
 #builds .bdbb{padding:14px 16px 16px}
 #builds .bdbb h4{margin:4px 0 8px;font-size:13px;color:#9aa0a8;font-weight:600}
 #builds .bdbb h4:not(:first-child){margin-top:16px}
@@ -173,7 +173,7 @@ html.bdv-open{overflow:hidden}
 #bdv .bdpic{display:block;width:100%;padding:0!important;border:1px solid var(--g-line,#2b2e33)!important;border-radius:14px!important;overflow:hidden;background:#0c0d11;cursor:zoom-in;line-height:0;box-shadow:0 20px 60px rgba(0,0,0,.5)}#bdv .bdpic img{display:block;width:100%;height:auto}
 #bdv .bdload{padding:30px;text-align:center}
 #bdv .bdbox{border:1px solid var(--g-line,#2b2e33);border-radius:14px;background:var(--g-panel,#16181d);overflow:hidden}
-#bdv .bdbox>h3{margin:0;padding:12px 16px;font-size:12.5px;letter-spacing:.06em;color:#e6e7ea;border-bottom:1px solid var(--g-line,#2b2e33);text-transform:uppercase;font-weight:700}
+#bdv .bdbox>h3{margin:0;padding:12px 16px;font-size:12.5px;letter-spacing:0;color:#e6e7ea;border-bottom:1px solid var(--g-line,#2b2e33);text-transform:none;font-weight:700}
 #bdv .bdbb{padding:14px 16px 16px}#bdv .bdbb h4{margin:4px 0 8px;font-size:13px;color:#9aa0a8;font-weight:600}
 #bdv .bdnotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.6;color:#d6d9de}
 #bdv .bdsw{display:grid;grid-template-columns:1fr 1fr}#bdv .bdsw.one{grid-template-columns:1fr}#bdv .bdsw>div{padding:14px 16px}#bdv .bdsw .good{background:rgba(63,154,100,.1)}#bdv .bdsw .bad{background:rgba(166,75,75,.1)}#bdv .bdsw h4{margin:0 0 8px;font-size:15px}#bdv .bdsw .good h4{color:#5fd08a}#bdv .bdsw .bad h4{color:#ff7d8f}#bdv .bdsw p{margin:5px 0;font-size:14px;color:#dfe2e6}
@@ -209,7 +209,7 @@ html.bdv-open{overflow:hidden}
   };
   function draw() {
     const qf = document.activeElement && document.activeElement.id === 'bdq';
-    s.innerHTML = `<div class="bdw"><div class="bdh"><div><h2>Builds</h2><p>Builds from the Pathfinder community. Import one straight into your loadouts, and like the ones that work. Make your own with Create build, using any weapon or armor in the game, or share one of your loadouts from its Share menu.</p></div><button type="button" class="b bdcreate" data-create="1">+ Create build</button>
+    s.innerHTML = `<div class="bdw"><div class="bdh"><div><h2>Builds</h2><p>Builds people have shared. Import one into your loadouts, or make your own.</p></div><button type="button" class="b bdcreate" data-create="1">+ Create build</button>
 <div class="bdrow"><div class="bdseg" role="group" aria-label="Class"><button type="button" data-cls="" class="${st.cls === '' ? 'on' : ''}">All classes</button>${CL.map((c, i) => `<button type="button" data-cls="${i}" class="${st.cls === i ? 'on' : ''}">${c}</button>`).join('')}</div>${elSeg()}</div>
 <div class="bdrow"><input id="bdq" class="bdq" type="search" placeholder="Search builds, exotics, weapons or players" value="${esc(st.q)}" aria-label="Search builds" autocomplete="off" spellcheck="false"><select id="bdtag" aria-label="Good for"><option value="">Good for anything</option>${TAGS.map(([k, l]) => `<option value="${k}"${st.tag === k ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="bdsort" aria-label="Sort">${SORTS.map(([k, l]) => `<option value="${k}"${st.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="bdmine${st.mine ? ' on' : ''}" data-mine="1" aria-pressed="${st.mine}">My builds</button></div></div>
 <div class="bdst" aria-live="polite">${st.err ? `<span class="bderr">${esc(st.err)}</span>` : st.busy && !st.list.length ? 'Loading builds…' : st.loaded ? `${st.list.length}${st.more ? '+' : ''} build${st.list.length === 1 ? '' : 's'}` : ''}</div>

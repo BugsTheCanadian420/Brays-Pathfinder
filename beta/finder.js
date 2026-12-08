@@ -178,7 +178,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvn small{display:block;margin:3px 0 8px;color:#a3aab4;font-size:13px}
 #fdm .fvn small i{font-style:normal;margin:0 5px;opacity:.6}
 #fdm .fvb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#fdm .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent)}
+#fdm .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent)}
 #fdm .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#cfd5de;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 #fdm .tag img{width:16px;height:16px}
 #fdm .fvx{align-self:flex-start;flex:none;width:38px;height:38px;border-radius:12px;padding:0!important;font-size:16px}
@@ -191,7 +191,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvget{margin-top:14px}
 #fdm .fvcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:16px 0 0}
 #fdm .fvc{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
-#fdm .fvc h5{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9aa1ab}
+#fdm .fvc h5{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:#9aa1ab}
 #fdm .fvc h5 small{font-weight:600;letter-spacing:0;text-transform:none;color:#6f7782;margin-left:4px}
 #fdm .fvos{display:flex;flex-direction:column;gap:5px}
 #fdm .fvo{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:5px 8px!important;border-radius:10px!important;border:1px solid transparent!important;background:rgba(255,255,255,.03)!important;color:#dfe4ea!important;text-align:left;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -207,7 +207,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fva button{border-radius:12px!important;padding:9px 16px!important;font-weight:700;font-size:14px}
 #fdm .fvhint{margin:12px 2px 0;font-size:12.5px;color:#8b929c}
 #fdm .fvorn{display:flex;gap:12px;align-items:center;margin-top:12px}#fdm .fvorn img{width:44px;height:44px;border-radius:6px;flex:none}
-#fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa1ab}
+#fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:0;text-transform:none;color:#9aa1ab}
 #fdm .fvar{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.035);border-left:2px solid var(--gc)}
 #fdm .fvai{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent)}#fdm .fvai img{width:26px;height:26px;object-fit:contain}#fdm .fvai i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
 #fdm .fvab{display:block;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px;font-weight:600}
@@ -242,7 +242,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 ${p.d ? `<p>${esc(p.d)}</p>` : ''}</button>`;
 
   function head() {
-    return `<div class="fdh"><div><h2>Finder</h2><p>Look up any weapon to see every perk it can roll today, column by column, or a perk to see every weapon that can roll it. Look up any armor piece for its exotic perk, set bonuses and where it drops. Perks that no longer drop are left out.</p></div>
+    return `<div class="fdh"><div><h2>Finder</h2><p>Every perk a weapon can roll right now, every weapon that rolls a perk, and where each armor piece drops.</p></div>
 <div class="fdq"><input id="fdq" type="search" placeholder="Search a weapon, perk, frame or armor (for example Rampage, Fatebringer, lightweight hand cannon, Gyrfalcon's Hauberk)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search weapons, perks, frames and armor">
 <div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['armor', 'Armor'], ['perks', 'Perks']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
 ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button type="button" data-fs="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;

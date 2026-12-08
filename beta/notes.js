@@ -292,7 +292,7 @@
 :is(#gtnp,#gtfnp){position:fixed;z-index:45;display:flex;flex-direction:column;background:var(--g-panel,#16181c);border:1px solid #4a4d54;box-shadow:0 14px 40px rgba(0,0,0,.65);resize:both;overflow:hidden;min-width:260px;min-height:240px;border-radius:4px}
 :is(#gtnp,#gtfnp)[hidden]{display:none}
 :is(#gtnp,#gtfnp) .nph{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;background:#1d2026;border-bottom:1px solid #2b2e33;cursor:move;user-select:none;touch-action:none}
-:is(#gtnp,#gtfnp) .nph b{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#cfd2d8;font-weight:600}
+:is(#gtnp,#gtfnp) .nph b{font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
 :is(#gtnp,#gtfnp) .nph .sp{flex:1}
 :is(#gtnp,#gtfnp) .nph button{background:none;border:1px solid #3a3d43;color:#cfd2d8;border-radius:3px;padding:2px 9px;cursor:pointer;font:inherit;font-size:12px}
 :is(#gtnp,#gtfnp) .nph button:hover{border-color:#cfd2d8}

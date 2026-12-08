@@ -25,10 +25,10 @@
 #activity .vlink{cursor:pointer}#activity .vlink:hover,#activity .vlink.open{border-color:#e5c158}#activity .vopen{font-size:11.5px;color:#e5c158;margin-top:4px;letter-spacing:.5px}#activity .vsub{border-left:3px solid #e5c158;padding:4px 0 6px 12px;margin:8px 0 12px;background:linear-gradient(90deg,rgba(229,193,88,.06),transparent 40%)}#activity .vsubh{display:flex;align-items:center;gap:10px;margin:4px 0}#activity .vsubh b{color:#fff;font-size:14px}#activity .vsubh button{margin-left:auto;padding:3px 10px!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important}#activity .vhd{display:flex;align-items:center;gap:10px;margin:0 0 6px}#activity .xsec{color:#e5c158}
 #activity .crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}#activity .crow .big small{font-size:13px}#activity .big.pos{color:#7be08c}#activity .ctrend{position:relative;display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:3px}#activity .ctrend i{flex:1;min-width:4px;border-radius:2px 2px 0 0;background:#4caf50;opacity:.85}#activity .ctrend i.l{background:#d9534f}#activity .ctrend .one{position:absolute;left:8px;right:8px;height:1px;border-top:1px dashed rgba(255,255,255,.35);pointer-events:none}#activity .ctbl td.pos{color:#7be08c}#activity .cwr{display:inline-block;width:60px;height:5px;background:#2b2e33;border-radius:3px;overflow:hidden;margin-right:8px;vertical-align:middle}#activity .cwr i{display:block;height:100%;background:#6aa6e0}
 #activity .xsub{margin:14px 0 4px;font-size:14px;font-weight:600;color:#fff;letter-spacing:.5px}#activity .xurc:hover{border-color:#e5c158}
-#activity .rdet{background:#14161a;border:1px solid #2b2e33;border-top:0;padding:10px 12px;margin:-4px 0 8px;overflow:auto}#activity .pgt{width:100%;border-collapse:collapse;font-size:12.5px;color:#cfd2d8}#activity .pgt th{text-align:left;font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8;padding:3px 8px}#activity .pgt td{padding:5px 8px;border-top:1px solid #23262b;vertical-align:top}#activity .pgt tr.me td{background:#1b2a1f}#activity .pgt b small{display:inline!important;color:#9aa0a8;font-weight:400;margin-left:2px}#activity .pgt td small{display:block;color:#9aa0a8}#activity .pgw span{display:inline-block;margin:0 6px 2px 0;white-space:nowrap}#activity .pgw i{font-style:normal;color:#e5c653}
+#activity .rdet{background:#14161a;border:1px solid #2b2e33;border-top:0;padding:10px 12px;margin:-4px 0 8px;overflow:auto}#activity .pgt{width:100%;border-collapse:collapse;font-size:12.5px;color:#cfd2d8}#activity .pgt th{text-align:left;font-weight:600;font-size:11px;letter-spacing:0;text-transform:none;color:#9aa0a8;padding:3px 8px}#activity .pgt td{padding:5px 8px;border-top:1px solid #23262b;vertical-align:top}#activity .pgt tr.me td{background:#1b2a1f}#activity .pgt b small{display:inline!important;color:#9aa0a8;font-weight:400;margin-left:2px}#activity .pgt td small{display:block;color:#9aa0a8}#activity .pgw span{display:inline-block;margin:0 6px 2px 0;white-space:nowrap}#activity .pgw i{font-style:normal;color:#e5c653}
 :root[data-gsec="activity"] main > #activity{max-width:none!important;margin:0!important;zoom:1!important;padding:0 12px}
 #activity .abar{display:flex;align-items:center;gap:6px;padding:8px 0;flex-wrap:wrap}
-#activity .abar button,#activity .chipb button{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn,#202226);padding:6px 14px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+#activity .abar button,#activity .chipb button{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn,#202226);padding:6px 14px;cursor:pointer;letter-spacing:0;text-transform:none;font-size:12px}
 #activity .abar button.on,#activity .chipb button.on{background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff);border-color:#8fb3d9}
 #activity .abar .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
 #activity .abar .sp button{letter-spacing:0;text-transform:none;padding:4px 10px}
@@ -38,7 +38,7 @@
 #activity .msg{padding:26px;text-align:center;color:var(--mute,#9aa0a8)}
 #activity .msg.err{color:#e8a0a0}
 #activity .note{color:var(--mute,#9aa0a8);font-size:12px;margin:10px 0}
-#activity h3.sec{margin:16px 0 8px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#cfd2d8;font-weight:600}
+#activity h3.sec{margin:16px 0 8px;font-size:13px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
 #activity .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}#activity .agrid.fit{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}#activity .agrid.fit .acard.bg{min-height:130px;display:flex;flex-direction:column;justify-content:flex-end}#activity .agrid.fit .acard.bg b{font-size:18px}#activity .agrid.fit .acard .abgi{opacity:.42}
 #activity .acard{position:relative;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:3px;padding:12px 14px;overflow:hidden}
 #activity .acard.bg{min-height:96px}
@@ -63,7 +63,7 @@
 #activity .cdhd{margin:2px 0 10px}
 #activity .cdban{position:relative;overflow:hidden;border:1px solid var(--g-line,#2b2e33);border-radius:4px;min-height:clamp(110px,14vw,190px);display:flex;align-items:flex-end;background:#0d0f12;margin-bottom:12px}
 #activity .cdbg{position:absolute;inset:0;background:center/cover no-repeat;opacity:.75}#activity .cdban::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,12,.92),rgba(8,9,12,.15) 70%)}
-#activity .cdt{position:relative;z-index:1;padding:16px 20px}#activity .cdt small{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--g-accent,#cfd2d8)}#activity .cdt h2{margin:2px 0 4px;font-size:clamp(22px,2.2vw,34px);color:#fff;letter-spacing:.02em}#activity .cdt span{color:#c6cad1;font-size:13px}
+#activity .cdt{position:relative;z-index:1;padding:16px 20px}#activity .cdt small{font-size:11px;letter-spacing:0;text-transform:none;color:var(--g-accent,#cfd2d8)}#activity .cdt h2{margin:2px 0 4px;font-size:clamp(22px,2.2vw,34px);color:#fff;letter-spacing:.02em}#activity .cdt span{color:#c6cad1;font-size:13px}
 #activity .cdcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px 24px;margin:4px 0 8px}
 #activity .cdbar{display:grid;grid-template-columns:minmax(80px,180px) 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:13px;color:#cfd2d8}#activity .cdbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #activity .cdbar i{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;display:block}#activity .cdbar i b{display:block;height:100%;background:var(--g-accent,#7ab8e8);border-radius:4px}#activity .cdbar em{font-style:normal;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
@@ -94,10 +94,10 @@
 #activity .tbl td.n img{width:28px;height:28px;border:1px solid #3a3d43}
 #activity .tbl .rb{height:5px;background:#0d0f12;border-radius:2px;min-width:80px}
 #activity .tbl .rb i{display:block;height:100%;background:#6aa6e0;border-radius:2px}
-#activity .stat{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mute,#9aa0a8)}
+#activity .stat{font-size:12px;letter-spacing:0;text-transform:none;color:var(--mute,#9aa0a8)}
 #activity .row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 #activity .row3.ptrow{grid-template-columns:repeat(auto-fit,minmax(min(230px,46%),1fr))}
-#activity .ptc{padding:14px 16px}#activity .ptc h4{margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cfd2d8;font-weight:600}
+#activity .ptc{padding:14px 16px}#activity .ptc h4{margin:0;font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
 #activity .ptcap{margin:4px 0 0;font-size:12px;color:#8b8f97;min-height:16px}#activity #ptread.on{color:#fff;font-weight:600}
 #activity .ptpan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:10px;margin-top:10px}
 #activity .ptbar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#23262b;margin:12px 0 14px;gap:2px}#activity .ptbar i{display:block;height:100%;min-width:2px}
@@ -149,7 +149,7 @@
 #activity .ract.win{border-left-color:#4caf50}#activity .ract.loss{border-left-color:#d9534f}#activity .ract.mid{border-left-color:#8b8f97}
 #activity .ract .rimg{align-self:stretch;background:#0d0f12 center/cover no-repeat}
 #activity .ract b{color:#fff;font-weight:600}
-#activity .ract .rres{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#cfd2d8}
+#activity .ract .rres{font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8}
 #activity .ract.win .rres{color:#7be08c}#activity .ract.loss .rres{color:#ef8a8a}
 #activity .ract .rst{display:flex;gap:14px;font-size:14px;color:#fff}
 #activity .ract .rst i{font-style:normal;font-size:10px;color:#8b8f97;margin-right:4px;letter-spacing:1px}
@@ -212,7 +212,7 @@
     const L = typeof lastReset === 'function' ? lastReset : null; if (!L) return '';
     const dl = new Date(L(false) + 864e5).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const c = (k, t, sub) => `<div class="acard plan" data-ak="reset"><b>${t}${k === 'x' ? ` <span class="rsl" data-rs="xl">${esc(rsText('xl'))}</span>` : ''}</b><div class="big" data-rs="${k}">${esc(rsText(k))}</div><div class="sub">${sub}</div></div>`;
-    return `<h3 class="sec">Resets</h3><div class="agrid fit">${c('d', 'Daily reset', 'Every day at 17:00 UTC (' + esc(dl) + ' your time)' + (L(false) + 864e5 === L(true) + 6048e5 ? '. The next one is also the weekly reset.' : ''))}${c('w', 'Weekly reset', 'Tuesdays at 17:00 UTC. New Nightfall, raid and dungeon rotators.')}${c('x', 'X&ucirc;r', 'Arrives Friday reset and leaves at the next weekly reset. Click to see what he is selling.').replace('class="acard plan" data-ak="reset"', 'class="acard plan xurc" data-ak="xur" data-a="xur" title="See what Xûr is selling" style="cursor:pointer"')}</div>`;
+    return `<h3 class="sec">Resets</h3><div class="agrid fit">${c('d', 'Daily reset', esc(dl) + ' your time, every day' + (L(false) + 864e5 === L(true) + 6048e5 ? '. Same as weekly this time.' : ''))}${c('w', 'Weekly reset', 'Tuesdays. New Nightfall, raids and dungeons.')}${c('x', 'X&ucirc;r', 'Friday reset to Tuesday reset.').replace('class="acard plan" data-ak="reset"', 'class="acard plan xurc" data-ak="xur" data-a="xur" title="See what Xûr is selling" style="cursor:pointer"')}</div>`;
   };
   let rsMark = '';
   const rsNow = () => { const L = typeof lastReset === 'function' ? lastReset : null; if (!L) return ''; const w = L(true); return L(false) + '|' + w + '|' + (Date.now() >= w + 3 * 864e5 ? 1 : 0); };
@@ -292,7 +292,7 @@
 #lsm .dx{position:absolute;right:12px;top:8px;z-index:1;background:none;border:0;color:#e9ecf1;font-size:24px;cursor:pointer;text-shadow:0 1px 4px #000}
 #lsm .lsh{margin:0 -20px;padding:56px 20px 14px;background:#22252a center/cover no-repeat;border-radius:12px 12px 0 0}
 #lsm h3{margin:0;font-size:20px;color:#fff}#lsm .lsh small{color:#c4c8cf}
-#lsm h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
+#lsm h5{margin:16px 0 6px;font-size:12px;letter-spacing:0;text-transform:none;color:#9aa0a8}
 #lsm p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
 #lsm .lsb{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid #e8c74a;margin-bottom:6px}
 #lsm .lsb .ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid rgba(232,199,74,.55);display:flex;align-items:center;justify-content:center}
@@ -308,7 +308,7 @@ html:has(#lsm){overflow:hidden}
   RENDER.rot = async (force) => {
     const r = await fetchCached('rot' + st.char, () => gt().actRot(charArg()), force);
     LSL = r.ls || [];
-    const part = (k, title) => { const l = (r.feat || []).filter((x) => x.k === k); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid fit">${l.map((x) => `<div class="acard bg plan clk" data-ak="${k.toLowerCase()}" data-gd="${esc(x.n)}" title="Open the ${esc(x.n)} guide in Guides">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${k === 'Pantheon' ? 'Featured ' + esc(x.s || 'Pantheon') : 'Weekly ' + k.toLowerCase() + ' challenge'}</div><div class="sub">Ends in ${esc(resetIn())}</div><div class="sub gdl">Open the guide &rsaquo;</div></div>`).join('')}</div>` : ''; };
+    const part = (k, title) => { const l = (r.feat || []).filter((x) => x.k === k); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid fit">${l.map((x) => `<div class="acard bg plan clk" data-ak="${k.toLowerCase()}" data-gd="${esc(x.n)}" title="Open the ${esc(x.n)} guide in Guides">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${k === 'Pantheon' ? 'Featured ' + esc(x.s || 'Pantheon') : 'Weekly ' + k.toLowerCase() + ' challenge'}</div><div class="sub">Ends in ${esc(resetIn())}</div><div class="sub gdl">Guide</div></div>`).join('')}</div>` : ''; };
     const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today${r.lsFrom ? ` <small class="mute" style="font-weight:400">from ${esc(r.lsFrom)}</small>` : ''}</h3><div class="agrid fit">${r.ls.map((x, xi) => `<div class="acard bg plan clk" data-ak="ls" data-lsi="${xi}" title="See the armor set bonuses and rewards">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${x.set ? `<div class="lsrw"><span>${esc(x.set)}</span></div>` : ''}${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(lsRw(w.n))}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>`
       : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open d2lostsector.report in a new tab"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on d2lostsector.report.</div></div></div>`;
     const feat = rsCards() + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week') + lsH;
