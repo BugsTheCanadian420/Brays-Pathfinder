@@ -2857,8 +2857,9 @@ H('act:rot', async (e, v) => {
   // featured ones of the day. Their rewards (from the activity), place and modifiers (champions, shields) come along.
   let ls = [], lsN = 0;
   try {
+    // Every character counts here (not only those played since the weekly reset): Bungie works the list out when asked.
     const ad = await actsDefs(), by = {}, seenL = new Set();
-    allAv.concat(av).forEach((a) => {
+    Object.keys(actD).flatMap((id) => actD[id].availableActivities || []).forEach((a) => {
       const h = a.activityHash, d = ad.ls && ad.ls[h]; if (!d || seenL.has(h)) return; seenL.add(h); lsN++;
       const b = baseName(d.n.replace(/^lost sector\s*[:\-]\s*/i, '')), lvl = /\b(legend|master|expert|grandmaster|ultimatum|heroic)\b/i.exec(d.n);
       const g = (by[b.toLowerCase()] = by[b.toLowerCase()] || { n: b, img: '', dest: 0, rw: new Set(), lv: new Set(), mods: new Set(), hard: 0 });
@@ -3631,13 +3632,25 @@ const wStats = (df, h) => {
 let CATS = null;
 H('cat:all', async () => {
   const df = await defs(); if (CATS && CATS.v === df.v) return CATS.o;
-  const o = {}, clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
+  // The generic lines Bungie puts on every catalyst (and on the empty socket) say nothing about this weapon: left out.
+  const GEN = /^(upgrades this weapon to a masterwork|an exotic catalyst can be inserted)/i;
+  // Catalyst plugs are named "<weapon> Catalyst"; the best one per weapon is the one whose perks say what it does.
+  const best = {};
+  for (const k in df.p) {
+    const p = df.p[k], m = /^(.+?)\s+catalyst$/i.exec(p.n || ''); if (!m || !/masterwork|catalyst/i.test(p.c || '')) continue;
+    const sc = ((p.pk || []).length ? 4 : 0) + (p.d && !GEN.test(p.d) ? 2 : 0) + ((p.s || []).length ? 1 : 0), key = m[1].toLowerCase();
+    if (!best[key] || sc > best[key].sc) best[key] = { sc, p };
+  }
+  const o = {};
   for (const k in df.d) {
-    const d = df.d[k]; if (!d.ct || !d.n) continue;
-    const key = d.n.toLowerCase(); if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
-    const c = df.p[d.ct] || {}, f = d.fi && df.p[d.fi];
+    const d = df.d[k]; if (!d.n || d.r !== 'Exotic' || !TF_WB0.has(d.b)) continue;
+    const key = d.n.toLowerCase(), b = best[key] || (d.ct && df.p[d.ct] ? { p: df.p[d.ct] } : null); if (!b) continue;
+    if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
+    const c = b.p, f = d.fi && df.p[d.fi];
     const sts = (c.s || []).map(([sh, v]) => (df.st[sh] && df.st[sh].n ? (v > 0 ? '+' : '') + v + ' ' + df.st[sh].n : '')).filter(Boolean);
-    o[key] = { rv: d.rv || 0, n: d.n, i: d.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: clean(c.d), pk: (c.pk || []).map(([n, t]) => [n, clean(t)]), st: sts } };
+    const pk = (c.pk || []).map(([n, t]) => [n, clean(t)]).filter(([n, t]) => t && !GEN.test(t));
+    o[key] = { rv: d.rv || 0, n: d.n, i: d.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: GEN.test(c.d || '') ? '' : clean(c.d), pk, st: sts } };
   }
   Object.values(o).forEach((q) => { delete q.rv; });
   CATS = { v: df.v, o }; return o;
