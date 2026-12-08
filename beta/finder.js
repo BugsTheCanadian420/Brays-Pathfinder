@@ -73,7 +73,7 @@
     // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
     // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
     const cc = !adeptN && CCM.find(([re]) => re.test(raw));
-    if (cc) return { t: `Pinnacle Ops: ${cc[1]}, with the Classic Collector modifier on.`, pre: `It is a ${cc[2]} weapon.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
+    if (cc) return { t: `Pinnacle Ops: ${cc[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${cc[2]}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));

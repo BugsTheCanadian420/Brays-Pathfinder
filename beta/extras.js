@@ -883,7 +883,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
     const list0 = EXO.filter((x) => exoF.kind === 'all' || (exoF.kind === 'w' ? WBK.has(x.b) : !WBK.has(x.b) && String(x.cl) === exoF.kind));
     const got = list0.filter((x) => x.got).length;
-    const list = list0.filter((x) => (exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
+    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
     const card = (x) => {
       const w = WBK.has(x.b), have = owned.has(x.n + '|' + (w ? 3 : x.cl));
       let cat = '';
