@@ -1109,19 +1109,7 @@ html:has(#exom){overflow:hidden}
 #hub .hshow{margin-left:auto;flex:none;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--g-line);background:rgba(255,255,255,.05);color:#cfd2d8;cursor:pointer}
 #hub .hshow:hover{border-color:var(--hc);color:#fff}
 #hub .hempty{margin-top:10px;padding:14px 16px;border:1px dashed var(--g-line);border-radius:8px;color:var(--mute);font-size:13px}
-#hub .hhid .hcard{border-style:dashed}
-#hub .hhero{padding:18px 20px}#hub .hhero p{font-size:13px}
-#hub .hlv .hlk{letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
-#hub .hsec h4{letter-spacing:0;text-transform:none;font-size:15px}
-#hub .hgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 28px;margin-top:6px}
-#hub#hub .hcard,#hub#hub .hcard:hover{min-height:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--g-line,#2b2e33)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important;padding:11px 4px 11px 14px!important;gap:2px}
-#hub#hub .hcard::before{top:13px!important;bottom:auto!important;height:14px!important;width:3px!important;border-radius:2px}
-#hub .hcard:hover h3{color:var(--hc)}
-#hub .hcard h3{letter-spacing:0;text-transform:none;font-size:15px}
-#hub .hmono,#hub .hcard .go{display:none}
-#hub .hhid .hcard{border-style:solid}
-#hub#hub .hgrid{background:var(--g-panel,rgba(16,18,22,.92))!important;border:1px solid var(--g-line,#2b2e33);border-radius:8px;padding:2px 18px 6px;backdrop-filter:blur(8px)}
-#hub .hempty{background:var(--g-panel,rgba(16,18,22,.92))}`;
+#hub .hhid .hcard{border-style:dashed}`;
   document.head.appendChild(st);
   const DESC = {
     home: 'Your dashboard: pinned items, loadouts and what is happening this week.',
@@ -1135,6 +1123,7 @@ html:has(#exom){overflow:hidden}
     clan: 'Your clan roster with Bungie names, weekly clan rewards and who is online.',
     triumphs: 'Triumphs, seals, catalysts and your exotic collection.',
     collections: 'Every weapon, armor piece, ship, sparrow, ghost and emblem, and which ones you have.',
+    report: 'Look up anyone by Bungie name: raid and dungeon clears, fastest times, lowmans and flawless runs.',
     targets: 'What to farm and buy next for the gear and upgrades you want.',
     check: 'Your weekly checklist: pinnacles, vendors and the things you do every reset.',
     notes: 'Your own notes, kept with your account.',
@@ -1142,7 +1131,7 @@ html:has(#exom){overflow:hidden}
     optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
     wishmaker: 'Make your own wish lists of the rolls you want and share them.',
   };
-  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };

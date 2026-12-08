@@ -158,6 +158,7 @@
 @media (max-width:900px){#activity .ract{grid-template-columns:80px 1fr auto}#activity .ract .rst,#activity .ract .rres{display:none}}
 `;
   document.head.appendChild(css);
+  window.__gtActCss = css.textContent;
 
   const noteCard = (t) => `<p class="note">${t}</p>`;
   const homeBtn = (t, id, n) => (window.__gth ? window.__gth.btn(t, id, n) : '');
@@ -634,4 +635,113 @@ html:has(#lsm){overflow:hidden}
     setInterval(() => { pollTotals(); }, 300000);
   };
   setTimeout(boot, 6000);
+})();
+
+(() => {
+  const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
+  if (!nav || !vsec || !window.gt || !window.gt.repClears) return;
+  const s = document.createElement('section'); s.id = 'report'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
+  const b = document.createElement('button'); b.textContent = 'Report'; b.dataset.t = 'report';
+  const anchor = nav.querySelector('[data-t=collections]') || nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const img = (p) => { p = String(p || ''); return /^\/[\w./%-]*$/.test(p) ? 'https://www.bungie.net' + p : ''; };
+  const num = (n) => Number(n || 0).toLocaleString('en-US');
+  const dur = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+  const clock = (ms) => { const t = Math.round(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
+  const clean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+  const CL = ['Titan', 'Hunter', 'Warlock'];
+  const RK = 'gt.report.recent';
+  const recent = () => { try { const a = JSON.parse(localStorage.getItem(RK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const remember = (p) => { try { const a = recent().filter((x) => x.mid !== p.mid); a.unshift({ mt: p.mt, mid: p.mid, n: p.n, code: p.code }); localStorage.setItem(RK, JSON.stringify(a.slice(0, 8))); } catch (e) {   } };
+  let styled = false;
+  function style() {
+    if (styled) return; styled = true;
+    const st = document.createElement('style');
+    st.textContent = String(window.__gtActCss || '').replace(/#activity\b/g, '#report') + `
+#report{padding-bottom:28px}
+#report .rph{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 4px;padding:18px 20px;border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:var(--g-panel,rgba(16,18,22,.92))}
+#report .rph h2{margin:0;font-size:22px;color:#fff;border:0;padding:0}#report .rph p{margin:2px 0 0;color:var(--mute,#9aa0a8);font-size:13px}
+#report .rpf{flex:1 1 360px;display:flex;gap:8px;position:relative}
+#report .rpf input{flex:1;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:14px}
+#report .rpf input:focus{outline:2px solid var(--g-accent,#e5c158);outline-offset:1px}
+#report .rpl{position:absolute;left:0;right:90px;top:calc(100% + 4px);z-index:20;background:#16181d;border:1px solid var(--g-line,#2b2e33);border-radius:6px;max-height:320px;overflow:auto}
+#report .rpl button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;background:none;color:#e6e7ea;text-align:left;cursor:pointer;font:inherit}
+#report .rpl button:hover,#report .rpl button:focus{background:rgba(255,255,255,.06)}#report .rpl img{width:24px;height:24px;border-radius:3px}#report .rpl small{color:var(--mute,#9aa0a8)}
+#report .rprc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}#report .rprc button{font-size:12.5px}
+#report .cdban .cdbg{filter:none;opacity:.55}
+#report .rptags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+#report .tagx{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(229,193,88,.14);color:#e5c158;margin-left:6px}
+#report .tagx.fl{background:rgba(123,224,140,.14);color:#7be08c}`;
+    document.head.appendChild(st);
+    try {
+      const sh = [...document.styleSheets].find((x) => /beta\.css/.test(x.href || ''));
+      if (sh) { const add = document.createElement('style'); add.textContent = [...sh.cssRules].filter((r) => /#activity\b/.test(r.cssText)).map((r) => r.cssText.replace(/#activity\b/g, '#report')).join('\n'); document.head.appendChild(add); }
+    } catch (e) {   }
+  }
+  const S = { who: null, data: null, open: '', det: null, busy: false, err: '', q: '', found: null };
+  const tile = (l, v, sub, c) => `<div class="acard"><div class="stat">${l}</div><div class="big ${c || ''}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+  const msg = (t, err) => `<div class="msg${err ? ' err' : ''}">${esc(t)}</div>`;
+  function head() {
+    const rc = recent();
+    return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
+      + (rc.length ? `<div class="rprc">${rc.map((p, i) => `<button class="g" type="button" data-rpr="${i}">${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div>` : '');
+  }
+  function player(d) {
+    const live = d.chars.filter((c) => !c.del), gone = d.chars.length - live.length, em = (live.find((c) => c.em) || {}).em;
+    const raids = d.rows.filter((r) => r.t === 'raid'), dgs = d.rows.filter((r) => r.t === 'dungeon'), sum = (l, k) => l.reduce((a, r) => a + (r[k] || 0), 0);
+    const banner = `<div class="cdban">${em ? `<div class="cdbg" style="background-image:url('${esc(img(em))}')"></div>` : ''}<div class="cdt"><small>Player</small><h2>${esc(d.n || S.who.n)}<span class="mute" style="font-size:15px">#${esc(d.code || S.who.code)}</span></h2><span>${live.map((c) => `${esc(CL[c.cls] || 'Guardian')} ${c.light ? num(c.light) : ''}`).join(', ')}${gone ? ` (plus ${gone} deleted character${gone > 1 ? 's' : ''}, counted too)` : ''}</span></div></div>`;
+    const tiles = `<div class="crow">${tile('Raid clears', num(sum(raids, 'c')), raids.length + ' raids', 'pos')}${tile('Dungeon clears', num(sum(dgs, 'c')), dgs.length + ' dungeons', 'pos')}${tile('Time in raids', esc(dur(sum(raids, 's'))), num(sum(raids, 'k')) + ' kills')}${tile('Time in dungeons', esc(dur(sum(dgs, 's'))), num(sum(dgs, 'k')) + ' kills')}</div>`;
+    const part = (l, title) => l.length ? `<h3 class="sec">${title}</h3><div class="agrid">${l.map((x) => `<div class="acard bg clk" data-ak="${x.t}" data-rpo="${esc(x.t + '|' + x.n)}" title="Every run">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="big">${num(x.c)} <small class="mute">clears</small></div><div class="sub">${x.mc ? num(x.mc) + ' on master, ' : ''}${x.f ? 'fastest ' + esc(clock(x.f)) : 'no fastest time'}</div></div>`).join('')}</div>` : '';
+    if (d.priv) return banner + msg('This player\'s activity history is private, so Bungie does not share their clears.');
+    if (!d.rows.length) return banner + msg('No raid or dungeon clears on this account yet.');
+    return banner + tiles + part(raids, 'Raids') + part(dgs, 'Dungeons') + '<p class="note">From Bungie\'s public stats for every character on the account, deleted ones included. Click a raid or dungeon for every run, with solo, duo, trio and flawless clears.</p>';
+  }
+  function detail(r) {
+    const back = `<div class="cdhd"><button class="g" data-rpb="1">&#8592; All raids and dungeons</button></div>`;
+    const banner = `<div class="cdban">${r.img ? `<div class="cdbg" style="background-image:url('${esc(img(r.img))}')"></div>` : ''}<div class="cdt"><small>${esc(S.who.n)}#${esc(S.who.code)}</small><h2>${esc(r.n)}</h2><span>${r.last ? 'Last clear ' + esc(new Date(r.last).toLocaleDateString()) : 'Not cleared yet'}${r.first ? ', first ' + esc(new Date(r.first).toLocaleDateString()) : ''}</span></div></div>`;
+    const ORDER = ['Solo Flawless', 'Solo', 'Duo Flawless', 'Duo', 'Trio Flawless', 'Trio', 'Flawless'];
+    const best = ORDER.filter((k) => r.tags[k]);
+    const tiles = `<div class="crow">${tile('Clears', num(r.clears), num(r.total) + ' runs started', 'pos')}${tile('Fastest', r.fastest ? esc(dur(r.fastest)) : '-', '')}${tile('Average', r.avg ? esc(dur(r.avg)) : '-', '')}${tile('Time spent', esc(dur(r.time)), '')}${tile('Best', best.length ? esc(best[0]) : '-', best.length > 1 ? best.slice(1).map((k) => esc(k) + ' ' + num(r.tags[k])).join(', ') : r.left ? 'Still checking runs' : '')}</div>`;
+    const cs = r.chars || [];
+    const rows = r.runs.map((x) => { const c = cs.find((k) => k.id === x.c); return `<div class="ract ${x.ok ? 'win' : 'mid'}">${x.img ? `<div class="rimg" style="background-image:url('${esc(img(x.img))}')"></div>` : '<div class="rimg"></div>'}<div class="rmain"><b>${esc(x.v)}${x.tag ? `<span class="tagx${/flawless/i.test(x.tag) ? ' fl' : ''}">${esc(x.tag)}</span>` : ''}</b><div class="sub">${[c ? (CL[c.cls] || (c.del ? 'Deleted character' : '')) : '', x.pc === 1 ? 'Solo' : x.pc > 1 ? x.pc + ' players' : '', esc(new Date(x.at).toLocaleDateString())].filter(Boolean).join(', ')}</div></div><div class="rres">${x.ok ? esc(dur(x.dur)) : 'Not finished'}<div class="sub">${num(x.k)} kills, ${num(x.d)} deaths</div></div></div>`; }).join('');
+    const more = r.left ? `<p class="note">${num(r.left)} more runs could be lowman or flawless. <button class="g" data-rpm="1">Check them</button></p>` : '';
+    return back + banner + tiles + more + `<h3 class="sec">Runs</h3><div class="rlist">${rows || msg('No runs here.')}</div>`;
+  }
+  function draw() {
+    style();
+    let body = '';
+    if (S.err) body = msg(S.err, 1);
+    else if (S.busy) body = msg('Loading…');
+    else if (S.open && S.det) body = detail(S.det);
+    else if (S.data) body = player(S.data);
+    else body = '<p class="note">Type a Bungie name with its four numbers (Name#1234) for an exact match, or part of a name to search.</p>';
+    s.innerHTML = head() + body;
+  }
+  async function pick(p) {
+    S.who = p; S.found = null; S.open = ''; S.det = null; S.err = ''; S.busy = true; S.q = p.n + '#' + p.code; draw();
+    try { S.data = await gt.repClears({ mt: p.mt, mid: p.mid }); remember({ ...p, n: S.data.n || p.n, code: S.data.code || p.code }); } catch (e) { S.err = 'Could not load that player: ' + clean(e); }
+    S.busy = false; draw();
+  }
+  async function openAct(key, more) {
+    const [t, ...rest] = key.split('|'), n = rest.join('|');
+    S.open = key; if (!more) { S.det = null; S.busy = true; draw(); }
+    try { S.det = await gt.repRuns({ mt: S.who.mt, mid: S.who.mid, n, t, more: !!more }); S.err = ''; } catch (e) { S.err = 'Could not load the runs: ' + clean(e); }
+    S.busy = false; draw();
+  }
+  s.addEventListener('submit', async (e) => {
+    if (!e.target.matches('[data-rpf]')) return; e.preventDefault();
+    const q = String(s.querySelector('[data-rpq]').value || '').trim(); S.q = q; if (q.length < 2) return;
+    try { const r = await gt.repFind({ q }); if (r.length === 1 && /#\d{1,4}$/.test(q)) return pick(r[0]); S.found = r; S.err = ''; } catch (er) { S.err = 'Search failed: ' + clean(er); }
+    draw(); const i = s.querySelector('[data-rpq]'); if (i) i.focus();
+  });
+  s.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-rpp]'); if (p) return pick(S.found[+p.dataset.rpp]);
+    const r = e.target.closest('[data-rpr]'); if (r) return pick(recent()[+r.dataset.rpr]);
+    const o = e.target.closest('[data-rpo]'); if (o) return openAct(o.dataset.rpo);
+    if (e.target.closest('[data-rpb]')) { S.open = ''; S.det = null; S.err = ''; return draw(); }
+    const m = e.target.closest('[data-rpm]'); if (m) { m.disabled = true; m.textContent = 'Checking…'; return openAct(S.open, true); }
+    if (S.found && !e.target.closest('.rpl')) { S.found = null; draw(); }
+  });
+  b.onclick = () => { show('report'); draw(); };
+  window.__gtReport = { look: (q) => { show('report'); S.q = q; draw(); const f = s.querySelector('[data-rpf]'); if (f) f.requestSubmit(); } };
 })();
