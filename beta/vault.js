@@ -925,7 +925,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .vt.eng{background:none!important;border:0!important;box-shadow:none!important}
 .vt.eng img:first-child{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .vt.full .ft{background:#d6454b!important;color:#fff!important}
-.pml{align-items:center}.pml .vt{flex:1 1 0!important;min-width:0!important;max-width:27px;width:auto!important;height:auto!important;aspect-ratio:1;margin:0}.pml .vt>img{width:100%!important;height:100%!important}.pml .vt .ft,.pml .vt .br,.pml .vt .tp{display:none}
+.pml{align-items:center}.pml .vt{flex:1 1 0!important;min-width:0!important;max-width:27px;width:auto!important;height:auto!important;aspect-ratio:1;margin:0}.pml .vt>img{width:100%!important;height:100%!important}
+/* narrow character columns: the name gets the room (the power is in the row underneath anyway), and Collect Postmaster wraps instead of running into the next column */
+.cht{container-type:inline-size}.cht .chnm{min-width:0;flex:1 1 0;overflow:hidden}.cht .chnm b,.cht .chnm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cht .chp{flex:none}@container (max-width:130px){.cht .chp{display:none}.cht .chnm b{font-size:13px;letter-spacing:0}.cht .chnm small{font-size:10px;letter-spacing:0}}
+.pmc .pmb{max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.2;text-align:left}.pml .vt .ft,.pml .vt .br,.pml .vt .tp{display:none}
 .xg2{margin-top:10px}
 .vcm{position:relative;cursor:default}
 .vcm .mpop{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;z-index:70;width:380px;max-width:92vw;background:#17181c;border:1px solid var(--g-line);box-shadow:0 8px 24px rgba(0,0,0,.65);padding:8px 12px 12px;white-space:normal}
