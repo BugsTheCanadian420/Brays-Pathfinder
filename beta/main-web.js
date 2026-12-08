@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.59-beta.7: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.59-beta.8: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -285,7 +285,7 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.20'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts. .20: catalysts that are not named after their weapon
+  const v = m.version + '.21'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts. .20: catalysts that are not named after their weapon. .21: catalysts that sit among the perk columns
   if (DEFS && DEFS.v === v) return DEFS;
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
   const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {}; // CX: exotic weapons' sockets, to find each one's catalyst // perk pools and collectibles the Finder needs, filled while the item table is read
@@ -334,7 +334,7 @@ async function defsLoad() {
         // Stats (Finder and Wish list maker): the weapon's own investment stats; the picked perks are added in the page.
         const is = (x.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]); if (is.length) d[k].is = is;
         // Exotics: every socket's plug set, to find the catalyst once the plugs are read (Triumphs > Catalysts says what it adds).
-        if (x.inventory && x.inventory.tierType === 6) { const c = []; ents.forEach((en, i) => { if (pi.includes(i) || ii.includes(i)) return; const ps = en.reusablePlugSetHash || en.randomizedPlugSetHash; if (ps) { CXNEED.add(ps); c.push(-ps); } if (en.singleInitialItemHash) c.push(en.singleInitialItemHash); (en.reusablePlugItems || []).forEach((q) => { if (q.plugItemHash) c.push(q.plugItemHash); }); }); if (c.length) CXW[k] = c; }
+        if (x.inventory && x.inventory.tierType === 6) { const c = []; ents.forEach((en, i) => { if (ii.includes(i)) return; const ps = en.reusablePlugSetHash || en.randomizedPlugSetHash; if (ps) { CXNEED.add(ps); c.push(-ps); } if (en.singleInitialItemHash) c.push(en.singleInitialItemHash); (en.reusablePlugItems || []).forEach((q) => { if (q.plugItemHash) c.push(q.plugItemHash); }); }); if (c.length) CXW[k] = c; }
         if (x.collectibleHash) { d[k].ch = x.collectibleHash; COLNEED.add(x.collectibleHash); }
       }
       const amt = x.equippingBlock && x.equippingBlock.ammoType; if (amt) d[k].am = amt; // 1 primary, 2 special, 3 heavy (is:primary and so on in search)
