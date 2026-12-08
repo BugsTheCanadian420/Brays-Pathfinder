@@ -678,6 +678,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .seal.gild{border-color:#d9b44a;box-shadow:0 0 0 1px #d9b44a55,0 0 18px #d9b44a22}
 .seal .sbar{margin-top:7px}
 .tdet{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tdet h3{margin:0;font-size:18px;color:#fff;font-weight:600}.tdet .ttl{font-style:italic;color:#c9cdd4}
+.exo[data-exi]{cursor:pointer}.exo[data-exi]:hover{border-color:var(--g-accent,#7ab8e8)}
 .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.exo{display:flex;gap:10px;align-items:flex-start;background:var(--g-panel);border:1px solid var(--g-line);padding:8px;border-radius:3px}.exo img{width:48px;height:48px;border:1px solid #ceae33;flex:none}.exo.miss img{filter:grayscale(1) brightness(.6);border-color:#555}.exo b{color:#fff;display:block}.exo small{display:block;color:#9da1a8;font-size:12px}.exo small.src{color:#cfd2d8;margin-top:3px}.exc{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:#9da1a8;cursor:pointer}.exc .ebar{width:80px;display:inline-block;height:5px;margin:0}.exc b{color:#cfd2d8;font-weight:500}.exc.ok b{color:#7fd48a}.tfl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .twrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}.twrap.side{grid-template-columns:minmax(0,1fr) 340px}.twrap>.card{margin:0}.tside{display:flex;flex-direction:column;gap:8px;position:sticky;top:60px}.tside .card{margin:0}.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) 38px;gap:8px;align-items:center;padding:5px 0;cursor:pointer;border-top:1px solid rgba(255,255,255,.04)}.tsr:hover b{color:#9fc4ee}.tsr img,.tsr>i{width:30px;height:30px;border:1px solid #3a3d43;background:#0d0f12}.tsr b{display:block;color:#e6e7ea;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsr .sbar{margin-top:4px;height:5px}.tsr em{font-style:normal;font-size:11.5px;color:#9da1a8;text-align:right}
 .tclose{color:var(--mute);font-size:12px;margin:0 0 6px}
@@ -768,7 +769,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   }
   function recHTML(h) {
     const r = DEF.rec[h]; if (!r) return '';
-    const st = state(h), done = isDone(h), obs = st && (st[0] & 8), pins = PIN().includes(+h);
+    const st = state(h), done = isDone(h), obs = (st && (st[0] & 8)) || (!st && /catalyst/i.test(r.n)), pins = PIN().includes(+h);
     const obj = (st ? st[1] : []).map((ob) => {
       const [oh, p, m] = ob, od = DEF.obj[oh] || {}, mm = m || od.m || 1, pc = Math.round(obFrac(h, ob) * 100);
       return `<div class="ob"><span>${esc(od.d || '')} ${mm > 1 ? esc(p + ' / ' + mm) : ''}</span><div class="bar"><i style="width:${pc}%"></i></div></div>`;
@@ -870,6 +871,51 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     if (exoBusy || !window.gt.actExotics) return; exoBusy = true; exoErr = '';
     window.gt.actExotics().then((r) => { EXO = r.items || []; }).catch((e) => { exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
   }
+  // Triumphs > Exotics: click an exotic to see what it does (weapon: built-in perk and catalyst; armor: its exotic perk).
+  let EXI = {};
+  function exoClose() { const m = document.getElementById('exom'); if (m) m.remove(); document.removeEventListener('keydown', exoKey, true); }
+  function exoKey(e) { if (e.key === 'Escape') { e.stopPropagation(); exoClose(); } }
+  function exoDraw(h) {
+    const m = document.getElementById('exom'); if (!m) return;
+    const x = (EXO || []).find((q) => q.ih === h) || {}, o = EXI[h];
+    const row = (n, d, gold) => `<div class="exr${gold ? ' on' : ''}"><b>${esc(n)}</b>${d ? `<p>${esc(d)}</p>` : ''}</div>`;
+    let body;
+    if (o === undefined || o === null) body = '<p class="mute">Loading…</p>';
+    else if (o.err) body = `<p class="mute">${esc(o.err)}</p>`;
+    else {
+      const cat = o.cat, pk = cat ? ((cat.pk || []).length ? cat.pk : cat.d ? [[cat.n, cat.d]] : []) : [];
+      body = (o.perks.length ? `<h5>${o.w ? 'What it does' : 'Exotic perk'}</h5>${o.perks.map((p) => row(p.n, p.d)).join('')}` : (o.d ? `<p>${esc(o.d)}</p>` : '<p class="mute">Bungie gives no perk text for this one.</p>'))
+        + (o.w && cat ? `<h5>With the catalyst</h5>${pk.map(([n, d]) => row(n, d, 1)).join('')}${(cat.st || []).length ? `<p class="mute">Also ${esc(cat.st.join(', '))}</p>` : ''}${!pk.length && !(cat.st || []).length ? '<p class="mute">Bungie gives no details for this catalyst.</p>' : ''}` : o.w ? '<p class="mute">No catalyst.</p>' : '');
+    }
+    m.innerHTML = `<div class="exp" role="dialog" aria-label="${esc(x.n || (o && o.n) || 'Exotic')}"><button class="dx" data-exx title="Close (Esc)">&times;</button>
+      <div class="exh">${x.i ? `<img src="${esc(icon(x.i))}" alt="">` : ''}<div><h3>${esc(x.n || (o && o.n) || '')}</h3><small>${esc(x.t || '')}${x.got ? ' &middot; unlocked' : ' &middot; not unlocked yet'}</small></div></div>
+      ${body}${x.src ? `<h5>Where it comes from</h5><p>${esc(x.src)}</p>` : ''}
+      ${o && o.w && window.__gtFinderOpen ? '<p style="margin-top:14px"><button class="b" data-exf>See its perks and stats in Finder</button></p>' : ''}</div>`;
+  }
+  function openExo(h) {
+    if (!h) return;
+    let m = document.getElementById('exom');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'exom'; document.body.appendChild(m); document.addEventListener('keydown', exoKey, true);
+      m.addEventListener('click', (e) => {
+        if (e.target === m || e.target.closest('[data-exx]')) { exoClose(); return; }
+        if (e.target.closest('[data-exf]')) { const o = EXI[m.dataset.h]; exoClose(); if (o && window.__gtFinderOpen) window.__gtFinderOpen(o.n); }
+      });
+    }
+    m.dataset.h = h; exoDraw(h);
+    if (EXI[h] === undefined) { EXI[h] = null; window.gt.exoInfo({ h }).then((o) => { EXI[h] = o; }).catch((er) => { EXI[h] = { err: 'Could not load it: ' + String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; }).finally(() => exoDraw(h)); }
+  }
+  { const ec = document.createElement('style'); ec.textContent = `
+#exom{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px;overscroll-behavior:contain}
+#exom .exp{position:relative;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:12px;width:min(560px,100%);max-height:84vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#exom .dx{position:absolute;right:12px;top:10px;background:none;border:0;color:#9aa0a8;font-size:24px;cursor:pointer}
+#exom .exh{display:flex;gap:12px;align-items:center;margin:0 30px 6px 0}#exom .exh img{width:56px;height:56px;border-radius:6px}
+#exom h3{margin:0;font-size:18px;color:#fff}#exom small{color:#9aa0a8}
+#exom h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
+#exom .exr{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid rgba(255,255,255,.18);margin-bottom:6px}
+#exom .exr.on{border-left-color:#e8c74a}#exom .exr b{color:#e9ecf1}#exom .exr p,#exom p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
+html:has(#exom){overflow:hidden}
+`; document.head.appendChild(ec); }
   let CATI = null;
   function catOf(name) {
     if (!CATI) { CATI = {}; for (const h in DEF.rec) { const n = DEF.rec[h].n; if (/\scatalyst$/i.test(n)) { const k = n.replace(/\s*catalyst$/i, '').trim().toLowerCase(); if (!CATI[k] || !hidden(h)) CATI[k] = +h; } } }
@@ -892,7 +938,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
         if (ch && !hidden(ch)) { const p = pct(ch), dn = isDone(ch); cat = `<div class="exc${dn ? ' ok' : ''}" data-how="${ch}" title="Catalyst"><span>Catalyst</span>${dn ? '<b>Done</b>' : `<span class="sbar ebar"><i style="width:${Math.round(p * 100)}%"></i></span><b>${Math.round(p * 100)}%</b>`}</div>`; }
         else if (ch) cat = '<div class="exc"><span>Catalyst</span><b class="mute">Not found yet</b></div>';
       }
-      return `<div class="exo${x.got ? '' : ' miss'}"><img src="${esc(icon(x.i))}" alt="" loading="lazy"><div><b>${esc(x.n)}</b><small>${esc(x.t)}${w ? '' : ' &middot; ' + esc(CL[x.cl] || '')}${x.got ? (have ? ' &middot; in your inventory' : ' &middot; unlocked, pull it from Collections') : ''}</small>${!x.got && x.src ? `<small class="src">${esc(x.src)}</small>` : ''}${cat}</div></div>`;
+      return `<div class="exo${x.got ? '' : ' miss'}" data-exi="${x.ih}" role="button" tabindex="0" title="What ${esc(x.n)} does"><img src="${esc(icon(x.i))}" alt="" loading="lazy"><div><b>${esc(x.n)}</b><small>${esc(x.t)}${w ? '' : ' &middot; ' + esc(CL[x.cl] || '')}${x.got ? (have ? ' &middot; in your inventory' : ' &middot; unlocked, pull it from Collections') : ''}</small>${!x.got && x.src ? `<small class="src">${esc(x.src)}</small>` : ''}${cat}</div></div>`;
     };
     return `<div class="tcol">Exotic collection: ${got} of ${list0.length} unlocked</div><div class="sbar" style="margin:4px 0 10px"><i style="width:${list0.length ? Math.round(got / list0.length * 100) : 0}%"></i></div>
 <div class="tfl">${[['missing', 'Missing'], ['got', 'Unlocked'], ['all', 'All']].map(([k, l]) => `<button data-exs="${k}" class="${exoF.show === k ? 'on' : ''}">${l}</button>`).join('')}<span style="width:12px"></span>${kinds.map(([k, l]) => `<button data-exk="${k}" class="${exoF.kind === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
@@ -1025,8 +1071,10 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
       const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0 && qm(h));
       body = all.sort((x, y) => pct(y) - pct(x)).slice(0, 60).map(recHTML).join('') || '<p class="mute">Nothing in progress yet.</p>';
     } else if (tab === 'cat') {
-      const ids = catIds().filter((h) => pass(h) && qm(h));
-      const hid = (h) => ((state(h) || [0])[0] & 8 ? 1 : 0); // Bungie hides catalysts you have not found yet: list them last
+      // Every catalyst is listed, found or not (Bungie hides the ones you have not found, but you can still look them up).
+      const passC = (h) => { const dn = isDone(h); return !(filt === 'todo' && dn) && !(filt === 'done' && !dn); };
+      const ids = catIds().filter((h) => passC(h) && qm(h));
+      const hid = (h) => { const st = state(h); return !st || st[0] & 24 ? 1 : 0; }; // Bungie hides catalysts you have not found yet: list them last
       body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || `<p class="mute">${q ? 'No catalyst matches that search.' : 'No catalyst triumphs found.'}</p>`;
     } else if (tab === 'exo') body = exoHTML();
     else if (tab === 'plan') body = planHTML();
@@ -1055,6 +1103,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const t = e.target;
     if (t.closest('#tre') || t.closest('#trf')) { load(true); return; }
     const hb = t.closest('[data-how]'); if (hb) { const k = hb.dataset.how; hw[k] = !hw[k]; draw(); return; }
+    const ex = t.closest('[data-exi]'); if (ex) { openExo(+ex.dataset.exi); return; }
     const gg = t.closest('[data-g]'); if (gg) { window.open('https://www.google.com/search?q=' + gg.dataset.g); return; }
     const g2 = t.closest('[data-g2]'); if (g2) { window.open('https://www.youtube.com/results?search_query=' + g2.dataset.g2); return; }
     const pn = t.closest('[data-pin]'); if (pn) { const h = +pn.dataset.pin, a = PIN(); savePIN(a.includes(h) ? a.filter((x) => x !== h) : [...a, h]); draw(); return; }
@@ -1072,6 +1121,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const rr = t.closest('.tr[data-r]'); if (rr && !t.closest('button,a,input,select,.howp')) { openDet(+rr.dataset.r); return; }
     const nh = t.closest('[data-n]'); if (nh) { const k = nh.dataset.n; open[k] = !open[k]; draw(); }
   });
+  s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-exi]')) { e.preventDefault(); openExo(+e.target.dataset.exi); } });
   s.addEventListener('input', (e) => { if (e.target.id === 'tq') { q = e.target.value.toLowerCase().trim(); clearTimeout(s._t); s._t = setTimeout(draw, 250); } });
   b.onclick = () => { window.show('triumphs'); if (!S) load(); else draw(); };
 })();

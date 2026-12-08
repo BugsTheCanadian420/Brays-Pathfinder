@@ -57,8 +57,20 @@
   const ORIGIN = [[/vanguard/i, 'Vanguard Ops (strikes)'], [/^skulking wolf$/i, 'Iron Banner'], [/^alacrity$/i, 'Trials of Osiris'], [/^nadir focus$/i, 'Gambit'], [/crucible/i, 'Crucible']];
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
   const isOld = (d) => !!(d.versions && d.versions.length > 1 && d.versions[0].h !== d.h);
-  // Season (as Bungie's source line names it) -> its exotic mission in Pinnacle Ops, and the season's name for the card.
-  const CCM = [[/\becho(?:es)?\b/i, 'Encore', 'Episode: Echoes'], [/season of the wish/i, 'Starcrossed', 'Season of the Wish'], [/seraph/i, 'Operation: Seraph\'s Shield', 'Season of the Seraph'], [/haunted/i, 'Presage', 'Season of the Haunted'], [/\brisen\b/i, 'Vox Obscura', 'Season of the Risen'], [/revenant/i, 'Kell\'s Fall', 'Episode: Revenant'], [/heresy/i, 'Derealize', 'Episode: Heresy']];
+  // Old seasonal weapons and where their red borders come from now. Each season's exotic mission in Pinnacle Ops has a Classic
+  // Collector modifier that puts that season's weapons back in the drops (patterns included); Xur sells the Plunder, Deep and
+  // Witch sets; Season of the Lost patterns drop in the Shattered Throne. The season comes from Bungie's source line, or for
+  // "Season Pass Reward" weapons from the release they came with.
+  const SEAS = { 600: 'Season of the Risen', 610: 'Season of the Haunted', 620: 'Season of Plunder', 630: 'Season of the Seraph', 700: 'Season of Defiance', 710: 'Season of the Deep', 720: 'Season of the Witch', 730: 'Season of the Wish', 800: 'Episode: Echoes' };
+  const SEAW = { 'Season of the Risen': ['m', 'Vox Obscura'], 'Season of the Haunted': ['m', 'Presage'], 'Season of the Seraph': ['m', 'Operation: Seraph\'s Shield'], 'Season of Defiance': ['m', 'AVALON'], 'Season of the Wish': ['m', 'Starcrossed'], 'Episode: Echoes': ['m', 'Encore'], 'Season of Plunder': ['x'], 'Season of the Deep': ['x'], 'Season of the Witch': ['x'], 'Season of the Lost': ['d', 'the Shattered Throne dungeon'] };
+  function seasonOf(raw, rv) {
+    if (/nightfall|grandmaster|fishing|trials|iron banner|raid|dungeon/i.test(raw)) return '';
+    const m = /season of (the )?(risen|haunted|plunder|seraph|defiance|deep|witch|wish|lost)\b/i.exec(raw);
+    if (m) return Object.keys(SEAW).find((k) => k.toLowerCase().endsWith(m[2].toLowerCase())) || '';
+    if (/episode:?\s*echoes/i.test(raw)) return 'Episode: Echoes';
+    if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
+    return '';
+  }
   function howTo(d) {
     // "Random Perks: This item cannot be reacquired from Collections." says nothing about where it drops, so it is dropped
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
@@ -72,8 +84,10 @@
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
     // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
     // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
-    const cc = !adeptN && CCM.find(([re]) => re.test(raw));
-    if (cc) return { t: `Pinnacle Ops: ${cc[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${cc[2]}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
+    const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
+    if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
+    if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
+    if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
@@ -322,6 +336,8 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 .wsr b i{font-style:normal;font-size:11.5px;margin-left:4px}.wsr b i.up{color:#5fd38a}.wsr b i.dn{color:#ef6461}
 @media (max-width:520px){.wsr{grid-template-columns:96px 1fr 56px;gap:8px}}
 `; document.head.appendChild(c); }
+  // Other tabs can open a weapon here by name (Triumphs > Exotics: "Perks and stats").
+  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); } catch (e) { /* nothing to open */ } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }

@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.2: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.3: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2303,7 +2303,7 @@ async function trdefs() {
 }
 H('tr:defs', () => trdefs());
 H('tr:state', async () => {
-  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; }
+  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; nameSync(M); }
   const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=900`);
   const p = (pr.profileRecords && pr.profileRecords.data) || {}, recs = {};
   const put = (h, r) => { if (recs[h] && !(recs[h][0] & 4)) return; recs[h] = [r.state, (r.objectives || []).map((q) => [q.objectiveHash, q.progress || 0, q.completionValue || 1, q.complete ? 1 : 0]), r.completedCount || 0]; };
@@ -2693,8 +2693,21 @@ H('art:apply', async (e, v) => {
 
 // ---------------- activity: rotations, bounties, vendors, weapon stats, clears, fireteam ----------------
 // Everything here only reads from Bungie with your own sign-in. Nothing is written back to the game.
+// A Bungie name changed in the game shows up here the next time that account loads: the saved account (and the account
+// switcher's list) take the name Bungie gives now instead of the one from the day it was added.
+function nameSync(m) {
+  try {
+    if (!m || !m.bungieGlobalDisplayName) return;
+    const c = rd(), t = c.tok; if (!t) return;
+    const cur = (t.m && t.m.bungieGlobalDisplayName) || t.n || '', code = t.m && t.m.bungieGlobalDisplayNameCode;
+    if (cur === m.bungieGlobalDisplayName && String(code || '') === String(m.bungieGlobalDisplayNameCode || '')) return;
+    t.m = { ...(t.m || {}), bungieGlobalDisplayName: m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: m.bungieGlobalDisplayNameCode, displayName: m.displayName || (t.m && t.m.displayName) || '' };
+    if (t.n) t.n = m.bungieGlobalDisplayName;
+    wr(c);
+  } catch (e) { /* the old name stays until next time */ }
+}
 async function acct() {
-  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; }
+  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; nameSync(M); }
   return M;
 }
 const pbase = (m) => `/Destiny2/${m.membershipType}/Profile/${m.membershipId}/`;
@@ -3637,7 +3650,8 @@ const wStats = (df, h) => {
 };
 // Triumphs > Catalysts: for every exotic weapon, its built-in perk (what it does today) and what the catalyst adds.
 let CATS = null;
-H('cat:all', async () => {
+H('cat:all', () => catAllO());
+async function catAllO() {
   const df = await defs(); if (CATS && CATS.v === df.v) return CATS.o;
   // [Arc], [Transcendence] and the like are icons in the game; the words are kept, the brackets go.
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
@@ -3677,6 +3691,29 @@ H('cat:all', async () => {
   }
   Object.values(o).forEach((q) => { delete q.rv; });
   CATS = { v: df.v, o }; return o;
+}
+// Triumphs > Exotics, clicking an exotic: what it does. Weapons: built-in perk and catalyst. Armor: its exotic perk(s), read from
+// the item's own sockets (exotic class items roll two random perks, so they say so).
+H('exo:info', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d) throw new Error('That item is not in the item data.');
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 500);
+  const out = { h, n: d.n, i: d.i || '', t: d.t || '', w: TF_WB0.has(d.b) ? 1 : 0, perks: [], cat: null, d: '' };
+  if (out.w) {
+    const f = d.fi && df.p[d.fi]; if (f) out.perks.push({ n: f.n, d: clean(f.d) });
+    const c = (await catAllO())[String(d.n).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()]; if (c) out.cat = c.cat;
+    return out;
+  }
+  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
+  const seen = new Set();
+  for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
+    const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
+    if (!/intrinsic|exotic/i.test(p.c || '') || /skins|shader|ornament|tracker|masterwork|empty|cosmetic/i.test(p.c || '') || /^(empty|default)/i.test(p.n) || !p.d) continue;
+    seen.add(p.n); out.perks.push({ n: p.n, d: clean(p.d) });
+    if (out.perks.length >= 4) break;
+  }
+  if (!out.perks.length && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.' });
+  return out;
 });
 // ---------- Finder (like destiny.report) ----------
 // Look up any weapon to see every perk it can ACTUALLY roll today, or any perk to see every weapon that can roll it. Everything
@@ -3794,7 +3831,7 @@ H('fd:weapon', async (e, v) => {
   // earlier copy that has one, since it drops from the same place.
   const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
-  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h) };
+  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
