@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.18: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.19: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3944,6 +3944,8 @@ H('fd:armor', async (e, v) => {
   const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
   const idf = await entDef('DestinyInventoryItemDefinition', h);
   if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
+  // Armor's source line lives on its Collections entry (this copy's, or an older copy's for reissues).
+  if (!out.src) for (const x of hs) { try { const q = x === h ? idf : await entDef('DestinyInventoryItemDefinition', x), ch = q && q.collectibleHash, cd = ch && await entDef('DestinyCollectibleDefinition', ch); if (cd && cd.sourceString) { out.src = String(cd.sourceString).replace(/^Source:\s*/i, '').trim(); break; } } catch (er) { /* next copy */ } }
   const seen = new Set();
   for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
     const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
