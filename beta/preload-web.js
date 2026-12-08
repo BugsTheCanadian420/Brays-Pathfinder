@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.11: preload.js for the browser */
+/* Pathfinder 0.3.60-beta.12: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {
@@ -102,7 +102,7 @@ contextBridge.exposeInMainWorld('gt', {
   farmSet: (v) => ipcRenderer.invoke('farm:set', v),
   farmGet: () => ipcRenderer.invoke('farm:get'),
   onFarm: (cb) => ipcRenderer.on('farm', (e, m) => cb(m)),
-  actRot: (v) => ipcRenderer.invoke('act:rot', v),
+  actRot: (v) => ipcRenderer.invoke('act:rot', v), lsSet: (v) => ipcRenderer.invoke('ls:set', v),
   chkAuto: () => ipcRenderer.invoke('chk:auto'),
   lookSet: (v) => ipcRenderer.invoke('look:set', v),
   catAll: () => ipcRenderer.invoke('cat:all'), exoInfo: (v) => ipcRenderer.invoke('exo:info', v), fdFind: (v) => ipcRenderer.invoke('fd:find', v), fdWeapon: (v) => ipcRenderer.invoke('fd:weapon', v), fdPerk: (v) => ipcRenderer.invoke('fd:perk', v),

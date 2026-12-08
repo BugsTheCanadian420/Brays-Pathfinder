@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.11: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.12: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2933,6 +2933,38 @@ H('act:rot', async (e, v) => {
     }));
   } catch (e) { ls = []; }
   return { rot: out, feat: featAll, ls, lsN, lsFrom: ls.length && Object.keys(lsr).length ? 'd2lostsector.report' : '' };
+});
+
+// Lost sector pop-up (Rotations): the armor set it drops, with its 2 and 4 piece bonuses and the pieces in it. The set list is
+// read once per game version and kept on disk; names come from d2lostsector.report ("Seventh Seraph"), so they are matched loosely.
+let LSSETS = null;
+const lsKey = (t) => String(t || '').toLowerCase().replace(/\barmor set\b|\bset\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function lsSets() {
+  const m = await manifest(), v = m.version + '.s1';
+  if (LSSETS && LSSETS.v === v) return LSSETS;
+  const f = path.join(app.getPath('userData'), 'lssets.json');
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (LSSETS = o); } catch (e) { /* read below */ }
+  const P = m.jsonWorldComponentContentPaths.en, by = {};
+  if (P.DestinyEquipableItemSetDefinition) await table(P.DestinyEquipableItemSetDefinition, (k, x) => {
+    const n = (x.displayProperties || {}).name, key = lsKey(n); if (!key) return;
+    const o = { h: +k, n, p: (x.setPerks || []).map((q) => [q.requiredSetCount || 0, q.sandboxPerkHash]).filter((q) => q[1]), it: (x.setItems || []).slice(0, 60) };
+    // Several sets can share a name (reissues): the one with bonuses and the most pieces wins.
+    const old = by[key]; if (!old || (o.p.length > old.p.length) || (o.p.length === old.p.length && o.it.length > old.it.length)) by[key] = o;
+  });
+  LSSETS = { v, by };
+  try { fs.writeFileSync(f, JSON.stringify(LSSETS)); } catch (e) { /* kept in memory */ }
+  return LSSETS;
+}
+H('ls:set', async (e, v) => {
+  OBJ(v); const key = lsKey(String(v.n || '').slice(0, 80)); if (!key) return { found: 0 };
+  const S = await lsSets(), df = await defs();
+  const st = S.by[key] || S.by[Object.keys(S.by).find((k) => k.startsWith(key + ' ') || key.startsWith(k + ' ')) || ''];
+  if (!st) return { found: 0, n: v.n };
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+  const perks = (await Promise.all(st.p.map(async ([rc, ph]) => { const pd = await entDef('DestinySandboxPerkDefinition', ph), dp = (pd && pd.displayProperties) || {}; return dp.name || dp.description ? { rc, n: dp.name || '', d: clean(dp.description), i: dp.icon || '' } : null; }))).filter(Boolean).sort((a, b) => a.rc - b.rc);
+  const CLS = ['Titan', 'Hunter', 'Warlock'], seen = new Set(), items = [];
+  st.it.forEach((h) => { const d = df.d[h]; if (!d || !d.n) return; const k = d.n + '|' + d.c; if (seen.has(k)) return; seen.add(k); items.push({ h: +h, n: d.n, i: d.i || '', t: d.t || '', c: CLS[d.c] || '' }); });
+  return { found: 1, n: st.n, perks, items: items.slice(0, 30) };
 });
 
 // Bounties and the objectives inside them.
