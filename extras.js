@@ -650,6 +650,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .tr .tb{flex:1;min-width:0}.tr .tt{color:#fff;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tr .pts{background:#2a2517;border:1px solid #5b4b1c;color:#f5dc7a;border-radius:10px;padding:0 8px;font-size:11px;font-weight:600}
 .tr .td{color:#a3a6ad;font-size:12px;line-height:1.35;margin-top:2px}
+.cwx{margin:6px 0 2px;display:grid;gap:4px;font-size:12px;line-height:1.4;color:#b9bec6}.cwx>div{padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.035);border-left:2px solid rgba(255,255,255,.18)}.cwx>div.on{border-left-color:#e8c74a}.cwx b{color:#e9ecf1;font-weight:600}.cwx em{font-style:normal;color:#e8c74a}.cwx small{display:block;color:#8f949c;margin-top:2px}
 .tr .to{margin-top:6px;display:grid;gap:5px}.tr .ob{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:12px;color:#b9bcc4}
 .tr .bar,.seal .sbar{height:7px;background:#2c2f34;border-radius:4px;position:relative;overflow:hidden}.tr .bar i,.seal .sbar i{display:block;height:100%;background:linear-gradient(90deg,#5d93c9,#8cb4d6);border-radius:4px}.tr.done .bar i,.seal .sbar i.dn{background:linear-gradient(90deg,#4fa85a,#7fd48a)}
 .tr .pin{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px!important;font-size:12px!important}.tr .pin .tkd,.trd .tkb .tkd{width:9px;height:9px;border-radius:50%;border:1.5px solid #6fcf7a;flex:none}.tr .pin.on,.trd .tkb.on{color:#bff0c4!important;background:#1d3322!important;border-color:#3f8f4c!important}.tr .pin.on .tkd,.trd .tkb.on .tkd{background:#6fcf7a;box-shadow:0 0 6px #6fcf7a}
@@ -730,6 +731,17 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     while (k && guard++ < 8) { const n = DEF.node[k]; if (!n) break; if (n.n) out.unshift(n.n); k = NPAR[k]; }
     return out.filter((x, i) => i > 0 || !/^(triumphs|records|seals|legacy triumphs)$/i.test(x) || out.length === 1);
   }
+  // What an exotic does with and without its catalyst (Triumphs > Catalysts), from the item data: the weapon's built-in perk,
+  // and the catalyst's perks plus any stats it adds. Loaded once, the first time a catalyst is drawn.
+  let CATX;
+  function catWhat(r) {
+    if (!r || !/catalyst/i.test(r.n)) return '';
+    if (CATX === undefined) { CATX = null; if (window.gt && window.gt.catAll) window.gt.catAll().then((o) => { CATX = o || {}; draw(); if (dOpen) drawDet(); }).catch(() => { CATX = {}; }); return ''; }
+    const c = CATX && CATX[r.n.replace(/\s*catalyst\s*$/i, '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()]; if (!c) return '';
+    const cat = c.cat || {}, pk = (cat.pk || []).length ? cat.pk : cat.d ? [[cat.n, cat.d]] : [];
+    if (!c.fr && !pk.length && !(cat.st || []).length) return '';
+    return `<div class="cwx">${c.fr ? `<div><b>Without the catalyst</b><small>${esc(c.fr.n)}${c.fr.d ? ': ' + esc(c.fr.d) : ''}</small></div>` : ''}<div class="on"><b>With the catalyst</b>${pk.map(([n, d]) => `<small><em>${esc(n)}</em>${d ? ': ' + esc(d) : ''}</small>`).join('')}${(cat.st || []).length ? `<small>Also ${esc(cat.st.join(', '))}</small>` : ''}${!pk.length && !(cat.st || []).length ? '<small>Bungie gives no details for this catalyst.</small>' : ''}</div></div>`;
+  }
   function ensureRw(h) {
     const r = DEF.rec[h]; if (!r || !r.rw || !window.gt || !window.gt.itemInfo) return;
     r.rw.forEach(([ih]) => { if (RW[ih] === undefined) { RW[ih] = null; window.gt.itemInfo({ h: ih }).then((o) => { RW[ih] = o || {}; draw(); if (dOpen) drawDet(); }).catch(() => { RW[ih] = {}; }); } });
@@ -761,7 +773,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
       const [oh, p, m] = ob, od = DEF.obj[oh] || {}, mm = m || od.m || 1, pc = Math.round(obFrac(h, ob) * 100);
       return `<div class="ob"><span>${esc(od.d || '')} ${mm > 1 ? esc(p + ' / ' + mm) : ''}</span><div class="bar"><i style="width:${pc}%"></i></div></div>`;
     }).join('');
-    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until unlocked.') : esc(r.d)}</div>${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2"><button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button><button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
+    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until unlocked.') : esc(r.d)}</div>${catWhat(r)}${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2"><button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button><button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
   }
   const pass = (h) => { const r = DEF.rec[h]; if (!r || hidden(h)) return false; const d = isDone(h); if (filt === 'todo' && d) return false; if (filt === 'done' && !d) return false; return true; };
   function nodeHTML(nh, depth) {
@@ -954,6 +966,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     m.innerHTML = `<div class="trdp" role="dialog" aria-label="${esc(r.n)}"><button class="dx" data-dx="1" title="Close (Esc)">&times;</button>
       <div class="dl"><div class="dhd">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}<div><h3>${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}</h3>${path.length ? `<small>${path.map(esc).join(' &rsaquo; ')}</small>` : ''}</div></div>
         <p class="dd">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until the game reveals it.') : esc(r.d)}</p>
+        ${catWhat(r)}
         <div class="dmeta">${r.s ? `<span>${r.s} points</span>` : ''}${done ? '<span class="ok">&#10003; Completed</span>' : '<span>Not completed yet</span>'}</div>
         ${obj ? `<h5>Objectives</h5>${obj}` : ''}
         ${r.t && r.ti ? `<h5>Title</h5><p class="dd">Unlocks the title <b>${esc(r.ti)}</b>.</p>` : ''}

@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.58: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.59: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -285,10 +285,10 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.18'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables
+  const v = m.version + '.21'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts. .20: catalysts that are not named after their weapon. .21: catalysts that sit among the perk columns
   if (DEFS && DEFS.v === v) return DEFS;
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
-  const PSNEED = new Set(), COLNEED = new Set(); // perk pools and collectibles the Finder needs, filled while the item table is read
+  const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {}; // CX: exotic weapons' sockets, to find each one's catalyst // perk pools and collectibles the Finder needs, filled while the item table is read
   const ATTL = [], ATTN = {}; // attunement: [activity, item hashes] from each "<Activity> Attunement" item, and the names of those items
   send('Downloading item data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
@@ -331,18 +331,27 @@ async function defsLoad() {
         if (pp.length) d[k].pp = pp;
         const fi = ii.map((si) => (ents[si] || {}).singleInitialItemHash).find(Boolean); if (fi) d[k].fi = fi;
         if (x.defaultDamageType) d[k].e = x.defaultDamageType;
+        // Stats (Finder and Wish list maker): the weapon's own investment stats; the picked perks are added in the page.
+        const is = (x.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]); if (is.length) d[k].is = is;
+        // Exotics: every socket's plug set, to find the catalyst once the plugs are read (Triumphs > Catalysts says what it adds).
+        if (x.inventory && x.inventory.tierType === 6) { const c = []; ents.forEach((en, i) => { if (ii.includes(i)) return; const ps = en.reusablePlugSetHash || en.randomizedPlugSetHash; if (ps) { CXNEED.add(ps); c.push(-ps); } if (en.singleInitialItemHash) c.push(en.singleInitialItemHash); (en.reusablePlugItems || []).forEach((q) => { if (q.plugItemHash) c.push(q.plugItemHash); }); }); if (c.length) CXW[k] = c; }
         if (x.collectibleHash) { d[k].ch = x.collectibleHash; COLNEED.add(x.collectibleHash); }
       }
       const amt = x.equippingBlock && x.equippingBlock.ammoType; if (amt) d[k].am = amt; // 1 primary, 2 special, 3 heavy (is:primary and so on in search)
     }
-    else if (x.plug) p[k] = { n: dp.name, i: dp.icon, d: dp.description, c: x.plug.plugCategoryIdentifier, s: (x.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) };
+    else if (x.plug) {
+      p[k] = { n: dp.name, i: dp.icon, d: dp.description, c: x.plug.plugCategoryIdentifier, s: (x.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) };
+      // A catalyst's own text is often empty; what it does sits in its perks (the same text the game shows on the catalyst).
+      if (/catalyst/i.test(dp.name) && !/^empty/i.test(dp.name)) { const pk = (x.perks || []).map((q) => sbRaw[q.perkHash] && sbRaw[q.perkHash].isDisplayable !== false && sbRaw[q.perkHash].displayProperties).filter((q) => q && q.name && q.description).map((q) => [q.name, String(q.description).slice(0, 400)]); if (pk.length) p[k].pk = pk.slice(0, 4); }
+    }
   });
   needBrk.forEach(([k, hs]) => { for (const h of hs) if (plugBrk[h]) { d[k].bt = plugBrk[h]; break; } });
   // Finder: the perks each weapon perk pool can roll TODAY (Bungie marks perks that no longer drop with currentlyCanRoll false).
-  const psd = {};
+  const psd = {}, cxs = {};
   if (P.DestinyPlugSetDefinition) {
     try {
       await table(P.DestinyPlugSetDefinition, (k, x) => {
+        if (CXNEED.has(+k)) cxs[k] = (x.reusablePlugItems || []).map((q) => q.plugItemHash).filter(Boolean).slice(0, 30);
         if (!PSNEED.has(+k)) return;
         const hs = []; for (const q of x.reusablePlugItems || []) if (q.currentlyCanRoll !== false && q.plugItemHash && !hs.includes(q.plugItemHash)) hs.push(q.plugItemHash);
         psd[k] = hs;
@@ -361,11 +370,20 @@ async function defsLoad() {
       });
     } catch (e) { /* no sources then */ }
   }
+  // Each exotic's catalyst: the first plug in its sockets named "... Catalyst" (not the empty socket).
+  // Newer catalysts are often not named after the weapon (Revision Zero's refits, Praxic Blade's): every catalyst-type plug in its
+  // sockets is kept (ctl), the one named "... Catalyst" first.
+  for (const k in CXW) {
+    const all = [...new Set(CXW[k].flatMap((q) => (q < 0 ? cxs[-q] || [] : [q])))];
+    const ok = all.filter((h) => { const q = p[h]; return q && /masterwork|catalyst/i.test(q.c || '') && !/tracker/i.test((q.c || '') + ' ' + q.n) && !/^(empty|tier \d|upgrade masterwork)|masterwork$/i.test(q.n || '') && ((q.pk || []).length || /catalyst/i.test(q.n) || (q.d && !/^(upgrades this weapon|an exotic catalyst can be inserted|when upgraded)/i.test(q.d))); });
+    ok.sort((a, b) => (/catalyst/i.test(p[b].n) ? 1 : 0) - (/catalyst/i.test(p[a].n) ? 1 : 0));
+    if (ok.length && d[k]) { d[k].ct = ok[0]; d[k].ctl = ok.slice(0, 6); }
+  }
   for (const k in d) if (d[k].ch !== undefined) { const i = csrc[d[k].ch]; if (i !== undefined) d[k].so = i; delete d[k].ch; }
   for (const k in dtRaw) { const q = dtRaw[k]; if (q.enumValue !== undefined && q.displayProperties && q.displayProperties.icon) dm[q.enumValue] = q.displayProperties.icon; }
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
-  for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric }));
+  for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric, ip: (q.displayInterpolation || []).map((z) => [z.value, z.weight]) }));
   // Loot tables: each activity's "<Activity> Gear" vendor (Pinnacle Ops Gear, Fireteam Ops Gear ...) lists what it drops,
   // as stand-in items named after each weapon. Weapon name (lower case) -> the activities that drop it.
   const lt = {};
@@ -2842,7 +2860,29 @@ H('act:rot', async (e, v) => {
     });
     for (const sub of ['Reprise', 'Encore']) { const best = cand[sub].sort((x, y) => y.score - x.score)[0]; if (best) { delete best.score; featAll.push(best); } }
   } catch (e) { /* Pantheon is optional: the raids and dungeons above still show */ }
-  return { rot: out, feat: featAll };
+  // Lost sectors: the ones Bungie lists for your characters today at a harder difficulty (Legend, Expert, Master...) are the
+  // featured ones of the day. Their rewards (from the activity), place and modifiers (champions, shields) come along.
+  let ls = [], lsN = 0;
+  try {
+    // Every character counts here (not only those played since the weekly reset): Bungie works the list out when asked.
+    const ad = await actsDefs(), by = {}, seenL = new Set();
+    Object.keys(actD).flatMap((id) => actD[id].availableActivities || []).forEach((a) => {
+      const h = a.activityHash, d = ad.ls && ad.ls[h]; if (!d || seenL.has(h)) return; seenL.add(h); lsN++;
+      const b = baseName(d.n.replace(/^lost sector\s*[:\-]\s*/i, '')), lvl = /\b(legend|master|expert|grandmaster|ultimatum|heroic)\b/i.exec(d.n);
+      const g = (by[b.toLowerCase()] = by[b.toLowerCase()] || { n: b, img: '', dest: 0, rw: new Set(), lv: new Set(), mods: new Set(), hard: 0 });
+      if (!g.img && d.img) g.img = d.img; if (!g.dest && d.dest) g.dest = d.dest;
+      if (lvl) { g.hard = 1; g.lv.add(lvl[1].charAt(0).toUpperCase() + lvl[1].slice(1).toLowerCase()); (d.rw || []).forEach((x) => g.rw.add(x)); (a.modifierHashes || []).slice(0, 20).forEach((x) => g.mods.add(x)); }
+    });
+    const pick = Object.values(by).filter((g) => g.hard).slice(0, 4);
+    ls = await Promise.all(pick.map(async (g) => {
+      const nm = async (tbl, h) => { try { const x = await entDef(tbl, h); return x && x.displayProperties ? { n: x.displayProperties.name || '', i: x.displayProperties.icon || '' } : null; } catch (e) { return null; } };
+      const place = g.dest ? ((await nm('DestinyDestinationDefinition', g.dest)) || {}).n || '' : '';
+      const rw = (await Promise.all([...g.rw].slice(0, 6).map((h) => nm('DestinyInventoryItemDefinition', h)))).filter((x) => x && x.n);
+      const mods = (await Promise.all([...g.mods].slice(0, 14).map((h) => nm('DestinyActivityModifierDefinition', h)))).filter((x) => x && x.n && !/^(empty|modifier)$/i.test(x.n)).map((x) => x.n);
+      return { n: g.n, img: g.img, place, lv: [...g.lv], rw, mods: [...new Set(mods)].slice(0, 8) };
+    }));
+  } catch (e) { ls = []; }
+  return { rot: out, feat: featAll, ls, lsN };
 });
 
 // Bounties and the objectives inside them.
@@ -3134,14 +3174,16 @@ H('act:totals', async () => {
 // Raid and dungeon clears. Activity names come from the manifest, downloaded once and kept.
 let ACTS = null;
 async function actsDefs() {
-  const mf = await manifest(), v = mf.version + '.a2';
+  const mf = await manifest(), v = mf.version + '.a3'; // .a3: lost sectors
   if (ACTS && ACTS.v === v) return ACTS;
   const f = path.join(app.getPath('userData'), 'acts.json');
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (ACTS = o); } catch (e) { /* download below */ }
   send('Downloading raid and dungeon data. This only happens on the first run and after game updates.');
-  const o = { v, a: {}, p: {} };
+  const o = { v, a: {}, p: {}, ls: {} };
   await table(mf.jsonWorldComponentContentPaths.en.DestinyActivityDefinition, (k, x) => {
     const n = x.displayProperties && x.displayProperties.name; if (!n) return;
+    // Lost sectors (activity mode 87): name, picture, place and the rewards Bungie lists, for Activity > Rotations.
+    if (x.directActivityModeType === 87 || (x.activityModeTypes || []).includes(87)) o.ls[k] = { n, img: x.pgcrImage || '', l: x.activityLightLevel || 0, dest: x.destinationHash || 0, rw: [...new Set((x.rewards || []).flatMap((r) => (r.rewardItems || []).map((q) => q.itemHash)).filter(Boolean))].slice(0, 8) };
     // Pantheon's weekly bosses ("Featured Reprise: Calus: The Pantheon") are not all filed as raids, so they are kept apart, by name.
     if (/^featured\s+(reprise|encore)\b/i.test(n)) o.p[k] = { n, img: x.pgcrImage || '' };
     const t = x.activityTypeHash; if (t !== 2043403989 && t !== 608898761) return;
@@ -3551,7 +3593,7 @@ async function wmPoolOne(h, df) {
     hs.forEach((x) => {
       const p = df.p[x]; if (!p || !p.n || /tracker|shader|ornament|memento|intrinsic/i.test(p.c || '')) return;
       const k = p.n.toLowerCase(); if (seen.has(k)) return; seen.add(k);
-      opts.push({ h: x, n: p.n, i: p.i || '', d: String(p.d || '').slice(0, 300), c: p.c || '' });
+      opts.push({ h: x, n: p.n, i: p.i || '', d: String(p.d || '').slice(0, 300), c: p.c || '', s: p.s && p.s.length ? p.s : undefined });
     });
     if (!opts.length) return;
     cols.push({ si, c: opts[0].c, opts: opts.slice(0, 40) });
@@ -3573,7 +3615,7 @@ H('wm:pool', async (e, v) => {
       const col = cols[ti];
       pl.cols[ci].opts.forEach((o) => {
         let t = col.opts.find((x) => x.n.toLowerCase() === o.n.toLowerCase());
-        if (!t) { t = { h: o.h, n: o.n, i: o.i, d: o.d, hm: {} }; col.opts.push(t); }
+        if (!t) { t = { h: o.h, n: o.n, i: o.i, d: o.d, s: o.s, hm: {} }; col.opts.push(t); }
         t.hm[pl.h] = o.h;
       });
     });
@@ -3581,7 +3623,60 @@ H('wm:pool', async (e, v) => {
   const tot = {}, cnt = {}; cols.forEach((c) => { tot[c.c] = (tot[c.c] || 0) + 1; });
   cols.forEach((c) => { cnt[c.c] = (cnt[c.c] || 0) + 1; const l = WMLBL[c.c] || (c.c ? c.c.replace(/[_-]+/g, ' ').replace(/^./, (m) => m.toUpperCase()).replace(/s$/, '') : 'Perk'); c.label = tot[c.c] > 1 ? l + ' ' + cnt[c.c] : l; c.opts = c.opts.slice(0, 40); });
   const d = df.d[h] || {};
-  return { h, hs: pools.filter((p) => p.cols.length).map((p) => p.h), n: d.n || base.n, i: d.i || '', t: d.t || '', cols: cols.filter((c) => c.opts.length) };
+  return { h, hs: pools.filter((p) => p.cols.length).map((p) => p.h), n: d.n || base.n, i: d.i || '', t: d.t || '', cols: cols.filter((c) => c.opts.length), stats: wStats(df, base.h) || wStats(df, h) };
+});
+// Weapon stats like the game shows them: the weapon's own investment stats plus its built-in frame, and the page adds the
+// picked perks (each option carries its numbers in s) before turning investment into the shown value with the stat group's
+// interpolation (the same maths DIM uses). Hidden stats (aim assist, zoom, recoil direction) are listed too, like light.gg.
+const wStats = (df, h) => {
+  const d = df.d[h]; if (!d || !d.g || !df.sg || !df.sg[d.g]) return null;
+  const inv = {}; (d.is || []).forEach(([sh, v]) => { inv[sh] = (inv[sh] || 0) + v; });
+  const fp = d.fi && df.p[d.fi]; if (fp && fp.s) fp.s.forEach(([sh, v]) => { inv[sh] = (inv[sh] || 0) + v; });
+  const out = df.sg[d.g].map((q) => { const s = df.st[q.h]; return s && s.n ? { h: q.h, n: s.n, o: s.o || 0, b: inv[q.h] || 0, num: q.num ? 1 : 0, max: q.max || 100, ip: q.ip || [] } : null; }).filter(Boolean).sort((a, b) => a.o - b.o);
+  return out.length ? out : null;
+};
+// Triumphs > Catalysts: for every exotic weapon, its built-in perk (what it does today) and what the catalyst adds.
+let CATS = null;
+H('cat:all', async () => {
+  const df = await defs(); if (CATS && CATS.v === df.v) return CATS.o;
+  // [Arc], [Transcendence] and the like are icons in the game; the words are kept, the brackets go.
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
+  // The generic lines Bungie puts on every catalyst (and on the empty socket) say nothing about this weapon: left out.
+  const GEN = /^(upgrades this weapon to a masterwork|an exotic catalyst can be inserted|when upgraded to a masterwork)/i;
+  const nk = (t) => String(t || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim(); // "The Prospector" = "Prospector Catalyst"
+  // Catalyst plugs are named "<weapon> Catalyst"; the best one per weapon is the one whose perks say what it does.
+  const best = {};
+  for (const k in df.p) {
+    const p = df.p[k], m = /^(.+?)\s+catalyst$/i.exec(p.n || ''); if (!m || !/masterwork|catalyst/i.test(p.c || '')) continue;
+    const sc = ((p.pk || []).length ? 4 : 0) + (p.d && !GEN.test(p.d) ? 2 : 0) + ((p.s || []).length ? 1 : 0), key = nk(m[1]);
+    if (!best[key] || sc > best[key].sc) best[key] = { sc, p };
+  }
+  const o = {}, wk = {}; // wk: weapon key -> entry, so short catalyst names ("Skyburner Catalyst") can find "Skyburner's Oath"
+  const stTxt = (c) => (c.s || []).map(([sh, v]) => (df.st[sh] && df.st[sh].n ? (v > 0 ? '+' : '') + v + ' ' + df.st[sh].n : '')).filter(Boolean);
+  const pkOf = (c, named) => { const l = (c.pk || []).map(([n, t]) => [n, clean(t)]).filter(([n, t]) => t && !GEN.test(t)); if (!l.length && c.d && !GEN.test(c.d)) l.push([named ? c.n : c.n, clean(c.d)]); return l; };
+  for (const k in df.d) {
+    const d = df.d[k]; if (!d.n || d.r !== 'Exotic' || !TF_WB0.has(d.b)) continue;
+    const key = nk(d.n);
+    let c = best[key] && best[key].p, pk, st;
+    if (c) { pk = pkOf(c, true); st = stTxt(c); }
+    else if (d.ctl && d.ctl.length) { const ps = d.ctl.map((h) => df.p[h]).filter((q) => q && !/tracker/i.test((q.c || '') + ' ' + (q.n || ''))); if (!ps.length) continue; c = ps[0]; pk = ps.flatMap((q) => { const l = pkOf(q, false); return l.length > 1 || (l[0] && l[0][0] !== q.n) ? l.map(([n, t]) => [ps.length > 1 ? q.n + ' (' + n + ')' : n, t]) : l; }).slice(0, 6); st = [...new Set(ps.flatMap(stTxt))]; }
+    else continue;
+    if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
+    const f = d.fi && df.p[d.fi];
+    o[key] = wk[key] = { rv: d.rv || 0, n: d.n, i: d.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk, st } };
+  }
+  // Catalysts named with a short form of the weapon: Skyburner (Skyburner's Oath), Whisper (Whisper of the Worm), Acrius
+  // (Legend of Acrius), Khvostov (Khvostov 7G-0X). The shortest exotic whose name holds those words gets it.
+  const exo = Object.values(df.d).filter((d) => d.n && d.r === 'Exotic' && TF_WB0.has(d.b));
+  for (const key in best) {
+    if (o[key]) continue;
+    const w = exo.filter((d) => (' ' + nk(d.n) + ' ').includes(' ' + key + ' ')).sort((a, b) => a.n.length - b.n.length || (b.rv || 0) - (a.rv || 0))[0]; if (!w) continue;
+    const c = best[key].p, f = w.fi && df.p[w.fi], base = wk[nk(w.n)];
+    o[key] = { n: w.n, i: w.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk: pkOf(c, true), st: stTxt(c) } };
+    if (!base) o[nk(w.n)] = o[key];
+  }
+  Object.values(o).forEach((q) => { delete q.rv; });
+  CATS = { v: df.v, o }; return o;
 });
 // ---------- Finder (like destiny.report) ----------
 // Look up any weapon to see every perk it can ACTUALLY roll today, or any perk to see every weapon that can roll it. Everything
@@ -3596,7 +3691,7 @@ const fdCols = (df, h) => {
     for (const x of hs) {
       const p = df.p[x]; if (!p || !p.n || FD_SKIP.test(p.c || '') || /^(empty|default)\b/i.test(p.n)) continue;
       const k = p.n.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
-      opts.push({ h: x, n: p.n, i: p.i || '', d: String(p.d || '').replace(/\[###[^\]]*\]/g, (m) => (/interact/i.test(m) ? 'Interact' : '')).replace(/(Interact\s*){2,}/g, 'Interact ').replace(/\s{2,}/g, ' ').trim().slice(0, 400), c: p.c || '' });
+      opts.push({ h: x, n: p.n, i: p.i || '', d: String(p.d || '').replace(/\[###[^\]]*\]/g, (m) => (/interact/i.test(m) ? 'Interact' : '')).replace(/(Interact\s*){2,}/g, 'Interact ').replace(/\s{2,}/g, ' ').trim().slice(0, 400), c: p.c || '', s: p.s && p.s.length ? p.s : undefined });
     }
     if (opts.length) out.push({ c: opts[0].c, fixed: !(ps && df.psd && df.psd[ps] && df.psd[ps].length > 1) && opts.length === 1, opts: opts.slice(0, 60) });
   }
@@ -3699,7 +3794,7 @@ H('fd:weapon', async (e, v) => {
   // earlier copy that has one, since it drops from the same place.
   const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
-  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h) };
+  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h) };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);

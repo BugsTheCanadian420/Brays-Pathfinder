@@ -925,7 +925,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .vt.eng{background:none!important;border:0!important;box-shadow:none!important}
 .vt.eng img:first-child{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .vt.full .ft{background:#d6454b!important;color:#fff!important}
-.pml{align-items:center}.pml .vt{flex:none;width:27px!important;height:27px!important;margin:0}.pml .vt .ft,.pml .vt .br,.pml .vt .tp{display:none}
+.pml{align-items:center}.pml .vt{flex:1 1 0!important;min-width:0!important;max-width:27px;width:auto!important;height:auto!important;aspect-ratio:1;margin:0}.pml .vt>img{width:100%!important;height:100%!important}
+/* narrow character columns: the name gets the room (the power is in the row underneath anyway), and Collect Postmaster wraps instead of running into the next column */
+.cht{container-type:inline-size}.cht .chnm{min-width:0;flex:1 1 0;overflow:hidden}.cht .chnm b,.cht .chnm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cht .chp{flex:none}@container (max-width:130px){.cht .chp{display:none}.cht .chnm b{font-size:13px;letter-spacing:0}.cht .chnm small{font-size:10px;letter-spacing:0}}
+.pmc .pmb{max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.2;text-align:left}.pml .vt .ft,.pml .vt .br,.pml .vt .tp{display:none}
 .xg2{margin-top:10px}
 .vcm{position:relative;cursor:default}
 .vcm .mpop{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;z-index:70;width:380px;max-width:92vw;background:#17181c;border:1px solid var(--g-line);box-shadow:0 8px 24px rgba(0,0,0,.65);padding:8px 12px 12px;white-space:normal}
@@ -1606,7 +1609,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // Tabs have switches too ("tab-optimizer", ...), set on the admin page: Nobody hides the tab for everyone, Developers only shows
   // it just to developer accounts. Not set = everyone. Inventory, Home and Settings always stay.
   window.__gtTabLocked = (id) => !['vault', 'home', 'settings'].includes(id) && !window.__gtFlag('tab-' + id, true);
-  const FNAME = { 'maint-bar': 'Maintenance bar in the app' };
+  const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab' };
   const fName = (k) => FNAME[k] || (/^tab-/.test(k) && window.__gtnav && window.__gtnav.name && window.__gtnav.name(k.slice(4)) ? window.__gtnav.name(k.slice(4)) + ' tab' : k);
   // A feature that is for developers until the admin page says otherwise: no switch (or 'dev') = developer accounts only,
   // 'on' = everyone, 'off' = nobody. Turning off "Show for me" in Settings > Developer hides it for you too.
@@ -1647,9 +1650,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   window.__gtFlagsNow = () => flagsLoad(true);
   // Redraw just one settings card in place (help, help desk, admin), so clicking around there never rebuilds the whole page.
   function redrawCard(t, fn) {
-    if (!settingsSec.classList.contains('on')) return;
+    // Settings closed: still swap a card that is already built (so Founder unlocked by a remembered key is unlocked when you
+    // open it), but never build the whole page for it.
     const c = [...settingsSec.querySelectorAll('.card')].find((x) => ((x.querySelector('h2') || {}).textContent || '').trim() === t);
-    if (!c) { drawSettings(); return; }
+    if (!c) { if (settingsSec.classList.contains('on')) drawSettings(); return; }
     const box = document.createElement('div'); box.innerHTML = fn(); const n = box.firstElementChild;
     const act = document.activeElement, aid = act && act.id && c.contains(act) ? act.id : '', pos = aid && act.selectionStart != null ? act.selectionStart : null;
     if (!n) { c.remove(); return; }
@@ -1981,7 +1985,59 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // ---- Admin (founder accounts only) ----
   // The admin page's tools inside the app. Needs the founder role (set on the admin page) and the admin key, which is kept only
   // in memory until Pathfinder closes. Founders cannot be made or changed from here: that stays on the admin page.
-  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', blocks: null, kn: '1', ku: 'never' };
+  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
+  // Switch names the app knows better than the token service's list (renamed tabs show their new name straight away).
+  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'] };
+  const fixCat = (c) => (Array.isArray(c) ? c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)) : null);
+  const AIC = (p) => `<svg class="admi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const AICO = {
+    home: AIC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    acc: AIC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>'),
+    sw: AIC('<rect x="2.5" y="5" width="19" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.6"/><rect x="2.5" y="13" width="19" height="6" rx="3"/><circle cx="6.5" cy="16" r="1.6"/>'),
+    help: AIC('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.5"/><path d="M12 14.4v.1"/>'),
+    ann: AIC('<path d="M3 10v4l11 5V5z"/><path d="M14 8.5a4 4 0 010 7"/><path d="M6 14.5l1.4 5h2.6l-1-4"/>'),
+    keys: AIC('<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14.5 8.5l2 2"/>'),
+    log: AIC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  };
+  { const ac = document.createElement('style'); ac.textContent = `
+#settings .admtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+#settings .admtop p{margin:0}
+#settings .admtop button{flex:none}
+#settings .admnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:8px;margin:14px 0 2px}
+#settings button.admtile{display:flex;gap:11px;align-items:center;text-align:left;margin:0;padding:11px 13px;min-height:62px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text,#e8ecf2);cursor:pointer;box-shadow:none;font:inherit;letter-spacing:0;text-transform:none;transition:border-color .15s,background-color .15s}
+#settings button.admtile:hover{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent);background:rgba(255,255,255,.045)}
+#settings button.admtile.on{border-color:var(--g-accent,#e8b84a)!important;background:color-mix(in srgb,var(--g-accent,#e8b84a) 14%,transparent)!important;color:var(--text,#e8ecf2)!important;box-shadow:inset 0 0 0 1px var(--g-accent,#e8b84a)}
+#settings button.admtile.on small{color:var(--mute,#9aa1ab)!important}
+#settings button.admtile.on .admi{color:var(--g-accent,#e8b84a)!important}
+#settings button.admtile:focus-visible{outline:2px solid var(--g-accent,#e8b84a);outline-offset:2px}
+#settings .admtile .admi{flex:none;color:var(--g-accent,#e8b84a)}
+#settings .admtile span{min-width:0;display:flex;flex-direction:column;gap:2px}
+#settings .admtile b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+#settings .admtile small{font-size:12px;line-height:1.3;color:var(--mute,#9aa1ab);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#settings .admbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--g-accent,#e8b84a);color:var(--g-on-accent,#111);font-size:11px;font-style:normal;font-weight:800}
+#settings .admpane{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--g-line,#2b2e33)}
+#settings .admpane h3.admh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:16px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text,#e8ecf2)}
+#settings .admstats2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px;margin:2px 0 12px}
+#settings button.admst{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;padding:12px 14px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.025);color:var(--text,#e8ecf2);cursor:pointer;text-align:left;box-shadow:none;font:inherit;letter-spacing:0;text-transform:none}
+#settings button.admst:hover{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent)}
+#settings .admst b{font-size:24px;font-weight:800;line-height:1.1}
+#settings .admst span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+#settings .admqa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#settings .admfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
+#settings #admfq{flex:1 1 220px;max-width:360px}
+#settings button.admchip{margin:0;padding:6px 13px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:transparent;color:var(--mute,#9aa1ab);cursor:pointer;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;box-shadow:none}
+#settings button.admchip.on{border-color:var(--g-accent,#e8b84a)!important;color:var(--g-accent,#e8b84a)!important;background:color-mix(in srgb,var(--g-accent,#e8b84a) 12%,transparent)!important}
+#settings .admfg{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 4px}
+#settings .admfc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px 12px;border:1px solid var(--g-line,#2b2e33);border-left:3px solid var(--lvc,#47c27a);border-radius:10px;background:rgba(255,255,255,.02);min-width:0}
+#settings .admfc .admn{flex:1 1 240px}
+#settings .admfc .admseg{flex:none;flex-wrap:nowrap}
+#settings .admfc .admseg button{padding:5px 10px;font-size:12.5px}
+#settings .admfc.lv-on{--lvc:#47c27a}#settings .admfc.lv-tester{--lvc:#b49cf5}#settings .admfc.lv-dev{--lvc:#5fd38a}#settings .admfc.lv-founder{--lvc:#35e3cf}#settings .admfc.lv-owner{--lvc:#f2b441}#settings .admfc.lv-off{--lvc:#ef6461}
+#settings .admcards{gap:6px}
+#settings .admcards>.admr,#settings .admpane .adml>.admr[data-kid]{padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.02)}
+#settings .admpane .adml:has(>.admr[data-kid]){gap:6px}
+@media (max-width:640px){#settings .admfc .admseg{flex-wrap:wrap;width:100%}#settings .admnav{grid-template-columns:1fr 1fr}#settings button.admtile{min-height:0;padding:9px 10px}#settings .admtop{flex-direction:column}}
+`; document.head.appendChild(ac); }
   const admWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
   async function admCall(method, path, body) {
     const r = await gt.admCall({ method, path, body, key: ADM.key });
@@ -1989,7 +2045,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function admLoad() {
     ADM.busy = true; aDraw();
-    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; ADM.use = await admCall('GET', '/usage').catch(() => null); { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fr.catalog || null; } ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
+    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; ADM.use = await admCall('GET', '/usage').catch(() => null); { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); } ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
@@ -2005,13 +2061,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     // a / app / ph per day come from the worker; older workers only send the total, so those cells show a dash.
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
     const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    // The counts are kept per UTC day, so the newest row starts in the afternoon or evening for players in the Americas.
+    const utc0 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
     const has = (u.days || []).some((x) => x.a !== undefined);
     const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
-    const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${i === 0 ? 'Today' : esc(fmt(d))}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
+    const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
     return `<div class="admuse"><div class="admuseh"><b>People using Pathfinder</b><span class="mute">${u.week} this week &middot; ${u.month} this month (each device counted once)</span><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
       <div class="admut"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on UTC time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
+      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on UTC time: each new day starts at ${esc(utc0)} your time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
@@ -2027,7 +2085,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const inRf = (a) => ADM.rf === 'all' || (ADM.rf === 'locked' ? a.locked : ADM.rf === 'sus' ? a.suspended : ADM.rf === 'founder' ? ['founder', 'owner'].includes(a.role) : (a.role || '') === ADM.rf);
     // Quick numbers, from what the service already keeps (nothing new is tracked about players)
     const wk = Date.now() - 7 * 864e5, open = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
-    const statsH = `<div class="admstats"><span><b>${ADM.acc.length}</b>accounts</span><span><b>${ADM.acc.filter((a) => a.lastLogin > wk).length}</b>signed in this week</span><span><b>${ADM.acc.filter((a) => a.created > wk).length}</b>new this week</span>${open === null ? '' : `<span><b>${open}</b>help ${open === 1 ? 'request' : 'requests'} waiting</span>`}${cnt.sus ? `<span><b>${cnt.sus}</b>suspended</span>` : ''}</div>`;
+    const wkIn = ADM.acc.filter((a) => a.lastLogin > wk).length, wkNew = ADM.acc.filter((a) => a.created > wk).length;
     const rfH = `<div class="admseg admrf" role="group" aria-label="Show accounts">${[['all', 'All'], ['', 'Users'], ['tester', 'Testers'], ['dev', 'Developers'], ['founder', 'Founders'], ['locked', 'Locked'], ['sus', 'Suspended']].filter(([v]) => (v !== 'locked' || cnt.locked) && (v !== 'sus' || cnt.sus) && (v !== 'tester' || cnt.tester)).map(([v, l]) => `<button type="button" data-adm="rf" data-rf="${v}" class="${ADM.rf === v ? 'on' : ''}" aria-pressed="${ADM.rf === v}">${l} ${cnt[v]}</button>`).join('')}</div>`;
     // Owner first, then founders, developers, testers and users; A to Z within each.
     const RANK = { owner: 0, founder: 1, dev: 2, tester: 3 }, rk = (a) => (a.role in RANK ? RANK[a.role] : 4);
@@ -2037,34 +2095,56 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${may(a.role) ? '<button class="g" data-adm="quick" title="Set the password to 123456">Reset to 123456</button><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button>' : ''}${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete</button>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
     // Feature switches: every switch the app knows, by name, with three buttons. A click saves it (no typing, no Save button).
     const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
-    let frows = '', fg = '';
-    cat.forEach((c) => { const cur = (ADM.fl[c.k] && ADM.fl[c.k].level) || 'on'; if (c.group !== fg) { fg = c.group; frows += `<div class="admswg">${esc(fg)}</div>`; }
-      frows += `<div class="admr" data-fk="${esc(c.k)}"><div class="admn"><b>${esc(c.name)}</b><small>${esc(c.about || '')}</small></div><div class="admseg" role="group" aria-label="Who sees ${esc(c.name)}">${LV.map(([v, l]) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>`; });
+    const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || 'on', fq = (ADM.fq || '').trim().toLowerCase();
+    const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
+    let frows = '', fg = '', fgBody = '';
+    const flush = () => { if (fgBody) frows += `<div class="admswg">${esc(fg)}</div><div class="admfg">${fgBody}</div>`; fgBody = ''; };
+    cat.filter((c) => (!fq || (c.name + ' ' + (c.about || '')).toLowerCase().includes(fq)) && (!ADM.flim || lvOf(c.k) !== 'on')).forEach((c) => {
+      const cur = lvOf(c.k); if (c.group !== fg) { flush(); fg = c.group; }
+      fgBody += `<div class="admfc lv-${cur}" data-fk="${esc(c.k)}"><div class="admn"><b>${esc(c.name)}</b><small>${esc(c.about || '')}</small></div><div class="admseg" role="group" aria-label="Who sees ${esc(c.name)}">${LV.map(([v, l]) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>`;
+    });
+    flush();
     const old = Object.keys(ADM.fl).filter((k) => !known.has(k)).sort();
     if (old.length) frows += `<div class="admswg">Old switches</div><p class="mute">Nothing in the app uses these any more. Remove them to tidy up.</p>` + old.map((k) => `<div class="admr" data-fk="${esc(k)}"><div class="admn"><b>${esc(k)}</b><small>${esc(ADM.fl[k].note || '')}</small></div><div class="admc"><button class="g admdel" data-adm="frm">Remove</button></div></div>`).join('');
-    if (!frows) frows = `<p class="mute">${ADM.cat ? 'No switches.' : 'Deploy the latest token-service/worker.js to see the switches here.'}</p>`;
+    if (!frows) frows = `<p class="mute">${ADM.cat ? (fq || ADM.flim ? 'No switches match.' : 'No switches.') : 'Deploy the latest token-service/worker.js to see the switches here.'}</p>`;
     const LR = { owner: 'owner', founder: 'founder', dev: 'developer', tester: 'tester' };
     const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
     const keysH = PFA.owner ? `<p class="mute">Founders open Founder with an access key. Make one for each person, give it to them privately, and take it back whenever you like.</p>
       ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b>. Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
       <div class="pfaf"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (e.g. Manta)"><label class="mute" style="display:flex;gap:6px;align-items:center;white-space:nowrap">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
       <div class="adml">${(ADM.keys || []).map((k) => `<div class="admr" data-kid="${esc(k.id)}"><div class="admn"><b>${esc(k.name)}</b><small>Made ${esc(admWhen(k.made))}${k.by ? ' by ' + esc(k.by) : ''} &middot; ${k.used ? 'last used ' + esc(admWhen(k.used)) + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : 'not used yet'} &middot; ${!k.exp ? 'works until taken back' : k.exp < Date.now() ? '<span class="bad">ran out ' + esc(admWhen(k.exp)) + '</span>' : 'works until ' + esc(admWhen(k.exp))}</small></div><div class="admc"><button class="g admdel" data-adm="krev">Take back</button></div></div>`).join('') || '<p class="mute">No access keys yet. Your ADMIN_KEY always works for you.</p>'}</div>` : '';
-    const sec = (title, sub, inner) => `<div class="admsec" role="group" aria-label="${title}"><h3 class="admh">${title}${sub ? `<small>${sub}</small>` : ''}</h3>${inner}</div>`;
     const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
-    return `<div class="card sc"><h2>Founder</h2><p class="mute">Signed in as ${PFA.owner ? 'the owner' : 'founder'} ${esc(pdn() || '')}. Passwords are never shown here. ${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'}</p>
-      ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
-      ${statsH}${useH()}
-      ${sec('Accounts', String(ADM.acc.length), `${rfH}
+    const VIEWS = [
+      ['home', 'Overview', 'Numbers at a glance'],
+      ['acc', 'Accounts', ADM.acc.length + ' account' + (ADM.acc.length === 1 ? '' : 's') + (cnt.sus ? ' · ' + cnt.sus + ' suspended' : '')],
+      ['sw', 'Feature switches', limN ? limN + ' not for everyone' : 'Everything is on for everyone'],
+      ['help', 'Help requests', helpN === null ? 'Answered in Help desk' : helpN ? helpN + ' waiting' : 'Nothing waiting', helpN],
+      ['ann', 'Announcement', ADM.ann ? 'Showing now' : 'Nothing showing'],
+      PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
+      ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
+    ].filter(Boolean);
+    const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
+    const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
+    const st = (n, l, v, rf) => `<button type="button" class="admst" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><b>${n}</b><span>${l}</span></button>`;
+    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all')}${st(wkIn, 'signed in this week', 'acc', 'all')}${st(wkNew, 'new this week', 'acc', 'all')}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help')}${st(limN, 'switches not for everyone', 'sw')}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus') : ''}</div>
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>${useH()}`;
+    const bodies = {
+      home: homeH,
+      acc: `${rfH}
       <div class="pfaf"><input type="search" id="admq" placeholder="Filter by display or login name" value="${esc(ADM.q)}"><input type="text" id="admfind" class="pfmask${ADM.eye ? ' show' : ''}" placeholder="Find by exact login name" autocomplete="off" spellcheck="false"><button class="g" data-adm="find">Find</button><button class="g" data-adm="reload">${ADM.busy ? 'Loading…' : 'Reload'}</button><button class="g pfeye" data-adm="eye" title="${ADM.eye ? 'Hide' : 'Show'} login names" aria-label="${ADM.eye ? 'Hide' : 'Show'} login names" aria-pressed="${!!ADM.eye}">${EYE}</button></div>
-      <div class="adml">${rows}</div>`)}
-      ${sec('Feature switches', '', `<p class="mute">Choose who sees each part of Pathfinder. Each choice also shows to every role above it, so Testers means testers, developers, founders and you. A click saves it; every copy of the app follows within 10 minutes.</p><div class="adml">${frows}</div>`)}
-      ${sec('Help requests', helpN ? helpN + ' waiting' : '', `<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : ''}`)}
-      ${sec('Announcement', ADM.ann ? 'showing now' : '', `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
+      <div class="adml admcards">${rows}</div>`,
+      sw: `<p class="mute">Choose who sees each part of Pathfinder. Each choice also shows to every role above it, so Testers means testers, developers, founders and you. A click saves it; every copy of the app follows within 10 minutes.</p>
+      <div class="admfbar"><input type="search" id="admfq" placeholder="Find a switch" value="${esc(ADM.fq || '')}"><button type="button" class="admchip${ADM.flim ? ' on' : ''}" data-adm="flim" aria-pressed="${!!ADM.flim}">Not for everyone (${limN})</button></div><div class="adml">${frows}</div>`,
+      help: `<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
+      ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
       <textarea id="admanntext" maxlength="300" rows="2" placeholder="e.g. Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
-      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>`)}
-      ${keysH ? sec('Access keys', '', keysH) : ''}
-      ${sec('Recent actions', ADM.log && ADM.log.length ? 'last ' + Math.min(ADM.log.length, ADM.logN) : '', `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`)}
-      <p class="admfoot"><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock Founder</button></p></div>`;
+      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>`,
+      keys: keysH,
+      log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
+    };
+    return `<div class="card sc admcard"><h2>Founder</h2><div class="admtop"><p class="mute">Signed in as ${PFA.owner ? 'the owner' : 'founder'} ${esc(pdn() || '')}. Passwords are never shown here. ${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'}</p><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div>
+      ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
+      ${navH}<div class="admpane" role="tabpanel"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3>${bodies[view] || ''}</div></div>`;
   }
   settingsSec.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-adm]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
@@ -2073,6 +2153,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'unlock') { ADM.key = (document.getElementById('admkey') || {}).value || ''; if (!ADM.key) return; ADM.rem = !!(document.getElementById('admremember') || {}).checked; ADM.remOff = !ADM.rem; ADM.msg = ''; admLoad(); return; }
     if (a === 'lock') { if (gt.admRem) gt.admRem({ forget: true }).catch(() => {}); ADM.key = ''; ADM.on = false; ADM.code = ''; ADM.msg = ''; ADM.newKey = null; ADM.keys = []; aDraw(); return; }
     if (a === 'reload') { ADM.code = ''; admLoad(); return; }
+    if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) { /* storage off */ } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
+    if (a === 'flim') { ADM.flim = !ADM.flim; aDraw(); return; }
     if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; } // login names stay hidden (stars) unless shown, so they never leak on stream
     if (a === 'rf') { ADM.rf = b.dataset.rf; aDraw(); return; }
     if (a === 'logmore') { ADM.logN = ADM.logN > 5 ? 5 : 20; aDraw(); return; }
@@ -2118,6 +2200,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const t = e.target;
     if (t.id === 'admanntext') ADM.annText = t.value;
     if (t.id === 'admkn') ADM.kn = t.value;
+    if (t.id === 'admfq') { ADM.fq = t.value; aDraw(); return; }
     if (t.id === 'admq') { ADM.q = t.value; const pos = t.selectionStart; aDraw(); const n = document.getElementById('admq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
   });
   settingsSec.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'admkey') { e.preventDefault(); const b = settingsSec.querySelector('[data-adm=unlock]'); if (b) b.click(); } });

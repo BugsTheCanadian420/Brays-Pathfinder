@@ -278,6 +278,44 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 
   // ---------- weapon view ----------
   const WV = { d: null, sel: {}, hl: '', hs: [], busy: 0, err: '' };
+  // Weapon stats with the picked perks, like crafting a weapon: bars for 0-100 stats (the change from the perks in green or
+  // red), numbers for rounds per minute, magazine, draw and charge time. Shared with the Wish list maker (window.__gtWStats).
+  const bRound = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r; };
+  const wInterp = (v, s) => {
+    const ip = s.ip || []; if (!ip.length) return Math.max(0, Math.round(v));
+    v = Math.min(v, s.max || 100);
+    let e = ip.findIndex((p) => p[0] > v); if (e < 0) e = ip.length - 1;
+    const a = ip[Math.max(0, e - 1)], b = ip[e], rg = b[0] - a[0];
+    const w = rg === 0 ? a[1] : a[1] + ((v - a[0]) / rg) * (b[1] - a[1]);
+    return Math.max(0, /^magazine$/i.test(s.n) ? Math.round(w) : bRound(w));
+  };
+  window.__gtWStats = (stats, adds, note) => {
+    if (!Array.isArray(stats) || !stats.length) return '';
+    const tot = {}; (adds || []).forEach((a) => (a || []).forEach(([h, v]) => { tot[h] = (tot[h] || 0) + v; }));
+    const rows = stats.map((s) => {
+      const b = wInterp(s.b, s), w = wInterp(s.b + (tot[s.h] || 0), s), dl = w - b;
+      if (!w && !b && !tot[s.h]) return '';
+      const dH = dl ? `<i class="${dl > 0 ? 'up' : 'dn'}">${dl > 0 ? '+' : ''}${dl}</i>` : '';
+      if (s.num || s.max > 100) return `<div class="wsr num"><span>${esc(s.n)}</span><em></em><b>${w}${dH}</b></div>`;
+      const lo = Math.min(b, w), hi = Math.max(b, w);
+      return `<div class="wsr"><span>${esc(s.n)}</span><em><i style="width:${Math.min(100, lo)}%"></i>${dl ? `<i class="${dl > 0 ? 'up' : 'dn'}" style="left:${Math.min(100, lo)}%;width:${Math.min(100, hi) - Math.min(100, lo)}%"></i>` : ''}</em><b>${w}${dH}</b></div>`;
+    }).join('');
+    return rows ? `<div class="wst"><div class="wsth">Stats with these perks${note ? `<small>${esc(note)}</small>` : ''}</div>${rows}</div>` : '';
+  };
+  if (!document.getElementById('wstcss')) { const c = document.createElement('style'); c.id = 'wstcss'; c.textContent = `
+.wst{margin:14px 0 0;padding:10px 14px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:rgba(255,255,255,.03)}
+.wsth{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#fff;margin:0 0 6px}
+.wsth small{font-weight:400;color:var(--mute,#9aa1ab);font-size:12px}
+.wsr{display:grid;grid-template-columns:minmax(110px,150px) 1fr 64px;gap:10px;align-items:center;padding:2px 0;font-size:13px}
+.wsr span{color:var(--mute,#b9bec6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsr em{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.wsr.num em{background:none}
+.wsr em i{position:absolute;left:0;top:0;bottom:0;background:#e9ecf1;border-radius:4px 0 0 4px}
+.wsr em i.up{background:#5fd38a;border-radius:0}.wsr em i.dn{background:#ef6461;border-radius:0}
+.wsr b{text-align:right;font-variant-numeric:tabular-nums;color:#fff;font-weight:600;white-space:nowrap}
+.wsr b i{font-style:normal;font-size:11.5px;margin-left:4px}.wsr b i.up{color:#5fd38a}.wsr b i.dn{color:#ef6461}
+@media (max-width:520px){.wsr{grid-template-columns:96px 1fr 56px;gap:8px}}
+`; document.head.appendChild(c); }
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }
@@ -299,10 +337,10 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     m.setAttribute('aria-label', d.n);
     const n = owned(WV.hs);
     const vers = d.versions.length > 1 ? `<div class="fvv">Versions:${d.versions.map((v, i) => `<button type="button" data-fv="${v.h}" class="${v.h === d.h ? 'on' : ''}" title="${i === 0 ? 'Newest version' : 'Older version'}">${img(v.wm) ? `<img src="${esc(img(v.wm))}" alt="">` : ''}${i === 0 ? 'Newest' : 'Older ' + i}</button>`).join('')}</div>` : '';
-    const hl = WV.hl.toLowerCase();
+    const hl = WV.hl.toLowerCase(), adds = [];
     const cols = d.cols.map((c, ci) => {
       const selN = WV.sel[ci] !== undefined ? WV.sel[ci] : Math.max(0, c.opts.findIndex((o) => o.n.toLowerCase() === hl));
-      const o = c.opts[selN] || c.opts[0];
+      const o = c.opts[selN] || c.opts[0]; if (o) adds.push(o.s);
       const opts = c.opts.map((x, i) => `<button type="button" class="fvo${i === selN ? ' on' : ''}${x.n.toLowerCase() === hl ? ' hl' : ''}" data-fo="${ci}:${i}" title="${esc(x.n)}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : '<span class="fvi"></span>'}<span>${esc(x.n)}</span></button>`).join('');
       return `<div class="fvc"><h5>${esc(c.label)}<small>${c.opts.length === 1 ? 'fixed' : c.opts.length + ' options'}</small></h5><div class="fvos">${opts}</div>${o ? `<p class="fvd">${esc(o.d || '')}${o.d ? '<br>' : ''}<a data-fpk="${esc(o.n)}">Every weapon with ${esc(o.n)} &#8250;</a></p>` : ''}</div>`;
     }).join('');
@@ -315,8 +353,9 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 ${vers}
 ${d.fr && d.fr.d ? `<div class="fvfr"><b>${esc(d.fr.n)}:</b> ${esc(d.fr.d)}</div>` : ''}
 ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This weapon has no random perks.</div>'}
+${window.__gtWStats(d.stats, adds, d.cols.length ? 'Click perks above to see how they change the stats. No masterwork or mods.' : '')}
 ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}
-<p class="fvhint">Every perk this version can drop with today. Click a perk for what it does.</p>
+<p class="fvhint">Every perk this version can drop with today. Click a perk for what it does and how it changes the stats.</p>
 <div class="fva">${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
     if (sy) m.scrollTop = sy;
   }
