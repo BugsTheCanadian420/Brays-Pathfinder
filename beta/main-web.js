@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.3: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.4: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3687,7 +3687,7 @@ async function catAllO() {
     const w = exo.filter((d) => (' ' + nk(d.n) + ' ').includes(' ' + key + ' ')).sort((a, b) => a.n.length - b.n.length || (b.rv || 0) - (a.rv || 0))[0]; if (!w) continue;
     const c = best[key].p, f = w.fi && df.p[w.fi], base = wk[nk(w.n)];
     o[key] = { n: w.n, i: w.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk: pkOf(c, true), st: stTxt(c) } };
-    if (!base) o[nk(w.n)] = o[key];
+    if (!base || !(base.cat.pk || []).length) o[nk(w.n)] = o[key]; // the named catalyst says more than the socket one
   }
   Object.values(o).forEach((q) => { delete q.rv; });
   CATS = { v: df.v, o }; return o;

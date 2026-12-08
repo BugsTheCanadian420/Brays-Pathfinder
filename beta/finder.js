@@ -68,6 +68,9 @@
     const m = /season of (the )?(risen|haunted|plunder|seraph|defiance|deep|witch|wish|lost)\b/i.exec(raw);
     if (m) return Object.keys(SEAW).find((k) => k.toLowerCase().endsWith(m[2].toLowerCase())) || '';
     if (/episode:?\s*echoes/i.test(raw)) return 'Episode: Echoes';
+    // Each season's own activities, when Bungie names the activity instead of the season
+    const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
+    const a = ACT.find(([re]) => re.test(raw)); if (a) return a[1];
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
