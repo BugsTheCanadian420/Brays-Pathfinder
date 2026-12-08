@@ -3038,7 +3038,8 @@ H('rep:runs', async (e, v) => {
   });
   all.sort((a, b) => String(b.period).localeCompare(String(a.period)));
   const isOk = (x) => hv(x, 'completed') === 1 && hv(x, 'completionReason') === 0;
-  const need = all.filter((x) => isOk(x) && (hv(x, 'playerCount') <= 3 || hv(x, 'deaths') === 0) && !REPPG.has(x.activityDetails.instanceId));
+  const quick = all.filter(isOk).sort((a, b) => hv(a, 'activityDurationSeconds') - hv(b, 'activityDurationSeconds')).slice(0, 15);
+  const need = [...new Set([...quick, ...all.filter((x) => isOk(x) && (hv(x, 'playerCount') <= 3 || hv(x, 'deaths') === 0))])].filter((x) => !REPPG.has(x.activityDetails.instanceId));
   await pool(need.slice(0, v.more ? 120 : 60), 6, async (x) => {
     const id = x.activityDetails.instanceId;
     try {
@@ -3049,10 +3050,10 @@ H('rep:runs', async (e, v) => {
   if (REPPG.size > 20000) REPPG.clear();
   const tagOf = (x) => { const f = REPPG.get(x.activityDetails.instanceId); if (!f || !f.fresh) return ''; const sz = f.np === 1 ? 'Solo' : f.np === 2 ? 'Duo' : f.np === 3 ? 'Trio' : ''; return [sz, f.flaw ? 'Flawless' : ''].filter(Boolean).join(' '); };
   const runs = all.map((x) => { const d = ad.a[x.activityDetails.referenceId]; return { id: x.activityDetails.instanceId, at: Date.parse(x.period) || 0, c: x._c, v: d.n, img: d.img, ok: isOk(x) ? 1 : 0, dur: hv(x, 'activityDurationSeconds'), k: hv(x, 'kills'), d: hv(x, 'deaths'), pc: hv(x, 'playerCount'), tag: isOk(x) ? tagOf(x) : '' }; });
-  const clears = runs.filter((r) => r.ok), durs = clears.map((r) => r.dur).filter((x) => x > 0), tags = {};
+  const clears = runs.filter((r) => r.ok), durs = clears.filter((r) => { const f = REPPG.get(r.id); return f && f.fresh; }).map((r) => r.dur).filter((x) => x > 0), tags = {};
   clears.forEach((r) => { if (r.tag) tags[r.tag] = (tags[r.tag] || 0) + 1; });
   const left = all.filter((x) => isOk(x) && (hv(x, 'playerCount') <= 3 || hv(x, 'deaths') === 0) && !REPPG.has(x.activityDetails.instanceId)).length;
-  return { n: name, t, img: (runs.find((r) => r.img) || {}).img || '', total: runs.length, clears: clears.length, fastest: durs.length ? Math.min(...durs) : 0, avg: durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 0, time: runs.reduce((a, r) => a + r.dur, 0), first: clears.length ? clears[clears.length - 1].at : 0, last: clears.length ? clears[0].at : 0, tags, left, chars: P.chars, runs: runs.slice(0, 300) };
+  return { n: name, t, img: (runs.find((r) => r.img) || {}).img || '', total: runs.length, clears: clears.length, full: clears.filter((r) => { const f = REPPG.get(r.id); return f && f.fresh; }).length, fastest: durs.length ? Math.min(...durs) : 0, time: runs.reduce((a, r) => a + r.dur, 0), first: clears.length ? clears[clears.length - 1].at : 0, last: clears.length ? clears[0].at : 0, tags, left, chars: P.chars, runs: runs.slice(0, 300) };
 });
 
 const clrBase = (n) => n.replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|explorer|eternity|ultimatum|customi[sz]e)\b.*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
