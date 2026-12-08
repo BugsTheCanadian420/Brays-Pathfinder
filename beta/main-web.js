@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.59-beta.6: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.59-beta.7: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -285,7 +285,7 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json');
   const m = await manifest();
-  const v = m.version + '.19'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts
+  const v = m.version + '.20'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts. .20: catalysts that are not named after their weapon
   if (DEFS && DEFS.v === v) return DEFS;
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) { /* download below */ }
   const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {}; // CX: exotic weapons' sockets, to find each one's catalyst // perk pools and collectibles the Finder needs, filled while the item table is read
@@ -334,7 +334,7 @@ async function defsLoad() {
         // Stats (Finder and Wish list maker): the weapon's own investment stats; the picked perks are added in the page.
         const is = (x.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]); if (is.length) d[k].is = is;
         // Exotics: every socket's plug set, to find the catalyst once the plugs are read (Triumphs > Catalysts says what it adds).
-        if (x.inventory && x.inventory.tierType === 6) { const c = []; ents.forEach((en, i) => { if (pi.includes(i) || ii.includes(i)) return; const ps = en.reusablePlugSetHash || en.randomizedPlugSetHash; if (ps) { CXNEED.add(ps); c.push(-ps); } if (en.singleInitialItemHash) c.push(en.singleInitialItemHash); }); if (c.length) CXW[k] = c; }
+        if (x.inventory && x.inventory.tierType === 6) { const c = []; ents.forEach((en, i) => { if (pi.includes(i) || ii.includes(i)) return; const ps = en.reusablePlugSetHash || en.randomizedPlugSetHash; if (ps) { CXNEED.add(ps); c.push(-ps); } if (en.singleInitialItemHash) c.push(en.singleInitialItemHash); (en.reusablePlugItems || []).forEach((q) => { if (q.plugItemHash) c.push(q.plugItemHash); }); }); if (c.length) CXW[k] = c; }
         if (x.collectibleHash) { d[k].ch = x.collectibleHash; COLNEED.add(x.collectibleHash); }
       }
       const amt = x.equippingBlock && x.equippingBlock.ammoType; if (amt) d[k].am = amt; // 1 primary, 2 special, 3 heavy (is:primary and so on in search)
@@ -371,7 +371,14 @@ async function defsLoad() {
     } catch (e) { /* no sources then */ }
   }
   // Each exotic's catalyst: the first plug in its sockets named "... Catalyst" (not the empty socket).
-  for (const k in CXW) { const all = CXW[k].flatMap((q) => (q < 0 ? cxs[-q] || [] : [q])); const ct = all.find((h) => p[h] && /catalyst/i.test(p[h].n) && !/^empty/i.test(p[h].n)); if (ct && d[k]) d[k].ct = ct; }
+  // Newer catalysts are often not named after the weapon (Revision Zero's refits, Praxic Blade's): every catalyst-type plug in its
+  // sockets is kept (ctl), the one named "... Catalyst" first.
+  for (const k in CXW) {
+    const all = [...new Set(CXW[k].flatMap((q) => (q < 0 ? cxs[-q] || [] : [q])))];
+    const ok = all.filter((h) => { const q = p[h]; return q && /masterwork|catalyst/i.test(q.c || '') && !/^(empty|tier \d|upgrade masterwork)|masterwork$/i.test(q.n || '') && ((q.pk || []).length || /catalyst/i.test(q.n) || (q.d && !/^(upgrades this weapon|an exotic catalyst can be inserted|when upgraded)/i.test(q.d))); });
+    ok.sort((a, b) => (/catalyst/i.test(p[b].n) ? 1 : 0) - (/catalyst/i.test(p[a].n) ? 1 : 0));
+    if (ok.length && d[k]) { d[k].ct = ok[0]; d[k].ctl = ok.slice(0, 6); }
+  }
   for (const k in d) if (d[k].ch !== undefined) { const i = csrc[d[k].ch]; if (i !== undefined) d[k].so = i; delete d[k].ch; }
   for (const k in dtRaw) { const q = dtRaw[k]; if (q.enumValue !== undefined && q.displayProperties && q.displayProperties.icon) dm[q.enumValue] = q.displayProperties.icon; }
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
@@ -3644,15 +3651,29 @@ H('cat:all', async () => {
     const sc = ((p.pk || []).length ? 4 : 0) + (p.d && !GEN.test(p.d) ? 2 : 0) + ((p.s || []).length ? 1 : 0), key = nk(m[1]);
     if (!best[key] || sc > best[key].sc) best[key] = { sc, p };
   }
-  const o = {};
+  const o = {}, wk = {}; // wk: weapon key -> entry, so short catalyst names ("Skyburner Catalyst") can find "Skyburner's Oath"
+  const stTxt = (c) => (c.s || []).map(([sh, v]) => (df.st[sh] && df.st[sh].n ? (v > 0 ? '+' : '') + v + ' ' + df.st[sh].n : '')).filter(Boolean);
+  const pkOf = (c, named) => { const l = (c.pk || []).map(([n, t]) => [n, clean(t)]).filter(([n, t]) => t && !GEN.test(t)); if (!l.length && c.d && !GEN.test(c.d)) l.push([named ? c.n : c.n, clean(c.d)]); return l; };
   for (const k in df.d) {
     const d = df.d[k]; if (!d.n || d.r !== 'Exotic' || !TF_WB0.has(d.b)) continue;
-    const key = nk(d.n), b = best[key] || (d.ct && df.p[d.ct] ? { p: df.p[d.ct] } : null); if (!b) continue;
+    const key = nk(d.n);
+    let c = best[key] && best[key].p, pk, st;
+    if (c) { pk = pkOf(c, true); st = stTxt(c); }
+    else if (d.ctl && d.ctl.length) { const ps = d.ctl.map((h) => df.p[h]).filter(Boolean); c = ps[0]; pk = ps.flatMap((q) => { const l = pkOf(q, false); return l.length > 1 || (l[0] && l[0][0] !== q.n) ? l.map(([n, t]) => [ps.length > 1 ? q.n + ' (' + n + ')' : n, t]) : l; }).slice(0, 6); st = [...new Set(ps.flatMap(stTxt))]; }
+    else continue;
     if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
-    const c = b.p, f = d.fi && df.p[d.fi];
-    const sts = (c.s || []).map(([sh, v]) => (df.st[sh] && df.st[sh].n ? (v > 0 ? '+' : '') + v + ' ' + df.st[sh].n : '')).filter(Boolean);
-    const pk = (c.pk || []).map(([n, t]) => [n, clean(t)]).filter(([n, t]) => t && !GEN.test(t));
-    o[key] = { rv: d.rv || 0, n: d.n, i: d.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: GEN.test(c.d || '') ? '' : clean(c.d), pk, st: sts } };
+    const f = d.fi && df.p[d.fi];
+    o[key] = wk[key] = { rv: d.rv || 0, n: d.n, i: d.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk, st } };
+  }
+  // Catalysts named with a short form of the weapon: Skyburner (Skyburner's Oath), Whisper (Whisper of the Worm), Acrius
+  // (Legend of Acrius), Khvostov (Khvostov 7G-0X). The shortest exotic whose name holds those words gets it.
+  const exo = Object.values(df.d).filter((d) => d.n && d.r === 'Exotic' && TF_WB0.has(d.b));
+  for (const key in best) {
+    if (o[key]) continue;
+    const w = exo.filter((d) => (' ' + nk(d.n) + ' ').includes(' ' + key + ' ')).sort((a, b) => a.n.length - b.n.length || (b.rv || 0) - (a.rv || 0))[0]; if (!w) continue;
+    const c = best[key].p, f = w.fi && df.p[w.fi], base = wk[nk(w.n)];
+    o[key] = { n: w.n, i: w.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk: pkOf(c, true), st: stTxt(c) } };
+    if (!base) o[nk(w.n)] = o[key];
   }
   Object.values(o).forEach((q) => { delete q.rv; });
   CATS = { v: df.v, o }; return o;
