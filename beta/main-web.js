@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.26: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.27: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3259,7 +3259,7 @@ H('act:totals', async () => {
 // Raid and dungeon clears. Activity names come from the manifest, downloaded once and kept.
 let ACTS = null;
 async function actsDefs() {
-  const mf = await manifest(), v = mf.version + '.a5'; // .a3: lost sectors. .a4: what each activity rewards (Finder's How to get)
+  const mf = await manifest(), v = mf.version + '.a6'; // .a3: lost sectors. .a4: what each activity rewards (Finder's How to get)
   if (ACTS && ACTS.v === v) return ACTS;
   const f = path.join(app.getPath('userData'), 'acts.json');
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (ACTS = o); } catch (e) { /* download below */ }
@@ -3268,7 +3268,7 @@ async function actsDefs() {
   await table(mf.jsonWorldComponentContentPaths.en.DestinyActivityDefinition, (k, x) => {
     const n = x.displayProperties && x.displayProperties.name; if (!n) return;
     // Item -> the activities that list it as a reward (lost sectors, strikes, raids, dungeons, exotic missions...), by base name.
-    if (!x.redacted && !/^(classified|redacted)$/i.test(n)) { const bn = clrBase(n.replace(/^lost sector\s*[:\-]\s*/i, 'Lost Sector: ').replace(/\s*:\s*matchmade\s*$/i, '')).slice(0, 60); for (const r of x.rewards || []) for (const q of r.rewardItems || []) { const h = q.itemHash; if (!h) continue; const l = (o.rw[h] = o.rw[h] || []); if (l.length < 8 && !l.includes(bn)) l.push(bn); } }
+    if (!x.redacted && !/^(classified|redacted)$/i.test(n)) { const bn = n.replace(/^lost sector\s*[:\-]\s*/i, 'Lost Sector: ').replace(/\s*:\s*matchmade\s*$/i, '').replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|explorer|eternity|ultimatum|customi[sz]e)\b.*$/i, '').replace(/\s+\([^)]*\)\s*$/, '').trim().slice(0, 60); for (const r of x.rewards || []) for (const q of r.rewardItems || []) { const h = q.itemHash; if (!h) continue; const l = (o.rw[h] = o.rw[h] || []); if (l.length < 8 && !l.includes(bn)) l.push(bn); } }
     // Lost sectors (activity mode 87): name, picture, place and the rewards Bungie lists, for Activity > Rotations.
     if (x.directActivityModeType === 87 || (x.activityModeTypes || []).includes(87)) o.ls[k] = { n, img: x.pgcrImage || '', l: x.activityLightLevel || 0, dest: x.destinationHash || 0, rw: [...new Set((x.rewards || []).flatMap((r) => (r.rewardItems || []).map((q) => q.itemHash)).filter(Boolean))].slice(0, 8) };
     // Pantheon's weekly bosses ("Featured Reprise: Calus: The Pantheon") are not all filed as raids, so they are kept apart, by name.
