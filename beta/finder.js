@@ -90,8 +90,6 @@
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
     // Loot tables (each activity's "<Activity> Gear" list in Bungie's data): what drops it today.
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
-    // Activities that list it as a reward in Bungie's data (a lost sector, strike, exotic mission and so on).
-    if (d.ar && d.ar.length && !GONE.test(raw) && !vaulted(raw)) { const t = d.ar.join(', '); return { t: t + '.', pre: '', how: howDo(t + ' ' + raw, adeptN) }; }
     // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
     // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
@@ -435,7 +433,7 @@ ${vers}
 ${d.fr && d.fr.d ? `<div class="fvfr"><b>${esc(d.fr.n)}:</b> ${esc(d.fr.d)}</div>` : ''}
 ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This weapon has no random perks.</div>'}
 ${window.__gtWStats(d.stats, adds, d.cols.length ? 'Click perks above to see how they change the stats. No masterwork or mods.' : '')}
-${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${encH(d.n, d.t, d.src)}
+${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${(d.ar || []).length && !(howTo(d) || {}).gone ? `<div class="fvfr fvget"><b>Also drops in:</b> ${esc(d.ar.slice(0, 6).join(', '))}</div>` : ''}${encH(d.n, d.t, d.src)}
 <p class="fvhint">Every perk this version can drop with today. Click a perk for what it does and how it changes the stats.</p>
 <div class="fva">${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
     if (sy) m.scrollTop = sy;
