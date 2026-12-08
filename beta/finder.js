@@ -89,6 +89,7 @@
       else if (/^banshee-44/i.test(n)) t = 'Banshee-44 is selling it today';
       else if (/^ada-1/i.test(n)) t = 'Ada-1 is selling it today';
       else if (/arms week/i.test(n)) t = 'Focus it with Banshee-44 during Arms Week';
+      else if (/^(season of |episode:? )/i.test(n)) t = 'The Seasonal Archive in the Tower (' + n.replace(/^episode:?\s*/i, 'Episode ') + ')';
       else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
       if (!out.includes(t)) out.push(t);
     }
