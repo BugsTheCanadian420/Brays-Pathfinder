@@ -372,10 +372,15 @@ function liveVend(df) {
   if (!LVP) LVP = (async () => {
     await lootTables(df); const vi = df.vi || {};
     const m0 = await acct(), c = await pickChar(m0, '');
-    const r = await api(pbase(m0) + `Character/${c}/Vendors/?components=400`);
+    const r = await api(pbase(m0) + `Character/${c}/Vendors/?components=400,402`);
     const hs = Object.keys((r.vendors && r.vendors.data) || {}).filter((h) => r.vendors.data[h].enabled !== false && vi[h]);
-    const ds = await pool(hs, 8, (h) => vendorDef(h).catch(() => null)), m = {};
-    hs.forEach((h, i) => { const d = ds[i]; if (!d || !d.n) return; const n = vlabel(d); for (const w of vi[h]) (m[w] = m[w] || []).includes(n) || m[w].push(n); });
+    const ds = await pool(hs, 8, (h) => vendorDef(h).catch(() => null)), m = {}, sales = (r.sales && r.sales.data) || {}, an = df.an || {};
+    hs.forEach((h, i) => {
+      const d = ds[i]; if (!d || !d.n) return; const n = vlabel(d);
+      const rot = /strange|^x[uû]r|^banshee-44$|^ada-1/i.test(n);
+      const names = rot ? [...new Set(Object.values((sales[h] && sales[h].saleItems) || {}).map((x) => { const w = an[x.itemHash] || (df.d[x.itemHash] && df.d[x.itemHash].n); return w ? w.toLowerCase() : ''; }).filter(Boolean))] : vi[h];
+      for (const w of names) (m[w] = m[w] || []).includes(n) || m[w].push(n);
+    });
     LVC = { v: df.v, at: Date.now(), m }; return m;
   })().finally(() => { LVP = null; });
   return LVP;
@@ -3239,12 +3244,12 @@ async function coldefs() {
   try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) {   }
   return (COLD = o);
 }
-H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih]; col[k] = d && d.t ? { ...c, t: d.t } : c; } return { ...o, col }; } catch (e) { return o; } });
+H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih], p = c.ih && df.p[c.ih], m = p && /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(p.d || ''), f = m && !/^(this|your|a|an) /i.test(m[1]) ? m[1] : ''; col[k] = d && d.t ? { ...c, t: d.t } : f ? { ...c, f } : c; } return { ...o, col }; } catch (e) { return o; } });
 H('col:state', async () => {
   const m = await acct(), pr = await api(pbase(m) + '?components=800');
   const P = (pr.profileCollectibles && pr.profileCollectibles.data) || {}, cc = (pr.characterCollectibles && pr.characterCollectibles.data) || {};
   const st = {};
-  const put = (C) => { for (const h in C) { const s = C[h].state; if (s & 4) continue; st[h] = st[h] === 1 || !(s & 1) ? 1 : 0; } };
+  const put = (C) => { for (const h in C) { const s = C[h].state; st[h] = st[h] === 1 || (!(s & 1) && !(s & 4)) ? 1 : 0; } };
   put(P.collectibles || {}); for (const c in cc) put(cc[c].collectibles || {});
   return { root: P.collectionCategoriesRootNodeHash || 3790247699, badges: P.collectionBadgesRootNodeHash || 498211331, st };
 });
@@ -3257,8 +3262,7 @@ H('act:exotics', async () => {
   const by = {};
   for (const h in E.c) {
     const x = E.c[h], st = stateOf(h); if (st === undefined) continue;
-    if (st & 4) continue;
-    const got = !(st & 1), key = x.n + '|' + x.cl;
+    const got = !(st & 1) && !(st & 4), key = x.n + '|' + x.cl;
     if (!by[key] || (got && !by[key].got)) by[key] = { h: +h, ih: x.ih, n: x.n, i: x.i, b: x.b, cl: x.cl, t: x.t, src: x.src, got: got ? 1 : 0 };
   }
   return { items: Object.values(by).sort((a, b) => a.n.localeCompare(b.n)) };

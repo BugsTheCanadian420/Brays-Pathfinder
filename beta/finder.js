@@ -70,12 +70,13 @@
       let t = '';
       if (/attunement/i.test(n)) continue;
       const f = /^([a-z ]+):\s*(weapons|armor) focusing/i.exec(n);
-      if (/strange (gear )?offers/i.test(n)) t = 'Xûr sells it (his Strange Offers change every week)';
+      if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it this week';
       else if (f) t = `Focus it with ${VWHO[f[1].toLowerCase()] || f[1]}` + (/iron banner/i.test(f[1]) ? ' while Iron Banner is on' : '');
       else if (/^legacy gear|exotics$/i.test(n)) t = 'Exotic Archive in the Tower';
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
       else if (/weekly: vanguard arms/i.test(n)) t = 'Zavala\'s weekly Vanguard Arms reward';
-      else if (/^banshee-44/i.test(n)) t = 'Banshee-44 sells it (his stock changes daily)';
+      else if (/^banshee-44/i.test(n)) t = 'Banshee-44 is selling it today';
+      else if (/^ada-1/i.test(n)) t = 'Ada-1 is selling it today';
       else if (/arms week/i.test(n)) t = 'Focus it with Banshee-44 during Arms Week';
       else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
       if (!out.includes(t)) out.push(t);
@@ -96,16 +97,14 @@
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
-  function howTo(d) {
+  function howTo0(d) {
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
-    if (/exotic/i.test(d.r || '') && vendTxt(d.vs).includes('Exotic Archive in the Tower')) return { t: 'Exotic Archive in the Tower.', pre: q && q[1] && !isOld(d) ? `Or the ${q[0].replace(/^Exotic /, '')} (${q[1].replace(/\.$/, '').toLowerCase()}).` : '' };
-    if (q && !isOld(d)) { const vv = vendTxt(d.vs); return { t: q[0] + '.', pre: q[1], how: vv.length ? 'Also: ' + vv.join('; ') + '.' : '' }; }
+    if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
-    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); const vv = vendTxt(d.vs); return { t: t + '.', pre: '', how: howDo(t, adeptN) + (vv.length ? ' Also: ' + vv.join('; ') + '.' : '') }; }
-    { const vv = vendTxt(d.vs); if (vv.length && !/raid|dungeon|trials|nightfall|grandmaster/i.test(raw)) return { t: vv[0] + '.', pre: '', how: vv.slice(1).join('. ') + (vv.length > 1 ? '.' : '') }; }
+    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
     if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
@@ -125,6 +124,12 @@
       else t += ' (the hardest version, like Master)';
     }
     return { t: t + '.', pre: '', how: howDo(t, /\((adept|timelost|harrowed)\)\s*$/i.test(name)) };
+  }
+  function howTo(d) {
+    const r = howTo0(d), vv = vendTxt(d.vs);
+    if (!vv.length) return r;
+    if (!r || r.gone) return { t: vv[0] + '.', pre: vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', how: r && r.pre && r.gone ? r.pre.replace(/^It isn't in any current activity, Portal loot pool or vendor\. /, 'It no longer drops anywhere. ') : '' };
+    return { ...r, how: [r.how, 'Also: ' + vv.join('; ') + '.'].filter(Boolean).join(' ') };
   }
   window.__gtHowTo = howTo;
   function howDo(t, adept) {

@@ -1874,8 +1874,17 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
   });
   const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
-  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'] };
-  const fixCat = (c) => (Array.isArray(c) ? c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)) : null);
+  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
+  const fixCat = (c) => {
+    if (!Array.isArray(c)) return null;
+    const out = c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)), have = new Set(out.map((x) => x.k));
+    let at = out.reduce((i, x, j) => (x.group === 'Tabs' ? j + 1 : i), 0);
+    document.querySelectorAll('#nav [data-t]').forEach((b) => {
+      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || have.has(k)) return; have.add(k);
+      out.splice(at++, 0, { k, name: (b.textContent.trim() || id) + ' tab', about: b.title || '', group: 'Tabs' });
+    });
+    return out;
+  };
   const AIC = (p) => `<svg class="admi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const AICO = {
     home: AIC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
