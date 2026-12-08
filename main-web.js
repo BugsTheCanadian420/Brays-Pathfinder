@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.59: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -13,6 +13,9 @@ const HUBRE = /^https:\/\/([a-z0-9-]+\.)?(d2checkpoint\.com|raid\.report|dungeon
 let win, M = null;
 // The same file also runs inside the web version (web/ folder): there the browser stand-ins set __GT_WEB__ and provide the window.
 const WEB = !!globalThis.__GT_WEB__;
+// Website: the big saved caches (item data, triumphs, collections…) load from the browser's storage after the page starts, so
+// signing in and your accounts show straight away. Anything that reads one of them waits for them here first.
+const webBig = () => (WEB && globalThis.__GT_WEB__.bigReady) || null;
 if (WEB) win = globalThis.__GT_WEB__.win;
 // PC beta (built by beta.bat as "Pathfinder Beta", version like 0.2.94-beta.3). It installs next to the regular app with
 // its own settings folder; the first time it starts it copies your settings, tags, notes and wish lists from the regular app.
@@ -283,7 +286,7 @@ function defs() {
   return DEFSP;
 }
 async function defsLoad() {
-  const f = path.join(app.getPath('userData'), 'defs8.json');
+  const f = path.join(app.getPath('userData'), 'defs8.json'); await webBig();
   const m = await manifest();
   const v = m.version + '.21'; // .16: rebuilds copies saved without perk pools. .17: attunement. .18: release order and loot tables. .19: weapon stats and catalysts. .20: catalysts that are not named after their weapon. .21: catalysts that sit among the perk columns
   if (DEFS && DEFS.v === v) return DEFS;
@@ -447,7 +450,7 @@ const loginWin = (part) => new Promise((res, rej) => {
     return; // the page navigates away, so this never resolves
   }
   const w = new BrowserWindow({ width: 520, height: 780, parent: win, modal: true, webPreferences: { partition: part || 'persist:bungie', sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, allowRunningInsecureContent: false } });
-  // The Bungie sign-in page only: https only, no pop-up windows, no permissions (camera, location...).
+  // The Bungie sign-in page only: https only, no pop-up windows, no permissions (camera, location…).
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.webContents.on('will-navigate', (ev, u) => { if (!/^https:\/\//i.test(u)) ev.preventDefault(); });
   w.webContents.session.setPermissionRequestHandler((wc, p, cb) => cb(false));
@@ -928,7 +931,7 @@ H('desk:note', async (e, v) => { staffOnly(); OBJ(v); const text = TXT(v.text, 2
 H('desk:block', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/block', { id: HID(v.id), on: !!v.on }, true)).ticket; });
 // Feature switches set on the admin page: 'on' (everyone), 'dev' (developer accounts only), 'off' (nobody). Checked every 10 minutes.
 let FLAGS = null, FLAGS_AT = 0;
-let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = ''; // the team's announcement (Admin > Announcement), shown at the top of the app
+let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}; // the team's announcement (Admin > Announcement), shown at the top of the app
 // The Bray and Manta styles' background picture, changed by their owners for everyone (token service /look).
 H('look:set', async (e, v) => {
   OBJ(v); const look = TXT(v.look, 10), bg = TXT(v.bg, 40);
@@ -953,7 +956,7 @@ async function usagePing() {
   try {
     const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
     const c = rd(); if (!base || c.usageOff) return;
-    const day = new Date().toISOString().slice(0, 10); if (c.usageDay === day) return;
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); if (c.usageDay === day) return; // the server counts days on Mountain time too
     if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
     const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
@@ -986,7 +989,7 @@ H('flags:get', async (e, v) => {
     try {
       const r = await fetch(base + '/flags', { headers: { Accept: 'application/json', ...(sess ? { Authorization: 'Bearer ' + sess } : {}) }, signal: ac.signal });
       if (r.ok) {
-        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
+        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; // notes the team put on single tabs (God rolls and so on) FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
         // The account's current role comes along: a role changed on the admin page (or in Admin) takes effect here by itself.
         if (sess && j && 'me' in j) {
           const c2 = rd();
@@ -999,7 +1002,7 @@ H('flags:get', async (e, v) => {
     } catch (er) { /* keep the last ones */ } finally { clearTimeout(tm); }
   }
   const st = pfaStatus();
-  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '' };
+  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '' };
 });
 // Bungie's maintenance timeline (its Server and Update Status page), read through the token service; shown in the app while
 // Bungie is down for maintenance.
@@ -1043,7 +1046,7 @@ setInterval(() => { if (rd().pfa) pfaRun().catch(() => {}); }, 6 * 3600e3); // t
 // Website only: the sign-in code Bungie sent back to the site (its state was already checked by the page).
 if (WEB) H('auth:webcode', async (e, v) => { OBJ(v); await tokenReq({ grant_type: 'authorization_code', code: TXT(v.code, 4000) }); const c = rd(); if (c.tok && c.accts && c.accts[c.tok.mid]) { delete c.accts[c.tok.mid]; wr(c); } return true; });
 const PMDEF = {}, TITLES = {}, ENTC = {}, OVR = {};
-// A character's equipped title (Immortal, Conqueror...), looked up once and remembered.
+// A character's equipped title (Immortal, Conqueror…), looked up once and remembered.
 // Whether a character's title is gilded (the small gold seal DIM shows next to it). Looked up from the account's records, kept for a few minutes.
 let GILD = { at: 0, v: {} };
 async function gildedSet() {
@@ -1104,7 +1107,7 @@ H('vault:cached', () => {
     return { ...o.d, stale: 1, cachedAt: o.at };
   } catch (e) { return null; }
 });
-// Unlocked plugs for the whole account and per character (weapon mods, catalysts...), from the last inventory load.
+// Unlocked plugs for the whole account and per character (weapon mods, catalysts…), from the last inventory load.
 let PLUGS = null;
 H('vault:load', async () => {
   const m = await memb();
@@ -1203,7 +1206,7 @@ H('vault:load', async () => {
     const ic = {}; [...g.flat(), ...a].forEach((h) => { if (h && df.p[h]) ic[h] = df.p[h].i || ''; });
     df.opm = { g, a, ic };
   }
-  // Armor and subclasses: only the plugs in their sockets right now (archetype, exotic perk, mods, aspects, fragments...), for search.
+  // Armor and subclasses: only the plugs in their sockets right now (archetype, exotic perk, mods, aspects, fragments…), for search.
   // Kept apart from pk (weapon perks and their options), which the wish lists and targets read.
   const SUBB = 3284755031;
   const aplugs = (id) => { const o = []; ((sk[id] && sk[id].sockets) || []).forEach((q) => { const pl = q.plugHash && df.p[q.plugHash]; if (pl && pl.n && !/^(empty|default)\b/i.test(pl.n) && !/shader|ornament|skin|memento|tracker/i.test(pl.c || '')) o.push(q.plugHash); }); return o.length ? o : undefined; };
@@ -1260,7 +1263,7 @@ H('vault:load', async () => {
     add(pr.characterEquipment.data[ch.id].items, ch.id, 1);
     add(pr.characterInventories.data[ch.id].items, ch.id, 0);
   }
-  // Postmaster things that are not weapons or armor (materials, engrams...): look up just their names and icons.
+  // Postmaster things that are not weapons or armor (materials, engrams…): look up just their names and icons.
   const need = [...new Set(pmRaw.map((r) => r.it.itemHash))].filter((h) => !PMDEF[h]);
   await Promise.all(need.map(async (h) => {
     try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false); PMDEF[h] = { n: (o.displayProperties && o.displayProperties.name) || 'Item', i: (o.displayProperties && o.displayProperties.icon) || '', r: (o.inventory && o.inventory.tierTypeName) || 'Common', t: o.itemTypeDisplayName || '', eg: o.itemType === 8 || (o.inventory && o.inventory.bucketTypeHash === 375726501) || /engram/i.test(o.itemTypeDisplayName || '') ? 1 : 0, mv: o.nonTransferrable ? 0 : 1 }; }
@@ -1272,7 +1275,7 @@ H('vault:load', async () => {
   pmRaw.forEach(({ it, loc }) => {
     const f = PMDEF[it.itemHash]; if (!f) return;
     const sk = loc + ':' + it.itemHash; pmSeen[sk] = (pmSeen[sk] || 0) + 1;
-    items.push({ id: 'pm:' + sk + ':' + pmSeen[sk], inst: it.itemInstanceId || '0', q: it.quantity || 1, h: it.itemHash, n: f.n, i: f.i, r: f.r, t: f.t, b: 0, c: 3, p: 0, el: 0, loc, e: 0, pm: 1, eg: f.eg ? 1 : undefined, mv: f.mv && !f.eg && it.itemInstanceId ? 1 : undefined }); // mv: a one-of-a-kind item (ghost, ship...) that can go on to the vault once pulled
+    items.push({ id: 'pm:' + sk + ':' + pmSeen[sk], inst: it.itemInstanceId || '0', q: it.quantity || 1, h: it.itemHash, n: f.n, i: f.i, r: f.r, t: f.t, b: 0, c: 3, p: 0, el: 0, loc, e: 0, pm: 1, eg: f.eg ? 1 : undefined, mv: f.mv && !f.eg && it.itemInstanceId ? 1 : undefined }); // mv: a one-of-a-kind item (ghost, ship…) that can go on to the vault once pulled
   });
   const cl = (pr.characterLoadouts && pr.characterLoadouts.data) || {};
   const lo = {};
@@ -1283,7 +1286,7 @@ H('vault:load', async () => {
       items: (l.items || []).map((q) => q.itemInstanceId).filter((q) => q && q !== '0'),
     }));
   }
-  // Currencies shown above the vault (glimmer, shards...), like DIM.
+  // Currencies shown above the vault (glimmer, shards…), like DIM.
   const cur = [];
   const curItems = (pr.profileCurrencies && pr.profileCurrencies.data && pr.profileCurrencies.data.items) || [];
   await Promise.all(curItems.map(async (q) => {
@@ -1371,7 +1374,7 @@ async function itemObjs(r, df) {
 H('item:counters', async (e, v) => { await ensureM(); OBJ(v); const id = ID(v.id); const df = await defs(); const r = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/Item/${id}/?components=301,309`); return itemObjs(r, df); });
 const entDef = async (tbl, h) => {
   const k = tbl + h; if (ENTC[k] !== undefined) return ENTC[k];
-  const disk = entLoad(); if (disk[k] !== undefined) return (ENTC[k] = disk[k]);
+  await webBig(); const disk = entLoad(); if (disk[k] !== undefined) return (ENTC[k] = disk[k]);
   if (!ENTP[k]) ENTP[k] = api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false).then((o) => entTrim(tbl, o), () => null).then((o) => { ENTC[k] = o; if (o) { disk[k] = o; entSave(); } delete ENTP[k]; return o; });
   return ENTP[k];
 };
@@ -1429,7 +1432,7 @@ H('item:detail', async (e, v) => { await ensureM();
   const perkIdx = new Set();
   if (idf && idf.itemType === 3 && idf.sockets && Array.isArray(idf.sockets.socketCategories)) idf.sockets.socketCategories.forEach((c) => { if (c.socketCategoryHash === 4241085061) (c.socketIndexes || []).forEach((i) => perkIdx.add(i)); });
   if (isSub) out.dis = socks.map((s, idx) => (s.isEnabled === false ? idx : -1)).filter((i) => i >= 0);
-  // Armor archetype (Paragon, Brawler...): found by its plug type, even when Bungie hides its socket.
+  // Armor archetype (Paragon, Brawler…): found by its plug type, even when Bungie hides its socket.
   if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { n: a.n, i: a.i, d: a.d }; });
   socks.forEach((s, idx) => {
     if (!s.isVisible || !s.plugHash) return;
@@ -1462,7 +1465,7 @@ H('item:detail', async (e, v) => { await ensureM();
   return out;
 });
 
-// Description and stack size for items that are not weapons or armor (consumables, mods, shaders, ghosts...). Looked up on click and remembered.
+// Description and stack size for items that are not weapons or armor (consumables, mods, shaders, ghosts…). Looked up on click and remembered.
 const INFO = {};
 H('item:info', async (e, v) => {
   OBJ(v); const h = HASH(v.h);
@@ -1484,7 +1487,7 @@ H('item:stack', async (e, v) => {
 
 // Lock or unlock an item (the padlock in the game). Needs a character to act through, even for vault items.
 H('item:lock', async (e, v) => { OBJ(v); const id = ID(v.id), char = ID(v.char), state = v.state; await post('/Destiny2/Actions/Items/SetLockState/', { state: !!state, itemId: id, characterId: char }); return true; });
-// Put a perk into a socket for free. Bungie only allows this where the game does (crafted weapons, armor mods you own...).
+// Put a perk into a socket for free. Bungie only allows this where the game does (crafted weapons, armor mods you own…).
 // Bungie answers a perk change with the weapon as the game now has it. That answer is checked, so a change Bungie says it made
 // but did not (the socket still holds the old perk) is reported instead of shown as done. sure = Bungie's answer confirmed it.
 H('item:plug', async (e, v) => {
@@ -2260,7 +2263,7 @@ async function farmTick() {
         }
       }
     }
-    farm.last = n ? 'Moved ' + n + ' item' + (n === 1 ? '' : 's') + ' to the vault' : 'Watching...';
+    farm.last = n ? 'Moved ' + n + ' item' + (n === 1 ? '' : 's') + ' to the vault' : 'Watching…';
   } catch (er) { farm.last = 'Paused: ' + String((er && er.message) || er).slice(0, 120); }
   farm.busy = false;
   if (win && !win.isDestroyed()) win.webContents.send('farm', { on: farm.on, moved: farm.moved, last: farm.last });
@@ -2269,7 +2272,7 @@ H('farm:set', (e, v) => {
   OBJ(v);
   if (v.spaces !== undefined) farm.spaces = INT(v.spaces, 1, 9);
   if (v.on === undefined) return { on: farm.on, moved: farm.moved, last: farm.last };
-  if (v.on) { if (!M) throw new Error('Open the Vault tab first so the app is signed in.'); farm.on = true; farm.moved = 0; farm.last = 'Starting...'; clearInterval(farm.t); farm.t = setInterval(farmTick, 20000); farmTick(); }
+  if (v.on) { if (!M) throw new Error('Open the Vault tab first so the app is signed in.'); farm.on = true; farm.moved = 0; farm.last = 'Starting…'; clearInterval(farm.t); farm.t = setInterval(farmTick, 20000); farmTick(); }
   else { farm.on = false; clearInterval(farm.t); farm.last = ''; }
   return { on: farm.on, moved: farm.moved, last: farm.last };
 });
@@ -2281,7 +2284,7 @@ async function trdefs() {
   const m = await manifest();
   const v = m.version + '.t3';
   if (TRD && TRD.v === v) return TRD;
-  const f = path.join(app.getPath('userData'), 'triumphs.json');
+  const f = path.join(app.getPath('userData'), 'triumphs.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (TRD = o); } catch (e) { /* download below */ }
   send('Downloading triumph data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
@@ -2303,7 +2306,7 @@ async function trdefs() {
 }
 H('tr:defs', () => trdefs());
 H('tr:state', async () => {
-  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; }
+  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; nameSync(M); }
   const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=900`);
   const p = (pr.profileRecords && pr.profileRecords.data) || {}, recs = {};
   const put = (h, r) => { if (recs[h] && !(recs[h][0] & 4)) return; recs[h] = [r.state, (r.objectives || []).map((q) => [q.objectiveHash, q.progress || 0, q.completionValue || 1, q.complete ? 1 : 0]), r.completedCount || 0]; };
@@ -2603,7 +2606,12 @@ async function plugInfo(hs) {
 async function memb() {
   if (M) return M;
   const t = rd().tok;
-  if (t && t.mid && t.m && String(t.m.bid) === String(t.mid) && t.m.membershipId) { M = t.m; return M; }
+  if (t && t.mid && t.m && String(t.m.bid) === String(t.mid) && t.m.membershipId) {
+    M = t.m;
+    // the saved copy keeps the page fast; check the Bungie name once in the background so a renamed account catches up
+    api('/User/GetMembershipsForCurrentUser/').then((ms) => { const f = (ms.destinyMemberships || []).find((x) => String(x.membershipId) === String(M.membershipId)); if (f) { nameSync(f); M.bungieGlobalDisplayName = f.bungieGlobalDisplayName || M.bungieGlobalDisplayName; M.bungieGlobalDisplayNameCode = f.bungieGlobalDisplayNameCode || M.bungieGlobalDisplayNameCode; } }).catch(() => {});
+    return M;
+  }
   const ms = await api('/User/GetMembershipsForCurrentUser/');
   M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0];
   try { const c = rd(); if (c.tok) { c.tok.m = { membershipType: M.membershipType, membershipId: M.membershipId, displayName: M.displayName || '', bungieGlobalDisplayName: M.bungieGlobalDisplayName || '', bungieGlobalDisplayNameCode: M.bungieGlobalDisplayNameCode || 0, bid: c.tok.mid }; c.tok.n = c.tok.n || M.bungieGlobalDisplayName || M.displayName || ''; wr(c); } } catch (e) { /* remembered next time */ }
@@ -2693,8 +2701,21 @@ H('art:apply', async (e, v) => {
 
 // ---------------- activity: rotations, bounties, vendors, weapon stats, clears, fireteam ----------------
 // Everything here only reads from Bungie with your own sign-in. Nothing is written back to the game.
+// A Bungie name changed in the game shows up here the next time that account loads: the saved account (and the account
+// switcher's list) take the name Bungie gives now instead of the one from the day it was added.
+function nameSync(m) {
+  try {
+    if (!m || !m.bungieGlobalDisplayName) return;
+    const c = rd(), t = c.tok; if (!t) return;
+    const cur = (t.m && t.m.bungieGlobalDisplayName) || t.n || '', code = t.m && t.m.bungieGlobalDisplayNameCode;
+    if (cur === m.bungieGlobalDisplayName && String(code || '') === String(m.bungieGlobalDisplayNameCode || '')) return;
+    t.m = { ...(t.m || {}), bungieGlobalDisplayName: m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: m.bungieGlobalDisplayNameCode, displayName: m.displayName || (t.m && t.m.displayName) || '' };
+    if (t.n) t.n = m.bungieGlobalDisplayName;
+    wr(c);
+  } catch (e) { /* the old name stays until next time */ }
+}
 async function acct() {
-  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; }
+  if (!M) { const ms = await api('/User/GetMembershipsForCurrentUser/'); M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0]; nameSync(M); }
   return M;
 }
 const pbase = (m) => `/Destiny2/${m.membershipType}/Profile/${m.membershipId}/`;
@@ -2812,8 +2833,8 @@ H('act:rot', async (e, v) => {
   // Completing something on one character hides its weekly challenge for that character only, so look at every character, and at Bungie's public weekly milestones too.
   const allAv = Object.keys(actD).filter(fresh).flatMap((id) => actD[id].availableActivities || []);
   const withCh = allAv.concat(av).filter((a) => a.activityHash && Array.isArray(a.challenges) && a.challenges.length).slice(0, 120);
-  let pubCh = [];
-  try { const pm = await api('/Destiny2/Milestones/'); Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
+  let pubCh = [], pmAll = null;
+  try { const pm = await api('/Destiny2/Milestones/'); pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
   withCh.push(...pubCh.slice(0, 80));
   const seenA = new Set(); const withCh2 = withCh.filter((a) => (seenA.has(a.activityHash) ? false : seenA.add(a.activityHash)));
   const feat = {}, pubSet = new Set(pubCh.map((a) => a.activityHash));
@@ -2844,8 +2865,17 @@ H('act:rot', async (e, v) => {
   const pubKinds = new Set(nowF.filter((x) => x.pub).map((x) => x.k));
   Object.keys(sv.f).forEach((key) => { if (pubKinds.has(sv.f[key].k) && !pubNames.has(key)) delete sv.f[key]; });
   nowF.forEach((x) => { const key = x.k + '|' + x.n.toLowerCase(); if (pubKinds.has(x.k) && !x.pub) return; sv.f[key] = { k: x.k, n: x.n, img: x.img || (sv.f[key] || {}).img || '' }; });
-  try { fs.writeFileSync(apath('rotfeat.json'), JSON.stringify(sv)); } catch (e) { /* disk full or locked */ }
+  // The featured dungeons and Pantheon only come from characters played since the weekly reset. An account that has not been
+  // played this week (an alt) borrows what the other accounts on this device saw this week, so the page is never half empty.
+  const others = [];
+  try {
+    const ud = app.getPath('userData'), mine = apath('rotfeat.json');
+    [path.join(ud, 'rotfeat.json'), ...fs.readdirSync(ud).filter((d) => /^acct-\d+$/.test(d)).map((d) => path.join(ud, d, 'rotfeat.json'))].forEach((p) => {
+      if (p === mine) return; try { const o = JSON.parse(fs.readFileSync(p, 'utf8')); if (o && o.v === 2 && o.wk === wk && o.f) others.push(o); } catch (e) { /* none there */ }
+    });
+  } catch (e) { /* no other accounts */ }
   const featAll = Object.keys(sv.f).map((k) => ({ ...sv.f[k], dn: 0 }));
+  others.forEach((o) => Object.keys(o.f).forEach((key) => { const x = o.f[key]; if (!x || pubKinds.has(x.k) || featAll.some((y) => y.k + '|' + y.n.toLowerCase() === key)) return; featAll.push({ k: x.k, n: x.n, img: x.img || '', dn: 0 }); }));
   // Pantheon: the week's featured Reprise and Encore bosses (the game lists them as "Featured Reprise: <boss>" / "Featured Encore: <boss>").
   try {
     // Names look like "Featured Encore: Insurrection Prime: The Pantheon". Older copies named "...: Atraks Sovereign" stay in the
@@ -2858,31 +2888,86 @@ H('act:rot', async (e, v) => {
       const score = (/^the pantheon$/i.test(mt[3] || '') ? 4 : /atraks/i.test(mt[3] || '') ? 0 : 2) + (a.canJoin ? 1 : 0) + (a.isVisible === false ? -1 : 0);
       cand[sub].push({ k: 'Pantheon', n: baseName(mt[2]), s: sub, img: d.img || '', dn: 0, score });
     });
-    for (const sub of ['Reprise', 'Encore']) { const best = cand[sub].sort((x, y) => y.score - x.score)[0]; if (best) { delete best.score; featAll.push(best); } }
+    // Kept for the week too (and shared with the other accounts here), so it does not vanish when this character's list is old.
+    sv.p = sv.p || {};
+    for (const sub of ['Reprise', 'Encore']) {
+      let best = cand[sub].sort((x, y) => y.score - x.score)[0];
+      if (best) { delete best.score; sv.p[sub] = best; }
+      else best = sv.p[sub] || (others.find((o) => o.p && o.p[sub]) || { p: {} }).p[sub];
+      if (best) featAll.push({ ...best, dn: 0 });
+    }
   } catch (e) { /* Pantheon is optional: the raids and dungeons above still show */ }
-  // Lost sectors: the ones Bungie lists for your characters today at a harder difficulty (Legend, Expert, Master...) are the
+  try { fs.writeFileSync(apath('rotfeat.json'), JSON.stringify(sv)); } catch (e) { /* disk full or locked */ }
+  // Lost sectors: the ones Bungie lists for your characters today at a harder difficulty (Legend, Expert, Master…) are the
   // featured ones of the day. Their rewards (from the activity), place and modifiers (champions, shields) come along.
-  let ls = [], lsN = 0;
+  let ls = [], lsN = 0; const lsr = {}; // lsr: armor set per lost sector, from d2lostsector.report
   try {
     // Every character counts here (not only those played since the weekly reset): Bungie works the list out when asked.
     const ad = await actsDefs(), by = {}, seenL = new Set();
-    Object.keys(actD).flatMap((id) => actD[id].availableActivities || []).forEach((a) => {
+    // Today's lost sectors can sit anywhere in what Bungie sends (the activity lists, the newer activity "interactables", the public
+    // milestones), so every number in those that is a lost sector's activity counts. Modifiers come from the activity lists.
+    const listed = Object.keys(actD).flatMap((id) => actD[id].availableActivities || []), mods = {};
+    listed.forEach((a) => { if (a.activityHash) mods[a.activityHash] = a.modifierHashes || []; });
+    const hits = new Set(); const scan = (o) => { try { JSON.stringify(o || {}).replace(/\b\d{5,10}\b/g, (m) => { if (ad.ls && ad.ls[m]) hits.add(+m); return m; }); } catch (e) { /* nothing */ } };
+    scan(actD); scan(pmAll);
+    // Bungie does not list them for apps, so today's list comes from d2lostsector.report through our token service (it reads the
+    // page every 20 minutes; the website could not read that site itself). Credited on the page.
+    if (!hits.size && preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl)) {
+      try {
+        const j = await (await fetch(preset.tokenUrl.replace(/\/+$/, '') + '/lostsectors', { headers: { Accept: 'application/json' } })).json();
+        (Array.isArray(j && j.list) ? j.list : []).slice(0, 20).forEach((x) => { const h = String(+x.h || ''); if (ad.ls && ad.ls[h]) { hits.add(+h); if (x.set) lsr[h] = String(x.set).slice(0, 60); } });
+      } catch (e) { /* the link card stays */ }
+    }
+    [...hits].map((h) => ({ activityHash: h, modifierHashes: mods[h] || [] })).forEach((a) => {
       const h = a.activityHash, d = ad.ls && ad.ls[h]; if (!d || seenL.has(h)) return; seenL.add(h); lsN++;
       const b = baseName(d.n.replace(/^lost sector\s*[:\-]\s*/i, '')), lvl = /\b(legend|master|expert|grandmaster|ultimatum|heroic)\b/i.exec(d.n);
       const g = (by[b.toLowerCase()] = by[b.toLowerCase()] || { n: b, img: '', dest: 0, rw: new Set(), lv: new Set(), mods: new Set(), hard: 0 });
       if (!g.img && d.img) g.img = d.img; if (!g.dest && d.dest) g.dest = d.dest;
       if (lvl) { g.hard = 1; g.lv.add(lvl[1].charAt(0).toUpperCase() + lvl[1].slice(1).toLowerCase()); (d.rw || []).forEach((x) => g.rw.add(x)); (a.modifierHashes || []).slice(0, 20).forEach((x) => g.mods.add(x)); }
+      if (lsr[h]) g.set = lsr[h] + ' armor set';
     });
-    const pick = Object.values(by).filter((g) => g.hard).slice(0, 4);
+    const pick = Object.values(by).filter((g) => g.hard).slice(0, 12);
     ls = await Promise.all(pick.map(async (g) => {
       const nm = async (tbl, h) => { try { const x = await entDef(tbl, h); return x && x.displayProperties ? { n: x.displayProperties.name || '', i: x.displayProperties.icon || '' } : null; } catch (e) { return null; } };
       const place = g.dest ? ((await nm('DestinyDestinationDefinition', g.dest)) || {}).n || '' : '';
       const rw = (await Promise.all([...g.rw].slice(0, 6).map((h) => nm('DestinyInventoryItemDefinition', h)))).filter((x) => x && x.n);
       const mods = (await Promise.all([...g.mods].slice(0, 14).map((h) => nm('DestinyActivityModifierDefinition', h)))).filter((x) => x && x.n && !/^(empty|modifier)$/i.test(x.n)).map((x) => x.n);
-      return { n: g.n, img: g.img, place, lv: [...g.lv], rw, mods: [...new Set(mods)].slice(0, 8) };
+      return { n: g.n, img: g.img, place, lv: [...g.lv], rw, set: g.set || '', mods: [...new Set(mods)].slice(0, 8) };
     }));
   } catch (e) { ls = []; }
-  return { rot: out, feat: featAll, ls, lsN };
+  return { rot: out, feat: featAll, ls, lsN, lsFrom: ls.length && Object.keys(lsr).length ? 'd2lostsector.report' : '' };
+});
+
+// Lost sector pop-up (Rotations): the armor set it drops, with its 2 and 4 piece bonuses and the pieces in it. The set list is
+// read once per game version and kept on disk; names come from d2lostsector.report ("Seventh Seraph"), so they are matched loosely.
+let LSSETS = null;
+const lsKey = (t) => String(t || '').toLowerCase().replace(/\barmor set\b|\bset\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function lsSets() {
+  const m = await manifest(), v = m.version + '.s1';
+  if (LSSETS && LSSETS.v === v) return LSSETS;
+  const f = path.join(app.getPath('userData'), 'lssets.json');
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (LSSETS = o); } catch (e) { /* read below */ }
+  const P = m.jsonWorldComponentContentPaths.en, by = {};
+  if (P.DestinyEquipableItemSetDefinition) await table(P.DestinyEquipableItemSetDefinition, (k, x) => {
+    const n = (x.displayProperties || {}).name, key = lsKey(n); if (!key) return;
+    const o = { h: +k, n, p: (x.setPerks || []).map((q) => [q.requiredSetCount || 0, q.sandboxPerkHash]).filter((q) => q[1]), it: (x.setItems || []).slice(0, 60) };
+    // Several sets can share a name (reissues): the one with bonuses and the most pieces wins.
+    const old = by[key]; if (!old || (o.p.length > old.p.length) || (o.p.length === old.p.length && o.it.length > old.it.length)) by[key] = o;
+  });
+  LSSETS = { v, by };
+  try { fs.writeFileSync(f, JSON.stringify(LSSETS)); } catch (e) { /* kept in memory */ }
+  return LSSETS;
+}
+H('ls:set', async (e, v) => {
+  OBJ(v); const key = lsKey(String(v.n || '').slice(0, 80)); if (!key) return { found: 0 };
+  const S = await lsSets(), df = await defs();
+  const st = S.by[key] || S.by[Object.keys(S.by).find((k) => k.startsWith(key + ' ') || key.startsWith(k + ' ')) || ''];
+  if (!st) return { found: 0, n: v.n };
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+  const perks = (await Promise.all(st.p.map(async ([rc, ph]) => { const pd = await entDef('DestinySandboxPerkDefinition', ph), dp = (pd && pd.displayProperties) || {}; return dp.name || dp.description ? { rc, n: dp.name || '', d: clean(dp.description), i: dp.icon || '' } : null; }))).filter(Boolean).sort((a, b) => a.rc - b.rc);
+  const CLS = ['Titan', 'Hunter', 'Warlock'], seen = new Set(), items = [];
+  st.it.forEach((h) => { const d = df.d[h]; if (!d || !d.n) return; const k = d.n + '|' + d.c; if (seen.has(k)) return; seen.add(k); items.push({ h: +h, n: d.n, i: d.i || '', t: d.t || '', c: CLS[d.c] || '' }); });
+  return { found: 1, n: st.n, perks, items: items.slice(0, 30) };
 });
 
 // Bounties and the objectives inside them.
@@ -3174,14 +3259,16 @@ H('act:totals', async () => {
 // Raid and dungeon clears. Activity names come from the manifest, downloaded once and kept.
 let ACTS = null;
 async function actsDefs() {
-  const mf = await manifest(), v = mf.version + '.a3'; // .a3: lost sectors
+  const mf = await manifest(), v = mf.version + '.a6'; // .a3: lost sectors. .a4: what each activity rewards (Finder's How to get)
   if (ACTS && ACTS.v === v) return ACTS;
   const f = path.join(app.getPath('userData'), 'acts.json');
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (ACTS = o); } catch (e) { /* download below */ }
   send('Downloading raid and dungeon data. This only happens on the first run and after game updates.');
-  const o = { v, a: {}, p: {}, ls: {} };
+  const o = { v, a: {}, p: {}, ls: {}, rw: {} };
   await table(mf.jsonWorldComponentContentPaths.en.DestinyActivityDefinition, (k, x) => {
     const n = x.displayProperties && x.displayProperties.name; if (!n) return;
+    // Item -> the activities that list it as a reward (lost sectors, strikes, raids, dungeons, exotic missions...), by base name.
+    if (!x.redacted && !/^(classified|redacted)$/i.test(n)) { const bn = n.replace(/^lost sector\s*[:\-]\s*/i, 'Lost Sector: ').replace(/\s*:\s*matchmade\s*$/i, '').replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|explorer|eternity|ultimatum|customi[sz]e)\b.*$/i, '').replace(/\s+\([^)]*\)\s*$/, '').trim().slice(0, 60); for (const r of x.rewards || []) for (const q of r.rewardItems || []) { const h = q.itemHash; if (!h) continue; const l = (o.rw[h] = o.rw[h] || []); if (l.length < 8 && !l.includes(bn)) l.push(bn); } }
     // Lost sectors (activity mode 87): name, picture, place and the rewards Bungie lists, for Activity > Rotations.
     if (x.directActivityModeType === 87 || (x.activityModeTypes || []).includes(87)) o.ls[k] = { n, img: x.pgcrImage || '', l: x.activityLightLevel || 0, dest: x.destinationHash || 0, rw: [...new Set((x.rewards || []).flatMap((r) => (r.rewardItems || []).map((q) => q.itemHash)).filter(Boolean))].slice(0, 8) };
     // Pantheon's weekly bosses ("Featured Reprise: Calus: The Pantheon") are not all filed as raids, so they are kept apart, by name.
@@ -3308,7 +3395,7 @@ async function guideArt(G) {
   const mf = await manifest(), key = G.map((g) => g.n + '=' + g.k.join(',')).join('|');
   const v = mf.version + '.g2.' + key.length + '.' + key.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
   if (GDA && GDA.v === v) return GDA;
-  const f = path.join(app.getPath('userData'), 'guideart.json');
+  const f = path.join(app.getPath('userData'), 'guideart.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (GDA = o); } catch (e) { /* download below */ }
   send('Downloading activity art and loot lists for the guides. This only happens once per game update.');
   const P = mf.jsonWorldComponentContentPaths.en, df = await defs();
@@ -3349,6 +3436,38 @@ H('guide:owned', async () => {
     add(pc); for (const c in cc) add(cc[c].collectibles || {});
     return out;
   } catch (e) { return []; }
+});
+// Collections tab: Bungie's collections tree (Exotics, Weapons, Armor, Flair… and Badges) with what this account has.
+// The tree is read once per game version and kept on disk; what you own is asked for each time.
+let COLD = null;
+async function coldefs() {
+  const m = await manifest(), v = m.version + '.c1';
+  if (COLD && COLD.v === v) return COLD;
+  const f = path.join(app.getPath('userData'), 'collections.json'); await webBig();
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (COLD = o); } catch (e) { /* download below */ }
+  send('Downloading collections data. This only happens on the first run and after game updates.');
+  const P = m.jsonWorldComponentContentPaths.en, o = { v, node: {}, col: {} };
+  await table(P.DestinyCollectibleDefinition, (k, x) => { const dp = x.displayProperties || {}; if (!dp.name) return; o.col[k] = { n: dp.name, i: dp.icon || '', s: String(x.sourceString || '').replace(/^Source:\s*/i, '').replace(/\s+/g, ' ').trim().slice(0, 220), ih: x.itemHash || 0 }; });
+  await table(P.DestinyPresentationNodeDefinition, (k, x) => {
+    const dp = x.displayProperties || {}, ch = x.children || {};
+    const c = (ch.presentationNodes || []).map((q) => q.presentationNodeHash), cl = (ch.collectibles || []).map((q) => q.collectibleHash);
+    if (c.length || cl.length) o.node[k] = { n: dp.name || '', i: dp.icon || '', c, k: cl };
+  });
+  // Keep only the collections part of the tree (and the badges), not the triumphs.
+  const keep = {}, walk = (h, d) => { if (keep[h] || d > 8) return; const n = o.node[h]; if (!n) return; keep[h] = n; n.c.forEach((q) => walk(q, d + 1)); };
+  [3790247699, 498211331].forEach((h) => walk(h, 0));
+  if (Object.keys(keep).length > 20) o.node = keep;
+  try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) { /* kept in memory */ }
+  return (COLD = o);
+}
+H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih]; col[k] = d && d.t ? { ...c, t: d.t } : c; } return { ...o, col }; } catch (e) { return o; } }); // with each item's type (for encounters)
+H('col:state', async () => {
+  const m = await acct(), pr = await api(pbase(m) + '?components=800');
+  const P = (pr.profileCollectibles && pr.profileCollectibles.data) || {}, cc = (pr.characterCollectibles && pr.characterCollectibles.data) || {};
+  const st = {}; // 1 = you have it, 0 = not yet; hidden ones are left out
+  const put = (C) => { for (const h in C) { const s = C[h].state; if (s & 4) continue; st[h] = st[h] === 1 || !(s & 1) ? 1 : 0; } };
+  put(P.collectibles || {}); for (const c in cc) put(cc[c].collectibles || {});
+  return { root: P.collectionCategoriesRootNodeHash || 3790247699, badges: P.collectionBadgesRootNodeHash || 498211331, st };
 });
 H('act:exotics', async () => {
   const m = await acct(), E = await exoDefs();
@@ -3637,7 +3756,8 @@ const wStats = (df, h) => {
 };
 // Triumphs > Catalysts: for every exotic weapon, its built-in perk (what it does today) and what the catalyst adds.
 let CATS = null;
-H('cat:all', async () => {
+H('cat:all', () => catAllO());
+async function catAllO() {
   const df = await defs(); if (CATS && CATS.v === df.v) return CATS.o;
   // [Arc], [Transcendence] and the like are icons in the game; the words are kept, the brackets go.
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
@@ -3673,10 +3793,33 @@ H('cat:all', async () => {
     const w = exo.filter((d) => (' ' + nk(d.n) + ' ').includes(' ' + key + ' ')).sort((a, b) => a.n.length - b.n.length || (b.rv || 0) - (a.rv || 0))[0]; if (!w) continue;
     const c = best[key].p, f = w.fi && df.p[w.fi], base = wk[nk(w.n)];
     o[key] = { n: w.n, i: w.i || '', fr: f ? { n: f.n || '', d: clean(f.d) } : null, cat: { n: c.n || '', d: '', pk: pkOf(c, true), st: stTxt(c) } };
-    if (!base) o[nk(w.n)] = o[key];
+    if (!base || !(base.cat.pk || []).length) o[nk(w.n)] = o[key]; // the named catalyst says more than the socket one
   }
   Object.values(o).forEach((q) => { delete q.rv; });
   CATS = { v: df.v, o }; return o;
+}
+// Triumphs > Exotics, clicking an exotic: what it does. Weapons: built-in perk and catalyst. Armor: its exotic perk(s), read from
+// the item's own sockets (exotic class items roll two random perks, so they say so).
+H('exo:info', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d) throw new Error('That item is not in the item data.');
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 500);
+  const out = { h, n: d.n, i: d.i || '', t: d.t || '', w: TF_WB0.has(d.b) ? 1 : 0, perks: [], cat: null, d: '' };
+  if (out.w) {
+    const f = d.fi && df.p[d.fi]; if (f) out.perks.push({ n: f.n, d: clean(f.d) });
+    const c = (await catAllO())[String(d.n).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()]; if (c) out.cat = c.cat;
+    return out;
+  }
+  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
+  const seen = new Set();
+  for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
+    const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
+    if (!/intrinsic|exotic/i.test(p.c || '') || /skins|shader|ornament|tracker|masterwork|empty|cosmetic/i.test(p.c || '') || /^(empty|default)/i.test(p.n) || !p.d) continue;
+    seen.add(p.n); out.perks.push({ n: p.n, d: clean(p.d) });
+    if (out.perks.length >= 4) break;
+  }
+  if (!out.perks.length && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.' });
+  return out;
 });
 // ---------- Finder (like destiny.report) ----------
 // Look up any weapon to see every perk it can ACTUALLY roll today, or any perk to see every weapon that can roll it. Everything
@@ -3762,7 +3905,7 @@ function fdIndex(df) {
 }
 const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait' : l || (c ? c.replace(/[_-]+/g, ' ').replace(/^./, (q) => q.toUpperCase()).replace(/s$/, '') : 'Perk'); };
 H('fd:find', async (e, v) => {
-  OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [] };
+  OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
   const df = await defs(), words = q.split(/\s+/).filter(Boolean), X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
@@ -3780,7 +3923,68 @@ H('fd:find', async (e, v) => {
     perks.push({ n: p.n, i: p.i, d: p.d, kind: p.frame ? 'Frame' : 'Intrinsic', cnt: names.size, st: k.startsWith(q) ? -1 : 1 });
   }
   perks.sort((a, b) => a.st - b.st || b.cnt - a.cnt || a.n.localeCompare(b.n));
-  return { weapons, perks: perks.slice(0, 40) };
+  const armor = fdArmor(df, (d) => { const hay = (d.n + ' ' + (d.t || '') + ' ' + (FD_CLS[d.c] || '') + ' ' + (d.r || '')).toLowerCase(); return words.every((w) => hay.includes(w)); })
+    .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n) || a.cl.localeCompare(b.cl)).slice(0, 80);
+  return { weapons, perks: perks.slice(0, 40), armor };
+});
+// Armor for the Finder: every legendary and exotic piece, one card per name, class and slot (the newest copy).
+const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
+const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
+function fdArmor(df, test) {
+  const by = {};
+  for (const k in df.d) {
+    const d = df.d[k]; if (!fdIsArmor(d) || (test && !test(d, +k))) continue;
+    const key = d.n + '|' + d.c + '|' + d.b, g = by[key], sc = (d.rv || 0) * 2 + (d.so !== undefined ? 1 : 0);
+    if (!g) by[key] = { h: +k, hs: [+k], n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', sc };
+    else { g.hs.push(+k); if (sc >= g.sc) { g.h = +k; g.i = d.i || g.i; g.sc = sc; } }
+  }
+  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
+}
+H('fd:armor', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  let src = srcOf(d); if (!src) { const alt = hs.find((x) => srcOf(df.d[x])); if (alt) src = srcOf(df.d[alt]); }
+  const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
+  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
+  // Armor's source line lives on its Collections entry (this copy's, or an older copy's for reissues).
+  if (!out.src) for (const x of hs) { try { const q = x === h ? idf : await entDef('DestinyInventoryItemDefinition', x), ch = q && q.collectibleHash, cd = ch && await entDef('DestinyCollectibleDefinition', ch); if (cd && cd.sourceString) { const t = String(cd.sourceString).replace(/^Source:\s*/i, '').replace(/Random Perks:.*$/is, '').trim(); if (t) { out.src = t; break; } } } catch (er) { /* next copy */ } }
+  // Every place any copy of it comes from (a set piece can drop in its dungeon and also from Trials, say), so all copies agree.
+  const srcs = [];
+  for (const x of [h].concat(hs.filter((y) => y !== h))) {
+    let t = srcOf(df.d[x]);
+    if (!t) { try { const q = x === h ? idf : await entDef('DestinyInventoryItemDefinition', x), ch = q && q.collectibleHash, cd = ch && await entDef('DestinyCollectibleDefinition', ch); t = (cd && cd.sourceString) || ''; } catch (er) { t = ''; } }
+    t = String(t).replace(/^Source:\s*/i, '').replace(/Random Perks:.*$/is, '').trim();
+    if (t && !srcs.some((q) => q.toLowerCase() === t.toLowerCase())) srcs.push(t);
+    if (srcs.length >= 4) break;
+  }
+  out.srcs = srcs; if (!out.src && srcs.length) out.src = srcs[0];
+  const seen = new Set();
+  for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
+    const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
+    if (!/intrinsic|exotic/i.test(p.c || '') || /skins|shader|ornament|tracker|masterwork|empty|cosmetic/i.test(p.c || '') || /^(empty|default)/i.test(p.n) || !p.d) continue;
+    seen.add(p.n); out.perks.push({ n: p.n, d: clean(p.d), i: p.i || '' });
+    if (out.perks.length >= 4) break;
+  }
+  try { const ad = await actsDefs(), ar = []; hs.forEach((x) => (ad.rw && ad.rw[x] || []).forEach((q) => { if (!ar.includes(q)) ar.push(q); })); out.ar = ar.slice(0, 8); } catch (er) { out.ar = []; }
+  if (!out.perks.length && /exotic/i.test(d.r || '') && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.', i: '' });
+  try {
+    // Some copies of a set piece carry no set (Trials versions of CODA, say): use another copy's, or another piece with the same
+    // "(Set)" ending in its name, which always shares the set.
+    let sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash;
+    if (!sh) for (const x of hs) { if (x === h) continue; const q = await entDef('DestinyInventoryItemDefinition', x); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; }
+    const tag = /\(([^)]{2,30})\)\s*$/.exec(d.n || '');
+    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
+    const sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
+    if (sd) {
+      const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
+      const perks = (sd.setPerks || []).map((q, i) => { const dp = (pds[i] && pds[i].displayProperties) || {}; return dp.name || dp.description ? { rc: q.requiredSetCount || 0, n: dp.name || '', d: clean(dp.description), i: dp.icon || '' } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc);
+      out.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks };
+    }
+  } catch (er) { /* no set shown */ }
+  return out;
 });
 H('fd:weapon', async (e, v) => {
   OBJ(v); const h0 = HASH(v.h), df = await defs();
@@ -3794,7 +3998,8 @@ H('fd:weapon', async (e, v) => {
   // earlier copy that has one, since it drops from the same place.
   const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
-  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h) };
+  let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) { /* no activity rewards */ }
+  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
@@ -3963,7 +4168,7 @@ let TFD = null;
 async function tfdefs() {
   const df = await defs(), m = await manifest(), v = m.version + '.f2';
   if (TFD && TFD.v === v) return TFD;
-  const f = path.join(app.getPath('userData'), 'tfdefs.json');
+  const f = path.join(app.getPath('userData'), 'tfdefs.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (TFD = o); } catch (e) { /* build below */ }
   const P = m.jsonWorldComponentContentPaths.en;
   const get = async (k, f2) => { try { if (P[k]) await table(P[k], f2); } catch (e) { /* that list is left out */ } };
@@ -4054,7 +4259,7 @@ H('app:badge', (e, v) => {
 let CLAR = null;
 async function clarity() {
   if (CLAR && Date.now() - CLAR.at < 12 * 3600 * 1000) return CLAR.d;
-  const f = path.join(app.getPath('userData'), 'clarity.json');
+  const f = path.join(app.getPath('userData'), 'clarity.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (Date.now() - o.at < 24 * 3600 * 1000) { CLAR = o; return o.d; } } catch (e) { /* download below */ }
   try {
     const j = await readJson(await fetch('https://database-clarity.github.io/Live-Clarity-Database/descriptions/dim.json', { headers: { 'User-Agent': UA } }));

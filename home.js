@@ -128,7 +128,7 @@
   setInterval(() => { if (!s.classList.contains('on')) return; s.querySelectorAll('[data-hrs]').forEach((n) => { n.textContent = rs(n.dataset.hrs); }); s.querySelectorAll('[data-rsp]').forEach((n) => { n.style.width = Math.round(rsPct(n.dataset.rsp) * 100) + '%'; }); }, 1000);
 
   const card = (o, inner) => `<div class="hm-c ${o.w || ''}" style="--hc:${o.c || 'var(--g-accent,#6aa6e0)'}" data-go="${esc(o.go || '')}"${o.pin ? ` data-pt="${esc(o.pin.t)}" data-pid="${esc(o.pin.id)}"` : ''}><div class="hm-h">${ic(o.i)}<span>${o.h}</span>${o.ct ? `<span class="ct">${o.ct}</span>` : ''}${o.pin ? `<button class="x" data-unpin="1" title="Remove from Home">&times;</button>` : ''}</div>${inner}${o.go ? '<span class="go">Open &rsaquo;</span>' : ''}</div>`;
-  const msgSub = (k, t) => `<div class="hm-sub">${H.err[k] ? esc(H.err[k]) : t || 'Loading...'}</div>`;
+  const msgSub = (k, t) => `<div class="hm-sub">${H.err[k] ? esc(H.err[k]) : t || 'Loading…'}</div>`;
 
   function charsCard(D) {
     const CL = (V().CL && V().CL()) || [], cs = (V().chars && V().chars()) || D.chars || [], thr = lsGet('gt.pmwarn', 18);
@@ -165,7 +165,7 @@
   // ---------- pinned cards ----------
   const ACT = { cru: ['Crucible', 'flag'], rot: ['Rotations', 'cal'], bnt: ['Bounties', 'flag'], xur: ['X&ucirc;r', 'shop'], clr: ['Raids and dungeons', 'star'], pb: ['Personal bests', 'star'], rec: ['Recap', 'clock'], time: ['Play time', 'clock'], wep: ['Weapon stats', 'tag'] };
   function actBody(k) {
-    const r = H.act[k]; if (!r) return `<div class="hm-sub">${H.err['a' + k] ? esc(H.err['a' + k]) : 'Loading...'}</div>`;
+    const r = H.act[k]; if (!r) return `<div class="hm-sub">${H.err['a' + k] ? esc(H.err['a' + k]) : 'Loading…'}</div>`;
     const row = (i, t, sub, right) => `<div class="hm-row">${i ? `<img src="${esc(img(i))}" alt="" loading="lazy">` : ''}<div style="flex:1"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right ? `<span class="r">${right}</span>` : ''}</div>`;
     if (k === 'rot') { const l = r.feat || []; return l.length ? l.slice(0, 4).map((x) => row(x.img, x.n, esc(x.k || '') + ' this week').replace('<div class="hm-row">', `<div class="hm-row" data-ak="${esc(String(x.k || '').toLowerCase())}">`)).join('') : '<div class="hm-sub">No featured activities listed yet.</div>'; }
     if (k === 'bnt') { const l = r.bounties || [], done = l.filter((a) => a.obj.length && a.obj.every((o) => o.c)).length; return `<div class="hm-big">${done}/${l.length} <small>bounties complete</small></div>` + l.filter((a) => !(a.obj.length && a.obj.every((o) => o.c))).slice(0, 3).map((a) => row(a.i, a.n, '')).join(''); }
@@ -186,7 +186,7 @@
     if (p.t === 'vendor') {
       const r = H.ven[p.id], items = r && r.items ? r.items : null, W = A().wishOf;
       const tiles = items ? items.filter((x) => x.i).slice(0, 16).map((x, i) => { const w = W ? W(x, i) : { v: 0 }; return `<img src="${esc(img(x.i))}" alt="" title="${esc(x.n)}" loading="lazy"${w.v === 1 ? ' class="w1"' : ''}>`; }).join('') : '';
-      return card({ i: 'shop', h: esc(p.n || (r && r.name) || 'Vendor'), ct: items ? items.length + ' item' + (items.length === 1 ? '' : 's') : '', go: 'vendor:' + p.id, pin, c: '#e5c158' }, items ? (items.length ? `<div class="hm-tiles">${tiles}</div>` : '<div class="hm-sub">Not selling anything right now.</div>') : `<div class="hm-sub">${H.err['v' + p.id] ? esc(H.err['v' + p.id]) : 'Loading...'}</div>`);
+      return card({ i: 'shop', h: esc(p.n || (r && r.name) || 'Vendor'), ct: items ? items.length + ' item' + (items.length === 1 ? '' : 's') : '', go: 'vendor:' + p.id, pin, c: '#e5c158' }, items ? (items.length ? `<div class="hm-tiles">${tiles}</div>` : '<div class="hm-sub">Not selling anything right now.</div>') : `<div class="hm-sub">${H.err['v' + p.id] ? esc(H.err['v' + p.id]) : 'Loading…'}</div>`);
     }
     if (p.t === 'item') {
       const x = V().byId ? V().byId(p.id) : null, CL = (V().CL && V().CL()) || [];
@@ -199,7 +199,7 @@
       if (!L) return card({ i: 'user', h: esc(p.n || 'Loadout'), pin, c: '#7fb6e8' }, '<div class="hm-sub">This loadout was deleted.</div>');
       return card({ i: 'user', h: 'Loadout', go: 'lo:' + p.id, pin, c: '#7fb6e8' }, `<div class="hm-row" style="margin-top:0"><div><b style="font-size:16px">${esc(L.n || 'Loadout')}</b><span>${esc(L.cls)}</span></div></div><div class="hm-tiles">${L.icons.slice(0, 9).map((i) => `<img src="${esc(i)}" alt="" loading="lazy">`).join('')}</div><button class="b apply" data-lapply="${esc(p.id)}">Apply</button>`);
     }
-    if (p.t === 'hub') return card({ i: 'link', h: 'Hub', go: 'hub:' + p.id, pin, c: '#9fc4ee' }, `<div class="hm-big" style="font-size:22px">${esc(p.n || p.id)}</div><div class="hm-sub">Opens inside Pathfinder's Hub.</div>`);
+    if (p.t === 'hub') return ''; // community sites left the Hub
     if (p.t === 'guide') return card({ i: 'book', h: 'Guide', go: 'guide:' + p.id, pin, c: '#e8a53a' }, `<div class="hm-big" style="font-size:22px">${esc(p.n || p.id)}</div><div class="hm-sub">Your guide in Helpful.</div>`);
     return '';
   }

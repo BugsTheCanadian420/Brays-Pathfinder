@@ -1,4 +1,4 @@
-/* Pathfinder: Settings > Stream overlay. Makes the link a streamer adds to OBS (or Streamlabs, Twitch Studio...) as a Browser
+/* Pathfinder: Settings > Stream overlay. Makes the link a streamer adds to OBS (or Streamlabs, Twitch Studio…) as a Browser
    Source. The overlay page (web/pages/overlay.html, served at <site>/overlay) reads the player's equipped gear straight from
    Bungie, so Pathfinder does not have to be open while streaming. Every choice made here lives in the link itself. */
 (function () {

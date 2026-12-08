@@ -463,8 +463,8 @@ ${mods.length ? `<div class="o2mods">${mods.join('')}</div>` : ''}</div>
 ${goalHTML()}
 <div class="otools"><label>Class <select id="pcls">${X.CL.map((c, i) => `<option value="${i}"${OP.cls === i ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
 <label>Exotic <select id="pex"><option value=""${!OP.ex ? ' selected' : ''}>Any (at most one)</option><option value="req"${OP.ex === 'req' ? ' selected' : ''}>Must have an exotic</option><option value="none"${OP.ex === 'none' ? ' selected' : ''}>No exotic</option>${exo.map((g) => `<optgroup label="${SLN[g.si]}">${g.l.map((x) => `<option value="${x.h}"${OP.ex === String(x.h) ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-<label>Set bonus <select id="pset0"${OP.SI ? '' : ' disabled'}><option value="0">${OP.SI ? 'None' : OP.setErr ? 'Could not load armor sets' : 'Loading armor sets...'}</option>${setOpts(set0.sh)}</select></label>${set0.sh ? `<select id="pneed0" aria-label="Pieces"><option value="2"${set0.n === 2 ? ' selected' : ''}>2-piece</option><option value="4"${set0.n === 4 ? ' selected' : ''}${setSlots(set0.sh) < 4 ? ' disabled' : ''}>4-piece</option></select>${set0.n === 2 ? `<label>and <select id="pset1"><option value="0">no second set</option>${setOpts(set1.sh)}</select></label>` : ''}` : ''}</div>
-<div class="otools o2opts"><label class="o2ck"><input type="checkbox" id="pauto"${OP.auto ? ' checked' : ''}> Auto stat mods</label><label class="o2ck"><input type="checkbox" id="ptune"${OP.tune ? ' checked' : ''}${OP.auto ? '' : ' disabled'}> Tier 5 tuning</label><label class="o2ck"><input type="checkbox" id="part"${OP.art ? ' checked' : ''}> Artifice +3</label><label class="o2ck" title="Counts every piece as masterworked (Armor 3.0: +5 to its three lowest stats). You have to masterwork them to get these stats."><input type="checkbox" id="pmwa"${OP.mwa ? ' checked' : ''}> Assume masterworked</label><label class="o2ck"><input type="checkbox" id="pjunk"${OP.junk ? ' checked' : ''}> Skip junk</label><label class="o2q">Only armor matching <input type="text" id="pq" value="${esc(OP.q)}" placeholder="e.g. tag:favorite or -is:locked" spellcheck="false"></label></div>
+<label>Set bonus <select id="pset0"${OP.SI ? '' : ' disabled'}><option value="0">${OP.SI ? 'None' : OP.setErr ? 'Could not load armor sets' : 'Loading armor sets…'}</option>${setOpts(set0.sh)}</select></label>${set0.sh ? `<select id="pneed0" aria-label="Pieces"><option value="2"${set0.n === 2 ? ' selected' : ''}>2-piece</option><option value="4"${set0.n === 4 ? ' selected' : ''}${setSlots(set0.sh) < 4 ? ' disabled' : ''}>4-piece</option></select>${set0.n === 2 ? `<label>and <select id="pset1"><option value="0">no second set</option>${setOpts(set1.sh)}</select></label>` : ''}` : ''}</div>
+<div class="otools o2opts"><label class="o2ck"><input type="checkbox" id="pauto"${OP.auto ? ' checked' : ''}> Auto stat mods</label><label class="o2ck"><input type="checkbox" id="ptune"${OP.tune ? ' checked' : ''}${OP.auto ? '' : ' disabled'}> Tier 5 tuning</label><label class="o2ck"><input type="checkbox" id="part"${OP.art ? ' checked' : ''}> Artifice +3</label><label class="o2ck" title="Counts every piece as masterworked (Armor 3.0: +5 to its three lowest stats). You have to masterwork them to get these stats."><input type="checkbox" id="pmwa"${OP.mwa ? ' checked' : ''}> Assume masterworked</label><label class="o2ck"><input type="checkbox" id="pjunk"${OP.junk ? ' checked' : ''}> Skip junk</label><label class="o2q">Only armor matching <input type="text" id="pq" value="${esc(OP.q)}" placeholder="For example tag:favorite or -is:locked" spellcheck="false"></label></div>
 ${OP.sets.some((s) => s.sh) ? `<div class="osetp">${OP.sets.filter((s) => s.sh && OP.SD[s.sh]).map((s) => (OP.SD[s.sh].p || []).filter((p) => p.rc <= s.n).map((p) => `<div><b>${esc(OP.SD[s.sh].n)} ${p.rc}-piece: ${esc(p.n)}</b> <span class="mute">${esc(p.d)}</span></div>`).join('')).join('')}</div>` : ''}
 <div class="o2grid"><div class="o2h"><span></span><span>Stat</span><span>Min</span><span>Max</span><span title="The lowest and highest each stat gets in the sets found">In the sets found</span><span>Fonts</span><span title="Fragments, the artifact or anything else that adds to or takes from a stat">Bonus</span></div>
 ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class="ord"><button data-up="${r}"${r ? '' : ' disabled'} title="Matters more" aria-label="${stn[k]} matters more">&#9650;</button><button data-dn="${r}"${r < 5 ? '' : ' disabled'} title="Matters less" aria-label="${stn[k]} matters less">&#9660;</button></span>
@@ -476,7 +476,7 @@ ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class=
 <label class="o2f"><small>Bonus</small><input type="number" min="-100" max="100" step="1" value="${OP.bon[k]}" data-bon="${k}" aria-label="${stn[k]} bonus"></label></div>`).join('')}</div>
 ${whyHTML()}
 ${pinned.length || excl.length ? `<div class="o2pins">${pinned.map((x) => `<span class="o2chip pin" title="${esc(x.n)}">Pinned: ${esc(x.n)} <button data-unpin="${esc(x.id)}" aria-label="Unpin">&times;</button></span>`).join('')}${excl.map((x) => `<span class="o2chip exc" title="${esc(x.n)}">Excluded: ${esc(x.n)} <button data-unexc="${esc(x.id)}" aria-label="Stop excluding">&times;</button></span>`).join('')}${excl.length > 1 ? '<button data-unexc="*">Clear excluded</button>' : ''}</div>` : ''}
-<div class="orun"><button class="on orbtn" id="prun"${OP.busy ? ' disabled' : ''}>${OP.busy ? 'Searching...' : 'Find best sets'}</button>${OP.busy ? '<button id="pstop">Stop</button>' : ''}<span class="mute" id="pmsg">${esc(OP.msg)}</span></div>
+<div class="orun"><button class="on orbtn" id="prun"${OP.busy ? ' disabled' : ''}>${OP.busy ? 'Searching…' : 'Find best sets'}</button>${OP.busy ? '<button id="pstop">Stop</button>' : ''}<span class="mute" id="pmsg">${esc(OP.msg)}</span></div>
 ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => resHTML(r, i, d, !R.sets.length)).join('')}</div>${list.length > OP.shown ? `<button id="pmore">Show more (${list.length - OP.shown} left)</button>` : ''}` : ''}</div>`;
   }
   const num = (t, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+t.value || 0)));
@@ -542,10 +542,10 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const t = e.target;
     const gb = t.closest('[data-goal]'); if (gb) { setGoal(gb.dataset.goal); drawOpt(); return; }
     if (t.id === 'prun') {
-      const token = ++OP.run; OP.busy = true; OP.msg = 'Searching...'; OP.shown = 30; drawOpt();
+      const token = ++OP.run; OP.busy = true; OP.msg = 'Searching…'; OP.shown = 30; drawOpt();
       const t0 = performance.now();
       let R;
-      try { R = await optimize(token, (f) => { const m = document.getElementById('pmsg'); if (m) m.textContent = 'Searching... ' + Math.min(99, Math.round(f * 100)) + '%'; }); }
+      try { R = await optimize(token, (f) => { const m = document.getElementById('pmsg'); if (m) m.textContent = 'Searching… ' + Math.min(99, Math.round(f * 100)) + '%'; }); }
       catch (er) { R = { sets: [], why: 'Something went wrong: ' + (er && er.message) }; }
       if (token !== OP.run) return;
       OP.busy = false; OP.res = R;
@@ -571,7 +571,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const q = t.closest('[data-eq]');
     if (q) {
       const r = curList()[+q.dataset.ri]; if (!r) return;
-      q.disabled = true; OP.msg = 'Equipping... (only works in orbit, a social space or offline)'; const m = document.getElementById('pmsg'); if (m) m.textContent = OP.msg;
+      q.disabled = true; OP.msg = 'Equipping… (only works in orbit, a social space or offline)'; const m = document.getElementById('pmsg'); if (m) m.textContent = OP.msg;
       await X.equip(r.ents.map((e) => e.x.id), q.dataset.eq);
       const n = document.getElementById('vnote'); OP.msg = (n && n.textContent) || 'Done'; drawOpt(); return;
     }
@@ -604,7 +604,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     list = [base, ...list.sort((a, b) => b.p - a.p).slice(0, 11)];
     const box = document.createElement('div'); box.id = 'cmpm'; document.body.appendChild(box);
     box.onclick = (e) => { if (e.target === box || e.target.dataset.x) box.remove(); };
-    box.innerHTML = '<div class="box"><p>Loading stats...</p></div>';
+    box.innerHTML = '<div class="box"><p>Loading stats…</p></div>';
     let cols, vals;
     if (W) {
       const det = await Promise.all(list.map((x) => X.detail(x).catch(() => null)));
@@ -678,6 +678,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .seal.gild{border-color:#d9b44a;box-shadow:0 0 0 1px #d9b44a55,0 0 18px #d9b44a22}
 .seal .sbar{margin-top:7px}
 .tdet{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tdet h3{margin:0;font-size:18px;color:#fff;font-weight:600}.tdet .ttl{font-style:italic;color:#c9cdd4}
+.exo[data-exi]{cursor:pointer}.exo[data-exi]:hover{border-color:var(--g-accent,#7ab8e8)}
 .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.exo{display:flex;gap:10px;align-items:flex-start;background:var(--g-panel);border:1px solid var(--g-line);padding:8px;border-radius:3px}.exo img{width:48px;height:48px;border:1px solid #ceae33;flex:none}.exo.miss img{filter:grayscale(1) brightness(.6);border-color:#555}.exo b{color:#fff;display:block}.exo small{display:block;color:#9da1a8;font-size:12px}.exo small.src{color:#cfd2d8;margin-top:3px}.exc{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:#9da1a8;cursor:pointer}.exc .ebar{width:80px;display:inline-block;height:5px;margin:0}.exc b{color:#cfd2d8;font-weight:500}.exc.ok b{color:#7fd48a}.tfl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .twrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}.twrap.side{grid-template-columns:minmax(0,1fr) 340px}.twrap>.card{margin:0}.tside{display:flex;flex-direction:column;gap:8px;position:sticky;top:60px}.tside .card{margin:0}.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) 38px;gap:8px;align-items:center;padding:5px 0;cursor:pointer;border-top:1px solid rgba(255,255,255,.04)}.tsr:hover b{color:#9fc4ee}.tsr img,.tsr>i{width:30px;height:30px;border:1px solid #3a3d43;background:#0d0f12}.tsr b{display:block;color:#e6e7ea;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsr .sbar{margin-top:4px;height:5px}.tsr em{font-style:normal;font-size:11.5px;color:#9da1a8;text-align:right}
 .tclose{color:var(--mute);font-size:12px;margin:0 0 6px}
@@ -754,7 +755,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const steps = hashes.map((oh) => { const od = DEF.obj[oh] || {}, mm = (od.m || 1), cur = st && st[1].find((q) => q[0] === oh); const left = cur ? Math.max(0, mm - cur[1]) : mm; return (od.d || 'Complete the objective') + (mm > 1 ? ' (' + mm.toLocaleString() + ' needed' + (cur && !cur[3] ? ', ' + left.toLocaleString() + ' to go' : '') + ')' : ''); });
     const path = crumbs(h);
     ensureRw(h);
-    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="hwr">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : ''}<span>${o ? esc(o.n || 'Reward') : 'Loading...'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
+    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="hwr">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : ''}<span>${o ? esc(o.n || 'Reward') : 'Loading…'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
     const q1 = encodeURIComponent('destiny 2 ' + (cat ? wname + ' exotic catalyst how to get and complete' : r.n + ' triumph how to complete'));
     return `<div class="howp">`
       + (r.d ? `<h5>What it asks</h5><p>${esc(r.d)}</p>` : '')
@@ -768,7 +769,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   }
   function recHTML(h) {
     const r = DEF.rec[h]; if (!r) return '';
-    const st = state(h), done = isDone(h), obs = st && (st[0] & 8), pins = PIN().includes(+h);
+    const st = state(h), done = isDone(h), obs = (st && (st[0] & 8)) || (!st && /catalyst/i.test(r.n)), pins = PIN().includes(+h);
     const obj = (st ? st[1] : []).map((ob) => {
       const [oh, p, m] = ob, od = DEF.obj[oh] || {}, mm = m || od.m || 1, pc = Math.round(obFrac(h, ob) * 100);
       return `<div class="ob"><span>${esc(od.d || '')} ${mm > 1 ? esc(p + ' / ' + mm) : ''}</span><div class="bar"><i style="width:${pc}%"></i></div></div>`;
@@ -870,6 +871,51 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     if (exoBusy || !window.gt.actExotics) return; exoBusy = true; exoErr = '';
     window.gt.actExotics().then((r) => { EXO = r.items || []; }).catch((e) => { exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
   }
+  // Triumphs > Exotics: click an exotic to see what it does (weapon: built-in perk and catalyst; armor: its exotic perk).
+  let EXI = {};
+  function exoClose() { const m = document.getElementById('exom'); if (m) m.remove(); document.removeEventListener('keydown', exoKey, true); }
+  function exoKey(e) { if (e.key === 'Escape') { e.stopPropagation(); exoClose(); } }
+  function exoDraw(h) {
+    const m = document.getElementById('exom'); if (!m) return;
+    const x = (EXO || []).find((q) => q.ih === h) || {}, o = EXI[h];
+    const row = (n, d, gold) => `<div class="exr${gold ? ' on' : ''}"><b>${esc(n)}</b>${d ? `<p>${esc(d)}</p>` : ''}</div>`;
+    let body;
+    if (o === undefined || o === null) body = '<p class="mute">Loading…</p>';
+    else if (o.err) body = `<p class="mute">${esc(o.err)}</p>`;
+    else {
+      const cat = o.cat, pk = cat ? ((cat.pk || []).length ? cat.pk : cat.d ? [[cat.n, cat.d]] : []) : [];
+      body = (o.perks.length ? `<h5>${o.w ? 'What it does' : 'Exotic perk'}</h5>${o.perks.map((p) => row(p.n, p.d)).join('')}` : (o.d ? `<p>${esc(o.d)}</p>` : '<p class="mute">Bungie gives no perk text for this one.</p>'))
+        + (o.w && cat ? `<h5>With the catalyst</h5>${pk.map(([n, d]) => row(n, d, 1)).join('')}${(cat.st || []).length ? `<p class="mute">Also ${esc(cat.st.join(', '))}</p>` : ''}${!pk.length && !(cat.st || []).length ? '<p class="mute">Bungie gives no details for this catalyst.</p>' : ''}` : o.w ? '<p class="mute">No catalyst.</p>' : '');
+    }
+    m.innerHTML = `<div class="exp" role="dialog" aria-label="${esc(x.n || (o && o.n) || 'Exotic')}"><button class="dx" data-exx title="Close (Esc)">&times;</button>
+      <div class="exh">${x.i ? `<img src="${esc(icon(x.i))}" alt="">` : ''}<div><h3>${esc(x.n || (o && o.n) || '')}</h3><small>${esc(x.t || '')}${x.got ? ' &middot; unlocked' : ' &middot; not unlocked yet'}</small></div></div>
+      ${body}${x.src ? `<h5>Where it comes from</h5><p>${esc(x.src)}</p>` : ''}
+      ${o && o.w && window.__gtFinderOpen ? '<p style="margin-top:14px"><button class="b" data-exf>See its perks and stats in Finder</button></p>' : ''}</div>`;
+  }
+  function openExo(h) {
+    if (!h) return;
+    let m = document.getElementById('exom');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'exom'; document.body.appendChild(m); document.addEventListener('keydown', exoKey, true);
+      m.addEventListener('click', (e) => {
+        if (e.target === m || e.target.closest('[data-exx]')) { exoClose(); return; }
+        if (e.target.closest('[data-exf]')) { const o = EXI[m.dataset.h]; exoClose(); if (o && window.__gtFinderOpen) window.__gtFinderOpen(o.n); }
+      });
+    }
+    m.dataset.h = h; exoDraw(h);
+    if (EXI[h] === undefined) { EXI[h] = null; window.gt.exoInfo({ h }).then((o) => { EXI[h] = o; }).catch((er) => { EXI[h] = { err: 'Could not load it: ' + String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; }).finally(() => exoDraw(h)); }
+  }
+  { const ec = document.createElement('style'); ec.textContent = `
+#exom{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px;overscroll-behavior:contain}
+#exom .exp{position:relative;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:12px;width:min(560px,100%);max-height:84vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#exom .dx{position:absolute;right:12px;top:10px;background:none;border:0;color:#9aa0a8;font-size:24px;cursor:pointer}
+#exom .exh{display:flex;gap:12px;align-items:center;margin:0 30px 6px 0}#exom .exh img{width:56px;height:56px;border-radius:6px}
+#exom h3{margin:0;font-size:18px;color:#fff}#exom small{color:#9aa0a8}
+#exom h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
+#exom .exr{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid rgba(255,255,255,.18);margin-bottom:6px}
+#exom .exr.on{border-left-color:#e8c74a}#exom .exr b{color:#e9ecf1}#exom .exr p,#exom p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
+html:has(#exom){overflow:hidden}
+`; document.head.appendChild(ec); }
   let CATI = null;
   function catOf(name) {
     if (!CATI) { CATI = {}; for (const h in DEF.rec) { const n = DEF.rec[h].n; if (/\scatalyst$/i.test(n)) { const k = n.replace(/\s*catalyst$/i, '').trim().toLowerCase(); if (!CATI[k] || !hidden(h)) CATI[k] = +h; } } }
@@ -877,13 +923,13 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
   }
   function exoHTML() {
     if (exoErr) return `<p class="mute">Could not load your collection: ${esc(exoErr)}</p><button id="exor">Try again</button>`;
-    if (!EXO) { exoLoad(); return '<p class="mute">Loading your exotic collection... the first time this downloads the collections list.</p>'; }
+    if (!EXO) { exoLoad(); return '<p class="mute">Loading your exotic collection… the first time this downloads the collections list.</p>'; }
     const d = X.D(), owned = new Set(((d && d.items) || []).map((x) => x.n + '|' + (WBK.has(x.b) ? 3 : x.c)));
     const CL = X.CL || ['Titan', 'Hunter', 'Warlock'];
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
     const list0 = EXO.filter((x) => exoF.kind === 'all' || (exoF.kind === 'w' ? WBK.has(x.b) : !WBK.has(x.b) && String(x.cl) === exoF.kind));
     const got = list0.filter((x) => x.got).length;
-    const list = list0.filter((x) => exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got));
+    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
     const card = (x) => {
       const w = WBK.has(x.b), have = owned.has(x.n + '|' + (w ? 3 : x.cl));
       let cat = '';
@@ -892,7 +938,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
         if (ch && !hidden(ch)) { const p = pct(ch), dn = isDone(ch); cat = `<div class="exc${dn ? ' ok' : ''}" data-how="${ch}" title="Catalyst"><span>Catalyst</span>${dn ? '<b>Done</b>' : `<span class="sbar ebar"><i style="width:${Math.round(p * 100)}%"></i></span><b>${Math.round(p * 100)}%</b>`}</div>`; }
         else if (ch) cat = '<div class="exc"><span>Catalyst</span><b class="mute">Not found yet</b></div>';
       }
-      return `<div class="exo${x.got ? '' : ' miss'}"><img src="${esc(icon(x.i))}" alt="" loading="lazy"><div><b>${esc(x.n)}</b><small>${esc(x.t)}${w ? '' : ' &middot; ' + esc(CL[x.cl] || '')}${x.got ? (have ? ' &middot; in your inventory' : ' &middot; unlocked, pull it from Collections') : ''}</small>${!x.got && x.src ? `<small class="src">${esc(x.src)}</small>` : ''}${cat}</div></div>`;
+      return `<div class="exo${x.got ? '' : ' miss'}" data-exi="${x.ih}" role="button" tabindex="0" title="What ${esc(x.n)} does"><img src="${esc(icon(x.i))}" alt="" loading="lazy"><div><b>${esc(x.n)}</b><small>${esc(x.t)}${w ? '' : ' &middot; ' + esc(CL[x.cl] || '')}${x.got ? (have ? ' &middot; in your inventory' : ' &middot; unlocked, pull it from Collections') : ''}</small>${!x.got && x.src ? `<small class="src">${esc(x.src)}</small>` : ''}${cat}</div></div>`;
     };
     return `<div class="tcol">Exotic collection: ${got} of ${list0.length} unlocked</div><div class="sbar" style="margin:4px 0 10px"><i style="width:${list0.length ? Math.round(got / list0.length * 100) : 0}%"></i></div>
 <div class="tfl">${[['missing', 'Missing'], ['got', 'Unlocked'], ['all', 'All']].map(([k, l]) => `<button data-exs="${k}" class="${exoF.show === k ? 'on' : ''}">${l}</button>`).join('')}<span style="width:12px"></span>${kinds.map(([k, l]) => `<button data-exk="${k}" class="${exoF.kind === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
@@ -927,7 +973,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
   function whoHTML() {
     if (!window.gt.trWho) return '<p class="mute">Friends and clan need the desktop app or website signed in.</p>';
     const W = WHOR;
-    if (!W) return '<p class="mute">Looking up your friends and clan...</p>';
+    if (!W) return '<p class="mute">Looking up your friends and clan…</p>';
     if (W.st === 'loading') { const p = W.total ? Math.round((W.done / W.total) * 100) : 5; return `<p class="mute">Looking up your friends and clan${W.total ? ': ' + W.done + ' of ' + W.total : '...'}<br><small>This happens once. After that every triumph opens instantly.</small></p><div class="wbar"><i style="width:${p}%"></i></div>`; }
     if (W.st === 'error') return `<p class="mute">Could not look up your friends and clan: ${esc((W.err && W.err.all) || 'unknown error')}</p><button data-who="reload">Try again</button>`;
     const ppl = (W.people || []).filter((p) => p.s.includes(whoTab));
@@ -961,7 +1007,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const st = state(h), done = isDone(h), obs = st && (st[0] & 8), on = PIN().includes(+h);
     ensureRw(h);
     const obj = (st ? st[1] : []).map((ob) => { const [oh, p, mx] = ob, od = DEF.obj[oh] || {}, mm = mx || od.m || 1, f = obFrac(h, ob), c = f >= 1, pc = Math.round(f * 100); return `<div class="dob${c ? ' ok' : ''}"><i class="bx"></i><div class="db"><i style="width:${pc}%"></i><span>${esc(od.d || 'Progress')}</span><em>${esc((p || 0).toLocaleString() + (mm > 1 ? ' / ' + mm.toLocaleString() : ''))}</em></div></div>`; }).join('');
-    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="drw">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : '<i></i>'}<span>${o ? esc(o.n || 'Reward') : 'Loading...'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
+    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="drw">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : '<i></i>'}<span>${o ? esc(o.n || 'Reward') : 'Loading…'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
     const path = crumbs(h);
     m.innerHTML = `<div class="trdp" role="dialog" aria-label="${esc(r.n)}"><button class="dx" data-dx="1" title="Close (Esc)">&times;</button>
       <div class="dl"><div class="dhd">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}<div><h3>${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}</h3>${path.length ? `<small>${path.map(esc).join(' &rsaquo; ')}</small>` : ''}</div></div>
@@ -1006,25 +1052,30 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
   function draw() {
     if (!window.gt) return;
     if (err) { s.innerHTML = `<div class="card"><p class="mute">${esc(err)}</p><button id="tre">Try again</button></div>`; return; }
-    if (!DEF || !S) { s.innerHTML = `<div class="card"><p class="mute">${loading ? 'Loading your triumphs... the first time this downloads the triumph list, so it can take a minute.' : 'Sign in on the Vault tab first.'}</p></div>`; return; }
+    if (!DEF || !S) { s.innerHTML = `<div class="card"><p class="mute">${loading ? 'Loading your triumphs… the first time this downloads the triumph list, so it can take a minute.' : 'Sign in on the Vault tab first.'}</p></div>`; return; }
     let body = '';
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
     const sealDone = sealIds.filter((c) => sealInfo(c).done).length, gilded = sealIds.filter((c) => sealInfo(c).gilded).length;
-    if (q) {
-      const ids = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => pass(h) && (DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    // The search box works inside the tab you are on (Catalysts searches catalysts, Exotics searches exotics, Tracked your tracked
+    // ones); on Seals and Triumphs it searches everything, catalysts included (they sit outside the Triumphs tree).
+    const qm = (h) => !q || ((DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    const catIds = () => { const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length)); return [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => DEF.rec[h] && /catalyst/i.test(DEF.rec[h].n)); };
+    if (q && !['cat', 'exo', 'trk', 'near', 'plan'].includes(tab)) {
+      const ids = [...new Set([...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set()), ...catIds()])].filter((h) => pass(h) && qm(h));
       body = sortRecs(ids).slice(0, 80).map(recHTML).join('') || '<p class="mute">Nothing matches.</p>';
     } else if (tab === 'trk') {
-      const ids = [...new Set([...S.tracked, ...PIN()])].filter((h) => DEF.rec[h]);
+      const ids = [...new Set([...S.tracked, ...PIN()])].filter((h) => DEF.rec[h] && qm(h));
       body = sortRecs(ids).map(recHTML).join('') || '<p class="mute">Nothing tracked yet. Press Track on any triumph to keep it here. Triumphs you track in the game show up here too.</p>';
     } else if (tab === 'near') {
-      const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0);
+      const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0 && qm(h));
       body = all.sort((x, y) => pct(y) - pct(x)).slice(0, 60).map(recHTML).join('') || '<p class="mute">Nothing in progress yet.</p>';
     } else if (tab === 'cat') {
-      const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length));
-      const ids = [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => pass(h) && /catalyst/i.test(DEF.rec[h].n));
-      const hid = (h) => ((state(h) || [0])[0] & 8 ? 1 : 0); // Bungie hides catalysts you have not found yet: list them last
-      body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || '<p class="mute">No catalyst triumphs found.</p>';
+      // Every catalyst is listed, found or not (Bungie hides the ones you have not found, but you can still look them up).
+      const passC = (h) => { const dn = isDone(h); return !(filt === 'todo' && dn) && !(filt === 'done' && !dn); };
+      const ids = catIds().filter((h) => passC(h) && qm(h));
+      const hid = (h) => { const st = state(h); return !st || st[0] & 24 ? 1 : 0; }; // Bungie hides catalysts you have not found yet: list them last
+      body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || `<p class="mute">${q ? 'No catalyst matches that search.' : 'No catalyst triumphs found.'}</p>`;
     } else if (tab === 'exo') body = exoHTML();
     else if (tab === 'plan') body = planHTML();
     else if (tab === 'seal') body = sealsHTML();
@@ -1052,6 +1103,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const t = e.target;
     if (t.closest('#tre') || t.closest('#trf')) { load(true); return; }
     const hb = t.closest('[data-how]'); if (hb) { const k = hb.dataset.how; hw[k] = !hw[k]; draw(); return; }
+    const ex = t.closest('[data-exi]'); if (ex) { openExo(+ex.dataset.exi); return; }
     const gg = t.closest('[data-g]'); if (gg) { window.open('https://www.google.com/search?q=' + gg.dataset.g); return; }
     const g2 = t.closest('[data-g2]'); if (g2) { window.open('https://www.youtube.com/results?search_query=' + g2.dataset.g2); return; }
     const pn = t.closest('[data-pin]'); if (pn) { const h = +pn.dataset.pin, a = PIN(); savePIN(a.includes(h) ? a.filter((x) => x !== h) : [...a, h]); draw(); return; }
@@ -1069,24 +1121,15 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const rr = t.closest('.tr[data-r]'); if (rr && !t.closest('button,a,input,select,.howp')) { openDet(+rr.dataset.r); return; }
     const nh = t.closest('[data-n]'); if (nh) { const k = nh.dataset.n; open[k] = !open[k]; draw(); }
   });
+  s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-exi]')) { e.preventDefault(); openExo(+e.target.dataset.exi); } });
   s.addEventListener('input', (e) => { if (e.target.id === 'tq') { q = e.target.value.toLowerCase().trim(); clearTimeout(s._t); s._t = setTimeout(draw, 250); } });
   b.onclick = () => { window.show('triumphs'); if (!S) load(); else draw(); };
 })();
 
-// ---------------- Hub: Checkpoints, Raid Report, Destiny Report (the real sites, shown inside the app) ----------------
+// ---------------- Hub: Pathfinder Tools. Every tab in one place; tabs hidden from the top bar (Settings > Appearance) stay one click away here. ----------------
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
-  const SITES = [
-    { id: 'cp', g: 'look', c: '#4fb6c9', name: 'Checkpoints', url: 'https://d2checkpoint.com/', desc: 'Find checkpoint bots for raids, dungeons and Pantheon encounters. Copy the bot name and add it in game.' },
-    { id: 'rr', g: 'look', c: 'var(--ak-raid)', name: 'Raid Report', url: 'https://raid.report/', desc: 'Look up any guardian for raid clears, fastest times and leaderboards.' },
-    { id: 'dg', g: 'look', c: 'var(--ak-dungeon)', name: 'Dungeon Report', url: 'https://dungeon.report/', desc: 'Look up any guardian for dungeon clears, fastest times and leaderboards.' },
-    { id: 'dr', g: 'look', c: '#6aa6e0', name: 'Destiny Report', url: 'https://destiny.report/', desc: 'Weapon database: search every weapon by perk, frame, element and where it drops, and find god rolls.' },
-    { id: 'ls', g: 'look', c: 'var(--ak-lost)', name: 'Lost Sector Report', url: 'https://d2lostsector.report/', desc: 'Today\'s legend and master lost sectors, rewards, modifiers and the rotation ahead.' },
-    { id: 'cal', g: 'look', c: '#d36b8f', name: 'Caldera Report', url: 'https://caldera.report/', desc: 'Caldera clears and stats for any guardian.' },
-    { id: 'blue', g: 'build', c: '#7d8cf0', name: 'Blueberries', url: 'https://www.blueberries.gg/', desc: 'Destiny 2 guides, best builds for the current meta, and weapon and armor breakdowns.' },
-    { id: 'bldr', g: 'build', c: '#e2675c', name: 'Builders', url: 'https://builders.gg/destiny/builds', desc: 'Browse and filter Destiny 2 builds by class, subclass, season, exotics, aspects and fragments.' },
-  ];
   const s = document.createElement('section'); s.id = 'hub'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Hub'; b.dataset.t = 'hub';
   const anchor = nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
@@ -1117,53 +1160,205 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
 #hub .cpmsg{padding:30px;text-align:center;color:var(--mute)}
 #hub .hcard .go .nt{display:inline-block;margin-left:4px;font-size:13px}
 #hub.webm .hbar .sp{display:none!important}
-#hub.webm .hcard:hover .go{color:#fff}`;
+#hub.webm .hcard:hover .go{color:#fff}
+#hub{padding-bottom:28px!important}
+#hub .hhero{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+#hub .hhero>div:first-child{flex:1 1 300px;min-width:0}
+#hub .hlive{display:flex;gap:10px;flex:2 1 420px;flex-wrap:wrap}
+#hub .hlv{flex:1 1 130px;min-width:0;text-align:left;cursor:pointer;background:rgba(0,0,0,.28);border:1px solid var(--g-line);border-radius:8px;padding:10px 14px;color:inherit;font:inherit;transition:border-color .15s}
+#hub .hlv:hover{border-color:var(--g-accent,#7ab8e8)}
+#hub .hlv .hlk{display:block;font-style:normal;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0a8;font-weight:700}
+#hub .hlv b{display:block;margin-top:3px;font-size:20px;color:#fff;font-weight:700;white-space:nowrap}
+#hub .hlv span{display:block;font-size:12px;color:var(--mute)}
+#hub .hlv.hxon{border-color:rgba(232,199,74,.5)}#hub .hlv.hxon b{color:#e8c74a}
+#hub .hcard{cursor:pointer;min-height:122px}
+#hub .hshow{margin-left:auto;flex:none;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--g-line);background:rgba(255,255,255,.05);color:#cfd2d8;cursor:pointer}
+#hub .hshow:hover{border-color:var(--hc);color:#fff}
+#hub .hempty{margin-top:10px;padding:14px 16px;border:1px dashed var(--g-line);border-radius:8px;color:var(--mute);font-size:13px}
+#hub .hhid .hcard{border-style:dashed}`;
   document.head.appendChild(st);
-  let cur = 'home';
-  const wvs = {}, boxes = {};
-  // The website cannot show other sites inside itself (they refuse to be framed, and their sign-ins would break), so there each site opens in a new tab.
-  const WEBM = () => !!window.__GT_WEB__ || !document.createElement('webview').reload; // checked when used, after the desktop app has set up its <webview>
-  const ext = (x) => { try { window.open(x.url, '_blank', 'noopener'); } catch (e) { /* blocked */ } };
-  window.__gthub = { url: (id) => { const x = SITES.find((q) => q.id === id); return x ? x.url : ''; }, get web() { return WEBM(); } };
+  const DESC = {
+    home: 'Your dashboard: pinned items, loadouts and what is happening this week.',
+    vault: 'All your gear across characters and the vault. Move, equip, search and tag.',
+    guides: 'Raid, dungeon and exotic mission guides, encounter by encounter.',
+    loadouts: 'Save full loadouts with subclass, mods and armor, then equip them in one click.',
+    builds: 'Community builds you can import straight into your loadouts.',
+    godrolls: 'God rolls for every weapon and how close your copies are.',
+    activity: 'Rotations, lost sectors, Xûr, bounties, vendors and your activity history.',
+    finder: 'Look up any weapon or armor: perks, stats and where it drops.',
+    clan: 'Your clan roster with Bungie names, weekly clan rewards and who is online.',
+    triumphs: 'Triumphs, seals, catalysts and your exotic collection.',
+    collections: 'Every weapon, armor piece, ship, sparrow, ghost and emblem, and which ones you have.',
+    targets: 'What to farm and buy next for the gear and upgrades you want.',
+    check: 'Your weekly checklist: pinnacles, vendors and the things you do every reset.',
+    notes: 'Your own notes, kept with your account.',
+    organizer: 'Every weapon and armor piece in one sortable table.',
+    optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
+    wishmaker: 'Make your own wish lists of the rolls you want and share them.',
+  };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  // Resets: daily at 17:00 UTC, weekly on Tuesday; Xûr is in from Friday's reset to Tuesday's.
+  const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
+  const nextAt = (dow) => { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17)); if (dow == null) { if (t <= n) t.setUTCDate(t.getUTCDate() + 1); return t; } let add = (dow - t.getUTCDay() + 7) % 7; if (add === 0 && t <= n) add = 7; t.setUTCDate(t.getUTCDate() + add); return t; };
+  const live = () => {
+    const now = Date.now(), day = nextAt(), wk = nextAt(2), fri = nextAt(5), xur = fri > wk; // Tuesday comes before Friday: he is here now
+    return `<div class="hlive"><button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Daily reset</i><b>${span(day - now)}</b><span>New lost sectors and bounties</span></button>`
+      + `<button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Weekly reset</i><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
+      + `<button class="hlv${xur ? ' hxon' : ''}" data-hgo="xur" title="Open Xûr"><i class="hlk">Xûr</i><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
+  };
+  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the top bar">Show on top bar</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
   const draw = () => {
-    s.classList.toggle('webm', WEBM());
-    s.innerHTML = '<div class="hbar"><button data-h="home">Hub</button>' + SITES.map((x) => `<button data-h="${x.id}">${x.name}</button>`).join('') + '<span class="sp"><button data-hx="back">&lsaquo; Back</button><button data-hx="fwd">Forward &rsaquo;</button><button data-hx="site">Site home</button><button data-hx="reload">Reload</button><button data-hx="ext">Open in browser</button></span></div><div id="hhome"></div>' + SITES.map((x) => `<div class="cpbox" id="hbox-${x.id}" style="display:none"></div>`).join('');
-    SITES.forEach((x) => { boxes[x.id] = s.querySelector('#hbox-' + x.id); delete wvs[x.id]; });
-    const mono = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-    const card = (x) => `<div class="hcard" data-h="${x.id}" style="--hc:${x.c}"><div class="hct"><span class="hmono">${mono(x.name)}</span><h3>${x.name}</h3>${window.__gth ? window.__gth.btn('hub', x.id, x.name) : ''}</div><p>${x.desc}</p><span class="go">${WEBM() ? 'Open in a new tab <span class="nt">&#8599;</span>' : 'Open &rsaquo;'}</span></div>`;
-    const grp = (g, t, sub) => `<div class="hsec"><h4>${t}</h4><span>${sub}</span></div><div class="hgrid">${SITES.filter((x) => x.g === g).map(card).join('')}</div>`;
-    s.querySelector('#hhome').innerHTML = '<div class="hhero"><div><small>Hub</small><h2>Community sites</h2><p>Look up clears, find checkpoints and grab builds without leaving Pathfinder.</p></div><a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>' + grp('look', 'Lookups and checkpoints', 'Clears, records and bots for any guardian') + grp('build', 'Builds and guides', 'Meta builds, breakdowns and help') + '<p class="hnote">' + (WEBM() ? 'These are the real websites. On the Pathfinder website they open in a new tab, because they do not allow being shown inside another site. In the desktop app they open right here.' : 'These are the real websites, shown inside the app. They are not part of Pathfinder and have nothing to do with your vault. Links to other sites open in your normal browser.') + '</p>';
-    go(cur);
+    const L = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []).filter(([id]) => id !== 'hub' && id !== 'settings');
+    const hid = L.filter((x) => x[2]), rest = L.filter((x) => !x[2]);
+    s.innerHTML = `<div class="hhero"><div><small>Hub</small><h2>Pathfinder Tools</h2><p>Every tool in Pathfinder in one place. Tabs you hide from the top bar stay here, one click away.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
+      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4><span>${hid.length ? 'Still here whenever you need them' : ''}</span></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Tabs you hide in Settings &rsaquo; Appearance &rsaquo; Tabs show up here, so you can still open them without the top bar.</div>'}</div>`
+      + `<div class="hsec"><h4>All tools</h4><span>On your top bar</span></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
   };
-  const open = (x) => {
-    const box = boxes[x.id]; if (!box || wvs[x.id]) return;
-    if (WEBM()) { box.innerHTML = `<div class="cpmsg"><p>${x.name} opens in its own browser tab.</p><button class="b" data-hext="${x.id}">Open ${x.name} &#8599;</button></div>`; wvs[x.id] = 1; return; }
-    const w = document.createElement('webview'); w.setAttribute('src', x.url); w.setAttribute('partition', 'persist:hub-' + x.id);
-    w.addEventListener('did-fail-load', (e) => { if (e.errorCode !== -3 && e.isMainFrame) { box.innerHTML = '<div class="cpmsg">Could not load ' + x.name + ' (' + (e.errorDescription || 'offline') + '). Check your connection, then press Reload.</div>'; delete wvs[x.id]; } });
-    box.appendChild(w); wvs[x.id] = w;
-  };
-  function go(id) {
-    cur = id;
-    s.querySelectorAll('.hbar [data-h]').forEach((n) => n.classList.toggle('on', n.dataset.h === id));
-    s.querySelector('#hhome').style.display = id === 'home' ? '' : 'none';
-    SITES.forEach((x) => { boxes[x.id].style.display = x.id === id ? '' : 'none'; });
-    s.querySelector('.hbar .sp').style.display = id === 'home' ? 'none' : '';
-    const site = SITES.find((x) => x.id === id); if (site) open(site);
-  }
+  const openTab = (id) => { const nb = nav.querySelector('button[data-t="' + CSS.escape(id) + '"]'); if (nb) nb.click(); else if (window.show) window.show(id); window.scrollTo(0, 0); };
   s.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hpin]')) return; // the + Home button only pins, it does not open the site
-    const xb = e.target.closest('[data-hext]'); if (xb) { const x = SITES.find((q) => q.id === xb.dataset.hext); if (x) ext(x); return; }
-    if (e.target.closest('.hmpin')) return;
-    const h = e.target.closest('[data-h]'); if (h) { const x = WEBM() && SITES.find((q) => q.id === h.dataset.h); if (x) { ext(x); return; } go(h.dataset.h); return; }
-    const t = e.target.closest('[data-hx]'); if (!t) return;
-    const site = SITES.find((x) => x.id === cur); if (!site) return;
-    const w = wvs[site.id], live = w && w.reload;
-    const hx = t.dataset.hx;
-    if (hx === 'ext') { let u = site.url; try { if (live && w.getURL()) u = w.getURL(); } catch (er) { /* not ready yet */ } window.open(u); return; }
-    if (hx === 'back') { try { if (live && w.canGoBack()) w.goBack(); } catch (er) { /* not ready yet */ } return; }
-    if (hx === 'fwd') { try { if (live && w.canGoForward()) w.goForward(); } catch (er) { /* not ready yet */ } return; }
-    if (hx === 'site') { if (live) { try { w.loadURL(site.url); return; } catch (er) { /* fall through and rebuild */ } } delete wvs[site.id]; boxes[site.id].innerHTML = ''; open(site); return; }
-    if (live) w.reload(); else { delete wvs[site.id]; boxes[site.id].innerHTML = ''; open(site); }
+    const sh = e.target.closest('[data-hshow]'); if (sh) { e.stopPropagation(); if (window.__gtnav) window.__gtnav.set(sh.dataset.hshow, false); return; }
+    const g = e.target.closest('[data-hgo]'); if (g) { const A = window.__gta; if (A && A.open) A.open(g.dataset.hgo); else openTab('activity'); return; }
+    const c = e.target.closest('[data-ht]'); if (c) openTab(c.dataset.ht);
   });
-  b.onclick = () => { show('hub'); if (!s.firstChild) draw(); };
+  s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ht]')) { e.preventDefault(); openTab(e.target.dataset.ht); } });
+  window.addEventListener('gtnavchange', () => { if (s.firstChild) draw(); });
+  setInterval(() => { if (s.classList.contains('on') || s.offsetParent) { const l = s.querySelector('.hlive'); if (l) l.outerHTML = live(); } }, 60000);
+  // Old Home pins of community sites: the sites are gone, so those pins no longer show.
+  window.__gthub = { url: () => '', web: false };
+  b.onclick = () => { show('hub'); draw(); };
+})();
+
+// ---------------- Collections: Bungie's collections (Exotics, Weapons, Armor, Flair… and Badges), with what you have ----------------
+(() => {
+  const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
+  if (!nav || !vsec || !window.gt || !window.gt.colDefs) return;
+  const s = document.createElement('section'); s.id = 'collections'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
+  const b = document.createElement('button'); b.textContent = 'Collections'; b.dataset.t = 'collections';
+  const anchor = nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const img = (p) => (/^\/[\w./%-]{1,300}$/.test(String(p || '')) ? 'https://www.bungie.net' + p : '');
+  const clean = (e) => String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+  const st = { D: null, S: null, err: '', busy: 0, path: [], q: '', f: 'all' };
+  let CNT = {};
+  const css = document.createElement('style');
+  css.textContent = `
+:root[data-gsec="collections"] main > #collections{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
+#collections .clh{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:20px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#5fb0d9 14%,transparent),transparent 60%),var(--g-panel,#1a1c20)}
+#collections .clh>div:first-child{flex:1 1 320px;min-width:0}
+#collections .clh h2{margin:0 0 4px;font-size:26px;color:#fff;border:0!important;padding:0!important}
+#collections .clh p{margin:0;color:#aeb4bd;font-size:14px}
+#collections .clbig{flex:0 1 340px;min-width:220px}
+#collections .clbig b{font-size:28px;color:#fff}#collections .clbig span{color:#9aa1ab;font-size:13px;margin-left:6px}
+#collections .clbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}#collections .clbar i{display:block;height:100%;background:#5fb0d9;border-radius:4px}
+#collections .cltools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+#collections .cltools input{flex:1 1 260px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.25);color:#fff;font:inherit}
+#collections .clseg{display:flex;border:1px solid var(--g-line,#2b2e33);border-radius:10px;overflow:hidden}
+#collections .clseg button{border:0;background:none;color:#cfd2d8;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+#collections .clseg button.on{background:#f2b441;color:#16181b;font-weight:700}
+#collections .clcats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#collections .clcats button{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:var(--g-panel,#1a1c20);color:#e3e6ea;cursor:pointer;font:inherit;font-size:13px}
+#collections .clcats button img{width:20px;height:20px}#collections .clcats button small{color:#8b929c}
+#collections .clcats button.on{border-color:#5fb0d9;box-shadow:0 0 0 1px #5fb0d9}
+#collections .clcrumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-size:13px;color:#8b929c}
+#collections .clcrumb button{border:0;background:none;color:#7ab8e8;cursor:pointer;font:inherit;padding:0}
+#collections .clnodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:16px}
+#collections .clnode{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--g-line,#2b2e33);background:var(--g-panel,#1a1c20);color:inherit;cursor:pointer;font:inherit}
+#collections .clnode:hover{border-color:#5fb0d9}
+#collections .clnode img{width:40px;height:40px;flex:none}
+#collections .clnode div{flex:1;min-width:0}#collections .clnode b{display:block;color:#fff;font-size:14px}
+#collections .clnode small{color:#9aa1ab;font-size:12px}#collections .clnode.done small{color:#5fd38a}
+#collections .clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#collections .clit{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.025);color:inherit;cursor:pointer;font:inherit;min-width:0}
+#collections .clit:hover{border-color:#5fb0d9}
+#collections .clit .ci{position:relative;flex:none;width:48px;height:48px;border-radius:6px;overflow:hidden;background:#0d0f13}
+#collections .clit .ci img{width:100%;height:100%;display:block}
+#collections .clit.miss .ci img{filter:grayscale(1) brightness(.45)}
+#collections .clit.got .ci::after{content:'✓';position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#5fd38a;color:#0d1a12;font:700 11px/16px system-ui,sans-serif;text-align:center}
+#collections .clit div{min-width:0}#collections .clit b{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#collections .clit.miss b{color:#9aa1ab}
+#collections .clit small{display:block;font-size:11.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#collections .clempty{padding:24px;text-align:center;color:#9aa1ab;border:1px dashed var(--g-line,#2b2e33);border-radius:12px}
+#clm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px}
+#clm .clp{position:relative;width:min(460px,100%);background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:14px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#clm .clph{display:flex;gap:14px;align-items:center;margin-right:28px}#clm .clph img{width:64px;height:64px;border-radius:8px}
+#clm h3{margin:0;color:#fff;font-size:18px}#clm small{color:#9aa1ab}#clm p{color:#c4c9d1;font-size:13.5px;line-height:1.5;margin:12px 0 0}
+#clm .x{position:absolute;right:12px;top:8px;border:0;background:none;color:#9aa1ab;font-size:24px;cursor:pointer}
+#clm .ok{color:#5fd38a;font-weight:700}#clm .no{color:#e8c74a;font-weight:700}
+@media (max-width:560px){#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#collections .clh{padding:16px}}`;
+  document.head.appendChild(css);
+  // How many of a node's collectibles count (are in your profile) and how many you have, counted once and kept.
+  function cnt(h, depth) {
+    if (CNT[h]) return CNT[h];
+    const n = st.D.node[h], S = st.S.st; let t = 0, g = 0;
+    if (n && (depth || 0) < 10) {
+      n.k.forEach((k) => { if (S[k] !== undefined) { t++; if (S[k]) g++; } });
+      n.c.forEach((c) => { const r = cnt(c, (depth || 0) + 1); t += r[0]; g += r[1]; });
+    }
+    return (CNT[h] = [t, g]);
+  }
+  const pct = (r) => (r[0] ? Math.floor((r[1] / r[0]) * 100) : 0);
+  const roots = () => { const R = st.D.node[st.S.root], out = R ? R.c.filter((h) => st.D.node[h] && cnt(h)[0]) : []; if (st.D.node[st.S.badges] && cnt(st.S.badges)[0]) out.push(st.S.badges); return out; };
+  const item = (k) => { const c = st.D.col[k]; if (!c) return ''; const got = st.S.st[k] === 1; return `<button type="button" class="clit ${got ? 'got' : 'miss'}" data-ck="${k}" title="${esc(c.n)}${c.s ? ' · ' + esc(c.s) : ''}"><span class="ci">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="" loading="lazy">` : ''}</span><div><b>${esc(c.n)}</b><small>${esc(c.s || (got ? 'Collected' : 'Not collected yet'))}</small></div></button>`; };
+  const keep = (k) => st.S.st[k] !== undefined && (st.f === 'all' || (st.f === 'got' ? st.S.st[k] === 1 : st.S.st[k] === 0));
+  function body() {
+    if (st.err) return `<div class="clempty">${esc(st.err)}</div>`;
+    if (!st.D || !st.S) return '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
+    const q = st.q.trim().toLowerCase();
+    if (q.length >= 2) {
+      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && c.n.toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
+      walk(st.S.root, 0); walk(st.S.badges, 0);
+      const list = [...new Set(all)].slice(0, 400);
+      return list.length ? `<div class="clcrumb">${list.length}${list.length >= 400 ? '+' : ''} matching "${esc(st.q)}"</div><div class="clgrid">${list.map(item).join('')}</div>` : `<div class="clempty">Nothing in your collections matches "${esc(st.q)}".</div>`;
+    }
+    const R = roots(); if (!R.length) return '<div class="clempty">Bungie sent no collections for this account.</div>';
+    if (!st.path.length || !R.includes(st.path[0])) st.path = [R[0]];
+    const cur = st.path[st.path.length - 1], n = st.D.node[cur] || { c: [], k: [] };
+    const cats = `<div class="clcats">${R.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" data-cr="${h}" class="${st.path[0] === h ? 'on' : ''}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="">` : ''}${esc(x.n || 'Badges')} <small>${pct(r)}%</small></button>`; }).join('')}</div>`;
+    const crumb = st.path.length > 1 ? `<div class="clcrumb">${st.path.map((h, i) => { const x = st.D.node[h] || {}; return i === st.path.length - 1 ? `<span>${esc(x.n)}</span>` : `<button type="button" data-cp="${i}">${esc(x.n)}</button><span>&rsaquo;</span>`; }).join('')}</div>` : '';
+    const kids = n.c.filter((h) => st.D.node[h] && cnt(h)[0]);
+    const nodes = kids.length ? `<div class="clnodes">${kids.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" class="clnode${r[1] === r[0] ? ' done' : ''}" data-cn="${h}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : ''}<div><b>${esc(x.n)}</b><small>${r[1]} / ${r[0]}${r[1] === r[0] ? ' &middot; complete' : ''}</small><div class="clbar"><i style="width:${pct(r)}%"></i></div></div></button>`; }).join('')}</div>` : '';
+    const its = n.k.filter(keep);
+    const grid = its.length ? `<div class="clgrid">${its.map(item).join('')}</div>` : (!kids.length ? `<div class="clempty">${st.f === 'miss' ? 'You have everything here.' : st.f === 'got' ? 'Nothing collected here yet.' : 'Nothing here.'}</div>` : '');
+    return cats + crumb + nodes + grid;
+  }
+  function draw() {
+    const tot = st.D && st.S ? cnt(st.S.root) : null;
+    const head = `<div class="clh"><div><h2>Collections</h2><p>Every weapon, armor piece, ship, sparrow, ghost shell, emblem and more, and which ones you have. Click anything for where it comes from.</p></div>${tot ? `<div class="clbig"><b>${tot[1].toLocaleString()}</b><span>of ${tot[0].toLocaleString()} collected (${pct(tot)}%)</span><div class="clbar"><i style="width:${pct(tot)}%"></i></div></div>` : ''}</div>
+<div class="cltools"><input id="clq" type="search" placeholder="Search your collections (for example Gjallarhorn, sparrow, ghost shell)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search collections"><div class="clseg">${[['all', 'All'], ['miss', 'Missing'], ['got', 'Collected']].map(([k, l]) => `<button type="button" data-cf="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div><button type="button" class="b" data-crl>Refresh</button></div>`;
+    const inp = document.getElementById('clq'), bd = s.querySelector('.clbody');
+    if (inp && bd && document.activeElement === inp) { bd.innerHTML = body(); s.querySelectorAll('[data-cf]').forEach((x) => x.classList.toggle('on', x.dataset.cf === st.f)); return; }
+    s.innerHTML = head + `<div class="clbody">${body()}</div>`;
+  }
+  async function load(force) {
+    if (st.busy) return; st.busy = 1; st.err = ''; if (force) st.S = null; draw();
+    try { const [D, S] = await Promise.all([st.D ? Promise.resolve(st.D) : window.gt.colDefs(), window.gt.colState()]); st.D = D; st.S = S; CNT = {}; }
+    catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
+    st.busy = 0; draw();
+  }
+  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark/i;
+  function openItem(k) {
+    const c = st.D && st.D.col[k]; if (!c) return;
+    const got = st.S.st[k] === 1;
+    // Weapons and armor open the Finder view: every perk it can roll, its stats, set bonuses and where it drops today.
+    if (c.t && GEAR.test(c.t) && window.__gtFinderOpen) { window.__gtFinderOpen(c.n); return; }
+    let m = document.getElementById('clm');
+    if (!m) { m = document.createElement('div'); m.id = 'clm'; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.x')) { m.remove(); return; } const f = e.target.closest('[data-cfo]'); if (f) { const n = f.dataset.cfo; m.remove(); const nb = nav.querySelector('button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { if (window.__gtFinderOpen) window.__gtFinderOpen(n); }, 120); } }); }
+    const finder = window.__gtFinderOpen && /weapon|armor|helmet|gauntlet|chest|leg|cloak|bond|mark|exotic|rifle|cannon|bow|sword|launcher|shotgun|pistol|machine|glaive/i.test(c.s + ' ' + c.n) ? `<p><button type="button" class="b" data-cfo="${esc(c.n)}">Open in Finder</button></p>` : '';
+    m.innerHTML = `<div class="clp" role="dialog" aria-label="${esc(c.n)}"><button type="button" class="x" aria-label="Close">&times;</button><div class="clph">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="">` : ''}<div><h3>${esc(c.n)}</h3><small class="${got ? 'ok' : 'no'}">${got ? '✓ Collected' : 'Not collected yet'}</small></div></div><p><b>Where it comes from:</b> ${esc(c.s || 'Bungie does not say.')}</p>${(() => { const vp = window.__gtVaulted ? window.__gtVaulted(c.s) : ''; return vp ? `<p class="no">${esc(vp.charAt(0).toUpperCase() + vp.slice(1))} is no longer in the game, so this can't be earned right now${got ? '' : ' unless Bungie brings it back'}.</p>` : ''; })()}${(() => { const l = window.__gtEnc ? window.__gtEnc(c.n, c.t, c.s) : []; return l.length ? `<p><b>Drops from:</b> ${l.map(esc).join('; ')}</p>` : ''; })()}${finder}</div>`;
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('clm')) { document.getElementById('clm').remove(); } });
+  let qT = 0;
+  s.addEventListener('input', (e) => { if (e.target.id === 'clq') { st.q = e.target.value; clearTimeout(qT); qT = setTimeout(draw, 200); } });
+  s.addEventListener('click', (e) => {
+    const t = e.target;
+    const cf = t.closest('[data-cf]'); if (cf) { st.f = cf.dataset.cf; draw(); return; }
+    if (t.closest('[data-crl]')) { load(true); return; }
+    const cr = t.closest('[data-cr]'); if (cr) { st.path = [+cr.dataset.cr]; st.q = ''; const i = document.getElementById('clq'); if (i) i.value = ''; draw(); return; }
+    const cp = t.closest('[data-cp]'); if (cp) { st.path = st.path.slice(0, +cp.dataset.cp + 1); draw(); return; }
+    const cn = t.closest('[data-cn]'); if (cn) { st.path.push(+cn.dataset.cn); draw(); window.scrollTo(0, 0); return; }
+    const ck = t.closest('[data-ck]'); if (ck) openItem(+ck.dataset.ck);
+  });
+  b.onclick = () => { show('collections'); if (!st.D || !st.S) load(); else draw(); };
 })();

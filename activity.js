@@ -197,7 +197,7 @@
     // Until a character is picked the page used to show the most recently played one while the list said the first one, so the list lied. Start on the most recently played, and say so.
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
-    const box = body(); box.innerHTML = msg('Loading...');
+    const box = body(); box.innerHTML = msg('Loading…');
     const tab = st.tab, ch = st.char;
     try {
       const html = await (RENDER[tab])(force);
@@ -253,14 +253,81 @@
       else { const gp = document.getElementById('gpage'), bk = document.getElementById('gback'); if (gp && !gp.hidden && bk) bk.click(); const q = document.getElementById('gsearch'); if (q) { q.value = name; q.dispatchEvent(new Event('input', { bubbles: true })); } }
     }, 90);
   }
+  // Bungie's reward names read like "IF SOLO - Exotic Engram (Rare)": shown as "Exotic Engram (solo)".
+  const lsRw = (n) => { let t = String(n || '').replace(/\s*\((common|uncommon|rare|legendary|exotic)\)\s*$/i, ''); const solo = /^if solo\s*-\s*/i.test(t); t = t.replace(/^if solo\s*-\s*/i, ''); return solo ? t + ' (solo)' : t; };
+  // Lost sector pop-up: the armor set's 2 and 4 piece bonuses (and its pieces), what it drops and its modifiers.
+  let LSL = []; const LSS = {};
+  const setName = (t) => String(t || '').replace(/\s*armor set$/i, '').trim();
+  function lsClose() { const m = document.getElementById('lsm'); if (m) m.remove(); document.removeEventListener('keydown', lsKey, true); }
+  function lsKey(e) { if (e.key === 'Escape') { e.stopPropagation(); lsClose(); } }
+  function lsDraw(i) {
+    const m = document.getElementById('lsm'), x = LSL[i]; if (!m || !x) return;
+    const sn = setName(x.set), o = sn ? LSS[sn.toLowerCase()] : undefined;
+    let setB = '';
+    if (sn) {
+      if (o === undefined || o === null) setB = '<p class="mute">Loading the set bonuses…</p>';
+      else if (o.err) setB = `<p class="mute">${esc(o.err)}</p>`;
+      else if (!o.found) setB = '<p class="mute">Bungie lists no set bonus for this armor.</p>';
+      else {
+        setB = (o.perks.length ? o.perks.map((p) => `<div class="lsb"><span class="ic">${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}<i>${p.rc}</i></span><div><small class="lspc">${p.rc}-piece bonus</small><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`).join('') : '<p class="mute">Bungie lists no set bonus for this armor.</p>');
+        if (o.items.length) {
+          const by = {}; o.items.forEach((q) => { (by[q.c || 'Any class'] = by[q.c || 'Any class'] || []).push(q); });
+          setB += `<h5>Pieces</h5>${Object.keys(by).map((c) => `<div class="lsp"><small>${esc(c)}</small><div>${by[c].map((q) => `<span title="${esc(q.n)}">${q.i ? `<img src="${esc(img(q.i))}" alt="">` : ''}${esc(q.t || q.n)}</span>`).join('')}</div></div>`).join('')}`;
+        }
+      }
+    }
+    const wp = (x.rw || []).filter((w) => /weapon|engram|catalyst/i.test(w.n)), other = (x.rw || []).filter((w) => !wp.includes(w));
+    const chip = (w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(lsRw(w.n))}</span>`;
+    const over = (x.mods || []).filter((t) => /overcharge|surge|weapon/i.test(t));
+    m.innerHTML = `<div class="lsx" role="dialog" aria-label="${esc(x.n)}"><button class="dx" data-lsx title="Close (Esc)">&times;</button>
+      <div class="lsh"${x.img ? ` style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(20,22,26,.95)),url('${esc(img(x.img))}')"` : ''}><h3>${esc(x.n)}</h3><small>${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ')}</small></div>
+      ${sn ? `<h5>${esc(sn)} armor set</h5>${setB}` : '<p class="mute">The armor set for this one is not known right now.</p>'}
+      ${wp.length ? `<h5>Weapons and exotics</h5><div class="lsrw">${wp.map(chip).join('')}</div>` : ''}
+      ${over.length ? `<p class="mute" style="margin-top:6px">Boosted weapons: ${esc(over.join(', '))}</p>` : ''}
+      ${other.length ? `<h5>Other rewards</h5><div class="lsrw">${other.map(chip).join('')}</div>` : ''}
+      ${(x.mods || []).length ? `<h5>Modifiers</h5><p>${esc(x.mods.join(', '))}</p>` : ''}</div>`;
+  }
+  function openLs(i) {
+    const x = LSL[i]; if (!x) return;
+    let m = document.getElementById('lsm');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'lsm'; document.body.appendChild(m); document.addEventListener('keydown', lsKey, true);
+      m.addEventListener('click', (e) => {
+        if (e.target === m || e.target.closest('[data-lsx]')) { lsClose(); return; }
+      });
+    }
+    m.dataset.i = i; lsDraw(i);
+    const sn = setName(x.set), k = sn.toLowerCase();
+    if (sn && LSS[k] === undefined && gt().lsSet) { LSS[k] = null; gt().lsSet({ n: sn }).then((o) => { LSS[k] = o; }).catch((er) => { LSS[k] = { err: 'Could not load the set: ' + String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; }).finally(() => { if (+m.dataset.i === i) lsDraw(i); }); }
+  }
+  { const lc = document.createElement('style'); lc.textContent = `
+#lsm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:7vh 16px;overscroll-behavior:contain}
+#lsm .lsx{position:relative;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:12px;width:min(600px,100%);max-height:86vh;overflow:auto;padding:0 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#lsm .dx{position:absolute;right:12px;top:8px;z-index:1;background:none;border:0;color:#e9ecf1;font-size:24px;cursor:pointer;text-shadow:0 1px 4px #000}
+#lsm .lsh{margin:0 -20px;padding:56px 20px 14px;background:#22252a center/cover no-repeat;border-radius:12px 12px 0 0}
+#lsm h3{margin:0;font-size:20px;color:#fff}#lsm .lsh small{color:#c4c8cf}
+#lsm h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
+#lsm p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
+#lsm .lsb{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid #e8c74a;margin-bottom:6px}
+#lsm .lsb .ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid rgba(232,199,74,.55);display:flex;align-items:center;justify-content:center}
+#lsm .lsb .ic img{width:26px;height:26px;object-fit:contain}
+#lsm .lsb .ic i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}
+#lsm .lsb .lspc{display:block;width:auto;height:auto;background:none;border:0;border-radius:0;padding:0;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px}#lsm .lsb b{color:#e9ecf1}
+#lsm .lsp{margin-bottom:6px}#lsm .lsp small{color:#9aa0a8;display:block;margin-bottom:3px}
+#lsm .lsp div,#lsm .lsrw{display:flex;flex-wrap:wrap;gap:6px}
+#lsm .lsp span,#lsm .lsrw span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d6d9de;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 7px 3px 3px}
+#lsm .lsp img,#lsm .lsrw img{width:22px;height:22px;border-radius:3px}
+html:has(#lsm){overflow:hidden}
+`; document.head.appendChild(lc); }
   RENDER.rot = async (force) => {
     const r = await fetchCached('rot' + st.char, () => gt().actRot(charArg()), force);
+    LSL = r.ls || [];
     const part = (k, title) => { const l = (r.feat || []).filter((x) => x.k === k); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid fit">${l.map((x) => `<div class="acard bg plan clk" data-ak="${k.toLowerCase()}" data-gd="${esc(x.n)}" title="Open the ${esc(x.n)} guide in Guides">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${k === 'Pantheon' ? 'Featured ' + esc(x.s || 'Pantheon') : 'Weekly ' + k.toLowerCase() + ' challenge'}</div><div class="sub">Ends in ${esc(resetIn())}</div><div class="sub gdl">Open the guide &rsaquo;</div></div>`).join('')}</div>` : ''; };
     // Today's featured lost sectors (they change at the daily reset): place, difficulty, what they drop and their modifiers.
-    const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today</h3><div class="agrid fit">${r.ls.map((x) => `<div class="acard bg plan clk" data-ak="ls" data-gd="${esc(x.n)}" title="Search Guides for ${esc(x.n)}">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(w.n)}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>`
+    const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today${r.lsFrom ? ` <small class="mute" style="font-weight:400">from ${esc(r.lsFrom)}</small>` : ''}</h3><div class="agrid fit">${r.ls.map((x, xi) => `<div class="acard bg plan clk" data-ak="ls" data-lsi="${xi}" title="See the armor set bonuses and rewards">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${x.set ? `<div class="lsrw"><span>${esc(x.set)}</span></div>` : ''}${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(lsRw(w.n))}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>`
       // Bungie does not always hand apps the day's lost sector: point to Lost Sector Report in Hub instead of showing nothing.
-      : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open Lost Sector Report in Hub"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on Lost Sector Report in Hub.</div></div></div>`;
-    const feat = rsCards() + lsH + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week');
+      : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open d2lostsector.report in a new tab"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on d2lostsector.report.</div></div></div>`;
+    const feat = rsCards() + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week') + lsH;
     return feat || msg('No featured raids or dungeons found yet. Try Refresh in a moment.');
   };
 
@@ -339,7 +406,7 @@
     if (!list.length) return msg('Bungie did not list any vendors for this character right now.');
     if (!list.some((v) => v.h === st.vh)) st.vh = (list.find((v) => /^xûr|^xur/i.test(v.n)) || list[0]).h;
     const pins = list.filter((v) => PIN.some((r) => r.test(v.n))).slice(0, 10), rest = list.filter((v) => !pins.includes(v));
-    const chips = `<div class="chipb">${pins.map((v) => `<button data-v="${v.h}" class="${st.vh === v.h ? 'on' : ''}">${esc(v.n)}</button>`).join('')}${rest.length ? `<select id="avsel"><option value="">More vendors...</option>${VGROUPS.map(([k, label]) => { const g = rest.filter((v) => (v.k || 'npc') === k).sort((x, y) => x.n.localeCompare(y.n)); return g.length ? `<optgroup label="${esc(label)}">${g.map((v) => `<option value="${v.h}"${st.vh === v.h ? ' selected' : ''}>${esc(v.n)}${v.sub ? ' - ' + esc(v.sub) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<input type="search" id="avq" placeholder="Search this vendor" value="${esc(st.vq)}"></div>`;
+    const chips = `<div class="chipb">${pins.map((v) => `<button data-v="${v.h}" class="${st.vh === v.h ? 'on' : ''}">${esc(v.n)}</button>`).join('')}${rest.length ? `<select id="avsel"><option value="">More vendors…</option>${VGROUPS.map(([k, label]) => { const g = rest.filter((v) => (v.k || 'npc') === k).sort((x, y) => x.n.localeCompare(y.n)); return g.length ? `<optgroup label="${esc(label)}">${g.map((v) => `<option value="${v.h}"${st.vh === v.h ? ' selected' : ''}>${esc(v.n)}${v.sub ? ' - ' + esc(v.sub) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<input type="search" id="avq" placeholder="Search this vendor" value="${esc(st.vq)}"></div>`;
     const r = await vendOf(st.vh, force);
     const cur = list.find((v) => v.h === st.vh);
     if (r.off || !r.items.length) return chips + msg(r.name + ' is not selling anything right now.' + (/^xûr|^xur/i.test(r.name) ? ' Xûr arrives at Friday reset.' : ''));
@@ -423,7 +490,7 @@
   RENDER.wep = async (force) => {
     const r = await fetchCached('wep', () => gt().actWeapons(), force);
     if (!st.ws && !wsBusy) setTimeout(wsLoop, 0);
-    const wnote = !gt().actWScan ? '' : st.wsErr ? noteCard('Could not count your legendary weapons yet: ' + esc(st.wsErr)) : !st.ws ? noteCard('Counting every weapon you have used from your run reports. The first time this can take a few minutes, and it keeps going in the background.') : st.ws.left ? noteCard('Counting every weapon from your run reports... ' + num(st.ws.scanned) + ' of ' + num(st.ws.total) + ' done. New weapons appear here as they are counted.') : '';
+    const wnote = !gt().actWScan ? '' : st.wsErr ? noteCard('Could not count your legendary weapons yet: ' + esc(st.wsErr)) : !st.ws ? noteCard('Counting every weapon you have used from your run reports. The first time this can take a few minutes, and it keeps going in the background.') : st.ws.left ? noteCard('Counting every weapon from your run reports… ' + num(st.ws.scanned) + ' of ' + num(st.ws.total) + ' done. New weapons appear here as they are counted.') : '';
     if (!r.weapons.length) return wnote + msg('No weapon kill data yet.');
     const top = Math.max(1, ...r.weapons.map((w) => w.k));
     const types = {}; r.weapons.forEach((w) => { const t = w.t || 'Other'; (types[t] = types[t] || []).push(w); });
@@ -485,7 +552,7 @@
     const F = {}; ((st.feats && st.feats.rows) || []).forEach((x) => { F[x.t + '|' + x.n] = x; });
     const chip = (v, l, c) => `<span class="feat${v ? ' on' : ''} ${c}" title="${l}">${l} <b>${st.feats ? num(v) : '&hellip;'}</b></span>`;
     const part = (t, title) => { const l = r.rows.filter((x) => x.t === t); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid">${l.map((x) => { const f = F[x.t + '|' + x.n] || { s: 0, fl: 0, sf: 0 }; return `<div class="acard bg clk${f.sf ? ' sfl' : ''}" data-ak="${x.t}" data-cl="${esc(x.t + '|' + x.n)}" title="See every ${x.t === 'raid' ? 'raid' : 'dungeon'} run">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="big">${num(x.c)} <small class="mute">clears</small></div><div class="sub">${x.mc ? num(x.mc) + ' on master &middot; ' : ''}${x.f ? 'Fastest ' + esc(clock(x.f)) : 'No fastest time recorded'}</div><div class="feats">${chip(f.s, 'Solo', 'fs')}${chip(f.fl, 'Flawless', 'ff')}${chip(f.sf, 'Solo flawless', 'fsf')}</div></div>`; }).join('')}</div>` : ''; };
-    const prog = st.featErr ? noteCard('Could not check solo and flawless runs: ' + esc(st.featErr)) : !st.feats ? noteCard('Checking your runs for solo and flawless clears. The first time this reads every run report, so it can take a few minutes.') : st.feats.todo ? noteCard('Checking your runs for solo and flawless clears... ' + num(st.feats.todo) + ' run reports left.') : '';
+    const prog = st.featErr ? noteCard('Could not check solo and flawless runs: ' + esc(st.featErr)) : !st.feats ? noteCard('Checking your runs for solo and flawless clears. The first time this reads every run report, so it can take a few minutes.') : st.feats.todo ? noteCard('Checking your runs for solo and flawless clears… ' + num(st.feats.todo) + ' run reports left.') : '';
     return prog + part('raid', 'Raids') + part('dungeon', 'Dungeons') + noteCard('Solo means you were the only player and started from the beginning. Flawless means nobody in the fireteam died and the run started from the beginning. Counted from your activity history, like raid.report.');
   };
 
@@ -540,7 +607,7 @@
   async function togglePg(row) {
     const nx = row.nextElementSibling;
     if (nx && nx.classList.contains('rdet')) { nx.remove(); return; }
-    const box = document.createElement('div'); box.className = 'rdet'; box.innerHTML = '<p class="mute">Loading...</p>'; row.after(box);
+    const box = document.createElement('div'); box.className = 'rdet'; box.innerHTML = '<p class="mute">Loading…</p>'; row.after(box);
     const id = row.dataset.pg;
     try { PG[id] = PG[id] || await gt().actPgcr({ id }); box.innerHTML = pgHTML(PG[id]); }
     catch (er) { box.innerHTML = `<p class="mute">Could not load this activity: ${esc(clean(er))}</p>`; }
@@ -555,12 +622,8 @@
   s.addEventListener('click', ptDay);
   s.addEventListener('click', (e) => {
     const pgr = e.target.closest('.ract[data-pg], .pbc[data-pg]'); if (pgr) { togglePg(pgr); return; }
-    if (e.target.closest('[data-hubls]')) {
-      // The Hub builds itself when its tab button is pressed, so press it, then pick Lost Sector Report once it is there.
-      const nb = document.querySelector('nav [data-t=hub], [data-t=hub]'); if (nb) nb.click(); else window.show('hub');
-      let n = 0; const t = setInterval(() => { const b = document.querySelector('#hub [data-h="ls"]'); if (b || ++n > 25) { clearInterval(t); if (b) b.click(); } }, 80);
-      return;
-    }
+    if (e.target.closest('[data-hubls]')) { try { window.open('https://d2lostsector.report/', '_blank', 'noopener'); } catch (er) { /* blocked */ } return; }
+    const lsc = e.target.closest('[data-lsi]'); if (lsc) { openLs(+lsc.dataset.lsi); return; }
     const gdc = e.target.closest('[data-gd]'); if (gdc) { openHelp(gdc.dataset.gd); return; }
     const cl = e.target.closest('[data-cl]'); if (cl && !e.target.closest('[data-hpin]')) { st.clrOpen = cl.dataset.cl; st.clrF = 'all'; load(); s.scrollTop = 0; window.scrollTo(0, 0); return; }
     if (e.target.closest('[data-clb]')) { st.clrOpen = ''; load(); return; }

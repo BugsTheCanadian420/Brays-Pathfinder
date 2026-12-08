@@ -79,13 +79,33 @@
       rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null);
     });
   }
-  async function loadFiles() {
-    db = await openDb(); if (!db) return;
-    await new Promise((res) => {
-      const st = db.transaction('files').objectStore('files'), rq = st.openCursor();
-      rq.onsuccess = () => { const c = rq.result; if (!c) return res(); FILES.set(c.key, { d: Buffer.from(c.value.d), m: c.value.m || Date.now() }); c.continue(); };
-      rq.onerror = () => res();
+  // Big caches (item data, triumphs, collections, and so on) are read after the page has started: on phones reading them first kept
+  // the page waiting (signed out, "Loading accounts...") for a long time. main.js waits for them itself (bigReady) before using one.
+  // Item data left over from older versions is deleted on the way.
+  const BIG = /^\/data\/(defs8|collections|triumphs|tfdefs|entdefs2|clarity|guideart)\.json$/;
+  const OLD = /^\/data\/(defs[1-7]?|entdefs1)\.json$/;
+  let bigRes; G.bigReady = new Promise((r) => { bigRes = r; });
+  function getMany(ks, later) {
+    return new Promise((res) => {
+      if (!ks.length) return res();
+      let n = ks.length; const st = db.transaction('files').objectStore('files'), done = () => { if (--n === 0) res(); };
+      ks.forEach((k) => { const rq = st.get(k); rq.onsuccess = () => { const v = rq.result; if (v && !(later && FILES.has(k))) FILES.set(k, { d: Buffer.from(v.d), m: v.m || Date.now() }); done(); }; rq.onerror = done; });
     });
+  }
+  async function loadFiles() {
+    db = await openDb(); if (!db) { bigRes(); return; }
+    const st0 = db.transaction('files').objectStore('files');
+    if (!st0.openKeyCursor) { // very old browsers: read everything at once, like before
+      await new Promise((res) => { const rq = st0.openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return res(); FILES.set(c.key, { d: Buffer.from(c.value.d), m: c.value.m || Date.now() }); c.continue(); }; rq.onerror = () => res(); });
+      bigRes();
+    } else {
+      const keys = await new Promise((res) => { const out = []; const rq = st0.openKeyCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return res(out); out.push(c.key); c.continue(); }; rq.onerror = () => res(out); });
+      const old = keys.filter((k) => OLD.test(String(k)));
+      if (old.length) { try { const tx = db.transaction('files', 'readwrite'); old.forEach((k) => tx.objectStore('files').delete(k)); } catch (e) { /* next time */ } }
+      const big = keys.filter((k) => BIG.test(String(k))), small = keys.filter((k) => !OLD.test(String(k)) && !BIG.test(String(k)));
+      await getMany(small);
+      getMany(big, true).then(bigRes, bigRes);
+    }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* best effort */ }
   }
   const SAVE_DIR = '/download/';

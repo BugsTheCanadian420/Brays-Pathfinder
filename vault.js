@@ -73,7 +73,7 @@ header h1{font-size:clamp(14px,1.5vw,26px)!important;letter-spacing:clamp(2px,.3
   const st = document.createElement('style');
   st.textContent = `
 /* DIM-style dark skin, only while the Vault tab is open */
-/* shared look for the older tabs (Resets, Helpful, Checklist, Wishlist...) so every tab matches */
+/* shared look for the older tabs (Resets, Helpful, Checklist, Wishlist…) so every tab matches */
 :root[data-dark="1"] main > section:not(#vault):not(#loadouts):not(#organizer):not(#optimizer):not(#triumphs){max-width:1000px;margin-left:auto;margin-right:auto;zoom:var(--gt-z,1)}
 section.gdark .card{background:var(--g-panel);border:1px solid var(--g-line);border-radius:3px;box-shadow:none;color:#e6e7ea}
 section.gdark .card::before,section.gdark .card::after{display:none!important}
@@ -766,7 +766,7 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .phsw button b{font-size:14px;font-weight:700;line-height:1.1}.phsw button span{display:inline-flex;align-items:center;gap:3px;color:#f3d97a;font-size:13px}.phsw button span svg{width:11px;height:11px}
 #vault .phsw button.on{opacity:1;border-color:var(--g-accent,#7ab8e8)!important;box-shadow:0 0 0 1px var(--g-accent,#7ab8e8)}
 .vgrf{margin-left:6px!important}
-#godrolls .gpg{max-width:1280px;margin:0 auto 32px}
+:root[data-gsec="godrolls"] main > #godrolls{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}#godrolls .gpg{max-width:none;margin:0 0 32px}
 #godrolls .gph{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#f2b441 14%,transparent),transparent 60%),radial-gradient(60% 120% at 0 0,color-mix(in srgb,#8a5cf0 14%,transparent),transparent 60%),var(--g-panel,#16181c)}
 #godrolls .gph h2{margin:0 0 4px!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
 #godrolls .gph p{margin:0;color:#aeb4bd;font-size:14px}
@@ -1151,7 +1151,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const AEG = (f) => 'https://raw.githubusercontent.com/charlesxcaliber/DIMAegisWeaponWishlist/main/MrCharlesWishlist_' + f + '.txt';
   const WLPRE = [['Voltron (big community list)', 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], ['Choosy Voltron (stricter)', 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/choosy_voltron.txt'],
     ['Aegis S grade, 1 perk per column', AEG('MRS_PPC1'), 'aeg', 1], ['Aegis A grade, 2 perks per column', AEG('MRA_PPC2'), 'aeg', 1], ['Aegis S grade, 2 perks per column', AEG('MRS_PPC2'), 'aeg', 1], ['Aegis S grade, 3 perks per column', AEG('MRS_PPC3'), 'aeg', 1]];
-  // The same list can be linked in different ways (raw link, github.com/.../blob, ?token...): lists are matched by file name.
+  // The same list can be linked in different ways (raw link, github.com/.../blob, ?token…): lists are matched by file name.
   const wlKey = (u) => String(u || '').split('?')[0].split('/').pop().toLowerCase();
   // First run: turn on the default lists once (they can be turned off; they are not added back after that).
   let wlDefBusy = false;
@@ -1276,7 +1276,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="thh">Ready-made lists</div><p class="mute" style="margin:2px 0 6px">Click to turn a list on or off.</p>
     <div class="sg wlps">${WLPRE.map((p, i) => { const on = have.has(wlKey(p[1])); return `<div class="th${on ? ' on' : ''}" data-wp="${i}" role="switch" aria-checked="${on}" tabindex="0">${on ? '&#10003; ' : '+ '}${esc(p[0])}</div>`; }).join('')}</div>
     <div class="sr"><label>Link</label><input id="wlurl" placeholder="https://.../wishlist.txt (one or several links)" value="${esc(WLD.wlurl)}" style="flex:1"><button class="g" data-sa="wlpl">Paste</button><button class="b" data-sa="wlload">Add list</button></div>
-    <p><button class="g" data-sa="wlfile">Upload a file...</button> <button class="g" data-sa="wlrefresh">Refresh all</button> ${lists.length ? '<button class="g" data-sa="wlclear">Remove all</button>' : ''}<input type="file" id="wlfile" accept=".txt,text/plain" hidden></p>
+    <p><button class="g" data-sa="wlfile">Upload a file…</button> <button class="g" data-sa="wlrefresh">Refresh all</button> ${lists.length ? '<button class="g" data-sa="wlclear">Remove all</button>' : ''}<input type="file" id="wlfile" accept=".txt,text/plain" hidden></p>
     <div class="sx"><div class="sxt"><b>Mark weapons no list has rated yet</b><small>A small <span style="color:#ffd27a;font-weight:700">?</span> on legendary weapons that none of your lists mention, so a blank tile always means "not a keeper". Search <code>is:unrated</code>.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="nrmark"${SET.nrmark !== false ? ' checked' : ''}><i></i></label></div></div>
     <div class="sx"><div class="sxt"><b>New drop alerts</b><small>While you are in the game, Pathfinder checks Bungie every 10 seconds and pops up each new weapon as God roll, Keeper, Not a keeper or Not yet rated (plus a Windows notification when the game is in front). Bungie's API only; nothing touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropalert"${SET.dropalert !== false ? ' checked' : ''}><i></i></label></div></div>
     ${window.gt && window.gt.dropShow && !document.documentElement.classList.contains('gtweb') ? `<div class="sx"><div class="sxt"><b>Show new drops over the game</b><small>A small card in the bottom-right corner for a few seconds while the game is in front. Works with windowed and borderless games; in exclusive fullscreen only the Windows notification can show. It is a normal window of this app and never touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropover"${SET.dropover !== false ? ' checked' : ''}><i></i></label></div></div>` : ''}
@@ -1287,7 +1287,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // off puts them all back. Pasted or uploaded lists stay (they cannot be fetched again, and they are usually the player's own).
   async function ownToggle(on) {
     if (OWNBUSY || !window.gt || !gt.wlRemove || !gt.wlSet) return;
-    OWNBUSY = true; WLMSG = on ? 'Switching to only your own rolls...' : 'Bringing the lists back...'; drawSettings();
+    OWNBUSY = true; WLMSG = on ? 'Switching to only your own rolls…' : 'Bringing the lists back…'; drawSettings();
     try {
       if (on) {
         const linked = ((WL && WL.lists) || []).filter((l) => l.url);
@@ -1321,7 +1321,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const k = SET.ui, own = LOCK[k], mine = myLook(), on = !lookEdit();
     if (own && !mine) return `<button type="button" class="lkb on" disabled title="Only ${own.n} can change the ${own.n} style" aria-label="Locked: only ${own.n} can change this style">${LKI}<span>Locked</span></button>`;
     const tip = on ? (own ? 'Unlock to change your style. Only you see the changes until you lock it again.' : 'Unlock to change your look') : (own ? 'Lock to send this look to everyone using the ' + own.n + ' style' : 'Lock to keep this look as it is');
-    return `<button type="button" class="lkb${on ? ' on' : ''}${LKBUSY ? ' busy' : ''}" data-lk="1" aria-pressed="${on}" title="${tip}"${LKBUSY ? ' disabled' : ''}>${on ? LKI : LKO}<span>${LKBUSY ? 'Sending...' : on ? 'Locked' : 'Unlocked'}</span></button>`;
+    return `<button type="button" class="lkb${on ? ' on' : ''}${LKBUSY ? ' busy' : ''}" data-lk="1" aria-pressed="${on}" title="${tip}"${LKBUSY ? ' disabled' : ''}>${on ? LKI : LKO}<span>${LKBUSY ? 'Sending…' : on ? 'Locked' : 'Unlocked'}</span></button>`;
   }
   let LKBUSY = false, LKMSG = '';
   const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
@@ -1378,7 +1378,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   let ACL = null, aclBusy = false;
   function aclHTML() {
     if (!window.gt || !gt.acctList) return '';
-    if (!ACL) { if (!aclBusy) { aclBusy = true; gt.acctList().then((r) => { ACL = r; aclBusy = false; if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { aclBusy = false; }); } return '<p class="mute">Loading accounts...</p>'; }
+    if (!ACL) { if (!aclBusy) { aclBusy = true; gt.acctList().then((r) => { ACL = r; aclBusy = false; if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { aclBusy = false; }); } return '<p class="mute">Loading accounts…</p>'; }
     return ACL.list.map((a) => `<div class="acr${a.on ? ' on' : ''}"><b>${esc(a.n)}${a.code ? `<span>#${esc(a.code)}</span>` : ''}</b>${a.from ? `<small class="acfrom" title="This Bungie account came from your Pathfinder account. It was signed in on the ${a.from === 'web' ? 'website' : 'PC app'} and works here too.">from the ${a.from === 'web' ? 'website' : 'PC app'}</small>` : ''}${a.on ? '<em>Active</em>' : `<button class="g" data-acsw="${esc(a.mid)}">Switch</button>`}<button class="g" data-acrm="${esc(a.mid)}" title="Remove this account from ${GT_HERE}">Remove</button>${a.ok ? '' : '<small>Sign-in expired: switching asks you to sign in again</small>'}</div>`).join('');
   }
   // ---- Pathfinder account (optional): one login that brings all your Bungie accounts to every device and build ----
@@ -1626,8 +1626,30 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_ann_x', a.id); } catch (er) { /* storage off */ } b.remove(); document.body.classList.remove('gtann'); };
     document.body.classList.add('gtann');
   }
+  // Notes the team puts on a single tab (Founder > Announcement > Tab notes), shown at the top of that tab until closed.
+  let TABN = {};
+  function tabNoteShow() {
+    const id = document.documentElement.dataset.gsec || '', a = TABN[id], sec = document.getElementById(id);
+    let b = document.getElementById('gttabnote'), x = ''; try { x = localStorage.getItem('gt_tabnote_x_' + id) || ''; } catch (er) { x = ''; }
+    if (!a || !a.text || !sec || x === a.id) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'gttabnote'; b.setAttribute('role', 'note'); }
+    if (b.nextElementSibling !== sec) sec.parentNode.insertBefore(b, sec);
+    b.className = a.level === 'warn' ? 'warn' : '';
+    b.innerHTML = `<span class="gai" aria-hidden="true">${a.level === 'warn' ? '!' : 'i'}</span><div class="gat">${esc(a.text)}</div><button type="button" aria-label="Hide this note">&times;</button>`;
+    b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_tabnote_x_' + id, a.id); } catch (er) { /* storage off */ } b.remove(); };
+  }
+  new MutationObserver(() => tabNoteShow()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
+  { const tn = document.createElement('style'); tn.textContent = `
+#gttabnote{display:flex;align-items:flex-start;gap:12px;margin:10px 16px 0;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--g-accent,#7ab8e8) 45%,transparent);background:color-mix(in srgb,var(--g-accent,#7ab8e8) 10%,var(--g-panel,#1a1c20));color:#e3e6ea;font-size:14px;line-height:1.5}
+#gttabnote.warn{border-color:rgba(242,180,65,.6);background:color-mix(in srgb,#f2b441 12%,var(--g-panel,#1a1c20))}
+#gttabnote .gai{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px/1 system-ui,sans-serif;background:var(--g-accent,#7ab8e8);color:#0d0f13;margin-top:1px}
+#gttabnote.warn .gai{background:#f2b441}
+#gttabnote .gat{flex:1;min-width:0}
+#gttabnote button{flex:none;border:0;background:none;color:#9aa1ab;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+#gttabnote button:hover{color:#fff}
+@media (max-width:560px){#gttabnote{margin:8px 10px 0;font-size:13.5px}}`; document.head.appendChild(tn); }
   const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
-    annShow(r && r.ann);
+    annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
     const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
@@ -1985,7 +2007,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // ---- Admin (founder accounts only) ----
   // The admin page's tools inside the app. Needs the founder role (set on the admin page) and the admin key, which is kept only
   // in memory until Pathfinder closes. Founders cannot be made or changed from here: that stays on the admin page.
-  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
+  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
   // Switch names the app knows better than the token service's list (renamed tabs show their new name straight away).
   const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'] };
   const fixCat = (c) => (Array.isArray(c) ? c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)) : null);
@@ -2062,14 +2084,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
     const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     // The counts are kept per UTC day, so the newest row starts in the afternoon or evening for players in the Americas.
-    const utc0 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+    // Days run on Mountain time (Edmonton) since Dec 8, 2026; days before that were counted on UTC time.
+    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }));
     const has = (u.days || []).some((x) => x.a !== undefined);
     const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
     const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
     return `<div class="admuse"><div class="admuseh"><b>People using Pathfinder</b><span class="mute">${u.week} this week &middot; ${u.month} this month (each device counted once)</span><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
       <div class="admut"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on UTC time: each new day starts at ${esc(utc0)} your time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
+      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on Mountain time (Edmonton): each new day starts at midnight there. Days before Dec 8 were counted on UTC time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
@@ -2111,7 +2133,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
     const keysH = PFA.owner ? `<p class="mute">Founders open Founder with an access key. Make one for each person, give it to them privately, and take it back whenever you like.</p>
       ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b>. Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
-      <div class="pfaf"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (e.g. Manta)"><label class="mute" style="display:flex;gap:6px;align-items:center;white-space:nowrap">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
+      <div class="pfaf"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (for example Manta)"><label class="mute" style="display:flex;gap:6px;align-items:center;white-space:nowrap">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
       <div class="adml">${(ADM.keys || []).map((k) => `<div class="admr" data-kid="${esc(k.id)}"><div class="admn"><b>${esc(k.name)}</b><small>Made ${esc(admWhen(k.made))}${k.by ? ' by ' + esc(k.by) : ''} &middot; ${k.used ? 'last used ' + esc(admWhen(k.used)) + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : 'not used yet'} &middot; ${!k.exp ? 'works until taken back' : k.exp < Date.now() ? '<span class="bad">ran out ' + esc(admWhen(k.exp)) + '</span>' : 'works until ' + esc(admWhen(k.exp))}</small></div><div class="admc"><button class="g admdel" data-adm="krev">Take back</button></div></div>`).join('') || '<p class="mute">No access keys yet. Your ADMIN_KEY always works for you.</p>'}</div>` : '';
     const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
     const VIEWS = [
@@ -2137,8 +2159,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="admfbar"><input type="search" id="admfq" placeholder="Find a switch" value="${esc(ADM.fq || '')}"><button type="button" class="admchip${ADM.flim ? ' on' : ''}" data-adm="flim" aria-pressed="${!!ADM.flim}">Not for everyone (${limN})</button></div><div class="adml">${frows}</div>`,
       help: `<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
       ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
-      <textarea id="admanntext" maxlength="300" rows="2" placeholder="e.g. Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
-      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>`,
+      <textarea id="admanntext" maxlength="300" rows="2" placeholder="For example: Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
+      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>
+      <div class="admswg" style="margin-top:22px">Tab notes</div>
+      <p class="mute">A note at the top of one tab only, for everyone who opens it (for example how God rolls gets its data). Players can close it. Posting again on the same tab replaces its note.</p>
+      ${(() => { const L = Object.entries(TABN || {}).filter(([, v]) => v && v.text); return L.length ? `<div class="adml admcards">${L.map(([k, v]) => `<div class="admr" data-tnk="${esc(k)}"><div class="admn"><b>${esc((window.__gtnav && window.__gtnav.name(k)) || k)}</b><small>${v.level === 'warn' ? 'Warning' : 'Info'} &middot; ${esc(admWhen(v.at))}</small><p style="margin:4px 0 0">${esc(v.text)}</p></div><div class="admc"><button class="g admdel" data-adm="tnclear">Remove</button></div></div>`).join('')}</div>` : '<p class="mute">No tab notes yet.</p>'; })()}
+      <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <textarea id="admtntext" maxlength="400" rows="3" placeholder="For example: God rolls gets better the more players share their kept rolls. Turn it on in Settings > Item display.">${esc(ADM.tnText)}</textarea>
+      <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div>`,
       keys: keysH,
       log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
     };
@@ -2161,6 +2189,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'logdl') { const q2 = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const csv = ['When,Who,Role,Did,Account,Details'].concat((ADM.log || []).map((x) => [new Date(x.t).toISOString(), x.by, x.role, x.a, x.who, x.d].map(q2).join(','))).join('\r\n'); gt.saveCsv({ name: 'pathfinder-admin-actions-' + new Date().toISOString().slice(0, 10) + '.csv', text: csv }).then((r) => { if (r && r.ok) { ADM.msg = 'Saved ' + r.file + '.'; aDraw(); } }).catch((er) => { ADM.msg = clean(er); aDraw(); }); return; }
     if (a === 'backup') { ADM.msg = 'Making the backup…'; aDraw(); return run(async () => { const d = await admCall('GET', '/backup'); const r = await gt.saveCsv({ name: 'pathfinder-team-backup-' + new Date().toISOString().slice(0, 10) + '.json', text: JSON.stringify(d, null, 1) }); ADM.msg = r && r.ok ? 'Backup saved as ' + r.file + ': ' + d.accounts.length + ' accounts, ' + d.help.length + ' help requests. Keep it somewhere private.' : ''; }, ''); }
     if (a === 'annpost') { const text = ADM.annText.trim(); if (text.length < 3) { ADM.msg = 'Write the announcement first.'; aDraw(); return; } if (ADM.ann && !confirm('Replace the announcement that is showing now?')) return; return run(async () => { ADM.ann = (await admCall('POST', '/announce', { text, level: ADM.annLv, hours: +ADM.annH || 0 })).ann; ADM.annText = ''; try { localStorage.removeItem('gt_ann_x'); } catch (er) { /* storage off */ } flagsLoad(true); }, 'Posted. Every copy of Pathfinder shows it within 10 minutes.'); }
+    if (a === 'tnpost') { const text = ADM.tnText.trim(); if (text.length < 3) { ADM.msg = 'Write the note first.'; aDraw(); return; } return run(async () => { TABN = (await admCall('POST', '/announce', { tab: ADM.tnTab, text, level: ADM.tnLv })).tabs || {}; ADM.tnText = ''; try { localStorage.removeItem('gt_tabnote_x_' + ADM.tnTab); } catch (er) { /* storage off */ } flagsLoad(true); }, 'Posted. Everyone sees it on that tab within 10 minutes.'); }
+    if (a === 'tnclear') { const k = b.closest('[data-tnk]').dataset.tnk; if (!confirm('Remove the note on this tab for everyone?')) return; return run(async () => { TABN = (await admCall('POST', '/announce', { tab: k, clear: true })).tabs || {}; flagsLoad(true); }, 'Note removed. It disappears everywhere within 10 minutes.'); }
     if (a === 'annclear') { if (!confirm('Remove the announcement for everyone?')) return; return run(async () => { await admCall('POST', '/announce', { clear: true }); ADM.ann = null; flagsLoad(true); }, 'Announcement removed. It disappears everywhere within 10 minutes.'); }
     if (a === 'unblock') { const k = b.closest('[data-bk]').dataset.bk, x = (ADM.blocks || []).find((q) => q.k === k); return run(async () => { ADM.blocks = (await admCall('POST', '/help/unblock', { k })).blocks || []; }, (x ? x.name : 'They') + ' can send help requests again.'); }
     if (a === 'suspend' && acc) { const on = !acc.suspended; if (on && !confirm('Suspend ' + nm + '?\n\nThey are signed out everywhere and cannot sign in until you unsuspend them. Nothing is deleted.')) return; return run(async () => { Object.assign(acc, (await admCall('POST', '/suspend', { id: acc.id, on })).account); }, on ? nm + ' is suspended.' : nm + ' can sign in again.'); }
@@ -2187,6 +2217,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const t = e.target;
     if (t.id === 'admannlv') { ADM.annLv = t.value; return; }
     if (t.id === 'admannh') { ADM.annH = t.value; return; }
+    if (t.id === 'admtntab') { ADM.tnTab = t.value; aDraw(); return; }
+    if (t.id === 'admtnlv') { ADM.tnLv = t.value; return; }
     if (t.id === 'admku') { ADM.ku = t.value; aDraw(); return; }
     if (!t.dataset || !t.dataset.adm) return;
     if (t.dataset.adm === 'role') {
@@ -2199,6 +2231,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('input', (e) => {
     const t = e.target;
     if (t.id === 'admanntext') ADM.annText = t.value;
+    if (t.id === 'admtntext') ADM.tnText = t.value;
     if (t.id === 'admkn') ADM.kn = t.value;
     if (t.id === 'admfq') { ADM.fq = t.value; aDraw(); return; }
     if (t.id === 'admq') { ADM.q = t.value; const pos = t.selectionStart; aDraw(); const n = document.getElementById('admq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
@@ -2207,13 +2240,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const acctNs = (mid, prim) => (prim && mid && String(mid) !== String(prim) ? '@' + mid : '');
   function afterAcct(r) {
     if (r && r.reload) { location.reload(); return; }
-    if (r && r.restart) { sec.innerHTML = ''; document.body.insertAdjacentHTML('beforeend', '<div class="acswm"><div>Switching account...</div></div>'); }
+    if (r && r.restart) { sec.innerHTML = ''; document.body.insertAdjacentHTML('beforeend', '<div class="acswm"><div>Switching account…</div></div>'); }
   }
   function syncHTML(sx) {
     const S = window.__gtsync; if (!S) return '';
     const st = S.status(), onv = S.on();
     const when = st.at ? new Date(st.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing...';
+    const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing…';
     return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
@@ -2240,7 +2273,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const g = window.gt || {};
     let upd = '';
     if (g.updInfo) {
-      const st = { idle: 'Up to date.', current: 'You have the latest version.', checking: 'Checking...', downloading: 'Downloading ' + (UPD.pct || 0) + '%...', ready: 'Update ready. Restart to install.', error: 'Could not check: ' + (UPD.error || 'unknown error') }[UPD.state] || '';
+      const st = { idle: 'Up to date.', current: 'You have the latest version.', checking: 'Checking…', downloading: 'Downloading ' + (UPD.pct || 0) + '%...', ready: 'Update ready. Restart to install.', error: 'Could not check: ' + (UPD.error || 'unknown error') }[UPD.state] || '';
       upd = `<div class="card sc"><h2>Updates</h2><p class="mute">Version ${esc(UPD.current || '')}. ${window.__GT_WEB__ ? 'This is the website: it is always the latest version when you open or reload it.' : UPD.canUpdate ? esc(st) : 'Updates work in the installed app.'}</p>${UPD.canUpdate ? '<button class="g" data-sa="upd">Check for updates</button>' : ''}${UPD.state === 'ready' ? ' <button class="b" data-sa="inst">Restart to install</button>' : ''}${g.usageGet ? `<label class="chk" style="display:block;margin-top:10px"><input type="checkbox" id="usageopt"${window.__gtUsage === false ? '' : ' checked'}> Help count how many people use Pathfinder</label><p class="mute" style="margin:2px 0 0;font-size:12.5px">Once a day Pathfinder sends a random number made on this device, whether it is the app or the website, the version and whether you are signed in to a Pathfinder account. Never your name or Bungie account.</p>` : ''}</div>`;
     }
     const wlc = window.gt && window.gt.wlGet ? wlCard() : '';
@@ -2260,7 +2293,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const cst = [0, 1, 2].map((c) => `<div class="cstr"><b>${CL[c]}</b>${CSTN.map((n, i) => `<button class="chip${SET.cst[c][i] ? ' on' : ''}" data-cst="${c}:${i}">${n}</button>`).join('')}</div>`).join('');
     const navL = window.__gtnav ? window.__gtnav.list() : [];
     // Tabs: tick the ones to show and put them in the order you like (drag, or the arrows). The bar fills from the top of the list.
-    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Untick the tabs you don't use and drag them into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay.</p><div class="sortl navl">${navL.map(([id, n, h, lock], i) => `<div class="sri${h ? '' : ' on'}" draggable="true" data-ni="${esc(id)}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled title="Always shown"' : ''}> ${esc(n)}</label><button class="g" data-navm="${esc(id)}" data-d="-1"${i ? '' : ' disabled'} title="Move up" aria-label="Move ${esc(n)} up">&#9650;</button><button class="g" data-navm="${esc(id)}" data-d="1"${i < navL.length - 1 ? '' : ' disabled'} title="Move down" aria-label="Move ${esc(n)} down">&#9660;</button></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
+    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Untick the tabs you don't use and drag them into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you untick move into the Hub, so you can still open them from there.</p><div class="sortl navl">${navL.map(([id, n, h, lock], i) => `<div class="sri${h ? '' : ' on'}" draggable="true" data-ni="${esc(id)}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled title="Always shown"' : ''}> ${esc(n)}</label><button class="g" data-navm="${esc(id)}" data-d="-1"${i ? '' : ' disabled'} title="Move up" aria-label="Move ${esc(n)} up">&#9650;</button><button class="g" data-navm="${esc(id)}" data-d="1"${i < navL.length - 1 ? '' : ' disabled'} title="Move down" aria-label="Move ${esc(n)} down">&#9660;</button></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
     <div class="card sc"><h2>Item display</h2>${pv}
@@ -2316,10 +2349,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     balanceSettings(true); // lay the page out right away, so the full list of cards never shows for a moment
   }
   // Settings cards in even columns: each card, in a sensible order, goes into whichever column is shortest, so no side runs
-  // far longer than the other. Re-done when cards are added (Farming, Reminders... come from another file) or the window resizes.
+  // far longer than the other. Re-done when cards are added (Farming, Reminders… come from another file) or the window resizes.
   const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Farming', 'Reminders', 'Shortcuts', 'Stream overlay', 'Backup', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder'];
   // Settings as a menu (like a browser's settings page): the sections are listed on the left and only the one you pick is shown.
-  // Cards come from several files (Farming, Reminders, About & help...), so this runs again whenever new cards show up.
+  // Cards come from several files (Farming, Reminders, About & help…), so this runs again whenever new cards show up.
   const SICO = {
     'Accounts': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     'Item display': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-3 2 2 3-4"/>',
@@ -2383,7 +2416,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   window.addEventListener('resize', () => { clearTimeout(balT); balT = setTimeout(() => balanceSettings(false), 120); });
   async function wlDo(arg) {
     try {
-      WLMSG = 'Loading...'; drawSettings();
+      WLMSG = 'Loading…'; drawSettings();
       const o = await window.gt.wlSet(arg); WL = o && o.lists && o.lists.length ? o : null;
       WLMSG = o && o.warn ? 'Added, but: ' + o.warn : 'Added.';
       if (arg.url) WLD.wlurl = ''; if (arg.text) WLD.wltext = '';
@@ -2464,7 +2497,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'wlpaste') { const text = (document.getElementById('wltext') || {}).value || WLD.wltext; if (!text.trim()) { WLMSG = 'Paste the wish list text first.'; drawSettings(); return; } await wlDo({ text }); return; }
     if (a === 'wlrm' || a === 'wlrefresh' || a === 'wlclear') {
       try {
-        WLMSG = a === 'wlrefresh' ? 'Refreshing...' : ''; if (WLMSG) drawSettings();
+        WLMSG = a === 'wlrefresh' ? 'Refreshing…' : ''; if (WLMSG) drawSettings();
         const o = a === 'wlrm' ? await window.gt.wlRemove({ id: b.dataset.id }) : a === 'wlrefresh' ? await window.gt.wlRefresh() : (await window.gt.wlClear(), null);
         WL = o && o.lists && o.lists.length ? o : null; WLMSG = a === 'wlrefresh' ? 'Refreshed.' : '';
         if (a !== 'wlrefresh') window.dispatchEvent(new Event('gtwl'));
@@ -2676,7 +2709,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function waitSignIn() {
     noBar();
     const pf = PFA && PFA.on;
-    sec.innerHTML = `<div class="card gtwait" style="max-width:520px;margin:40px auto;text-align:center"><h2>Vault</h2><p class="mute">Waiting for Bungie sign-in...</p>
+    sec.innerHTML = `<div class="card gtwait" style="max-width:520px;margin:40px auto;text-align:center"><h2>Vault</h2><p class="mute">Waiting for Bungie sign-in…</p>
       <div class="gtwx"${homeApp() ? '' : ' hidden'}><p class="mute" style="font-size:13px">Signed in to Bungie but nothing happened? ${homeApp() ? 'On an iPhone or iPad Pathfinder opened from the home screen, Bungie\'s page finishes in Safari instead of here.' : 'The sign-in may have finished in another tab or window.'} ${pf ? 'Get my accounts brings them in from your Pathfinder account.' : 'Try again, or sign in to a Pathfinder account (Settings > Accounts) on a device where Bungie works to bring your accounts here.'}</p>
       <p>${pf ? '<button class="b" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button> ' : ''}<button class="g" data-act="presetlogin">Try again</button> <button class="g" data-act="waitx">Cancel</button></p></div></div>`;
     // coming back to Pathfinder (from Safari or another tab) or after a few seconds: show the way out
@@ -2686,7 +2719,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   // Bring the Bungie accounts saved in your Pathfinder account onto this device now (Settings > Accounts > Sync now does the same).
   async function pfaPull(btn) {
     if (!gt.pfaSync) return;
-    if (btn) { btn.disabled = true; btn.textContent = 'Getting your accounts...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Getting your accounts…'; }
     try {
       const r = await gt.pfaSync(); if (r && (r.reload || r.restart)) { afterAcct(r); return; }
       if (r && r.avail !== undefined) PFA = r; ACL = null;
@@ -2720,7 +2753,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       }).catch(() => {});
       return;
     }
-    sec.innerHTML = '<div class="card" style="max-width:560px;margin:40px auto"><h2>Bungie app not set up in this copy</h2><p class="mute">This copy of the toolkit was built without its Bungie app details, so it cannot offer a sign-in. Nothing is wrong with your account.</p><p class="mute">To fix it, run <b>set-bungie-app.bat</b> (in the toolkit folder), paste your Bungie app\u2019s API key and client ID, then run <b>update.bat</b> to build and install the new version. Use an app whose OAuth client type is <b>Public</b>, so no secret is ever needed.</p><p><button class="g" data-act="retry">Check again</button></p></div>';
+    sec.innerHTML = '<div class="card" style="max-width:560px;margin:40px auto"><h2>Bungie app not set up in this copy</h2><p class="mute">This copy of Pathfinder was built without its Bungie app details, so it can\u2019t offer a sign-in. Nothing is wrong with your account.</p><p class="mute">To fix it, run <b>set-bungie-app.bat</b> (in the Pathfinder folder), paste your Bungie app\u2019s API key and client ID, then run <b>update.bat</b> to build and install the new version. Use an app whose OAuth client type is <b>Public</b>, so no secret is ever needed.</p><p><button class="g" data-act="retry">Check again</button></p></div>';
   }
   // Quick reload: fetch in the background and redraw in place, keeping your scroll, search and open sections.
   // Moves still waiting on Bungie are kept (fetchD reconciles them). Falls back to the full load when nothing is on screen yet.
@@ -2728,7 +2761,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   async function quickLoad() {
     if (!D) { load(); return; }
     if (qload) return; qload = true;
-    sec.querySelectorAll('.vrf').forEach((b) => b.classList.add('spin')); setNote('Reloading your vault...');
+    sec.querySelectorAll('.vrf').forEach((b) => b.classList.add('spin')); setNote('Reloading your vault…');
     try {
       D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]); renderGrid(); renderLoTab();
       const age = D.ts ? Math.round((Date.now() - D.ts) / 60000) : 0;
@@ -2769,7 +2802,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!D && gt.vaultCached) {
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
-        D = c; sel = null; shell(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating...');
+        D = c; sel = null; shell(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
           D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]); // keeps any move you made in the meantime
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
@@ -2782,8 +2815,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         return;
       }
     }
-    sec.dataset.busy = 1; LOADT = Date.now(); msg('Loading your vault...');
-    clearTimeout(slowT); slowT = setTimeout(() => { if (sec.dataset.busy && LOADT && !sec.querySelector('.vt') && !sec.querySelector('.gtwait')) msg(MSGT || 'Loading your vault...'); }, 15500);
+    sec.dataset.busy = 1; LOADT = Date.now(); msg('Loading your vault…');
+    clearTimeout(slowT); slowT = setTimeout(() => { if (sec.dataset.busy && LOADT && !sec.querySelector('.vt') && !sec.querySelector('.gtwait')) msg(MSGT || 'Loading your vault…'); }, 15500);
     try { D = reconcile(await gt.loadVault()); sel = null; Object.keys(DET).forEach((k) => delete DET[k]); delete sec.dataset.busy; LOADT = 0; shell(); if (window.__gtl) window.__gtl.reset(); }
     catch (e) { delete sec.dataset.busy; LOADT = 0; msg(clean(e), true); }
   }
@@ -3109,7 +3142,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         const mv = its.filter((x) => x.loc !== 'vault' && !x.e);
         if (!mv.length) { setNote('Those are already in the vault (equipped items stay where they are).'); return; }
         if (vc + mv.length > VCAP) { setNote('Not enough vault space for ' + plural(mv.length, 'item') + ' (' + (VCAP - vc) + ' free).'); return; }
-        mv.forEach((x) => doMove(x, 'vault')); JSEL.clear(); after('Moving ' + plural(mv.length, 'item') + ' to the vault...');
+        mv.forEach((x) => doMove(x, 'vault')); JSEL.clear(); after('Moving ' + plural(mv.length, 'item') + ' to the vault…');
       }
     };
     document.body.appendChild(m);
@@ -3135,7 +3168,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
   const GNAME = { S: 'God roll', R: 'S rated', A: 'Keeper', C: 'Not a keeper', D: 'Trash roll', '?': 'Not rated yet' };
   function grPage(host) {
     if (!D) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Sign in on the Inventory tab first.</p></div></div></div>'; return; }
-    if (!WL) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Add a wish list first (Settings, Wish lists): every weapon you own is graded with your wish lists.</p></div></div></div>'; return; }
+    if (!WL) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Add a wish list first (Settings &gt; Wish lists). Every weapon you own is then graded against it.</p></div></div></div>'; return; }
     const ws = D.items.filter((x) => WEAPON.has(x.b) && x.r === 'Legendary' && x.pk && !x.pm);
     const by = { S: [], R: [], A: [], CD: [], '?': [] };
     ws.forEach((x) => { const gr = grade(x); (by[gr === 'C' || gr === 'D' ? 'CD' : gr]).push({ x, gr }); });
@@ -3173,7 +3206,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     };
     const tiles = GTABS.map(([k, lbl]) => `<button type="button" data-gt="${k}" class="gpf g-${k === '?' ? 'q' : k === 'CD' ? 'C' : k}${k === GTAB ? ' on' : ''}" aria-pressed="${k === GTAB}"><b>${by[k].length}</b><span>${k === 'S' ? '&#9733; ' : ''}${esc(lbl)}</span></button>`).join('');
     host.innerHTML = `<div class="gpg">
-      <div class="gph"><div><h2>God rolls</h2><p>${ws.length} legendary weapons graded with your wish lists.</p></div>
+      <div class="gph"><div><h2>God rolls</h2><p>${ws.length} legendary weapons, graded against your wish lists.</p></div>
         <div class="gptools"><div class="gpmode" role="radiogroup" aria-label="God rolls for">${[['all', 'All'], ['pve', 'PvE'], ['pvp', 'PvP']].map(([v, l]) => `<button type="button" role="radio" data-gmode="${v}" aria-checked="${grMode() === v}" class="${grMode() === v ? 'on' : ''}">${l}</button>`).join('')}</div><input type="search" id="gpq" placeholder="Search weapons" value="${esc(GPQ)}" aria-label="Search weapons"><select id="gps" aria-label="Sort">${[['name', 'Name'], ['power', 'Power'], ['type', 'Weapon type']].map(([v, l]) => `<option value="${v}"${GPS === v ? ' selected' : ''}>Sort: ${l}</option>`).join('')}</select></div></div>
       <div class="gpfs" role="group" aria-label="Show">${tiles}</div>
       <p class="gphint">${esc(info[2])} Click a weapon to see every perk column and put the wish list perks in.</p>
@@ -3671,7 +3704,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const hp = '<b>Search</b> works like DIM. Plain words match names, types and every perk (weapon perks and their options, armor perks and mods, subclass aspects and fragments). Words are all required; <code>or</code> between words means either; a leading <code>-</code> excludes; use quotes for phrases. Suggestions appear as you type (Tab or Enter to use one).<br>'
       + '<b>is:</b> <code>is:exotic</code> <code>is:handcannon</code> <code>is:smg</code> <code>is:sword</code> <code>is:solar</code> <code>is:strand</code> <code>is:prismatic</code> <code>is:primary</code> <code>is:heavy</code> <code>is:barrier</code> <code>is:crafted</code> <code>is:deepsight</code> <code>is:adept</code> <code>is:masterwork</code> <code>is:locked</code> <code>is:equipped</code> <code>is:inloadout</code> <code>is:duplicate</code> <code>is:wishlist</code> <code>is:trashlist</code> <code>is:tagged</code> <code>is:hasnotes</code> <code>is:subclass</code> <code>is:titan</code> <code>not:locked</code><br>'
       + '<b>Filters:</b> <code>perk:rampage</code> <code>perk:\"kill clip\"</code> <code>exactperk:\"firefly\"</code> <code>name:ace</code> <code>notes:pvp</code> <code>tag:junk</code> <code>element:void</code> <code>slot:kinetic</code> <code>ammo:special</code> <code>breaker:overload</code> <code>power:&gt;=550</code> <code>stat:health:&gt;=30</code> <code>total:&gt;=65</code> <code>customtotal:&gt;=60</code> <code>energy:&gt;=10</code> <code>tier:5</code> <code>class:titan</code> <code>is:shotgun or is:sniper</code><br><b>Mouse:</b> click an item for details and perks, right-click for the item menu, drag to move or equip. <b>Keys:</b> <code>/</code> search, <code>Esc</code> close, <code>L</code> lock (item open), <code>Shift+1..5</code> tags (item open).';
-    const bar = `<div class="vbar"><span class="vnm" title="Signed in as ${esc(D.name || '')}">${esc(D.name || '')}</span><input id="vq" placeholder="Search names, perks, subclasses, is:handcannon, perk:rampage, is:solar..." value="${esc(q)}" autocomplete="off" spellcheck="false"><span class="vtg"><button class="g ib" data-act="savq" title="Saved searches"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></span><span class="vtg"><button class="g ib${FARM.on ? ' on' : ''}" data-act="farm" title="${FARM.on ? 'Farming mode is on: unequipped weapons and armor go to the vault so your inventory never fills. Click to stop.' : 'Farming mode: keep moving unequipped weapons and armor to the vault while you play'}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></svg></button><button class="g ib" data-act="junk" title="Vault cleanup: trash rolls, duplicates and low-stat gear you could dismantle"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 12a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9l.8-12M10 11v5.5M14 11v5.5"/></svg></button><button class="g ib" data-f="bulk" title="Select several items at once (Ctrl+click works any time)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></button></span><span class="vtg"><button class="g ib" data-act="sets" title="Loadouts"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.6" cy="7" r=".6" fill="currentColor"/><circle cx="4.6" cy="12" r=".6" fill="currentColor"/><circle cx="4.6" cy="17" r=".6" fill="currentColor"/></svg></button><button class="g ib" data-act="help" title="Search and shortcut help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 16.9v.2"/></svg></button><button class="g ib" data-act="refresh" title="Reload from Bungie"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg></button></span></div>`;
+    const bar = `<div class="vbar"><span class="vnm" title="Signed in as ${esc(D.name || '')}">${esc(D.name || '')}</span><input id="vq" placeholder="Search names, perks, subclasses, is:handcannon, perk:rampage, is:solar…" value="${esc(q)}" autocomplete="off" spellcheck="false"><span class="vtg"><button class="g ib" data-act="savq" title="Saved searches"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></span><span class="vtg"><button class="g ib${FARM.on ? ' on' : ''}" data-act="farm" title="${FARM.on ? 'Farming mode is on: unequipped weapons and armor go to the vault so your inventory never fills. Click to stop.' : 'Farming mode: keep moving unequipped weapons and armor to the vault while you play'}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></svg></button><button class="g ib" data-act="junk" title="Vault cleanup: trash rolls, duplicates and low-stat gear you could dismantle"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 12a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9l.8-12M10 11v5.5M14 11v5.5"/></svg></button><button class="g ib" data-f="bulk" title="Select several items at once (Ctrl+click works any time)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></button></span><span class="vtg"><button class="g ib" data-act="sets" title="Loadouts"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.6" cy="7" r=".6" fill="currentColor"/><circle cx="4.6" cy="12" r=".6" fill="currentColor"/><circle cx="4.6" cy="17" r=".6" fill="currentColor"/></svg></button><button class="g ib" data-act="help" title="Search and shortcut help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 16.9v.2"/></svg></button><button class="g ib" data-act="refresh" title="Reload from Bungie"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg></button></span></div>`;
     const slot = document.getElementById('gtsrch');
     sec.innerHTML = `${slot ? '' : '<div class="card vcard">' + bar + '</div>'}<div id="vfx"></div><div id="vhelp" class="card">${hp}</div><p id="vnote" class="mute"></p><div id="vgrid"></div><div id="vpop"></div>`;
     if (D && D.offline) setTimeout(roLine, 0);
@@ -3721,7 +3754,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!force && D && n.ts && D.ts && n.ts < D.ts) return D;
     return reconcile(n);
   }
-  function qNote(label) { setNote(qn > 1 ? 'Working: ' + label + ' (' + (qn - 1) + ' more waiting)...' : 'Working: ' + label + '...'); }
+  function qNote(label) { setNote(qn > 1 ? 'Working: ' + label + ' (' + (qn - 1) + ' more waiting)…' : 'Working: ' + label + '...'); }
   function act(label, apply, call, refresh, par) {
     sel = null; renderPop();
     const before = new Map(D.items.map((x) => [x.id, { loc: x.loc, e: x.e, pm: x.pm, k: stamp(x) }]));
@@ -4311,7 +4344,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       (x.agg || [x]).forEach((pt) => rows.push([whereOf(pt), pt.q.toLocaleString()]));
     } else rows.push(['Location', whereOf(x)]);
     const engBan = x.b === ENGR || x.eg ? '<div class="dprb">You must visit the postmaster in game to retrieve this item.</div>' : '';
-    const info = engBan + (!f ? '<p class="dpmu">Loading...</p>' : (f.d ? `<p class="dpd">${esc(f.d)}</p>` : '') + (f.fl ? `<p class="dpfl">${esc(f.fl)}</p>` : '') + (!f.d && !f.fl ? '<p class="dpmu">This item has no description.</p>' : ''));
+    const info = engBan + (!f ? '<p class="dpmu">Loading…</p>' : (f.d ? `<p class="dpd">${esc(f.d)}</p>` : '') + (f.fl ? `<p class="dpfl">${esc(f.fl)}</p>` : '') + (!f.d && !f.fl ? '<p class="dpmu">This item has no description.</p>' : ''));
     const det = d && !d.err && d.groups ? detailHTML(d, x) : '';
     return info + `<div class="dpkv">${rows.map((r) => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>` + (det.includes('dpmu') ? '' : det);
   }
@@ -4594,7 +4627,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       return;
     }
     if (t.dataset.a === 'plug' && x) {
-      const id = x.id; PMSG = 'Applying...'; renderPop();
+      const id = x.id; PMSG = 'Applying…'; renderPop();
       try { const r = await gt.itemPlug({ id, char: charFor(x), socket: +t.dataset.s, plug: +t.dataset.h }); PMSG = r && r.sure ? 'Done: Bungie confirmed the new perk is in.' : 'Done: Bungie accepted the change.'; psel = {}; plast = null; markPlug(id, +t.dataset.s, +t.dataset.h); renderPop(); renderGrid(); confirmPlugs(id, x.h, [[+t.dataset.s, +t.dataset.h]], !!(r && r.sure)); }
       catch (er) { PMSG = 'Failed: ' + clean(er); renderPop(); }
       return;

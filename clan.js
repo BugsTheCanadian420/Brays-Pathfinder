@@ -86,6 +86,13 @@
 #clan .mem .clic{width:44px;height:44px;border-radius:4px;background:#1c1f24 center/cover no-repeat;border:1px solid rgba(255,255,255,.12)}
 #clan .mem .mnm{display:flex;align-items:center;gap:8px;min-width:0}
 #clan .mem .mnm b{color:#fff;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the full Bungie name (Name#1234): the number always shows, a long name is cut before it; click copies it */
+#clan .mem .mnm button.bnm{display:inline-flex;align-items:baseline;min-width:0;max-width:100%;padding:0!important;min-height:0!important;border:0!important;background:none!important;color:#fff;font-weight:600;font-size:15px;cursor:copy;text-align:left}
+#clan .mem .mnm{flex-wrap:wrap;row-gap:2px}#clan .mem .mnm button.bnm{flex:0 1 auto}
+#clan .mem .mnm .bn1{white-space:normal;overflow-wrap:anywhere;min-width:0} /* the whole name shows; the rank badge moves under it when there is no room */
+#clan .mem .mnm .bnc{flex:none;color:#b3b8c0;font-weight:500;font-size:13px;margin-left:1px}
+#clan .mem .mnm button.bnm.ok .bnc{color:#7fdc9a}
+#clan .mem .mnm button.bnm:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:2px}
 #clan .mem .mnm small{color:#8b8f97;font-size:12px}
 #clan .mem .st{font-size:12.5px;color:#aab0b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #clan .mem .st .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5c6068;margin-right:6px;vertical-align:1px}
@@ -128,7 +135,7 @@
 :root[data-gsec="clan"] main > #clan{padding:10px 12px 24px}
 #clan .clhi{padding:14px}#clan .clav{width:56px;height:56px}#clan .clhb{width:100%}#clan .clhb button{flex:1}
 #clan .mem{grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px}#clan .mem .clic{width:40px;height:40px}
-#clan .mem .rt .jn{display:none}#clan .mem .mnm small{display:none}#clan .tbar select{flex:1}
+#clan .mem .rt .jn{display:none}#clan .mem .mnm small{display:none}#clan .mem .mnm .bnc{font-size:12px}#clan .tbar select{flex:1}
 #clan .clli{grid-template-columns:36px minmax(0,1fr)}#clan .clli .bt{grid-column:1/-1;justify-content:flex-start}
 #clan .clfrm .two{grid-template-columns:1fr}
 #clan .ctabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px -12px 12px;padding:0 12px}#clan .ctabs::-webkit-scrollbar{display:none}#clan .ctabs button{flex:none}
@@ -243,7 +250,7 @@ ${p.wkl ? `<div class="clbar wk"><i style="width:${pc(p.wk, p.wkl)}%"></i></div>
     const menu = st.menu === m.mid ? menuHtml(m) : '';
     return `<div class="mem${m.on ? ' on' : ''}${menu ? ' menu' : ''}" data-mid="${esc(m.mid)}"><div class="eb"${p && p.emb ? ` style="background-image:url('${esc(img(p.emb))}')"` : ''}></div>
 <div class="clic"${m.icon ? ` style="background-image:url('${esc(img(m.icon))}')"` : ''}></div>
-<div style="min-width:0"><div class="mnm"><b title="${esc(m.n)}#${esc(m.code)}">${esc(m.n)}</b><small>#${esc(m.code)}</small>${rank(m.type)}${isMe(m) ? '<small>(you)</small>' : ''}</div><div class="st"><span class="dot"></span>${status}</div></div>
+<div style="min-width:0"><div class="mnm"><button type="button" class="bnm" data-copybn="${esc(m.n)}${m.code ? '#' + esc(m.code) : ''}" title="${esc(m.n)}${m.code ? '#' + esc(m.code) : ''}: click to copy the Bungie name"><span class="bn1">${esc(m.n)}</span>${m.code ? `<span class="bnc">#${esc(m.code)}</span>` : ''}</button>${rank(m.type)}${isMe(m) ? '<small>(you)</small>' : ''}</div><div class="st"><span class="dot"></span>${status}</div></div>
 <div class="rt">${p && p.pw ? `<span class="clpw">&#9670; ${num(p.pw)}</span>` : p && p.priv ? '<span class="mute">Private</span>' : '<span class="mute">&nbsp;</span>'}<span>${esc(cls)}<span class="jn">${cls && m.joined ? ' · ' : ''}${m.joined ? 'Joined ' + esc(day(m.joined)) : ''}</span></span>${xp}</div>
 ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc(m.mid)}" aria-label="Actions for ${esc(m.n)}" title="Actions">&#8943;</button>` : ''}${menu}</div>`;
   }
@@ -280,7 +287,7 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
   function invTab() {
     const f = st.find;
     const res = f.err ? `<div class="warn err">${errHtml(f.err)}</div>` : f.res ? (f.res.length ? `<div class="clres">${f.res.map((x) => `<div class="clli" data-mt="${x.mt}" data-mid="${esc(x.mid)}" data-n="${esc(x.n)}"><div class="clic"${x.icon ? ` style="background-image:url('${esc(img(x.icon))}')"` : ''}></div><div style="min-width:0"><b>${esc(x.n)}</b> <span class="mute">#${esc(x.code)}</span></div><div class="bt">${st.g.members.some((m) => m.mid === x.mid) ? '<span class="mute">In the clan</span>' : '<button class="pri" data-la="invite">Invite</button>'}</div></div>`).join('')}</div>` : '<div class="msg">No player found. Check the name and the 4 numbers after #.</div>') : '';
-    return `<div class="clcard" style="margin-bottom:12px"><h3>Invite a player</h3><div class="tbar"><input type="search" id="clfind" placeholder="Bungie name, e.g. Guardian#1234" value="${esc(f.q)}" aria-label="Bungie name to invite"><button class="pri" data-c="find"${f.busy ? ' disabled' : ''}>${f.busy ? 'Searching…' : 'Find'}</button></div>${res}</div>
+    return `<div class="clcard" style="margin-bottom:12px"><h3>Invite a player</h3><div class="tbar"><input type="search" id="clfind" placeholder="Bungie name, for example Guardian#1234" value="${esc(f.q)}" aria-label="Bungie name to invite"><button class="pri" data-c="find"${f.busy ? ' disabled' : ''}>${f.busy ? 'Searching…' : 'Find'}</button></div>${res}</div>
 <h3 class="mute" style="font-size:13px;margin:4px 0 8px">Invites waiting for an answer</h3>${personList('invited', st.lists.invited, () => '<button data-la="uninvite">Cancel invite</button>', 'No invites waiting.')}`;
   }
   function banTab() { return `<div class="tbar"><button data-c="reload-banned">&#8635; Refresh</button></div>` + personList('banned', st.lists.banned, () => '<button data-la="unban">Unban</button>', 'Nobody is banned.'); }
@@ -335,6 +342,12 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
 
   // ---------- events ----------
   s.addEventListener('click', (e) => {
+    const cb = e.target.closest('[data-copybn]');
+    if (cb) {
+      const t = cb.dataset.copybn, done = () => { cb.classList.add('ok'); const c = cb.querySelector('.bnc'), was = c ? c.textContent : ''; if (c) c.textContent = 'copied'; setTimeout(() => { cb.classList.remove('ok'); if (c) c.textContent = was; }, 1200); };
+      (window.gt && window.gt.writeClipboard ? window.gt.writeClipboard(t) : navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { try { navigator.clipboard.writeText(t).then(done); } catch (er) { /* nothing to copy to */ } });
+      return;
+    }
     const t = e.target.closest('button,[data-ct],[data-rf]'); if (!t || !s.contains(t)) { if (st.menu) { st.menu = ''; draw(); } return; }
     if (t.closest('.dlg')) return;
     const g = st.g;

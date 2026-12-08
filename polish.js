@@ -1,4 +1,4 @@
-/* Look and feel shared by every page: activity colors (raids purple, dungeons bronze...), the soft glow around activity
+/* Look and feel shared by every page: activity colors (raids purple, dungeons bronze…), the soft glow around activity
    cards, page fades and card entrances, and which tab the app opens on. Settings > Appearance > Motion and cards controls
    it (vault.js puts data-anim, data-cardart and --gt-glow on <html>). Kept quiet on purpose: small, quick, professional. */
 (function () {
@@ -74,7 +74,7 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
 
   // ---------- small floating boxes always stay inside the window ----------
   // Menus, pickers and info boxes that float over the page (right-click menu, search suggestions, mod info, equip picker,
-  // More menu, notes...) are each placed by their own code next to what was clicked. This is the safety net for all of them:
+  // More menu, notes…) are each placed by their own code next to what was clicked. This is the safety net for all of them:
   // whenever one appears, grows (its text arrived) or the window changes size, it is measured for real and, if any edge is
   // outside the window, moved back in; one taller or wider than the window is capped and scrolls. Measuring the real result
   // means it holds at any Interface scale, window size and position.

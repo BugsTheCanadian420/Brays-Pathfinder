@@ -200,7 +200,7 @@
   function perkPicker() {
     const w = st.pick, cols = st.perks;
     let body;
-    if (cols === null) body = '<div class="msg">Loading perks...</div>';
+    if (cols === null) body = '<div class="msg">Loading perks…</div>';
     else if (!cols.length) body = '<p class="note">This weapon has no random perk columns. Any copy of it will count.</p>';
     else body = `<div class="tfcols">${cols.map((c, ci) => `<div class="tfcol"><h4>Column ${ci + 1}</h4>${c.map((o, oi) => `<button class="tperk${(st.sel[ci] || []).includes(oi) ? ' on' : ''}" data-c="${ci}" data-o="${oi}" title="${esc(o.d)}"><img src="${esc(img(o.i))}" alt="">${esc(o.n)}</button>`).join('')}</div>`).join('')}</div>`;
     const chosen = cols ? cols.map((c, ci) => (st.sel[ci] || []).map((oi) => c[oi].n).join(' or ')).filter(Boolean) : [];
@@ -253,11 +253,11 @@
     }
     let picker = '';
     if (st.add) {
-      if (!L) picker = `<div class="tpn"><div class="msg">${LERR ? esc(LERR) : 'Loading the weapon and armor lists...'}</div><div class="trow"><button class="tb" data-a="cancel">Cancel</button></div></div>`;
+      if (!L) picker = `<div class="tpn"><div class="msg">${LERR ? esc(LERR) : 'Loading the weapon and armor lists…'}</div><div class="trow"><button class="tb" data-a="cancel">Cancel</button></div></div>`;
       else picker = st.add === 'w' ? weaponPicker() : armorPicker();
     }
     let list;
-    if (!loaded) list = '<div class="msg">Loading...</div>';
+    if (!loaded) list = '<div class="msg">Loading…</div>';
     else if (cur) {
       const its = T.filter((t) => lsOf(t) === cur);
       list = its.length ? `<div class="tgrid">${its.map(card).join('')}</div>` : (st.add ? '' : `<div class="msg">${esc(cur)} is empty. Add a weapon with the perks you want, or armor with the stats you want.</div>`);
