@@ -360,7 +360,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     for (const g of G) {
       if (!g.loot) continue;
       const fromHere = [g.n].concat(g.k || []).some((k) => k && sl.includes(String(k).toLowerCase().replace(/^the\s+/, '')));
-      const encs = Object.entries(g.loot).filter(([, l]) => (l || []).some((x) => { const xl = String(x).toLowerCase(); return xl === nm || (slot && fromHere && xl === slot); })).map(([e]) => e);
+      const encs = Object.entries(g.loot).filter(([, l]) => (l || []).some((x) => { let xl = String(x).toLowerCase(); xl = xl.replace(/\s*\(exotic\)$/, ''); return xl === nm || (slot && fromHere && (xl === slot || (slot === 'leg armor' && /^(boots|legs)$/.test(xl)))); })).map(([e]) => e);
       if (encs.length) out.push(encs.join(', ') + ' (' + g.n + ')');
     }
     return out.slice(0, 3);
