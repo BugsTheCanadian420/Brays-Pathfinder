@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.24: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.25: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3259,14 +3259,16 @@ H('act:totals', async () => {
 // Raid and dungeon clears. Activity names come from the manifest, downloaded once and kept.
 let ACTS = null;
 async function actsDefs() {
-  const mf = await manifest(), v = mf.version + '.a3'; // .a3: lost sectors
+  const mf = await manifest(), v = mf.version + '.a4'; // .a3: lost sectors. .a4: what each activity rewards (Finder's How to get)
   if (ACTS && ACTS.v === v) return ACTS;
   const f = path.join(app.getPath('userData'), 'acts.json');
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (ACTS = o); } catch (e) { /* download below */ }
   send('Downloading raid and dungeon data. This only happens on the first run and after game updates.');
-  const o = { v, a: {}, p: {}, ls: {} };
+  const o = { v, a: {}, p: {}, ls: {}, rw: {} };
   await table(mf.jsonWorldComponentContentPaths.en.DestinyActivityDefinition, (k, x) => {
     const n = x.displayProperties && x.displayProperties.name; if (!n) return;
+    // Item -> the activities that list it as a reward (lost sectors, strikes, raids, dungeons, exotic missions...), by base name.
+    if (!x.redacted && !/^(classified|redacted)$/i.test(n)) { const bn = clrBase(n.replace(/^lost sector\s*[:\-]\s*/i, 'Lost Sector: ')).slice(0, 60); for (const r of x.rewards || []) for (const q of r.rewardItems || []) { const h = q.itemHash; if (!h) continue; const l = (o.rw[h] = o.rw[h] || []); if (l.length < 8 && !l.includes(bn)) l.push(bn); } }
     // Lost sectors (activity mode 87): name, picture, place and the rewards Bungie lists, for Activity > Rotations.
     if (x.directActivityModeType === 87 || (x.activityModeTypes || []).includes(87)) o.ls[k] = { n, img: x.pgcrImage || '', l: x.activityLightLevel || 0, dest: x.destinationHash || 0, rw: [...new Set((x.rewards || []).flatMap((r) => (r.rewardItems || []).map((q) => q.itemHash)).filter(Boolean))].slice(0, 8) };
     // Pantheon's weekly bosses ("Featured Reprise: Calus: The Pantheon") are not all filed as raids, so they are kept apart, by name.
@@ -3956,6 +3958,7 @@ H('fd:armor', async (e, v) => {
     seen.add(p.n); out.perks.push({ n: p.n, d: clean(p.d), i: p.i || '' });
     if (out.perks.length >= 4) break;
   }
+  try { const ad = await actsDefs(), ar = []; hs.forEach((x) => (ad.rw && ad.rw[x] || []).forEach((q) => { if (!ar.includes(q)) ar.push(q); })); out.ar = ar.slice(0, 8); } catch (er) { out.ar = []; }
   if (!out.perks.length && /exotic/i.test(d.r || '') && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.', i: '' });
   try {
     // Some copies of a set piece carry no set (Trials versions of CODA, say): use another copy's, or another piece with the same
@@ -3985,7 +3988,8 @@ H('fd:weapon', async (e, v) => {
   // earlier copy that has one, since it drops from the same place.
   const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
-  return { h, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
+  let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) { /* no activity rewards */ }
+  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);

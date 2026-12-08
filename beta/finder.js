@@ -90,6 +90,8 @@
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
     // Loot tables (each activity's "<Activity> Gear" list in Bungie's data): what drops it today.
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
+    // Activities that list it as a reward in Bungie's data (a lost sector, strike, exotic mission and so on).
+    if (d.ar && d.ar.length && !GONE.test(raw) && !vaulted(raw)) { const t = d.ar.join(', '); return { t: t + '.', pre: '', how: howDo(t + ' ' + raw, adeptN) }; }
     // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
     // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
@@ -124,6 +126,10 @@
     if (/crucible/i.test(t)) return 'Play Crucible matches and rank up with Lord Shaxx.';
     if (/vanguard|strike/i.test(t)) return 'Play Vanguard Ops and rank up with Zavala.';
     if (/exotic engram|xûr|xur/i.test(t)) return 'Open Exotic engrams, or check what Xûr is selling this weekend.';
+    if (/lost sector/i.test(t)) return 'Run that lost sector on the difficulty listed (Expert or higher drops the most). It is the featured one only on some days: check Activity > Rotations for today\'s.';
+    // A destination: its world loot drops from what you do there.
+    const D = [[/european dead zone|\bedz\b/i, 'the European Dead Zone', 'Devrim Kay in Trostland'], [/nessus/i, 'Nessus', 'Failsafe'], [/\bmoon\b/i, 'the Moon', 'Eris Morn'], [/europa/i, 'Europa', 'Variks'], [/cosmodrome/i, 'the Cosmodrome', 'Shaw Han'], [/dreaming city/i, 'the Dreaming City', 'Petra Venj'], [/throne world/i, "Savathûn's Throne World", 'Fynch'], [/neomuna/i, 'Neomuna', 'Nimbus'], [/pale heart/i, 'the Pale Heart', ''], [/kepler/i, 'Kepler', '']].find(([re]) => re.test(t));
+    if (D) return `It drops from what you do on ${D[1]}: public events, patrols, Lost Sectors and chests there${D[2] && /rank-?up/i.test(t) ? `, plus ${D[2]}'s rank-up packages` : ''}. Today's Lost Sectors are in Activity > Rotations.`;
     return '';
   }
   const SUGGEST = ['Rampage', 'Kill Clip', 'Incandescent', 'Repulsor Brace', 'Hand Cannon', 'Exotic helmet', 'Hunter cloak', 'Warlock bond'];
@@ -392,7 +398,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
-<div class="fvfr fvget"><b>How to get:</b> ${a.src ? esc(a.src) : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>${encH(a.n, a.t, a.src)}
+${(() => { const vp = vaulted(a.src), g = !vp && !a.src && (a.ar || []).length ? a.ar.join(', ') : ''; return `<div class="fvfr fvget"><b>How to get:</b> ${vp ? `No longer drops. <span class="fvpre">It came from ${esc(vp)}, which is no longer in the game.</span>` : a.src ? esc(tidySrc(a.src)) + '.' + (howDo(a.src, false) ? ` <span class="fvhow">${esc(howDo(a.src, false))}</span>` : '') : g ? esc(g) + '.' : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${(a.ar || []).length && a.src ? `<div class="fvfr fvget"><b>Also a reward from:</b> ${esc(a.ar.join(', '))}</div>` : ''}${encH(a.n, a.t, a.src)}
 <div class="fva">${n ? '<button type="button" data-finva>Show my copies in Inventory</button>' : ''}</div></div>`;
     m.dataset.an = a.n;
   }
