@@ -1,6 +1,3 @@
-// Shopping lists: make lists of what you are after. A weapon with the perks you want, an exotic, an armor set,
-// or any armor with the stats you want. Anything in your vault that matches gets the wish list thumbs up,
-// the search word target:<id> finds it, and you get a pop-up when a new match drops. Saved on this computer only.
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
@@ -9,7 +6,7 @@
   const V = () => window.__gtv || {};
   const img = (p) => { p = String(p || ''); return /^\/[\w./%-]*$/.test(p) ? 'https://www.bungie.net' + p : ''; };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const uid = () => 't' + Math.random().toString(36).slice(2, 10);
   const STAT = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
   const CLS = ['Titan', 'Hunter', 'Warlock'];
@@ -17,17 +14,16 @@
   const clean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
   const freshArmor = () => ({ mode: 'any', gk: '', gq: '', ek: '', eq: '', cls: -1, min: [0, 0, 0, 0, 0, 0], tot: 0, sl: [], nm: '' });
 
-  let T = [];                       // saved list items (the "targets" store)
-  let L = null, LERR = '';          // weapon, exotic and armor-group lists from the game data
+  let T = [];
+  let L = null, LERR = '';
   let seen = lsGet('gt.tf.seen', {});
-  let order = lsGet('gt.sl.lists', []);   // list names in the order they were made (keeps empty lists too)
+  let order = lsGet('gt.sl.lists', []);
   if (!Array.isArray(order)) order = [];
   let ver = 0, loaded = false;
   const SLOTS = [[3448274439, 'Helmet'], [3551918588, 'Gauntlets'], [14239492, 'Chest'], [20886954, 'Legs'], [1585787867, 'Class item']];
   const slotName = (h) => (SLOTS.find((q) => q[0] === h) || [0, 'Armor'])[1];
   const st = { list: lsGet('gt.sl.cur', ''), add: '', q: '', type: '', pick: null, perks: null, sel: [], armor: freshArmor(), msg: '', open: {}, newl: false, ren: false, dell: '' };
 
-  // ---- lists ----
   const lsOf = (t) => t.ls || DEF;
   function listsRaw() {
     const out = order.filter((n) => typeof n === 'string' && n);
@@ -41,7 +37,6 @@
   const setCur = (n) => { st.list = n; lsSet('gt.sl.cur', n); };
   const cleanName = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
-  // ---- matching ----
   const isW = (x) => V().WEAPON && V().WEAPON().has(x.b);
   const isA = (x) => V().ARMOR && V().ARMOR().has(x.b);
   function matches(t, x) {
@@ -54,7 +49,7 @@
       return t.cols.every((alts) => alts.some((h) => P.has(h)));
     }
     if (!isA(x) || !x.st) return false;
-    if (t.hs && t.hs.length && !(t._hs instanceof Set ? t._hs : (t._hs = new Set(t.hs))).has(x.h)) return false;   // no pieces listed: any armor
+    if (t.hs && t.hs.length && !(t._hs instanceof Set ? t._hs : (t._hs = new Set(t.hs))).has(x.h)) return false;
     if (t.cls >= 0 && x.c !== t.cls && x.c !== 3) return false;
     if (t.sl && t.sl.length && !t.sl.includes(x.b)) return false;
     for (let i = 0; i < 6; i++) if ((t.min[i] || 0) > (x.st[i] || 0)) return false;
@@ -81,7 +76,6 @@
   const hitsOf = (t) => items().filter((x) => matches(t, x));
   window.__gtt = { get ver() { return ver; }, hit, hitBy, count: () => T.length };
 
-  // ---- persistence ----
   const bump = () => { ver++; if (window.__gtRender) window.__gtRender(); };
   async function persist() {
     try { T = await gt().tfSet({ t: T }); st.msg = ''; } catch (e) { st.msg = clean(e); }
@@ -93,7 +87,6 @@
     loaded = true; bump(); draw();
   }
 
-  // ---- UI ----
   const s = document.createElement('section'); s.id = 'targets'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Shopping'; b.dataset.t = 'targets';
   const anchor = nav.querySelector('[data-t=activity]') || nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
@@ -271,7 +264,7 @@
     }
     const fx = document.activeElement && document.activeElement.id, pos = document.activeElement && document.activeElement.selectionStart;
     s.innerHTML = head + conf + picker + list;
-    if (fx) { const el = document.getElementById(fx); if (el && el.tagName === 'INPUT') { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) { /* not text */ } } }
+    if (fx) { const el = document.getElementById(fx); if (el && el.tagName === 'INPUT') { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {   } } }
   }
 
   async function ensureLists() {
@@ -279,7 +272,6 @@
     try { L = await gt().tfLists(); if (!Array.isArray(L.exotics)) L.exotics = []; LERR = ''; refreshHs(); } catch (e) { LERR = 'Could not load the list: ' + clean(e); }
     draw();
   }
-  // Keep armor items current when new pieces are added to a set (or a new copy of an exotic comes out).
   function refreshHs() {
     if (!L) return; let ch = false;
     T.forEach((t) => {
@@ -324,7 +316,7 @@
     } else if (A.mode === 'set') {
       const g = L.groups.find((q) => q.k === A.gk); if (!g) return;
       t = { ...base, name: g.n + ' armor', i: '', src: g.k, group: g.n, hs: g.hs.slice(0, 900), cls: A.cls, sl: A.sl.slice() };
-      const df = items().find((x) => g.hs.includes(x.h)); if (df) t.i = df.i;   // an icon from a piece the set contains
+      const df = items().find((x) => g.hs.includes(x.h)); if (df) t.i = df.i;
     } else {
       if (!(A.min.some((n) => n > 0) || A.tot > 0)) return;
       const nm = document.getElementById('tfan'); A.nm = nm ? nm.value : A.nm;
@@ -335,7 +327,6 @@
     addItem(t);
   }
 
-  // Typing in a stat box: keep the value and only update the Add button, so the box keeps focus without a redraw.
   function armorReady() {
     const A = st.armor, btn = s.querySelector('[data-a=savea]'); if (!btn || A.mode !== 'any') return;
     const ok = A.min.some((n) => n > 0) || A.tot > 0; btn.disabled = !ok;
@@ -378,7 +369,7 @@
       const n = document.getElementById('tfn'); if (n) st.note = n.value;
       return void draw();
     }
-    if (f.dataset.go !== undefined) { if (window.show) window.show('vault'); setTimeout(() => { try { V().open(f.dataset.go); } catch (er) { /* item not shown */ } }, 60); return; }
+    if (f.dataset.go !== undefined) { if (window.show) window.show('vault'); setTimeout(() => { try { V().open(f.dataset.go); } catch (er) {   } }, 60); return; }
     const a = f.dataset.a, id = (f.closest('.tcard') || {}).dataset && f.closest('.tcard').dataset.id, t = id && T.find((q) => q.id === id);
     if (a === 'addw') { st.add = 'w'; st.pick = null; st.perks = null; st.q = ''; st.msg = ''; draw(); ensureLists(); }
     else if (a === 'adda') { st.add = 'a'; st.armor = freshArmor(); st.msg = ''; draw(); ensureLists(); }
@@ -416,7 +407,6 @@
   });
   b.onclick = () => { if (window.show) window.show('targets'); draw(); markSeen(); };
 
-  // ---- new match pop-up ----
   const toast = document.createElement('div'); toast.id = 'tftoast'; toast.hidden = true; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
   let tt = 0;
   toast.onclick = () => { toast.hidden = true; b.click(); };
@@ -431,7 +421,7 @@
     for (const t of T) {
       if (t.on === false) continue;
       const ids = hitsOf(t).map((x) => x.id);
-      if (!seen[t.id]) { seen[t.id] = ids; lsSet('gt.tf.seen', seen); continue; } // first sight of this item: do not announce what you already own
+      if (!seen[t.id]) { seen[t.id] = ids; lsSet('gt.tf.seen', seen); continue; }
       const old = new Set(seen[t.id]), nw = ids.filter((i) => !old.has(i));
       if (nw.length) fresh.push(t.name + (nw.length > 1 ? ' (' + nw.length + ')' : ''));
       if (nw.length || ids.length !== old.size) { seen[t.id] = s.classList.contains('on') ? ids : [...old, ...nw].filter((i) => ids.includes(i)); lsSet('gt.tf.seen', seen); }
@@ -442,11 +432,9 @@
       if (s.classList.contains('on')) draw();
     }
   }
-  // Run after every vault draw (features.js calls __gtf.after at the end of each one).
   const F = window.__gtf;
   if (F && typeof F.after === 'function') { const prev = F.after; F.after = function () { const r = prev.apply(this, arguments); try { check(); if (s.classList.contains('on') && !st.add && !st.newl && !st.ren) draw(); } catch (e) { console.error('shopping: ' + (e && e.stack || e)); } return r; }; }
 
-  // Roll Tracker entries from older versions move onto the shopping list (same job, now for armor too).
   async function migrateRT() {
     const old = lsGet('gt_wish', []); if (!Array.isArray(old) || !old.length || lsGet('gt.rt.moved', false)) return;
     try {
@@ -465,7 +453,7 @@
       }
       lsSet('gt.rt.moved', true);
       if (added) await persist();
-    } catch (e) { /* try again next start */ }
+    } catch (e) {   }
   }
   if (gt() && gt().tfGet) load().then(migrateRT); else { loaded = true; draw(); }
   draw();

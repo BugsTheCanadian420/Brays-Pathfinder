@@ -1,19 +1,14 @@
-/* global openGuide, GD */
-// Home: one page with what matters right now (characters, resets, play time, inventory) plus anything you pinned
-// with "+ Home" elsewhere in the app: vendors, items, loadouts, activity pages, Hub sites and guides.
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt) return;
   const V = () => window.__gtv || {}, A = () => window.__gta || {};
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const num = (n) => Number(n || 0).toLocaleString('en-US');
   const img = (p) => { p = String(p || ''); return /^\/[\w./%-]*$/.test(p) ? 'https://www.bungie.net' + p : ''; };
   const clean = (e) => String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
 
-  // ---------- pins ("+ Home" buttons anywhere in the app) ----------
-  // New installs start with these three on Home; after that the list is whatever you pin and unpin.
   const DEF_PINS = [{ t: 'act', id: 'clr', n: 'Raids and dungeons' }, { t: 'act', id: 'rec', n: 'Recap' }, { t: 'act', id: 'pb', n: 'Personal bests' }];
   const PINS = () => { const a = lsGet('gt.home.pins', null) || DEF_PINS; return Array.isArray(a) ? a.filter((p) => p && p.t && p.id !== undefined) : []; };
   const has = (t, id) => PINS().some((p) => p.t === t && String(p.id) === String(id));
@@ -137,16 +132,13 @@
       return `<div class="hm-ch${warn ? ' warn' : ''}" style="${c.em ? `background-image:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.12)),url('${esc(img(c.em))}')` : ''}"><b>${esc(CL[c.cls] || 'Guardian')}<span>&#9670; ${num(c.light)}</span></b><small>${c.tt ? esc(c.tt) + ' &middot; ' : ''}Postmaster ${pm}/21${warn ? ' (almost full)' : ''}</small>${ptRow(c.id) ? `<small class="hm-pt">${esc(hm(ptRow(c.id).act))} active</small>` : ''}<div class="pm"><i style="width:${Math.round(pm / 21 * 100)}%"></i></div></div>`;
     }).join('')}</div>`);
   }
-  // Each reset with its countdown and the local day and time it happens. On Mondays the daily and weekly resets are the same moment
-  // (and Xûr leaves then too), so the card says so instead of showing three identical timers with no explanation.
   const resetsCard = () => {
     const r = rsF(), when = (t) => new Date(t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     const same = r && r.d === r.w, here = r && r.n >= r.fri;
     const rows = [['d', same ? 'Daily + weekly' : 'Daily', r ? when(r.d) : ''], ...(same ? [] : [['w', 'Weekly', r ? when(r.w) : '']]), ['x', here ? 'X&ucirc;r leaves' : 'X&ucirc;r arrives', r ? when(here ? r.w : r.fri) + (here && same ? ' (with the reset)' : '') : '']];
     return card({ w: 'w4', i: 'clock', h: 'Resets', go: 'activity:rot', c: '#7fb6e8' }, `<div class="hm-rs">${rows.map(([k, l, w]) => `<div class="rs"><b><em data-hrs="${k}" style="font-style:normal">${esc(rs(k))}</em><span>${l}</span></b><div class="hm-bar"><i data-rsp="${k === 'd' && same ? 'w' : k}" style="width:${Math.round(rsPct(k === 'd' && same ? 'w' : k) * 100)}%"></i></div><small class="hm-when">${esc(w)}</small></div>`).join('')}</div>`);
   };
-  // Play time, as Time Wasted on Destiny counts it: active time is time inside activities; AFK and idle (orbit, menus, loading, AFK) is left out.
-  const PT_COL = ['#5b9bd5', '#6cc07a', '#e3a33b', '#b07fe0', '#e8706a', '#46c2b8', '#c9b458', '#8f96a0', '#7d8be0']; // the same colours, in the same order, as Activity > Play time
+  const PT_COL = ['#5b9bd5', '#6cc07a', '#e3a33b', '#b07fe0', '#e8706a', '#46c2b8', '#c9b458', '#8f96a0', '#7d8be0'];
   const hm = (s) => num(Math.floor(s / 3600)) + 'h ' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + 'm';
   const ptData = () => H.time || H.act.time || null;
   const ptRow = (id) => { const r = ptData(); return r && r.rows ? r.rows.find((q) => q.id === id) : null; };
@@ -158,11 +150,10 @@
   }
   const timeCard = () => card({ w: 'w4', i: 'clock', h: 'Play time', go: 'activity:time', c: '#7fb6e8' }, ptBody());
   function invCard(D) {
-    const vault = D.items.filter((x) => x.loc === 'vault' && !x.pm).length, cap = 1300; // same vault size the Inventory page shows
+    const vault = D.items.filter((x) => x.loc === 'vault' && !x.pm).length, cap = 1300;
     return card({ w: 'w4', i: 'box', h: 'Inventory', go: 'vault', c: '#6fbf73' }, `<div class="hm-big">${num(vault)} <small>items in the vault</small></div><div class="hm-bar"><i style="width:${Math.min(100, Math.round(vault / cap * 100))}%"></i></div><div class="hm-sub">${num(vault)} of ${num(cap)} vault slots used</div>`);
   }
 
-  // ---------- pinned cards ----------
   const ACT = { cru: ['Crucible', 'flag'], rot: ['Rotations', 'cal'], bnt: ['Bounties', 'flag'], xur: ['X&ucirc;r', 'shop'], clr: ['Raids and dungeons', 'star'], pb: ['Personal bests', 'star'], rec: ['Recap', 'clock'], time: ['Play time', 'clock'], wep: ['Weapon stats', 'tag'] };
   function actBody(k) {
     const r = H.act[k]; if (!r) return `<div class="hm-sub">${H.err['a' + k] ? esc(H.err['a' + k]) : 'Loading…'}</div>`;
@@ -180,8 +171,8 @@
   }
   function pinCard(p, D) {
     const pin = { t: p.t, id: p.id };
-    if (p.t === 'act' && p.id === 'week') return ''; // the old This week pin (that page is gone)
-    if (p.t === 'act' && p.id === 'deal') return ''; // the old Vendor deals pin (that page is gone)
+    if (p.t === 'act' && p.id === 'week') return '';
+    if (p.t === 'act' && p.id === 'deal') return '';
     if (p.t === 'act' && ACT[p.id]) return card({ i: ACT[p.id][1], h: ACT[p.id][0], go: 'activity:' + p.id, pin, c: '#9fc4ee' }, actBody(p.id));
     if (p.t === 'vendor') {
       const r = H.ven[p.id], items = r && r.items ? r.items : null, W = A().wishOf;
@@ -199,16 +190,12 @@
       if (!L) return card({ i: 'user', h: esc(p.n || 'Loadout'), pin, c: '#7fb6e8' }, '<div class="hm-sub">This loadout was deleted.</div>');
       return card({ i: 'user', h: 'Loadout', go: 'lo:' + p.id, pin, c: '#7fb6e8' }, `<div class="hm-row" style="margin-top:0"><div><b style="font-size:16px">${esc(L.n || 'Loadout')}</b><span>${esc(L.cls)}</span></div></div><div class="hm-tiles">${L.icons.slice(0, 9).map((i) => `<img src="${esc(i)}" alt="" loading="lazy">`).join('')}</div><button class="b apply" data-lapply="${esc(p.id)}">Apply</button>`);
     }
-    if (p.t === 'hub') return ''; // community sites left the Hub
+    if (p.t === 'hub') return '';
     if (p.t === 'guide') return card({ i: 'book', h: 'Guide', go: 'guide:' + p.id, pin, c: '#e8a53a' }, `<div class="hm-big" style="font-size:22px">${esc(p.n || p.id)}</div><div class="hm-sub">Your guide in Helpful.</div>`);
     return '';
   }
 
-  // The page is only replaced when something on it actually changed. It used to be rebuilt every time one more piece of data
-  // arrived (6 times while opening), which made it flash.
   let lastH = '', opening = false;
-  // The cards' entrance animation plays when you open Home, not on every redraw while data arrives: replaying it each time
-  // made the page blink empty and fade back in.
   let animNext = true;
   const paint = (h) => { if (h === lastH) return; lastH = h; s.classList.toggle('hm-still', !animNext); s.innerHTML = h; if (/hm-hd/.test(h)) animNext = false; };
   new MutationObserver(() => { if (!s.classList.contains('on')) animNext = true; }).observe(s, { attributes: true, attributeFilter: ['class'] });
@@ -223,10 +210,9 @@
   let loadedOnce = false;
   async function load(force) {
     if (busy) return; busy = true;
-    // The first time, the page waits (up to 1.5 seconds) for everything and is drawn once, instead of growing piece by piece.
     let hold = !loadedOnce; loadedOnce = true; const holdT = hold ? setTimeout(() => { hold = false; redraw(); }, 1500) : 0;
     if (!hold) draw(); else if (!lastH) draw();
-    let rq = 0; const redraw = () => { if (hold || rq || !s.classList.contains('on')) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); }; // several answers in the same moment: one redraw
+    let rq = 0; const redraw = () => { if (hold || rq || !s.classList.contains('on')) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); };
     const get = async (k) => { try { if (A().fetch) { H[k] = await A().fetch(k, force); H.err[k] = ''; } } catch (e) { H.err[k] = clean(e); } redraw(); };
     const pins = PINS();
     const jobs = [get('time')];
@@ -251,8 +237,6 @@
     const nb = nav.querySelector('button[data-t="' + t + '"]'); if (nb) nb.click(); else show(t);
   });
   s.addEventListener('change', (e) => { if (e.target.id === 'hstart') { lsSet('gt.home.start', e.target.checked); if (window.__gtset) window.__gtset('starttab', e.target.checked ? 'home' : 'vault'); } });
-  // Helpful: this week's featured raid and dungeon, with your guide for each, on top of the guide list.
-  // Every guide at a glance under the categories, grouped by category.
   function allGuides(gd, hub) {
     let box = document.getElementById('gall');
     if (!gd.length) { if (box) box.remove(); return; }
@@ -274,7 +258,6 @@
     box.onclick = (e) => { const c = e.target.closest('[data-gf]'); if (c && typeof openGuide === 'function') openGuide(c.dataset.gf); };
   }
   { const gb = () => nav.querySelector('button[data-t=guides]'); const t = setInterval(() => { const g = gb(); if (g) { clearInterval(t); g.addEventListener('click', () => setTimeout(guideFeat, 0)); } }, 300); setTimeout(() => clearInterval(t), 20000); }
-  // Helpful: square, even cards (the theme's pill buttons made these look like bubbles).
   { const hs = document.createElement('style'); hs.id = 'gtq-help';
     hs.textContent = `
 :root #guides .cat,:root #guides .gcard,:root #guides .gfc,:root #gall .gai,:root #guides .back,:root #guides #gback{border-radius:6px!important}
@@ -293,9 +276,6 @@
 :root #guides #glist:not(.hubgrid)~#gall{display:none}
 `; document.head.appendChild(hs); }
   b.onclick = () => { show('home'); load(false); };
-  // Opening on Home is done by polish.js ("Open the app on" in Settings, or the checkbox above).
-  window.addEventListener('gtreset', () => { if (s.classList.contains('on')) load(true); }); // a reset just happened: show the new rotations
-  // Opening on Home: Home shows straight away ("Loading your Guardians…") and fills in once your vault has loaded, instead of
-  // showing the Inventory first and switching over.
+  window.addEventListener('gtreset', () => { if (s.classList.contains('on')) load(true); });
   window.__gthome = { open: () => { opening = true; show('home'); draw(); let n = 0; const t = setInterval(() => { const D = V().D && V().D(); if (D || ++n > 60) { clearInterval(t); opening = false; if (s.classList.contains('on')) { if (D) load(false); else draw(); } } }, 300); } };
 })();

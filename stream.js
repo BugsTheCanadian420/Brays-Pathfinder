@@ -1,6 +1,3 @@
-/* Pathfinder: Settings > Stream overlay. Makes the link a streamer adds to OBS (or Streamlabs, Twitch Studio…) as a Browser
-   Source. The overlay page (web/pages/overlay.html, served at <site>/overlay) reads the player's equipped gear straight from
-   Bungie, so Pathfinder does not have to be open while streaming. Every choice made here lives in the link itself. */
 (function () {
   'use strict';
   const setEl = document.getElementById('settings');
@@ -8,7 +5,6 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LSK = 'gt_stream';
   const CLS = ['Titan', 'Hunter', 'Warlock'];
-  // What the overlay can show. The letters go into the link (s=...), in this order.
   const PARTS = [
     ['g', 'Name, class and Power', false],
     ['s', 'Subclass: super and aspects', true],
@@ -24,7 +20,7 @@
   ];
   const LOOKS = [['dark', 'Dark panels'], ['solid', 'Solid panels'], ['clear', 'No panels, text only']];
   let ST = (() => { try { return { c: 'last', s: 'swkax', l: 'bar', z: 100, b: 'dark', ...JSON.parse(localStorage.getItem(LSK) || '{}') }; } catch (e) { return { c: 'last', s: 'swkax', l: 'bar', z: 100, b: 'dark' }; } })();
-  const save = () => { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) { /* kept for this session */ } };
+  const save = () => { try { localStorage.setItem(LSK, JSON.stringify(ST)); } catch (e) {   } };
   let ME = null, busy = false, err = '', note = '';
 
   function link(pv) {
@@ -72,10 +68,8 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
   function draw() {
     const old = document.getElementById('gtstream'), tmp = document.createElement('div'); tmp.innerHTML = cardHTML();
     const nw = tmp.firstChild;
-    // Settings shows only the open section's cards (class son); a redrawn card keeps that, or it would vanish until you switch sections.
     if (old) { if (old.classList.contains('son')) nw.classList.add('son'); old.replaceWith(nw); } else setEl.appendChild(nw);
   }
-  // Only the link changes while you pick options, so the slider or a box keeps the focus.
   function relink() {
     const a = document.getElementById('solink'); if (a) a.value = link();
     note = ''; const m = document.getElementById('somsg'); if (m) m.textContent = '';
@@ -93,7 +87,7 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
     if (t.dataset.so === 'c' || t.dataset.so === 'l' || t.dataset.so === 'b') { ST[t.dataset.so] = t.value; save(); if (t.dataset.so === 'l') draw(); else relink(); return; }
     if (t.dataset.sop) {
       const k = t.dataset.sop; ST.s = t.checked ? (ST.s.includes(k) ? ST.s : ST.s + k) : ST.s.replace(k, '');
-      if (!ST.s.replace('k', '').replace('g', '')) { ST.s += 'w'; } // keep at least something on screen
+      if (!ST.s.replace('k', '').replace('g', '')) { ST.s += 'w'; }
       save(); if (k === 'w') draw(); else relink();
     }
   });

@@ -1,10 +1,6 @@
-// Made by web/build.js: the PC app download, link previews for share links, and the site's files for everything else.
 const API = "https://api.d2pathfinder.com", REPO = "BugsTheCanadian420/Brays-Pathfinder", DOMAIN = "d2pathfinder.com";
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-// If the site has a service binding named TOKEN to the token service (Pages > Settings > Bindings), it is used; otherwise the
-// token service's public address.
 const api = (env, p) => (env.TOKEN && env.TOKEN.fetch ? env.TOKEN.fetch(new Request(API + p, { headers: { Accept: 'application/json' } })) : fetch(API + p, { headers: { Accept: 'application/json' } }));
-// The newest release, asked of GitHub at most every 10 minutes.
 let REL = null;
 async function latest() {
   if (REL && Date.now() - REL.at < 600000) return REL;
@@ -17,23 +13,20 @@ async function latest() {
   return REL;
 }
 const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } });
-// a share link: /abc1234, /abc1234/Name, or the same under /beta/ (made on the beta)
 const SHARE = /^\/(?:beta\/)?([A-Za-z0-9]{5,12})(?:\/([^/]{1,160}))?\/?$/i;
 const SITE = {
   async fetch(request, env) {
     const u0 = new URL(request.url), p0 = u0.pathname.replace(/\/+$/, '').toLowerCase();
-    // status.<your domain> is a short way to the status page (it lives on the main address, where Bungie allows the checks)
     if (DOMAIN && u0.hostname.toLowerCase() === 'status.' + DOMAIN) return Response.redirect('https://' + DOMAIN + '/status', 302);
-    // www.<your domain> is the same site: send it to the main address for good (301), so Google keeps one copy of each page.
     if (DOMAIN && u0.hostname.toLowerCase() === 'www.' + DOMAIN) return Response.redirect('https://' + DOMAIN + u0.pathname + u0.search, 301);
     if (DOMAIN && u0.hostname.toLowerCase() === 'beta.' + DOMAIN) return Response.redirect('https://' + DOMAIN + '/beta/', 302);
     if (p0 === '/beta' && !u0.pathname.endsWith('/')) return Response.redirect(u0.origin + '/beta/', 302);
     let res;
-    if (p0 === '/beta' || p0.startsWith('/beta/')) { // no beta published right now: the regular site (a share code comes along)
+    if (p0 === '/beta' || p0.startsWith('/beta/')) {
       const rb = await env.ASSETS.fetch(request);
       if (rb.status === 404 && (p0 === '/beta' || p0 === '/beta/index.html')) return Response.redirect(u0.origin + '/' + u0.search, 302);
       if (rb.status !== 404 || !SHARE.test(u0.pathname)) return rb;
-      res = rb; // a share link made on the beta (/beta/abc1234): the not-found page opens it, with a link preview like the others
+      res = rb;
     }
     if (REPO && (request.method === 'GET' || request.method === 'HEAD') && (p0 === '/download' || p0 === '/download/windows' || p0 === '/download/info')) {
       try {
@@ -69,9 +62,6 @@ const SITE = {
     }
   },
 };
-// Every answer from the site gets a few protective headers: no other site may show it inside a frame (so nobody can lay
-// their page over it and trick a click on a hidden button), files are only read as the type they say they are, links to other
-// sites do not carry the page's address, and browsers always use https.
 const SECH = { 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()', 'Strict-Transport-Security': 'max-age=31536000' };
 export default {
   async fetch(request, env, ctx) {

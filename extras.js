@@ -1,4 +1,3 @@
-// Organizer, Loadout Optimizer and Compare. Builds on the vault data exposed by vault.js (window.__gtx).
 (() => {
   const X = window.__gtx; if (!X) return;
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault'); if (!nav || !vsec) return;
@@ -33,14 +32,12 @@
 `;
   document.head.appendChild(st);
   const D = () => X.D(), WEAPON = X.WEAPON, ARMOR = X.ARMOR;
-  // The same item tile as the vault (ornament, rarity, masterwork, season mark, element), not dragged from here.
   const mt = (x) => (X.tile ? X.tile(x).replace(' draggable="true"', '') : `<img src="${esc(icon(x.i))}" alt="">`);
   const stn = X.STN.map((n) => n[0].toUpperCase() + n.slice(1));
   const where = (x) => (x.loc === 'vault' ? 'Vault' : (X.CL[(X.ent(x.loc) || {}).cls] || '?') + (x.e ? ' (eq)' : '') + (x.pm ? ' PM' : ''));
   const tagOf = (x) => { const t = X.TAGS()[x.id]; const r = X.TG.find((q) => q[0] === t); return r ? `<span style="color:${r[2]}">${r[1]}</span>` : ''; };
   const ELn = (x) => (X.ELEM[x.el] ? X.ELEM[x.el][0] : '');
 
-  // ---------------- Organizer ----------------
   const O = { kind: 'w', cls: 'all', q: '', sort: 'p', dir: -1 };
   const total = (x) => (x.st ? x.st.reduce((a, b) => a + b, 0) : 0);
   const keys = {
@@ -75,10 +72,8 @@
   });
   org.s.addEventListener('input', (e) => { if (e.target.id === 'oq') { O.q = e.target.value.toLowerCase(); O.focus = 1; clearTimeout(O.t); O.t = setTimeout(drawOrg, 250); } });
   org.s.addEventListener('change', (e) => { if (e.target.id === 'ocls') { O.cls = e.target.value; O.focus = 0; drawOrg(); } });
-  // Switch first and redraw right after the page is on screen, so the tab change itself is instant.
   org.b.onclick = () => { O.focus = 0; const had = org.s.firstChild; if (!had) drawOrg(); window.show('organizer'); if (had) requestAnimationFrame(() => setTimeout(drawOrg, 0)); };
 
-  // ---------------- Loadout Optimizer ----------------
   const st2 = document.createElement('style');
   st2.textContent = `
 #optimizer .o2help{margin:0 0 10px;max-width:980px;font-size:13px}
@@ -146,13 +141,6 @@
 #optimizer .o2l{flex-basis:100%}
 }`;
   document.head.appendChild(st2);
-  // Works like DIM's Loadout Optimizer, for Armor 3.0 (each stat 0 to 200):
-  //  - each piece's own stats, without the mods in it right now (stat mods, artifice +3, Tier 5 tuning);
-  //  - a minimum and a maximum per stat, stats you can switch off, and a priority order;
-  //  - auto stat mods (+10 major for 3 energy, +5 minor for 1), artifice +3 and Tier 5 tuning, chosen per set;
-  //  - Font mods, other bonuses (fragments and the like), assume masterworked, set bonuses, exotic choice,
-  //    a search filter, pinned and excluded pieces;
-  //  - every combination is checked (with pruning), best total first, ties broken by the stat order.
   const OPS = (() => { try { return JSON.parse(localStorage.getItem('gt.opt2')) || {}; } catch (e) { return {}; } })();
   const arr6 = (a, f, lo, hi) => (Array.isArray(a) && a.length === 6 ? a.map((v) => Math.max(lo, Math.min(hi, Math.round(+v || 0)))) : [0, 0, 0, 0, 0, 0].map(() => f));
   const OP = {
@@ -164,9 +152,7 @@
     ex: '', sets: [], pin: {}, exc: new Set(),
     res: null, near: false, msg: '', busy: false, run: 0, rng: null, shown: 30, SI: null, SD: {}, sLoad: false,
   };
-  const saveOP = () => { try { localStorage.setItem('gt.opt2', JSON.stringify({ goal: OP.goal, pri: OP.pri, mn: OP.mn, mx: OP.mx, on: OP.on, font: OP.font, bon: OP.bon, auto: OP.auto, tune: OP.tune, art: OP.art, mwa: OP.mwa, junk: OP.junk, q: OP.q })); } catch (e) { /* storage off */ } };
-  // "Build for" presets: stat order, minimums and caps for PvE or PvP (stat order in data: weapons, health, class, grenade, super, melee).
-  // From the Armor 3.0 stat effects and current community advice (Dec 2026). Changing any stat setting switches back to Custom.
+  const saveOP = () => { try { localStorage.setItem('gt.opt2', JSON.stringify({ goal: OP.goal, pri: OP.pri, mn: OP.mn, mx: OP.mx, on: OP.on, font: OP.font, bon: OP.bon, auto: OP.auto, tune: OP.tune, art: OP.art, mwa: OP.mwa, junk: OP.junk, q: OP.q })); } catch (e) {   } };
   const GOALS = {
     pve: { n: 'PvE', pri: [0, 4, 3, 2, 5, 1], mn: [0, 0, 0, 0, 0, 0], mx: [200, 200, 200, 200, 200, 200],
       why: ['Reload, handling and damage against enemies; above 100, more boss damage and a chance of extra ammo. The best PvE stat.', 'Orb healing and flinch resistance: little use in PvE, so it is the stat Tier 5 tuning takes from.', 'Faster class ability; above 100, an overshield when you use it.', 'Faster grenades (the gain slows after 70); above 100, up to 65% more grenade damage.', 'More Super energy; above 100, up to 45% more Super damage. Key for raids and endgame.', 'Faster melee (the gain slows after 70); above 100, up to 30% more melee damage.'] },
@@ -187,13 +173,9 @@
     const G = GOALS[OP.goal]; if (!G) return '';
     return `<details class="o2why" open><summary>Why this order for ${G.n}</summary><ol>${G.pri.map((k) => `<li><b>${stn[k]}</b>${G.mn[k] ? ` <span class="o2wt">min ${G.mn[k]}</span>` : ''}${G.mx[k] < 200 ? ` <span class="o2wt">max ${G.mx[k]}</span>` : ''} &ndash; ${G.why[k]}</li>`).join('')}</ol></details>`;
   }
-  // Font mods add to a stat while you have any Armor Charge: +20 for one copy, +40 for two, +50 for three
-  // (Bungie, This Week in Destiny 07/10/2025). Each goes in a slot mod socket of one piece and costs 1 energy (the cheap version).
   const FONTV = [0, 20, 40, 50];
   const SLOTS = [3448274439, 3551918588, 14239492, 20886954, 1585787867];
   const SLN = ['Helmet', 'Arms', 'Chest', 'Legs', 'Class item'];
-  // stat index -> armor slot of its Font mod: Weapons Font legs, Health Font chest, Class Font class item,
-  // Grenade Font arms, Super Font helmet, Melee Font arms
   const FONTSLOT = [3, 2, 4, 1, 0, 1];
   const MAXS = 200;
   async function loadSets() {
@@ -205,17 +187,14 @@
   const setOf = (x) => (OP.SI && OP.SI[x.h]) || 0;
   const setsOf = (its) => { const c = {}; its.forEach((x) => { const sh = setOf(x); if (sh) c[sh] = (c[sh] || 0) + 1; }); return Object.keys(c).filter((sh) => c[sh] >= 2).map((sh) => ({ sh: +sh, n: c[sh], d: OP.SD[sh] })); };
   const classArmor = (d) => d.items.filter((x) => !x.pm && x.st && SLOTS.includes(x.b) && (x.c === OP.cls || x.c === 3));
-  // Armor 3.0 masterwork: +5 to the piece's three lowest stats (DIM assumes the same); the part it already has is kept.
   function assumeMw(st, x) {
     if (!OP.mwa || x.mw || !x.gt) return st;
     const o = st.slice(), low = [0, 1, 2, 3, 4, 5].sort((a, b) => o[a] - o[b]).slice(0, 3), have = Math.max(0, Math.min(5, Math.min(...low.map((k) => o[k]))));
     low.forEach((k) => { o[k] += 5 - have; });
     return o;
   }
-  // One entry per piece (and per Tier 5 tuning choice), ready for the search.
   function procItems(d) {
     const T = X.TAGS ? X.TAGS() : {}, all = classArmor(d), q = OP.q.trim();
-    // the stat tuning should take from: the lowest switched-off stat, else the one with the lowest maximum (lowest in the order on ties)
     const offs = OP.pri.filter((k) => !OP.on[k]);
     const DUMP = offs.length ? offs[offs.length - 1] : [...OP.pri].reverse().reduce((b, k) => (OP.mx[k] < OP.mx[b] ? k : b), OP.pri[5]);
     const per = SLOTS.map(() => []);
@@ -225,7 +204,6 @@
       if (pinned) pool = [pinned];
       else {
         if (OP.junk) pool = pool.filter((x) => T[x.id] !== 'junk');
-        // like DIM: when nothing in a slot matches the search, the search is not used for that slot
         if (q && X.match) { const m = pool.filter((x) => X.match(x, q)); if (m.length) pool = m; }
       }
       pool.forEach((x) => {
@@ -235,12 +213,9 @@
         const exo = x.r === 'Exotic' ? 1 : 0;
         const vs = [{ st: base, tu: null }];
         if (OP.tune && OP.auto && x.op && x.op.tu) x.op.tu.forEach(([h, dl0, n, ic]) => {
-          // like DIM, only tuning that takes from the "dump" stat (or from a stat with a low maximum) is tried
           const neg = dl0 ? dl0.findIndex((q) => q < 0) : -1;
           if (neg >= 0 && neg !== DUMP && !(OP.mx[neg] > 0 && OP.mx[neg] <= 175)) return;
-          // Balanced tuning: +1 to the piece's three lowest stats
           const dl = dl0 || (() => { const o = [0, 0, 0, 0, 0, 0]; [0, 1, 2, 3, 4, 5].sort((a, b) => base[a] - base[b]).slice(0, 3).forEach((k) => { o[k] = 1; }); return o; })();
-          // a stat can go below 0 on the piece (the game takes the 5 off the character's total, DIM shows it as -5)
           vs.push({ st: base.map((v, k) => Math.min(MAXS, v + dl[k])), tu: [h, n, dl, ic] });
         });
         vs.forEach((v) => per[si].push({ x, si, st: v.st, tu: v.tu, cap, art, exo, eh: exo ? x.h : 0, set: setOf(x) }));
@@ -248,8 +223,6 @@
     });
     return per;
   }
-  // Drop entries another entry in the same slot beats or equals on every stat that counts (and on artifice, energy,
-  // exotic and set-bonus needs), so the search only looks at pieces that could ever win.
   function prune(list, en, keyOf) {
     const groups = {};
     list.forEach((e) => { const k = keyOf(e); (groups[k] = groups[k] || []).push(e); });
@@ -267,20 +240,15 @@
   }
   const fontCost = (si) => OP.font.reduce((t, n, k) => t + (FONTSLOT[k] === si ? n : 0), 0);
   const cmpRes = (a, b) => (b.tot - a.tot) || (() => { for (const k of OP.pri) { if (!OP.on[k]) continue; const d = Math.min(b.v[k], OP.mx[k]) - Math.min(a.v[k], OP.mx[k]); if (d) return d; } return 0; })();
-  // could a set whose stats are at most ub (per stat) and whose total is at most ubT still beat w?
   const canBeat = (ubT, ub, w) => { if (ubT !== w.tot) return ubT > w.tot; for (const k of OP.pri) { if (!OP.on[k]) continue; const a = Math.min(ub[k], OP.mx[k]), b = Math.min(w.v[k], OP.mx[k]); if (a !== b) return a > b; } return false; };
-  // The search. Runs in small steps so the page stays responsive; returns the best sets, the closest ones when none
-  // reach every minimum, and the range each stat can reach.
   async function optimize(token, onStep) {
     const d = D(); if (!d) return { sets: [] };
     const en = [0, 1, 2, 3, 4, 5].filter((k) => OP.on[k]);
     const exSel = OP.ex, exHash = /^\d+$/.test(exSel) ? +exSel : 0;
     const req = OP.sets.filter((s) => s.sh);
     let per = procItems(d);
-    // exotic rules
     per = per.map((l) => l.filter((e) => !(exSel === 'none' && e.exo) && !(exHash && e.exo && e.eh !== exHash)));
     if (exHash) {
-      // a chosen exotic is in every set: its slot only offers that exotic (the best copy wins)
       const si = per.findIndex((l) => l.some((e) => e.eh === exHash));
       if (si < 0) return { sets: [], why: 'You do not have that exotic for this class.' };
       per[si] = per[si].filter((e) => e.eh === exHash);
@@ -290,14 +258,12 @@
     if (per.some((l) => !l.length)) return { sets: [], why: 'No armor left in the ' + SLN[per.findIndex((l) => !l.length)] + ' slot (check the search, junk and excluded pieces).' };
     const F = [0, 1, 2, 3, 4, 5].map((k) => FONTV[OP.font[k]] + OP.bon[k]);
     const fc = SLOTS.map((b, si) => fontCost(si));
-    // sort each slot best first, and what the remaining slots could add at most
     const etot = (e) => en.reduce((t, k) => t + e.st[k], 0);
     per.forEach((l) => l.sort((a, b) => etot(b) - etot(a)));
     const order = [0, 1, 2, 3, 4].sort((a, b) => per[a].length - per[b].length);
     const P = order.map((i) => per[i]);
     const suf = []; for (let i = 5; i >= 0; i--) suf[i] = i === 5 ? [0, 0, 0, 0, 0, 0] : suf[i + 1].map((v, k) => v + Math.max(...P[i].map((e) => e.st[k])));
     const sufArt = []; for (let i = 5; i >= 0; i--) sufArt[i] = i === 5 ? 0 : sufArt[i + 1] + (P[i].some((e) => e.art) ? 1 : 0);
-    // the most the remaining slots can add to the total of the stats that count (much tighter than adding up each stat's best)
     const sufT = []; for (let i = 5; i >= 0; i--) sufT[i] = i === 5 ? 0 : sufT[i + 1] + Math.max(...P[i].map(etot));
     const N = 100, best = [], near = []; let checked = 0, valid = 0;
     const total = P.reduce((t, l) => t * l.length, 1);
@@ -305,17 +271,14 @@
     const anyMin = en.some((k) => OP.mn[k] > 0);
     const modMax = (OP.auto ? 50 : 0);
     const cur = [0, 0, 0, 0, 0, 0], pick = [];
-    // stat mods, artifice and spare points for one set; null when the minimums cannot be reached
     const finish = (setEntries) => {
       const v = cur.map((q, k) => q + F[k]);
-      const plan = []; // [slotIndex, kind, statIndex, amount]
+      const plan = [];
       const budget = setEntries.map((e) => (OP.auto ? e.cap - fc[e.si] : -1));
       const artFree = setEntries.filter((e) => e.art).map((e) => e.si);
       const def = [0, 1, 2, 3, 4, 5].map((k) => (OP.on[k] ? Math.max(0, OP.mn[k] - v[k]) : 0));
-      // artifice first where it saves a mod: deficits of 1-3 points, or the odd 1-3 left over after +5s
       const useArt = (k) => { const si = artFree.shift(); plan.push([si, 'a', k, 3]); v[k] += 3; def[k] = Math.max(0, def[k] - 3); };
       [0, 1, 2, 3, 4, 5].filter((k) => def[k] > 0 && def[k] % 5 > 0 && def[k] % 5 <= 3).sort((a, b) => OP.pri.indexOf(a) - OP.pri.indexOf(b)).forEach((k) => { if (artFree.length) useArt(k); });
-      // stat mods: +10 needs 3 energy, +5 needs 1
       const big = [], small = [];
       setEntries.forEach((e, j) => { if (budget[j] >= 3) big.push(e.si); else if (budget[j] >= 1) small.push(e.si); });
       for (const k of OP.pri) {
@@ -328,7 +291,6 @@
           return { v, plan, short: def.slice() };
         }
       }
-      // spare mods and artifice go to the stats in order, up to each stat's maximum (switched-off stats last)
       const ordr = [...OP.pri.filter((k) => OP.on[k]), ...OP.pri.filter((k) => !OP.on[k])];
       const room = (k, a) => v[k] + a <= (OP.on[k] ? OP.mx[k] : MAXS);
       if (OP.auto) {
@@ -377,7 +339,6 @@
       best.splice(lo, 0, res); if (best.length > N) best.length = N;
     };
     const skipCount = (i) => { let t = 1; for (let q = i + 1; q < 5; q++) t *= P[q].length; return t; };
-    // can this piece at depth i lead anywhere? (adds it to the running totals when it can)
     const enter = (i, e, exo) => {
       if (e.exo && exo) return false;
       for (let k = 0; k < 6; k++) cur[k] += e.st[k];
@@ -416,7 +377,6 @@
       }
     };
     await pass();
-    // nothing reaches every minimum: look again for the closest sets
     if (!best.length && anyMin && token === OP.run) { nearMode = true; checked = 0; await pass(); }
     const toSet = (r) => { const ents = order.map((i, oi) => r.ents[oi]); const bySlot = []; ents.forEach((e) => { bySlot[e.si] = e; }); return Object.assign({}, r, { ents: bySlot }); };
     return { sets: best.map(toSet), near: best.length ? [] : near.map(toSet), valid, checked, total, rng: best.length ? { lo: [0, 1, 2, 3, 4, 5].map((k) => Math.min(...best.map((b) => Math.min(MAXS, b.v[k])))), hi: [0, 1, 2, 3, 4, 5].map((k) => Math.max(...best.map((b) => Math.min(MAXS, b.v[k])))) } : null, counts: per.map((l) => l.length) };
@@ -500,12 +460,9 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     else if (t.dataset.font !== undefined) { OP.font[+t.dataset.font] = num(t, 0, 3); saveOP(); reset(); }
     else if (t.dataset.bon !== undefined) { OP.bon[+t.dataset.bon] = num(t, -100, 100); saveOP(); reset(); }
     else return;
-    // Redraw after the browser finishes moving focus: a change that fires as a box loses focus (clicking a button straight
-    // after typing) must not rebuild the page in the middle of that, which threw an error and lost the click.
     setTimeout(drawOpt, 0);
   });
   opt.s.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'pq') { e.target.blur(); } });
-  // The stat bars are sliders: press or drag to move the nearer handle (minimum or maximum), in steps of 5.
   opt.s.addEventListener('pointerdown', (e) => {
     const bar = e.target.closest('.o2bar[data-bar]'); if (!bar || e.button > 0) return;
     const k = +bar.dataset.bar; if (!OP.on[k]) return;
@@ -521,12 +478,11 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
       if (hMn) hMn.style.left = OP.mn[k] / 2 + '%'; if (hMx) hMx.style.left = OP.mx[k] / 2 + '%';
     };
     put(v0);
-    try { bar.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+    try { bar.setPointerCapture(e.pointerId); } catch (er) {   }
     const mv = (ev) => put(at(ev.clientX));
     const up = () => { OP.goal = ''; bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); saveOP(); OP.res = null; OP.msg = ''; drawOpt(); };
     bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
   });
-  // the small menu on a piece in the results: pin it, exclude it, or show it
   const pmenu = document.createElement('div'); pmenu.className = 'o2menu'; document.body.appendChild(pmenu);
   document.addEventListener('click', (e) => { if (!pmenu.contains(e.target) && !e.target.closest('.o2t')) pmenu.classList.remove('on'); });
   pmenu.addEventListener('click', (e) => {
@@ -593,10 +549,8 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     }
   });
   opt.b.onclick = () => { window.show('optimizer'); drawOpt(); };
-  // test hook: lets the page's own checks run the search without the screen
   window.__gtopt = { OP, optimize: () => optimize(++OP.run) };
 
-  // ---------------- Compare ----------------
   async function compare(id) {
     const d = D(), base = d.items.find((x) => x.id === id); if (!base) return;
     const W = WEAPON.has(base.b);
@@ -617,7 +571,6 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   X.compare = compare;
 })();
 
-// ---------------- Triumphs ----------------
 (() => {
   const X = window.__gtx; if (!X || !window.gt || !window.gt.trDefs) return;
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
@@ -689,14 +642,14 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   const hw = {}, RW = {};
   let DEF = null, S = null, tab = 'seal', filt = 'all', q = '', open = {}, loading = false, err = '', sortM = 'game', sealOpen = 0;
   const PIN = () => { try { return JSON.parse(localStorage.getItem('gt_tpin')) || []; } catch (e) { return []; } };
-  const savePIN = (a) => { try { localStorage.setItem('gt_tpin', JSON.stringify(a)); } catch (e) { /* ignore */ } };
+  const savePIN = (a) => { try { localStorage.setItem('gt_tpin', JSON.stringify(a)); } catch (e) {   } };
   const COL = () => { try { return JSON.parse(localStorage.getItem('gt_sealcol')) || {}; } catch (e) { return {}; } };
-  const saveCOL = (o) => { try { localStorage.setItem('gt_sealcol', JSON.stringify(o)); } catch (e) { /* ignore */ } };
+  const saveCOL = (o) => { try { localStorage.setItem('gt_sealcol', JSON.stringify(o)); } catch (e) {   } };
   const state = (h) => (S && S.recs[h]) || null;
   const isDone = (h) => { const r = state(h); return !!r && !(r[0] & 4); };
   const hidden = (h) => { const r = state(h); return !r || !!(r[0] & 16); };
   const memo = {};
-  function counts(nh) { // [done, total] under a node
+  function counts(nh) {
     if (memo[nh]) return memo[nh];
     const n = DEF.node[nh]; if (!n) return (memo[nh] = [0, 0]);
     memo[nh] = [0, 0];
@@ -705,15 +658,11 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     n.c.forEach((c) => { const x = counts(c); d += x[0]; t += x[1]; });
     return (memo[nh] = [d, t]);
   }
-  // One objective's 0..1 progress. Bungie sometimes flags an objective complete with no progress at all (the per-dungeon
-  // lines under "In Every Corner" are like that), which drew full bars on unfinished triumphs and ranked them as nearly done.
-  // So an objective only counts as done when its progress reaches its target, or when the whole triumph is done.
   function obFrac(h, ob) {
     if (isDone(h)) return 1;
     const [oh, p, m, c] = ob, mm = m || (DEF.obj[oh] && DEF.obj[oh].m) || 1, f = Math.min(1, Math.max(0, p || 0) / mm);
-    return f >= 1 ? 1 : f; // Bungie's own complete flag alone is not trusted
+    return f >= 1 ? 1 : f;
   }
-  // 0..1 how far along a triumph is
   function pct(h) {
     if (isDone(h)) return 1;
     const r = state(h); if (!r || !r[1].length) return 0;
@@ -721,7 +670,6 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     return a / r[1].length;
   }
   const sortRecs = (arr) => (sortM === 'close' ? arr.slice().sort((x, y) => { const dx = isDone(x), dy = isDone(y); if (dx !== dy) return dx ? 1 : -1; return pct(y) - pct(x); }) : arr);
-  // Where a triumph lives in the Triumphs tree, e.g. Raids > Crota's End.
   let RPAR = null, NPAR = null;
   function crumbs(h) {
     if (!RPAR) {
@@ -732,8 +680,6 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     while (k && guard++ < 8) { const n = DEF.node[k]; if (!n) break; if (n.n) out.unshift(n.n); k = NPAR[k]; }
     return out.filter((x, i) => i > 0 || !/^(triumphs|records|seals|legacy triumphs)$/i.test(x) || out.length === 1);
   }
-  // What an exotic does with and without its catalyst (Triumphs > Catalysts), from the item data: the weapon's built-in perk,
-  // and the catalyst's perks plus any stats it adds. Loaded once, the first time a catalyst is drawn.
   let CATX;
   function catWhat(r) {
     if (!r || !/catalyst/i.test(r.n)) return '';
@@ -789,13 +735,11 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const n = DEF.node[nh]; if (!n || seen.has(nh)) return out; seen.add(nh);
     n.r.forEach((h) => out.add(h)); n.c.forEach((c) => allRecs(c, out, seen)); return out;
   }
-  // ---- seals ----
   const hue = (str) => { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360; return `hsl(${h} 45% 58%)`; };
   function sealInfo(nh) {
     const n = DEF.node[nh], rec = DEF.rec[n.cr] || {}, [d, t] = counts(nh);
     const done = n.cr ? isDone(n.cr) : (t > 0 && d >= t);
     let gilded = 0, gcount = 0;
-    // Gilded is the gilding triumph being done; how many times comes from Bungie's own completed count for it (not its objective progress).
     if (rec.gl && state(rec.gl)) { const r = state(rec.gl); gcount = r[2] || 0; gilded = isDone(rec.gl) || gcount > 0 ? 1 : 0; if (gilded && !gcount) gcount = 1; }
     return { nh, n, rec, d, t, done, gilded, gcount, title: rec.ti || '' };
   }
@@ -816,7 +760,6 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     if (filt === 'todo') ids = ids.filter((c) => !sealInfo(c).done); else if (filt === 'done') ids = ids.filter((c) => sealInfo(c).done);
     return `<div class="sgrid">${ids.map(sealCard).join('')}</div>` || '';
   }
-  // pull a seal's colour out of its icon (works when the image server allows it; otherwise the seal keeps a colour from its name)
   const colTried = {};
   function tint(src, key, el) {
     if (!src || colTried[key]) return; colTried[key] = 1;
@@ -829,11 +772,10 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
         if (w < 1) return;
         const col = `rgb(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(bb / w)})`, o = COL(); o[key] = col; saveCOL(o);
         s.querySelectorAll('.seal').forEach((n) => { if ((n.dataset.ic || n.querySelector('b').textContent) === key) n.style.setProperty('--sc', col); });
-      } catch (e) { /* image server does not allow reading pixels: keep the name colour */ }
+      } catch (e) {   }
     };
     img.src = src;
   }
-  // ---- Planner: unfinished triumphs that fit the activities you already play, closest first ----
   const PACT = [
     ['crucible', 'Crucible', /crucible|pvp|guardians? (defeated|in)|opponents?|trials of osiris|iron banner|competitive|control|clash|rumble|elimination/i],
     ['strike', 'Strikes and Nightfalls', /strikes?\b|nightfall|vanguard|grandmaster|vanguard ops/i],
@@ -863,7 +805,6 @@ ${acts.length ? `<div class="tcol">Fits what you play: ${fits.length} triumph${f
 ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost done</div>${quick.map(recHTML).join('')}` : ''}`;
   }
 
-  // ---- Exotics: your exotic collection, what is missing, where it drops, and catalyst progress ----
   let EXO = null, exoErr = '', exoBusy = false;
   const exoF = { show: 'missing', kind: 'all' };
   const WBK = new Set([1498876634, 2465295065, 953998645]);
@@ -871,7 +812,6 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     if (exoBusy || !window.gt.actExotics) return; exoBusy = true; exoErr = '';
     window.gt.actExotics().then((r) => { EXO = r.items || []; }).catch((e) => { exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
   }
-  // Triumphs > Exotics: click an exotic to see what it does (weapon: built-in perk and catalyst; armor: its exotic perk).
   let EXI = {};
   function exoClose() { const m = document.getElementById('exom'); if (m) m.remove(); document.removeEventListener('keydown', exoKey, true); }
   function exoKey(e) { if (e.key === 'Escape') { e.stopPropagation(); exoClose(); } }
@@ -945,7 +885,6 @@ html:has(#exom){overflow:hidden}
 <div class="exg">${list.map(card).join('') || `<p class="mute">${exoF.show === 'missing' ? 'Nothing missing here. Nice.' : 'Nothing here.'}</p>`}</div>${hwOpen()}`;
   }
   const hwOpen = () => Object.keys(hw).filter((k) => hw[k] && DEF.rec[k] && catOf(DEF.rec[k].n.replace(/\s*catalyst$/i, '')) === +k).map((k) => `<div class="card" style="margin-top:8px"><b>${esc(DEF.rec[k].n)}</b>${howHTML(+k)}</div>`).join('');
-  // Wide windows: a side column with what you track and what is closest to done, so the page uses the whole width.
   let SIDEC = null, sideW = window.innerWidth >= 1500;
   window.addEventListener('resize', () => { const w = window.innerWidth >= 1500; if (w !== sideW) { sideW = w; if (s.classList.contains('on') && DEF && S) draw(); } });
   function sideHTML() {
@@ -958,7 +897,6 @@ html:has(#exom){overflow:hidden}
     const row = (h) => { const r = DEF.rec[h], p = isDone(h) ? 1 : pct(h); return `<div class="tsr" data-rd="${h}" title="${esc(r.d)}">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : '<i></i>'}<div><b>${esc(r.n)}</b><div class="sbar"><i class="${p >= 1 ? 'dn' : ''}" style="width:${Math.round(p * 100)}%"></i></div></div><em>${Math.round(p * 100)}%</em></div>`; };
     return `<aside class="tside"><div class="card"><div class="tcol">Tracked</div>${trk.length ? trk.map(row).join('') : '<p class="mute">Press Track on any triumph to keep it here and on the Inventory page.</p>'}</div><div class="card"><div class="tcol">Closest to done</div>${SIDEC.near.map(row).join('') || '<p class="mute">Nothing in progress.</p>'}</div></aside>`;
   }
-  // ---- one triumph in detail, with which friends and clan members have it (like Braytech) ----
   let dOpen = 0, WHOR = null, whoTab = 'friend', whoT = 0;
   const cleanE = (e) => String((e && e.message) || e || '').replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
   async function whoFetch(h, reload) {
@@ -1057,8 +995,6 @@ html:has(#exom){overflow:hidden}
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
     const sealDone = sealIds.filter((c) => sealInfo(c).done).length, gilded = sealIds.filter((c) => sealInfo(c).gilded).length;
-    // The search box works inside the tab you are on (Catalysts searches catalysts, Exotics searches exotics, Tracked your tracked
-    // ones); on Seals and Triumphs it searches everything, catalysts included (they sit outside the Triumphs tree).
     const qm = (h) => !q || ((DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
     const catIds = () => { const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length)); return [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => DEF.rec[h] && /catalyst/i.test(DEF.rec[h].n)); };
     if (q && !['cat', 'exo', 'trk', 'near', 'plan'].includes(tab)) {
@@ -1071,10 +1007,9 @@ html:has(#exom){overflow:hidden}
       const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0 && qm(h));
       body = all.sort((x, y) => pct(y) - pct(x)).slice(0, 60).map(recHTML).join('') || '<p class="mute">Nothing in progress yet.</p>';
     } else if (tab === 'cat') {
-      // Every catalyst is listed, found or not (Bungie hides the ones you have not found, but you can still look them up).
       const passC = (h) => { const dn = isDone(h); return !(filt === 'todo' && dn) && !(filt === 'done' && !dn); };
       const ids = catIds().filter((h) => passC(h) && qm(h));
-      const hid = (h) => { const st = state(h); return !st || st[0] & 24 ? 1 : 0; }; // Bungie hides catalysts you have not found yet: list them last
+      const hid = (h) => { const st = state(h); return !st || st[0] & 24 ? 1 : 0; };
       body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || `<p class="mute">${q ? 'No catalyst matches that search.' : 'No catalyst triumphs found.'}</p>`;
     } else if (tab === 'exo') body = exoHTML();
     else if (tab === 'plan') body = planHTML();
@@ -1109,7 +1044,7 @@ html:has(#exom){overflow:hidden}
     const pn = t.closest('[data-pin]'); if (pn) { const h = +pn.dataset.pin, a = PIN(); savePIN(a.includes(h) ? a.filter((x) => x !== h) : [...a, h]); draw(); return; }
     const rdb = t.closest('[data-rd]'); if (rdb) { openDet(+rdb.dataset.rd); return; }
     const sq = t.closest('[data-sq]'); if (sq) { q = sq.dataset.sq.toLowerCase(); const ti = document.getElementById('tq'); if (ti) ti.value = sq.dataset.sq; draw(); return; }
-    const plb = t.closest('[data-pl]'); if (plb) { const k = plb.dataset.pl, a = PLS(); try { localStorage.setItem('gt.tplan', JSON.stringify(a.includes(k) ? a.filter((z) => z !== k) : [...a, k])); } catch (er) { /* storage off */ } draw(); return; }
+    const plb = t.closest('[data-pl]'); if (plb) { const k = plb.dataset.pl, a = PLS(); try { localStorage.setItem('gt.tplan', JSON.stringify(a.includes(k) ? a.filter((z) => z !== k) : [...a, k])); } catch (er) {   } draw(); return; }
     if (t.closest('#exor')) { exoLoad(); draw(); return; }
     const exs = t.closest('[data-exs]'); if (exs) { exoF.show = exs.dataset.exs; draw(); return; }
     const exk = t.closest('[data-exk]'); if (exk) { exoF.kind = exk.dataset.exk; draw(); return; }
@@ -1126,7 +1061,6 @@ html:has(#exom){overflow:hidden}
   b.onclick = () => { window.show('triumphs'); if (!S) load(); else draw(); };
 })();
 
-// ---------------- Hub: Pathfinder Tools. Every tab in one place; tabs hidden from the top bar (Settings > Appearance) stay one click away here. ----------------
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
@@ -1199,11 +1133,10 @@ html:has(#exom){overflow:hidden}
   const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  // Resets: daily at 17:00 UTC, weekly on Tuesday; Xûr is in from Friday's reset to Tuesday's.
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
   const nextAt = (dow) => { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17)); if (dow == null) { if (t <= n) t.setUTCDate(t.getUTCDate() + 1); return t; } let add = (dow - t.getUTCDay() + 7) % 7; if (add === 0 && t <= n) add = 7; t.setUTCDate(t.getUTCDate() + add); return t; };
   const live = () => {
-    const now = Date.now(), day = nextAt(), wk = nextAt(2), fri = nextAt(5), xur = fri > wk; // Tuesday comes before Friday: he is here now
+    const now = Date.now(), day = nextAt(), wk = nextAt(2), fri = nextAt(5), xur = fri > wk;
     return `<div class="hlive"><button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Daily reset</i><b>${span(day - now)}</b><span>New lost sectors and bounties</span></button>`
       + `<button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Weekly reset</i><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
       + `<button class="hlv${xur ? ' hxon' : ''}" data-hgo="xur" title="Open Xûr"><i class="hlk">Xûr</i><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
@@ -1225,12 +1158,10 @@ html:has(#exom){overflow:hidden}
   s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ht]')) { e.preventDefault(); openTab(e.target.dataset.ht); } });
   window.addEventListener('gtnavchange', () => { if (s.firstChild) draw(); });
   setInterval(() => { if (s.classList.contains('on') || s.offsetParent) { const l = s.querySelector('.hlive'); if (l) l.outerHTML = live(); } }, 60000);
-  // Old Home pins of community sites: the sites are gone, so those pins no longer show.
   window.__gthub = { url: () => '', web: false };
   b.onclick = () => { show('hub'); draw(); };
 })();
 
-// ---------------- Collections: Bungie's collections (Exotics, Weapons, Armor, Flair… and Badges), with what you have ----------------
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt || !window.gt.colDefs) return;
@@ -1288,7 +1219,6 @@ html:has(#exom){overflow:hidden}
 #clm .ok{color:#5fd38a;font-weight:700}#clm .no{color:#e8c74a;font-weight:700}
 @media (max-width:560px){#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#collections .clh{padding:16px}}`;
   document.head.appendChild(css);
-  // How many of a node's collectibles count (are in your profile) and how many you have, counted once and kept.
   function cnt(h, depth) {
     if (CNT[h]) return CNT[h];
     const n = st.D.node[h], S = st.S.st; let t = 0, g = 0;
@@ -1341,7 +1271,6 @@ html:has(#exom){overflow:hidden}
   function openItem(k) {
     const c = st.D && st.D.col[k]; if (!c) return;
     const got = st.S.st[k] === 1;
-    // Weapons and armor open the Finder view: every perk it can roll, its stats, set bonuses and where it drops today.
     if (c.t && GEAR.test(c.t) && window.__gtFinderOpen) { window.__gtFinderOpen(c.n); return; }
     let m = document.getElementById('clm');
     if (!m) { m = document.createElement('div'); m.id = 'clm'; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.x')) { m.remove(); return; } const f = e.target.closest('[data-cfo]'); if (f) { const n = f.dataset.cfo; m.remove(); const nb = nav.querySelector('button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { if (window.__gtFinderOpen) window.__gtFinderOpen(n); }, 120); } }); }

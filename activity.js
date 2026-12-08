@@ -1,6 +1,3 @@
-/* global openGuide, GD */
-// Activity tab: rotations, bounty planner, vendors (with wish list check), weapon stats, raid and dungeon clears,
-// session recap and fireteam. Read-only: it never changes anything in the game.
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
@@ -9,7 +6,7 @@
   const V = () => window.__gtv || {};
   const img = (p) => { p = String(p || ''); return /^\/[\w./%-]*$/.test(p) ? 'https://www.bungie.net' + p : ''; };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const num = (n) => Number(n || 0).toLocaleString('en-US');
   const dur = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
   const clock = (ms) => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
@@ -163,7 +160,6 @@
   document.head.appendChild(css);
 
   const noteCard = (t) => `<p class="note">${t}</p>`;
-  // "+ Home" buttons come from home.js (loaded later), so they are looked up when drawn.
   const homeBtn = (t, id, n) => (window.__gth ? window.__gth.btn(t, id, n) : '');
   const msg = (t, err) => `<div class="msg${err ? ' err' : ''}">${esc(t)}</div>`;
   const body = () => s.querySelector('#abody');
@@ -181,7 +177,6 @@
     const sl = (s.querySelector('.abar') || {}).scrollLeft || 0;
     try { frame0(cs, CL); } finally { keepBar(sl); }
   }
-  // On a phone the tab row scrolls sideways: redrawing it used to jump back to the start, hiding the tab you just picked.
   function keepBar(sl) {
     const bar = s.querySelector('.abar'); if (!bar || bar.scrollWidth <= bar.clientWidth) return;
     bar.scrollLeft = sl;
@@ -194,7 +189,6 @@
     s.innerHTML = `<div class="abar">${TABS.map(([k, n]) => `<button data-a="${k}" class="${st.tab === k ? 'on' : ''}">${n}</button>`).join('')}<span class="sp">${showChar ? `<select id="achar">${cs.map((c) => `<option value="${esc(c.id)}"${st.char === c.id ? ' selected' : ''}>${esc((CL[c.cls] || 'Guardian') + ' ' + (c.light || ''))}</option>`).join('')}</select>` : ''}${PINNABLE[st.tab] ? homeBtn('act', st.tab, PINNABLE[st.tab]) : ''}<button data-ax="refresh">Refresh</button></span></div><div id="abody"></div>`;
   }
   async function load(force) {
-    // Until a character is picked the page used to show the most recently played one while the list said the first one, so the list lied. Start on the most recently played, and say so.
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
     const box = body(); box.innerHTML = msg('Loading…');
@@ -207,11 +201,8 @@
     }
   }
 
-  // ---- rotations ----
   const RENDER = {};
-  // Weekly reset is Tuesday 17:00 UTC.
   const resetIn = () => { const n = new Date(), t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17); let d = (2 - n.getUTCDay() + 7) % 7; let x = t + d * 86400000; if (x <= n.getTime()) x += 7 * 86400000; const m = Math.round((x - n.getTime()) / 60000); return m < 90 ? m + ' minutes' : m < 2880 ? Math.round(m / 60) + ' hours' : Math.round(m / 1440) + ' days'; };
-  // Daily / weekly reset and Xûr countdowns, the first category of the rotations page (they tick every second).
   const rsText = (k) => {
     const L = typeof lastReset === 'function' ? lastReset : null, f = typeof fmt === 'function' ? fmt : null; if (!L || !f) return '';
     const n = Date.now(), d = L(false) + 864e5, w = L(true) + 6048e5, fri = L(true) + 3 * 864e5;
@@ -223,8 +214,6 @@
     const c = (k, t, sub) => `<div class="acard plan" data-ak="reset"><b>${t}${k === 'x' ? ` <span class="rsl" data-rs="xl">${esc(rsText('xl'))}</span>` : ''}</b><div class="big" data-rs="${k}">${esc(rsText(k))}</div><div class="sub">${sub}</div></div>`;
     return `<h3 class="sec">Resets</h3><div class="agrid fit">${c('d', 'Daily reset', 'Every day at 17:00 UTC (' + esc(dl) + ' your time)' + (L(false) + 864e5 === L(true) + 6048e5 ? '. The next one is also the weekly reset.' : ''))}${c('w', 'Weekly reset', 'Tuesdays at 17:00 UTC. New Nightfall, raid and dungeon rotators.')}${c('x', 'X&ucirc;r', 'Arrives Friday reset and leaves at the next weekly reset. Click to see what he is selling.').replace('class="acard plan" data-ak="reset"', 'class="acard plan xurc" data-ak="xur" data-a="xur" title="See what Xûr is selling" style="cursor:pointer"')}</div>`;
   };
-  // When a countdown hits zero (daily reset, weekly reset, Xûr arriving) what was fetched before it is out of date: forget it,
-  // and reload the page you are looking at, now and again two minutes later (Bungie takes a moment to switch over).
   let rsMark = '';
   const rsNow = () => { const L = typeof lastReset === 'function' ? lastReset : null; if (!L) return ''; const w = L(true); return L(false) + '|' + w + '|' + (Date.now() >= w + 3 * 864e5 ? 1 : 0); };
   const rsCross = () => {
@@ -233,8 +222,7 @@
     const again = () => { Object.keys(st.cache).forEach((k) => { if (/^(rot|xur)/.test(k)) delete st.cache[k]; }); if (s.classList.contains('on') && ['rot', 'xur', 'bnt', 'ven'].includes(st.tab)) load(true); window.dispatchEvent(new Event('gtreset')); };
     setTimeout(again, 5000); setTimeout(again, 125000);
   };
-  setInterval(() => { rsCross(); if (!s.classList.contains('on')) return; s.querySelectorAll('[data-rs]').forEach((n) => { n.textContent = rsText(n.dataset.rs); }); }, 1000); // only this page's timers (Home has its own)
-  // A rotation card opens that activity's page in Helpful. Pantheon bosses open the raid they come from; anything without a guide opens Helpful searched for its name.
+  setInterval(() => { rsCross(); if (!s.classList.contains('on')) return; s.querySelectorAll('[data-rs]').forEach((n) => { n.textContent = rsText(n.dataset.rs); }); }, 1000);
   const GALIAS = { 'consecrated mind': 'Garden of Salvation', 'sanctified mind': 'Garden of Salvation', 'atraks': 'Deep Stone Crypt', 'taniks': 'Deep Stone Crypt', 'kalli': 'Last Wish', 'shuro chi': 'Last Wish', 'morgeth': 'Last Wish', 'riven': 'Last Wish', 'nezarec': 'Root of Nightmares', 'akelous': 'Vow of the Disciple', 'caretaker': 'Vow of the Disciple', 'rhulk': 'Vow of the Disciple', 'oryx': 'King\u2019s Fall', 'golgoroth': 'King\u2019s Fall', 'warpriest': 'King\u2019s Fall', 'ir yut': 'Crota\u2019s End', 'crota': 'Crota\u2019s End', 'atheon': 'Vault of Glass', 'templar': 'Vault of Glass', 'gorgons': 'Vault of Glass', 'the witness': 'Salvation\u2019s Edge', 'verity': 'Salvation\u2019s Edge', 'epoptes': 'Desert Perpetual', 'iatros': 'Desert Perpetual', 'agraios': 'Desert Perpetual', 'koregos': 'Desert Perpetual' };
   const gnorm = (t) => String(t || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
   function guideFor(n) {
@@ -253,9 +241,7 @@
       else { const gp = document.getElementById('gpage'), bk = document.getElementById('gback'); if (gp && !gp.hidden && bk) bk.click(); const q = document.getElementById('gsearch'); if (q) { q.value = name; q.dispatchEvent(new Event('input', { bubbles: true })); } }
     }, 90);
   }
-  // Bungie's reward names read like "IF SOLO - Exotic Engram (Rare)": shown as "Exotic Engram (solo)".
   const lsRw = (n) => { let t = String(n || '').replace(/\s*\((common|uncommon|rare|legendary|exotic)\)\s*$/i, ''); const solo = /^if solo\s*-\s*/i.test(t); t = t.replace(/^if solo\s*-\s*/i, ''); return solo ? t + ' (solo)' : t; };
-  // Lost sector pop-up: the armor set's 2 and 4 piece bonuses (and its pieces), what it drops and its modifiers.
   let LSL = []; const LSS = {};
   const setName = (t) => String(t || '').replace(/\s*armor set$/i, '').trim();
   function lsClose() { const m = document.getElementById('lsm'); if (m) m.remove(); document.removeEventListener('keydown', lsKey, true); }
@@ -323,15 +309,12 @@ html:has(#lsm){overflow:hidden}
     const r = await fetchCached('rot' + st.char, () => gt().actRot(charArg()), force);
     LSL = r.ls || [];
     const part = (k, title) => { const l = (r.feat || []).filter((x) => x.k === k); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid fit">${l.map((x) => `<div class="acard bg plan clk" data-ak="${k.toLowerCase()}" data-gd="${esc(x.n)}" title="Open the ${esc(x.n)} guide in Guides">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${k === 'Pantheon' ? 'Featured ' + esc(x.s || 'Pantheon') : 'Weekly ' + k.toLowerCase() + ' challenge'}</div><div class="sub">Ends in ${esc(resetIn())}</div><div class="sub gdl">Open the guide &rsaquo;</div></div>`).join('')}</div>` : ''; };
-    // Today's featured lost sectors (they change at the daily reset): place, difficulty, what they drop and their modifiers.
     const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today${r.lsFrom ? ` <small class="mute" style="font-weight:400">from ${esc(r.lsFrom)}</small>` : ''}</h3><div class="agrid fit">${r.ls.map((x, xi) => `<div class="acard bg plan clk" data-ak="ls" data-lsi="${xi}" title="See the armor set bonuses and rewards">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${x.set ? `<div class="lsrw"><span>${esc(x.set)}</span></div>` : ''}${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(lsRw(w.n))}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>`
-      // Bungie does not always hand apps the day's lost sector: point to Lost Sector Report in Hub instead of showing nothing.
       : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open d2lostsector.report in a new tab"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on d2lostsector.report.</div></div></div>`;
     const feat = rsCards() + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week') + lsH;
     return feat || msg('No featured raids or dungeons found yet. Try Refresh in a moment.');
   };
 
-  // ---- bounty planner ----
   const frac = (a) => { const m = a.obj.reduce((t, o) => t + o.m, 0) || 1, p = a.obj.reduce((t, o) => t + Math.min(o.p, o.m), 0); return p / m; };
   const eta = (t) => { if (!t) return ''; const m = Math.round((t - Date.now()) / 60000); return m <= 0 ? 'expired' : m < 90 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' days'; };
   RENDER.bnt = async (force) => {
@@ -349,7 +332,6 @@ html:has(#lsm){overflow:hidden}
     }).join('')}</div>`;
   };
 
-  // ---- vendors ----
   const wishOf = (x, i) => { const w = V().wish; if (!w) return { v: 0 }; try { return w({ id: 'v' + x.h + '_' + i + '_' + (x.pk[0] || 0), h: x.h, pk: x.pk }); } catch (e) { return { v: 0 }; } };
   const PIN = [/^xûr|^xur/i, /banshee/i, /ada-1/i, /zavala/i, /shaxx/i, /drifter/i, /saint/i, /rahool/i, /hawthorne|eris|devrim|failsafe/i];
   const VGROUPS = [['npc', 'Vendors'], ['arch', 'Exotic archives'], ['focus', 'Focusing and attunement'], ['other', 'Other']];
@@ -359,8 +341,6 @@ html:has(#lsm){overflow:hidden}
       const op = x.pv && st.vopen.has(x.pv);
       return `<div class="acard vitem${x.x ? ' off' : ''}${x.pv ? ' vlink' + (op ? ' open' : '') : ''}" style="--rc:${TIER[x.r] || '#3a3d43'}"${x.pv ? ` data-vs="${x.pv}" title="${op ? 'Hide' : 'Show'} what is inside"` : ''}><div class="vit${w.v === 1 ? ' w1' : ''}">${x.i ? `<span class="vimg"><img src="${esc(img(x.i))}" alt="" loading="lazy"></span>` : ''}<div><b>${esc(x.n)}</b>${x.q > 1 ? ` <span class="mute">x${num(x.q)}</span>` : ''}<div class="sub">${esc(x.r)} ${esc(x.t)}</div>${w.v === 1 ? '<span class="badge good">&#10003; On your wish list</span>' : w.v === -1 ? '<span class="badge bad">Marked as trash</span>' : ''}${x.costs.length ? `<div class="vcost">${x.costs.map((k) => `<span title="${esc(k.n)}">${k.i ? `<img src="${esc(img(k.i))}" alt="">` : ''}${esc(num(k.q))}${k.i ? '' : ' ' + esc(k.n)}</span>`).join('')}</div>` : ''}${x.x ? `<div class="sub">${esc(x.x)}</div>` : ''}${x.pv ? `<div class="vopen">${op ? '&#9662; Hide items' : '&#9656; Show items'}</div>` : ''}</div></div></div>`;
   };
-  // Vendor items grouped the way the game groups them. Tiles that are really another vendor ("Strange Gear Offers" and so on)
-  // open that vendor's items right below, like in the game.
   const vendOf = (h, force) => fetchCached('ven' + h + st.char, () => gt().actVendor({ h, ...charArg() }), force);
   async function catsHTML(r, force, depth, q) {
     const items = r.items.map((x, i) => ({ x, i })).filter(({ x }) => !q || x.pv || (x.n + ' ' + x.t + ' ' + x.c).toLowerCase().includes(q));
@@ -377,12 +357,10 @@ html:has(#lsm){overflow:hidden}
     }
     return out;
   }
-  // ---- Xûr: the weekly Xûr in the Tower, and his offers in the Dares of Eternity, each with everything they sell ----
   RENDER.xur = async (force) => {
     const L = await fetchCached('xur' + st.char, () => gt().actXur(charArg()), force);
     const vs = (L && L.vendors) || [];
     const got = await Promise.all(vs.map(async (v) => { try { return { v, r: await vendOf(v.h, force) }; } catch (e) { return { v, err: String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; } }));
-    // vendors that only exist as a tile inside another Xûr vendor are shown inside that tile, not on their own
     const subs = new Set(); got.forEach((g) => ((g.r && g.r.items) || []).forEach((x) => { if (x.pv) subs.add(x.pv); }));
     const head = (v) => `<h4 class="xsub">${esc(v.n)}${v.sub && v.sub !== v.n ? ` <small class="mute">${esc(v.sub)}</small>` : ''}</h4>`;
     const block = async (where, title, none) => {
@@ -415,7 +393,6 @@ html:has(#lsm){overflow:hidden}
     return chips + `<div class="vhd"><span class="stat">${esc(cur ? cur.n : r.name)} &middot; ${num(r.items.length)} items</span>${homeBtn('vendor', st.vh, cur ? cur.n : r.name)}</div>` + (body || msg('Nothing matches that search.')) + noteCard('This is the vendor\'s full inventory as Bungie reports it. Wish list checks use the perks the vendor is selling. Tiles like "Strange Gear Offers" open to show what is inside.');
   };
 
-  // ---- personal bests ----
   RENDER.pb = async (force) => {
     const r = await fetchCached('pb', () => gt().actPbs(), force);
     const clr = await fetchCached('clr', () => gt().actClears(), false).catch(() => null);
@@ -430,8 +407,6 @@ html:has(#lsm){overflow:hidden}
       + noteCard(`From your last ${num(g.pve || 0)} PvE activities and ${num(g.pvp || 0)} Crucible matches${g.pvp ? ' (' + num(g.wins || 0) + ' wins)' : ''}. Click a record to see who was there.`);
   };
 
-  // ---- play time: counted like Time Wasted on Destiny. Active time is time inside activities; AFK and idle time (orbit, the Tower, menus, loading, AFK) is left out ----
-  // Chart colours are fixed (not the accent colour), so every accent colour reads the same.
   const PT_COL = ['#5b9bd5', '#6cc07a', '#e3a33b', '#b07fe0', '#e8706a', '#46c2b8', '#c9b458', '#8f96a0', '#7d8be0'];
   const PT_DAY = '#5b9bd5';
   RENDER.time = async (force) => {
@@ -447,7 +422,6 @@ html:has(#lsm){overflow:hidden}
     const sub2 = `<div class="row3 ptrow" style="margin-top:10px">${tile('PvE', hh(r.pve), pc(r.pve, r.acts) + ' of active time')}${tile('Crucible', hh(r.pvp), r.pvp ? pc(r.pvp, r.acts) + ' of active time, private matches included' : 'No Crucible time recorded')}${days.length ? tile('Last 30 days', hh(dTot), dAct.length + ' of 30 days played' + (dAct.length ? ' &middot; ' + esc(dur(dTot / dAct.length)) + ' on a day you play' : '')) : ''}${best.s ? tile('Best day (30 days)', hh(best.s), esc(fmtD(best.d, { weekday: 'long', month: 'long', day: 'numeric' }))) : ''}</div>`;
     const types = (r.types || []).slice().sort((a, b) => b.s - a.s), den = Math.max(r.acts || 0, types.reduce((t, q) => t + q.s, 0)) || 1;
     const typeCard = types.length ? `<div class="acard ptc"><h4>Where your active time goes</h4><p class="ptcap">Each colour is one kind of activity; its width is its share of your ${esc(dur(r.acts))} of active time.</p><div class="ptbar">${types.map((q, i) => `<i title="${esc(q.n + ': ' + dur(q.s) + ' (' + pc(q.s, den) + ')')}" style="width:${(q.s / den * 100).toFixed(2)}%;background:${PT_COL[i % PT_COL.length]}"></i>`).join('')}</div><div class="ptleg">${types.map((q, i) => `<div><i style="background:${PT_COL[i % PT_COL.length]}"></i><span>${esc(q.n)}</span><b>${esc(dur(q.s))}</b><em>${pc(q.s, den)}</em></div>`).join('')}</div></div>` : '';
-    // Last 30 days: one bar per day, hours on the side, a date under every week, and the day you point at (or tap) named above the chart.
     const mx = Math.max(3600, ...days.map((q) => q.s)), top = Math.ceil(mx / 3600 / 2) * 2 * 3600 || 3600;
     const dayCard = days.length ? `<div class="acard ptc"><h4>Hours played per day</h4><p class="ptcap" id="ptread">Active time each day for the last 30 days. Point at or tap a bar to see that day.</p><div class="ptch"><div class="ptyax"><span>${num(top / 3600)}h</span><span>${num(top / 7200)}h</span><span>0h</span></div><div class="ptplot"><div class="ptgrid"><i></i><i></i><i></i></div><div class="ptdays">${days.map((q) => `<i data-pd="${esc(fmtD(q.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ': ' + (q.s ? dur(q.s) + ' played' : 'did not play'))}" class="${q.s ? '' : 'z'}" style="height:${q.s ? Math.max(2, (q.s / top * 100)).toFixed(1) : 0}%;background:${q.s ? PT_DAY : 'transparent'}"></i>`).join('')}</div><div class="ptax">${days.map((q, i) => `<span>${(i % 7 === 0 && i < days.length - 4) || i === days.length - 1 ? esc(fmtD(q.d)) : ''}</span>`).join('')}</div></div></div></div>` : '';
     const sum = r.acts || 1;
@@ -456,7 +430,6 @@ html:has(#lsm){overflow:hidden}
       + noteCard('Active time comes from Bungie\'s activity stats, the way Time Wasted on Destiny counts it. Bungie does not record AFK time itself, so AFK and idle is the platform total minus active time. Activity groups are Bungie\'s own; anything outside them is shown as Other.' + (r.bad ? ' Bungie did not answer for ' + r.bad + ' of the activity groups, so the split may be missing a little.' : ''));
   };
 
-  // ---- Crucible: totals, win rate, K/D, KDA, playlists, maps, recent matches and a trend of the last 40 matches ----
   const pct = (v) => Math.round(v * 100) + '%', f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
   RENDER.cru = async (force) => {
     const r = await fetchCached('cru', () => gt().actCrucible({ force: !!force }), force);
@@ -473,8 +446,6 @@ html:has(#lsm){overflow:hidden}
     return head + trend + tbl(r.playlists, 'By playlist', 'Playlist') + tbl(r.maps.slice(0, 12), 'By map', 'Map') + recent + noteCard('From your last ' + num(T.m) + ' Crucible matches across all characters. Bungie adds a match to your history a few minutes after it ends.');
   };
 
-  // ---- weapon stats: a hub of weapon types, click one to see its weapons ----
-  // Bungie only lists exotic weapons itself, so legendary weapons are counted from each run's report in the background.
   let wsBusy = false;
   async function wsLoop() {
     if (wsBusy || !gt().actWScan) return; wsBusy = true;
@@ -509,7 +480,6 @@ html:has(#lsm){overflow:hidden}
     return wnote + search + `<div class="whub">${cards.map((c) => { const best = c.l.slice().sort((a, b) => b.k - a.k); return `<div class="acard wcard" data-wf="${esc(c.t)}">${best[0] && best[0].i ? `<div class="abgi" style="background-image:url('${esc(img(best[0].i))}')"></div>` : ''}<div class="stat">${esc(c.t)}</div><div class="big">${num(c.k)} <small class="mute">kills</small></div><div class="sub">${num(c.l.length)} weapons &middot; ${c.k ? Math.round(c.p / c.k * 100) : 0}% precision &middot; ${tot ? Math.round(c.k / tot * 100) : 0}% of all kills</div><div class="wtop">${best.slice(0, 5).map((w) => `<span title="${esc(w.n)}: ${num(w.k)} kills">${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}</span>`).join('')}</div><div class="sub wbest">Most used: <b>${esc(best[0].n)}</b> (${num(best[0].k)})</div></div>`; }).join('')}</div>` + noteCard('Totals are across all your characters. Exotic weapons are lifetime totals from Bungie. Other weapons are counted from your run reports (your most recent activities on each character). Click a weapon type to see every weapon in it.');
   };
 
-  // ---- raids and dungeons, with solo / flawless / solo flawless counts ----
   let featBusy = false;
   async function featLoop() {
     if (featBusy) return; featBusy = true;
@@ -522,7 +492,6 @@ html:has(#lsm){overflow:hidden}
     } catch (e) { st.featErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); if (st.tab === 'clr' && body()) { const html = await RENDER.clr(false); body().innerHTML = html; } }
     featBusy = false;
   }
-  // One raid or dungeon, opened by clicking its card: summary, clears per character and version, and every run (click a run for its report).
   async function clrDetail(force) {
     const [t, ...rest] = st.clrOpen.split('|'), n = rest.join('|'), key = 'clrd' + st.clrOpen;
     const r = await fetchCached(key, () => gt().actClrRuns({ n, t, force: !!force }), force);
@@ -556,7 +525,6 @@ html:has(#lsm){overflow:hidden}
     return prog + part('raid', 'Raids') + part('dungeon', 'Dungeons') + noteCard('Solo means you were the only player and started from the beginning. Flawless means nobody in the fireteam died and the run started from the beginning. Counted from your activity history, like raid.report.');
   };
 
-  // ---- recap: what you did lately, like an activity feed ----
   let base = null;
   async function pollTotals(force) {
     try {
@@ -589,7 +557,6 @@ html:has(#lsm){overflow:hidden}
     return head + since + `<h3 class="sec">Recent activity</h3><div class="rlist">${rows || msg('No recent activities.')}</div>` + noteCard('Bungie updates activity history a few minutes after each activity ends. Press Refresh to check again.');
   };
 
-  // ---- fireteam ----
   RENDER.ft = async (force) => {
     const r = await fetchCached('ft', () => gt().actFireteam(), force);
     const party = r.party.length ? `<h3 class="sec">Your fireteam${r.cur ? ' &middot; ' + esc(r.cur) : ''}</h3><div class="agrid">${r.party.map((p) => `<div class="acard"><b>${esc(p.name)}</b></div>`).join('')}</div>` : msg('You are not in a fireteam right now.');
@@ -612,7 +579,6 @@ html:has(#lsm){overflow:hidden}
     try { PG[id] = PG[id] || await gt().actPgcr({ id }); box.innerHTML = pgHTML(PG[id]); }
     catch (er) { box.innerHTML = `<p class="mute">Could not load this activity: ${esc(clean(er))}</p>`; }
   }
-  // Play time chart: name the day under the pointer (or the tapped bar on a phone) above the chart.
   const ptDay = (e) => {
     const d = e.target.closest && e.target.closest('[data-pd]'), out = document.getElementById('ptread'); if (!d || !out) return;
     s.querySelectorAll('.ptdays i.on').forEach((n) => n.classList.remove('on')); d.classList.add('on');
@@ -622,7 +588,7 @@ html:has(#lsm){overflow:hidden}
   s.addEventListener('click', ptDay);
   s.addEventListener('click', (e) => {
     const pgr = e.target.closest('.ract[data-pg], .pbc[data-pg]'); if (pgr) { togglePg(pgr); return; }
-    if (e.target.closest('[data-hubls]')) { try { window.open('https://d2lostsector.report/', '_blank', 'noopener'); } catch (er) { /* blocked */ } return; }
+    if (e.target.closest('[data-hubls]')) { try { window.open('https://d2lostsector.report/', '_blank', 'noopener'); } catch (er) {   } return; }
     const lsc = e.target.closest('[data-lsi]'); if (lsc) { openLs(+lsc.dataset.lsi); return; }
     const gdc = e.target.closest('[data-gd]'); if (gdc) { openHelp(gdc.dataset.gd); return; }
     const cl = e.target.closest('[data-cl]'); if (cl && !e.target.closest('[data-hpin]')) { st.clrOpen = cl.dataset.cl; st.clrF = 'all'; load(); s.scrollTop = 0; window.scrollTo(0, 0); return; }
@@ -640,16 +606,14 @@ html:has(#lsm){overflow:hidden}
     const id = e.target.id; if (id !== 'awq' && id !== 'avq') return;
     if (id === 'awq') st.wq = e.target.value; else st.vq = e.target.value;
     const p = e.target.selectionStart;
-    clearTimeout(st.wt); st.wt = setTimeout(async () => { await load(); const i = s.querySelector('#' + id); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { /* ignore */ } } }, 200);
+    clearTimeout(st.wt); st.wt = setTimeout(async () => { await load(); const i = s.querySelector('#' + id); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) {   } } }, 200);
   });
-  // Some vendor icons are wide banners, not squares. Show those at their real shape.
   s.addEventListener('load', (e) => {
     const im = e.target; if (!im || im.tagName !== 'IMG' || !im.naturalWidth) return;
     const v = im.closest('.vit'); if (v && !v.classList.contains('bi') && im.closest('.vimg') && im.naturalWidth / im.naturalHeight > 1.4) v.classList.add('wide');
   }, true);
   b.onclick = () => { show('activity'); load(); };
   s.addEventListener('change', (e) => { if (e.target.id === 'achar') { st.char = e.target.value; load(); } else if (e.target.id === 'avsel' && e.target.value) { st.vh = +e.target.value; st.vq = ''; load(); } });
-  // For the Home page: the same cached data, and a way to jump straight to one of these pages.
   window.__gta = {
     fetch: (k, force) => {
       const F = { rot: ['rot' + st.char, () => gt().actRot(charArg())], bnt: ['bnt' + st.char, () => gt().actBounties(charArg())], xur: ['xur' + st.char, () => gt().actXur(charArg())], clr: ['clr', () => gt().actClears()], pb: ['pb', () => gt().actPbs()], rec: ['recent', () => gt().actRecent()], wep: ['wep', () => gt().actWeapons()], time: ['time', () => gt().actPlaytime()], cru: ['cru', () => gt().actCrucible({})] }[k];
@@ -661,7 +625,6 @@ html:has(#lsm){overflow:hidden}
     open: (t) => { if (t && t.startsWith('clr:')) { st.tab = 'clr'; st.clrOpen = t.slice(4); st.clrF = 'all'; t = 'clr'; } else if (t === 'clr') st.clrOpen = ''; if (t && RENDER[t]) st.tab = t; show('activity'); load(); },
   };
 
-  // Background work once you are signed in: the recap baseline.
   let tries = 0;
   const boot = async () => {
     if (!window.gt || !window.gt.actTotals) return;

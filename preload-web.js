@@ -1,4 +1,3 @@
-/* Pathfinder 0.3.61: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {

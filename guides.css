@@ -1,6 +1,4 @@
-/* Helpful tab (beta): researched guides laid out as a route. Every activity is a trail of waypoints:
-   solid diamonds are encounters, hollow ones are traversal. Colours come from the theme variables,
-   so light, dark and the Beta theme all carry through. */
+
 #guides{--gx-r:6px;--gx-warn:#d0574a;--gx-dps:var(--gold);--gx-tip:var(--arc)}
 #guides #gall,#guides #glist .cat{display:none!important}
 #guides .gx-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 12px}
@@ -12,8 +10,6 @@
 #guides .gx-seg button.on{color:var(--text);border-color:var(--text)}
 #guides .gx-seg button small{opacity:.7;margin-left:6px;font-weight:500}
 #guides .gx-seg button:focus-visible,#guides .gx-card:focus-visible,#guides .gx-toc a:focus-visible,#guides .gx-shot:focus-visible{outline:2px solid var(--arc);outline-offset:2px}
-
-/* Hub grid */
 #guides .gx-group{margin:0 0 22px}
 #guides .gx-group>h3{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 #guides .gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -32,8 +28,6 @@
 #guides .gx-card.gx-plain span{color:var(--mute);opacity:1}
 #guides .gx-card.gx-plain b{text-shadow:none;font-size:18px}
 #guides .gx-empty{padding:18px;border:1px dashed var(--line);border-radius:var(--gx-r);color:var(--mute)}
-
-/* Guide page */
 #guides #gpage.gx-page{max-width:980px;margin-left:auto;margin-right:auto}
 #guides .gx-back{margin:0 0 10px}
 #guides .gx-hero{position:relative;min-height:230px;border-radius:var(--gx-r);overflow:hidden;display:flex;align-items:flex-end;color:#fff;background:#0c1118 center/cover no-repeat;border:1px solid var(--line);isolation:isolate}
@@ -59,8 +53,6 @@
 #guides .gx-toc a i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid currentColor;flex:none}
 #guides .gx-toc a.e i{background:currentColor}
 #guides .gx-toc a:hover{color:var(--text)}
-
-/* The route */
 #guides .gx-route{position:relative;margin:14px 0 0;padding-left:30px}
 #guides .gx-route::before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--cat,var(--gold)),color-mix(in srgb,var(--cat,var(--gold)) 25%,transparent))}
 #guides .gx-wp{position:relative;margin:0 0 12px;scroll-margin-top:90px}
@@ -92,8 +84,6 @@
 #guides .gx-shot{flex:none;width:200px;display:block;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--inp);cursor:zoom-in;padding:0;font:inherit;color:var(--mute);text-align:left}
 #guides .gx-shot img{display:block;width:100%;height:120px;object-fit:cover}
 #guides .gx-shot span{display:block;font-size:12.5px;padding:5px 8px;line-height:1.3}
-
-/* Chests, exotic, loot */
 #guides .gx-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 #guides .gx-list li{background:var(--panel);border:1px solid var(--line);border-radius:var(--gx-r);padding:10px 12px;line-height:1.5}
 #guides .gx-list li b{color:var(--text)}
@@ -117,14 +107,10 @@
 #guides .gx-wait{color:var(--mute);font-size:14px;padding:10px 0}
 #guides .gx-src{margin:0;padding-left:18px;line-height:1.7;font-size:14.5px}
 #guides .gx-src a{color:var(--arc)}
-
-/* Lightbox for community maps */
 #gx-lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 #gx-lb[hidden]{display:none}
 #gx-lb img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain}
 #gx-lb p{color:#ccd;margin:10px 0 0;font-size:14px;text-align:center}
-
-/* One orchestrated moment: the route draws in when a guide opens */
 :root[data-anim="subtle"] #guides .gx-page.in .gx-wp,:root[data-anim="full"] #guides .gx-page.in .gx-wp{animation:gxIn .38s ease both;animation-delay:calc(var(--i,0) * 45ms)}
 :root[data-anim="full"] #guides .gx-page.in .gx-hero{animation:gxHero .5s ease both}
 @keyframes gxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -147,8 +133,6 @@
 }
 @media (max-width:380px){#guides .gx-grid{grid-template-columns:1fr}}
 :root #guides #glist.gx-hub{display:block!important}
-
-/* Loot tied to your inventory */
 #guides .gx-lsum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 #guides .gx-lsum>div{background:var(--panel);border:1px solid var(--line);border-radius:var(--gx-r);padding:8px 12px;display:flex;align-items:baseline;gap:8px}
 #guides .gx-lsum b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
@@ -173,8 +157,6 @@
 #guides .gx-armor img{cursor:pointer}
 #guides .gx-armor img.miss{filter:grayscale(.85);opacity:.55}
 #guides .gx-armor img.inv{box-shadow:0 0 0 2px var(--arc)}
-
-/* The Wall of Wishes: one picture per wish, shown whole so it reads without enlarging */
 .gx-wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0 0}
 .gx-wish{width:auto}
 .gx-wishes .gx-wish img{height:auto!important;max-height:none!important;object-fit:contain!important;background:#444874}

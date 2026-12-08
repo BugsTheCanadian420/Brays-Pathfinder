@@ -1,27 +1,18 @@
-/* Pathfinder website only (not used by the desktop app). */
+
 .gtw-pick{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .gtw-pick>div{background:var(--g-solid,#171a24);border:1px solid var(--g-line,#2b2e33);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:min(320px,100%);color:#fff}
 .gtw-pick label{display:inline-flex;justify-content:center;padding:10px 14px;cursor:pointer}
 .gtw-err{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 60px);z-index:99999;max-width:min(560px,calc(100% - 24px));background:#3a1518;border:1px solid #8c2f36;color:#ffd9dc;border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .gtw-err button{background:none;border:0;color:#ffd9dc;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
-
-/* ---------- installed on the home screen (standalone): keep clear of the notch / Dynamic Island ---------- */
 html.gtweb:root{padding-top:0!important}
 html.gtweb{--gt-sat:env(safe-area-inset-top,0px)}
-/* Opened from the iPhone home screen: iOS 26 lays a frosted strip over the top of the screen that reaches a little past the
-   status bar, which blurred the top bar's buttons and account picture. The status bar is solid now (see build.js), so there is
-   nothing under it; if an older home-screen copy still draws under the status bar, the top bar starts a bit lower, past the frost. */
-@media (display-mode:standalone){html.gtweb{--gt-sat:calc(env(safe-area-inset-top,0px) * 1.35)}}
-/* (the bar's own rule is more specific, so this needs :root and [data-dark] too, or the bar's contents sit under the status bar) */
-:root.gtweb header.gtbar,:root.gtweb[data-dark] header.gtbar,:root.gtweb[data-dark="1"] header.gtbar{padding-top:var(--gt-sat)!important;height:calc(48px + var(--gt-sat))!important;box-sizing:border-box!important;align-items:center!important}
 
-/* ---------- bottom tab bar and More sheet (phones only) ---------- */
+@media (display-mode:standalone){html.gtweb{--gt-sat:calc(env(safe-area-inset-top,0px) * 1.35)}}
+
+:root.gtweb header.gtbar,:root.gtweb[data-dark] header.gtbar,:root.gtweb[data-dark="1"] header.gtbar{padding-top:var(--gt-sat)!important;height:calc(48px + var(--gt-sat))!important;box-sizing:border-box!important;align-items:center!important}
 #gtw-tabs,#gtw-more{display:none}
 @media (max-width:760px){
   html.gtweb body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))!important}
-  /* the top bar: no see-through blur on phones. iPhones drew everything inside a blurred bar soft (the account picture, the
-     Beta switch, the buttons); a nearly solid bar keeps them sharp */
-  /* (:not(#gtx) lifts it over every interface style's own top-bar rules, which are just as !important) */
   :root.gtweb:not(#gtx) header.gtbar,:root.gtweb:not(#gtx) header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;background:rgba(9,11,16,.96)!important}
   html.gtweb header.gtbar nav{display:none!important}
   html.gtweb #gtw-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;height:calc(50px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);background:rgba(14,16,22,.92);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid rgba(255,255,255,.08)}
@@ -37,11 +28,7 @@ html.gtweb{--gt-sat:env(safe-area-inset-top,0px)}
   #gtw-more .ls button{display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px!important;min-height:64px;border-radius:12px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important;color:#fff!important;text-transform:none!important;letter-spacing:0!important;font:600 15px/1.2 'Open Sans','Segoe UI',system-ui,sans-serif!important}
   #gtw-more .ls button small{font-weight:400;font-size:11.5px;color:#9aa0a8;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #gtw-more .ls button.on{border-color:var(--g-accent,#7ab8e8)!important;background:var(--g-accent-soft,rgba(122,184,232,.12))!important}
-
-  /* a finger on an item scrolls the page (it used to be blocked, so the vault could not be scrolled by touching items) */
   html.gtweb #vgrid .vt{touch-action:pan-y!important}
-
-  /* the loadout editor is a full sheet over the tab bar (its Save buttons used to sit under the bar); its pop-ups and messages go above it */
   html.gtweb #dled{top:calc(var(--gt-sat) + 6px)!important;height:auto!important;z-index:9100!important;border-radius:14px 14px 0 0}
   html.gtweb #dled .dl-ef{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   html.gtweb #dled .dl-ef button{flex:1 1 auto}
@@ -50,19 +37,13 @@ html.gtweb{--gt-sat:env(safe-area-inset-top,0px)}
   html.gtweb #loimg{z-index:9200!important;padding:calc(var(--gt-sat) + 12px) 10px calc(12px + env(safe-area-inset-bottom,0px))}
   html.gtweb #loimg .li{max-height:100%;overflow:auto;padding:10px}
   html.gtweb #dlt{z-index:9300!important;left:12px!important;right:12px;max-width:none!important;bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
-
-  /* the Inventory's status line ("Working...", "Failed: ...", "Done, except ...") sat under the tab bar, so phones never saw it */
   html.gtweb #vnote{left:12px!important;right:12px!important;max-width:none!important;bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;z-index:9050!important;border-radius:10px!important;padding:8px 12px!important}
-  /* floating Notes button and toasts sit above the tab bar */
+  
   html.gtweb #gtnfab{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
-
-  /* item popup becomes a bottom sheet, over the top bar and character headers */
   html.gtweb #vsheet{z-index:8500!important}
   html.gtweb #vsheet .dp{left:0!important;right:0!important;top:auto!important;bottom:calc(56px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-height:none;filter:none;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
   html.gtweb #vsheet .dp .dpm{flex:1;min-width:0;width:auto!important;border-radius:14px 0 0 0!important}
   html.gtweb #vsheet .dp .dps{flex:none;border-radius:0 14px 0 0!important}
-
-  /* Activity sub-pages: one row that scrolls sideways instead of five rows of pills */
   html.gtweb #activity .abar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:8px 12px!important;scroll-snap-type:x proximity}
   html.gtweb #activity .abar::-webkit-scrollbar{display:none}
   html.gtweb #activity .abar>button{flex:none;scroll-snap-align:start}
@@ -75,16 +56,16 @@ html.gtweb{--gt-sat:env(safe-area-inset-top,0px)}
   html.gtweb #triumphs .tseg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
   html.gtweb #triumphs .tseg::-webkit-scrollbar{display:none}
   html.gtweb #triumphs .tseg>button{flex:none;white-space:nowrap}
-  /* Settings: the text on top, the control under it */
+  
   html.gtweb .sx{flex-wrap:wrap;gap:8px 12px}
   html.gtweb .sx .sxt{flex:1 1 100%;min-width:0}
   html.gtweb .sx .sxc{flex:1 1 100%;display:flex;justify-content:flex-start}
   html.gtweb .sx .sxc:has(.tgl:only-child){flex:none;margin-left:auto}
   html.gtweb .sx:has(.sxc .tgl:only-child) .sxt{flex:1 1 0}
   html.gtweb .sx .sxc select,html.gtweb .sx .sxc input[type=range]{max-width:100%}
-  /* iPhone zooms the whole page into any text box whose letters are under 16px, and does not zoom back out */
+  
   html.gtweb input:not([type]),html.gtweb input[type=text],html.gtweb input[type=search],html.gtweb input[type=number],html.gtweb input[type=password],html.gtweb input[type=email],html.gtweb textarea,html.gtweb select{font-size:16px!important}
-  /* bigger targets for fingers */
+  
   html.gtweb input[type=checkbox],html.gtweb input[type=radio]{width:20px;height:20px;flex:none}
   html.gtweb #triumphs .tseg>button,html.gtweb #organizer .card>button,html.gtweb .chip{min-height:32px}
   html.gtweb .chip{padding-left:11px;padding-right:11px}
@@ -95,13 +76,11 @@ html.gtweb{--gt-sat:env(safe-area-inset-top,0px)}
   html.gtweb #vsheet .dps button{min-height:32px}
   html.gtweb #optimizer button{min-width:32px;min-height:32px}
   html.gtweb #settings .acw{width:30px;height:30px}
-
-  /* Notes: a small round button so it covers less */
   html.gtweb #gtnfab{right:12px!important;width:44px;height:44px;padding:0!important;border-radius:50%!important;font-size:0!important;display:flex;align-items:center;justify-content:center}
   html.gtweb #gtnfab::before{content:'\270E';font-size:19px;line-height:1}
-  /* iPhone: no zoom-in when tapping a text box (Safari zooms anything under 16px), no grey tap flash */
+  
   html.gtweb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html.gtweb select,html.gtweb textarea{font-size:16px!important}
   html.gtweb *{-webkit-tap-highlight-color:transparent}
-  /* bigger touch targets */
+  
   html.gtweb section button.g,html.gtweb section button.b{min-height:36px}
 }

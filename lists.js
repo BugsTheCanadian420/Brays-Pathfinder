@@ -1,10 +1,7 @@
-// Checklist and Roll Tracker, rebuilt.
-// Checklist: your own sections, daily / weekly / never resets, optional tick per character, rename, reorder.
-// Roll Tracker: rolls you are hunting, matched against the weapons in your vault so you can see which copies have which perks.
 (() => {
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const V = () => window.__gtv || {};
   const img = (p) => { p = String(p || ''); return /^\/[\w./%-]*$/.test(p) ? 'https://www.bungie.net' + p : ''; };
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -77,7 +74,6 @@
 `;
   document.head.appendChild(css);
 
-  // ======================= Checklist =======================
   const csec = document.getElementById('check');
   const DEF = () => ({
     secs: [{ id: 'd', n: 'Daily', r: 'd' }, { id: 'w', n: 'Weekly', r: 'w' }, { id: 'o', n: 'Goals', r: 'n' }],
@@ -93,10 +89,6 @@
   }
   const cs = { edit: '', addS: '', drag: '' };
   const saveC = () => lsSet('gt_chk2', C);
-  // ---- items that tick themselves: Bungie's weekly and daily milestones for each character (main.js chk:auto) ----
-  // Bungie only updates these when the game saves (finishing an activity, or going to orbit), so a tick can take a minute.
-  // A finished milestone often drops out of Bungie's list altogether: one seen earlier this week (or today, for a daily)
-  // that is gone now counts as done.
   const wkNow = () => Math.floor((Date.now() - Date.UTC(1970, 0, 6, 17)) / 6048e5);
   const dyNow = () => Math.floor((Date.now() - Date.UTC(1970, 0, 1, 17)) / 864e5);
   const okI = (p) => (/^\/[\w./%-]{1,300}$/.test(String(p || '')) ? p : '');
@@ -125,7 +117,6 @@
     lsSet('gt_chk_seen', SG);
   }
   const ASEC = { bw: { id: 'bw', n: 'This week in game', r: 'w', a: 1 }, bd: { id: 'bd', n: 'Today in game', r: 'd', a: 1 } };
-  // Keeps the "in game" sections in step with what Bungie offers right now. Items you remove stay removed (C.hid).
   function auSync() {
     let ch = 0;
     if (C.auto === 0) {
@@ -134,7 +125,6 @@
     }
     const A = auOk(); if (!A) return;
     const list = auList();
-    // The default "Weekly Nightfall" item ticks itself from the Nightfall milestone (once; unlinking it by hand sticks).
     C.items.forEach((i) => { if (!i.m && i.ml === undefined && /^weekly nightfall$/i.test(i.t)) { const m = list.find((q) => q.t === 'w' && /nightfall/i.test(q.n)); if (m) { i.m = m.h; i.ml = 1; ch = 1; } } });
     const linked = new Set(C.items.filter((i) => i.m && !i.a).map((i) => String(i.m))), hid = new Set((C.hid || []).map(String));
     const want = list.filter((m) => !linked.has(String(m.h)) && !hid.has(String(m.h))), wantH = new Set(want.map((m) => String(m.h)));
@@ -173,7 +163,6 @@
   }
   const keys = (it) => (it.pc ? chars().map((c) => c.id) : ['all']);
   const isDone = (it) => { const k = keys(it); return k.length > 0 && k.every((q) => it.x[q] || autoDone(it, q)); };
-  // In the rename box: which of this week's / today's in-game activities ticks this item.
   function mlPick(it) {
     const l = auList(); if (!l.length && !it.m) return '';
     const has = l.some((m) => String(m.h) === String(it.m));
@@ -248,8 +237,7 @@
       else if (e.target.id === 'cknew') csec.querySelector('[data-ca=add]').click();
       else if (e.target.id === 'cknews') csec.querySelector('[data-ca=adds]').click();
     });
-    // drag to reorder, also between sections
-    csec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('.ck-row'); if (!r) return; cs.drag = r.dataset.row; r.classList.add('drag'); try { e.dataTransfer.setData('text/plain', cs.drag); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* old engine */ } });
+    csec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('.ck-row'); if (!r) return; cs.drag = r.dataset.row; r.classList.add('drag'); try { e.dataTransfer.setData('text/plain', cs.drag); e.dataTransfer.effectAllowed = 'move'; } catch (er) {   } });
     csec.addEventListener('dragover', (e) => { if (!cs.drag) return; const r = e.target.closest('.ck-row,.ck-sec'); if (!r) return; e.preventDefault(); csec.querySelectorAll('.over').forEach((n) => n.classList.remove('over')); if (r.classList.contains('ck-row')) r.classList.add('over'); });
     csec.addEventListener('drop', (e) => {
       if (!cs.drag) return; e.preventDefault();
@@ -265,8 +253,6 @@
     new MutationObserver(() => { if (csec.classList.contains('on')) drawC(); }).observe(csec, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // ======================= Roll Tracker =======================
-  // Any weapon in the game can be tracked (owned or not): search it, tick the perks you want, and every copy that lands in your vault is checked against them.
   const wsec = document.getElementById('wish');
   let W = lsGet('gt_wish', []); if (!Array.isArray(W)) W = [];
   W.forEach((w) => { if (!w.id) w.id = uid(); if (!Array.isArray(w.pk)) w.pk = []; });
@@ -281,14 +267,13 @@
   const copiesOf = (name) => { const k = norm(name); return k ? items().filter((x) => norm(x.n) === k && x.pk) : []; };
   const loc = (x) => { if (x.loc === 'vault') return 'Vault'; const c = chars().find((q) => q.id === x.loc); return c ? CLN[c.cls] || 'Character' : ''; };
   const okIcon = (p) => (/^\/[\w./%-]{1,300}$/.test(String(p || '')) ? p : '');
-  // Every weapon in the game (from the item data); until that loads, only the weapons you own.
   const ownW = () => { const m = {}; items().forEach((x) => { if (x.pk && x.pk.length && (V().WEAPON ? V().WEAPON().has(x.b) : true) && !m[norm(x.n)]) m[norm(x.n)] = { n: x.n, i: x.i, t: '', b: x.b, hs: [] }; }); return Object.values(m); };
   const cat = () => WL || ownW();
   const findW = (n) => { const k = norm(n); return k ? (cat().find((w) => norm(w.n) === k) || null) : null; };
   function ensureWL() {
     if (WL || wlBusy || Date.now() - wlAt < 20000 || !window.gt || !window.gt.tfLists) return;
     wlBusy = true; wlAt = Date.now();
-    window.gt.tfLists().then((o) => { WL = o && Array.isArray(o.weapons) && o.weapons.length ? o.weapons : null; }).catch(() => { /* retry later */ }).then(() => { wlBusy = false; if (WL && wsec.classList.contains('on')) drawW(); });
+    window.gt.tfLists().then((o) => { WL = o && Array.isArray(o.weapons) && o.weapons.length ? o.weapons : null; }).catch(() => {   }).then(() => { wlBusy = false; if (WL && wsec.classList.contains('on')) drawW(); });
   }
   function pickW(w, keep) {
     ws.sel = w; ws.name = w.n; ws.cols = null; if (B2T[w.b]) ws.type = B2T[w.b]; if (!keep) ws.pk = [];
@@ -296,7 +281,6 @@
     if (!key || !window.gt || !window.gt.tfPerks) { drawW(); return; }
     if (colCache[key]) { ws.cols = colCache[key]; drawW(); return; }
     ws.cols = 'load'; drawW();
-    // The cosmetic tracker column (Kill Tracker and the Memento Trackers) is not a perk, so it is left out.
     window.gt.tfPerks({ hs: w.hs }).then((c) => { colCache[key] = Array.isArray(c) ? c.map((col) => col.filter((o) => !/tracker/i.test(o.n))).filter((col) => col.length > 1) : []; }).catch(() => { colCache[key] = []; }).then(() => { if (ws.sel === w) { ws.cols = colCache[key]; drawW(); } });
   }
   const resetForm = () => { ws.name = ''; ws.note = ''; ws.pk = []; ws.sel = null; ws.cols = null; ws.edit = ''; ws.sg = []; };
@@ -334,11 +318,11 @@ ${cps.length ? `<div class="rt-copies">${cps.slice(0, 8).map((c, i) => `<div cla
     box.innerHTML = form;
     let list = wsec.querySelector('.gl.rt'); if (!list) { list = document.createElement('div'); list.className = 'gl rt'; wsec.appendChild(list); }
     list.innerHTML = W.length ? `<div class="rt-grid">${cards || '<div class="mute">Nothing matches.</div>'}</div>` : '<div class="mute">Nothing saved yet.</div>';
-    if (keep) { const n = document.getElementById(keep[0]); if (n) { n.focus(); try { n.setSelectionRange(keep[1], keep[1]); } catch (er) { /* select */ } } }
+    if (keep) { const n = document.getElementById(keep[0]); if (n) { n.focus(); try { n.setSelectionRange(keep[1], keep[1]); } catch (er) {   } } }
   }
   if (wsec) {
     wsec.addEventListener('click', (e) => {
-      const go = e.target.closest('[data-go]'); if (go) { if (window.show) window.show('vault'); setTimeout(() => { try { V().open(go.dataset.go); } catch (er) { /* not shown */ } }, 60); return; }
+      const go = e.target.closest('[data-go]'); if (go) { if (window.show) window.show('vault'); setTimeout(() => { try { V().open(go.dataset.go); } catch (er) {   } }, 60); return; }
       const pk = e.target.closest('[data-pick]'); if (pk) { const w = ws.sg[+pk.dataset.pick]; if (w) pickW(w); return; }
       const p = e.target.closest('[data-wp]'); if (p) { const v = p.dataset.wp, i = ws.pk.findIndex((x) => baseP(x) === baseP(v)); if (i >= 0) ws.pk.splice(i, 1); else ws.pk.push(v); drawW(); return; }
       const b = e.target.closest('[data-wa]'); if (!b) return;
@@ -356,7 +340,7 @@ ${cps.length ? `<div class="rt-copies">${cps.slice(0, 8).map((c, i) => `<div cla
         const w = W.find((q) => q.id === b.dataset.id); if (!w) return;
         ws.edit = w.id; ws.name = w.n; ws.type = w.t || 'Kinetic'; ws.note = w.p || ''; ws.pk = w.pk.slice(); ws.sel = null; ws.cols = null;
         const m = findW(w.n); if (m) pickW(m, true); else drawW();
-        try { wsec.querySelector('.gl').scrollIntoView({ block: 'start' }); } catch (er) { /* old engine */ }
+        try { wsec.querySelector('.gl').scrollIntoView({ block: 'start' }); } catch (er) {   }
       }
     });
     wsec.addEventListener('input', (e) => {

@@ -173,8 +173,6 @@ footer p{margin:0 0 8px}
     $('when').textContent = 'Checked at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     left = EVERY; busy = false; $('again').disabled = false;
   }
-  // Bungie's own timeline (its Server and Update Status page, the same steps @BNGServerStatus posts), read through Pathfinder's
-  // service. Shown during maintenance, and ahead of time when maintenance is coming up in the next two days.
   var MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   function when(title, time, tz) {
     var d = /(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s*(\d{4})/i.exec(title || ''), t = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(time || '');
@@ -196,7 +194,6 @@ footer p{margin:0 0 8px}
     var lt = function (ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
     var zn = ''; try { zn = (new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatToParts(new Date()).find(function (p) { return p.type === 'timeZoneName'; }) || {}).value || ''; } catch (e) { zn = ''; }
     var html = '', lastEv = null;
-    // Only events that are not long over: today's and later (or all of them when no date could be read).
     steps.filter(function (s) { return !s.at || s.at > now - 30 * 3600e3; }).forEach(function (s) {
       if (s.ev !== lastEv) { html += '<div class="ev">' + esc(s.ev.title || 'Maintenance') + '</div>'; lastEv = s.ev; }
       var cls = s === cur ? 'now' : s.at && s.at < now ? 'done' : '';

@@ -1,8 +1,3 @@
-// Clan tab: everything the Destiny 2 companion app's clan page does.
-//  - the clan's banner, name, motto, level and this week's clan XP
-//  - the roster: ranks, who is online and what they are playing, power, emblem, when they joined, weekly clan XP
-//  - for admins: promote, demote, kick, ban, hand over founder, join requests, invites, bans and the clan's details
-// Bungie decides who may do what (an admin can only act on lower ranks). The data comes from main.js (clan:*).
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt || !window.gt.clanGet) return;
@@ -151,13 +146,10 @@
   const my = () => (st.g && st.g.me.type) || 0;
   const admin = () => my() >= 3;
   const canAct = (m) => admin() && !isMe(m) && m.type < my();
-  // Shown only when Pathfinder could not get the clan permission by itself (the website cannot re-approve quietly): one click
-  // re-approves with Bungie (no sign-out; tags, notes and loadouts stay), or do it on Bungie.net instead.
   const scopeMsg = () => `Bungie needs you to allow clan management for Pathfinder once. <button class="pri" data-ca="perm">Allow clan management</button> Nothing is signed out and your tags, notes and loadouts stay. Or <a href="${esc(BNET(st.g ? st.g.id : ''))}" target="_blank" rel="noopener">do it on Bungie.net</a>.`;
   const errHtml = (e) => (e === 'SCOPE' ? scopeMsg() : esc(e));
   const say = (t, kind) => { const ms = /data-ca="perm"/.test(t) ? 60000 : 6000; st.note = { t, kind: kind || 'ok', at: Date.now() }; draw(); setTimeout(() => { if (st.note && Date.now() - st.note.at >= ms - 100) { st.note = null; draw(); } }, ms); };
 
-  // ---------- loading ----------
   async function load(force) {
     if (st.busy) return;
     st.busy = 1; if (!st.g) draw();
@@ -166,14 +158,12 @@
     if (st.g && !st.g.none) profs(force);
     if (st.g && !st.g.none && admin() && !st.lists.pending) list('pending', true);
   }
-  // Each member's emblem, power and activity: online members first, then everyone else, in small batches so rows fill in steadily.
   let profBusy = 0;
   async function profs(force) {
     if (profBusy || !st.g || st.g.none) return; profBusy = 1;
-    // main.js keeps each member for 3 minutes, so asking again for online members is cheap until their copy is stale.
     const want = st.g.members.slice().sort((a, b) => b.on - a.on || b.seen - a.seen).filter((x) => x.on || !st.prof[x.mid] || (force && Date.now() - (st.prof[x.mid].at || 0) > 180000));
     for (let i = 0; i < want.length; i += 20) {
-      try { Object.assign(st.prof, await gt.clanProf({ list: want.slice(i, i + 20).map((x) => ({ mt: x.mt, mid: x.mid })) })); } catch (e) { /* the rows show what the roster knows */ }
+      try { Object.assign(st.prof, await gt.clanProf({ list: want.slice(i, i + 20).map((x) => ({ mt: x.mt, mid: x.mid })) })); } catch (e) {   }
       if (s.classList.contains('on')) draw();
     }
     profBusy = 0;
@@ -196,7 +186,6 @@
     } catch (e) { const t = clean(e); say(t === 'SCOPE' ? scopeMsg() : 'Bungie said no: ' + esc(t), 'err'); }
   }
 
-  // ---------- drawing ----------
   const rank = (t) => `<span class="rk r${t}">${esc(RANK[t] || 'Member')}</span>`;
   function head(g) {
     const lv = g.prog.find((p) => p.h === 584850370) || g.prog[0];
@@ -320,15 +309,13 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
       h = head(g) + (st.err ? `<div class="warn err" style="margin-top:12px">Could not refresh: ${esc(st.err)}</div>` : '') + progress(g) + tabs(g) + body;
     }
     const note = st.note ? `<div class="warn ${st.note.kind === 'err' ? 'err' : 'good'}" role="status">${st.note.t}</div>` : '';
-    // keep the cursor and scroll where they were: redrawing replaces the search box
     const fo = document.activeElement && s.contains(document.activeElement) ? document.activeElement.id : '', pos = fo && document.activeElement.selectionStart;
     const html = `<div class="clw">${note}${h}</div>`;
     if (html === drawn) return;
     s.innerHTML = html; drawn = html;
-    if (fo) { const n = document.getElementById(fo); if (n) { n.focus(); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) { /* not a text box */ } } }
+    if (fo) { const n = document.getElementById(fo); if (n) { n.focus(); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) {   } } }
   }
 
-  // ---------- dialogs ----------
   function ask(title, text, okLabel, extra, onOk) {
     const d = document.createElement('div'); d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = `<div><h4>${title}</h4><p>${text}</p>${extra || ''}<div class="clbtns"><button data-d="no">Cancel</button><button class="dan" data-d="ok">${okLabel}</button></div></div>`;
@@ -340,12 +327,11 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
     const f = d.querySelector('[data-d=no]'); if (f) f.focus();
   }
 
-  // ---------- events ----------
   s.addEventListener('click', (e) => {
     const cb = e.target.closest('[data-copybn]');
     if (cb) {
       const t = cb.dataset.copybn, done = () => { cb.classList.add('ok'); const c = cb.querySelector('.bnc'), was = c ? c.textContent : ''; if (c) c.textContent = 'copied'; setTimeout(() => { cb.classList.remove('ok'); if (c) c.textContent = was; }, 1200); };
-      (window.gt && window.gt.writeClipboard ? window.gt.writeClipboard(t) : navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { try { navigator.clipboard.writeText(t).then(done); } catch (er) { /* nothing to copy to */ } });
+      (window.gt && window.gt.writeClipboard ? window.gt.writeClipboard(t) : navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { try { navigator.clipboard.writeText(t).then(done); } catch (er) {   } });
       return;
     }
     const t = e.target.closest('button,[data-ct],[data-rf]'); if (!t || !s.contains(t)) { if (st.menu) { st.menu = ''; draw(); } return; }
@@ -432,11 +418,9 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
     st.saving = 0; draw();
   }
 
-  // ---------- when the tab opens ----------
   let tick = 0;
   const onOpen = () => { drawn = ''; draw(); if (!st.g || st.err || Date.now() - (st.g.at || 0) > 60000) load(false); else profs(false); };
   new MutationObserver(() => { if (s.classList.contains('on')) onOpen(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
-  // While the tab is open: who is online changes, so check again every 2 minutes (Bungie's copy changes about that often).
   setInterval(() => { if (!s.classList.contains('on') || document.hidden || st.busy || st.menu || document.querySelector('#clan .dlg')) return; if (++tick % 2 === 0) load(false); }, 60000);
   if (s.classList.contains('on')) onOpen();
 })();

@@ -1,16 +1,10 @@
-// What's new after an update, a log of problems (to copy into a bug report), and the About & help card in Settings.
-// Works the same in the PC app and on the website.
 (function () {
   'use strict';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const SITE = 'https://d2pathfinder.com';
 
-  // ---- what changed: newest first ----
-  // Small changes collect in one entry marked draft: true. Nobody sees a draft (no pop-up, no "new" badge, not in the list).
-  // Only when Bray says an actual update is rolling out does the draft lose its draft mark and get posted. Never add an
-  // entry for every small change.
   const ALL = [
     { id: 20, draft: true, date: 'Dec 2026', items: [
       'New Collections tab: every weapon, armor piece, ship, sparrow, ghost shell, emblem and badge in the game, with what you have, how far along you are in each section, search, and a Missing filter. Click anything to see where it comes from.',
@@ -164,7 +158,6 @@
   const CHANGES = ALL.filter((c) => !c.draft);
   const LATEST = CHANGES[0].id;
 
-  // ---- problem log ----
   const LOGK = 'gt_errlog', MAXLOG = 60;
   function log(msg, where) {
     const m = String((msg && (msg.message || msg)) || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!m) return;
@@ -179,7 +172,6 @@
   window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; log((r && r.message) || r || 'Unknown error', 'promise'); });
 
   let VER = window.__GT_VER__ || '', UPD = {};
-  // Testers and up, in the regular PC app: a button to the PC beta (Pathfinder Beta) installer on the GitHub releases page.
   const BETA_APP_URL = 'https://github.com/BugsTheCanadian420/Brays-Pathfinder/releases/tag/beta';
   const betaAppBtn = () => (!isWeb() && !/-beta/i.test(VER) && (document.documentElement.hasAttribute('data-gttester') || document.documentElement.hasAttribute('data-gtdev')) ? '<button class="g" data-ab="betaapp" title="Pathfinder Beta: the next version early, as its own app next to this one. It copies your settings the first time.">Get the beta app</button> ' : '');
   const isWeb = () => !!window.__GT_WEB__ || document.documentElement.classList.contains('gtweb');
@@ -201,13 +193,12 @@
     return lines.join('\n');
   }
   async function copyText(t) {
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) { /* try the app */ }
-    try { if (window.gt && window.gt.writeClipboard) { await window.gt.writeClipboard(t); return true; } } catch (e) { /* no clipboard */ }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) {   }
+    try { if (window.gt && window.gt.writeClipboard) { await window.gt.writeClipboard(t); return true; } } catch (e) {   }
     return false;
   }
-  const openLink = (u) => { try { window.open(u, '_blank', 'noopener'); } catch (e) { /* blocked */ } };
+  const openLink = (u) => { try { window.open(u, '_blank', 'noopener'); } catch (e) {   } };
 
-  // ---- What's new popup ----
   function showNews(all) {
     let m = document.getElementById('gtnews'); if (m) m.remove();
     const seen = +lsGet('gt_news_seen', 0) || 0;
@@ -224,19 +215,14 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     };
     document.body.appendChild(m);
   }
-  // After an update, once the app is on screen. Someone who has never seen this list gets only the newest entry.
-  // About & help > "Show What's new after updates" turns this off (the What's new button still works, marked when there is news).
   const auto = () => lsGet('gt_news_auto', true) !== false;
   setTimeout(() => {
     const seen = lsGet('gt_news_seen', null);
-    if (seen == null) { lsSet('gt_news_seen', LATEST); return; } // someone new gets the tour (below), not a list of changes
+    if (seen == null) { lsSet('gt_news_seen', LATEST); return; }
     if (auto() && (+lsGet('gt_news_seen', 0) || 0) < LATEST && !/Welcome to Pathfinder/.test((document.getElementById('vault') || {}).textContent || '')) showNews(false);
   }, 2500);
 
 
-  // ---- first-time tour ----
-  // Six short stops, shown once after the first vault loads (About & help > Take the tour shows it again). Each stop points at
-  // the real thing on screen; a stop whose thing is hidden (a tab bar on a phone, say) is skipped. Esc or Skip ends it.
   const STOPS = [
     ['header.gtbar', 'Your tabs', 'Inventory is your vault and characters. Loadouts, Builds, God rolls, Activity, Finder, Collections and the rest live up here. Drag a tab to move it, or hide the ones you don\'t use in Settings > Appearance.'],
     ['#vq', 'Search', 'Search like you would in DIM: item names, perks, or filters such as is:handcannon, is:godroll and tag:junk.'],
@@ -245,7 +231,7 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     ['#gtpfn', 'Settings and your account', 'Settings (accounts, appearance, wish lists, shortcuts), help from the Pathfinder team, and signing in or out.'],
     ['#gtnfab', 'Notes', 'A notepad that stays open on any tab. Shift+N opens it too.'],
   ];
-  const pick = (q) => [].concat(q).map((x) => document.querySelector(x)).find((el) => seenEl(el)) || null; // the first selector whose thing is on screen
+  const pick = (q) => [].concat(q).map((x) => document.querySelector(x)).find((el) => seenEl(el)) || null;
   const seenEl = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; };
   function tour(i) {
     let t = document.getElementById('gttour'); if (t) t.remove();
@@ -267,7 +253,6 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     setTimeout(() => { const n = t.querySelector('[data-tt=next]'); if (n) n.focus(); }, 0);
   }
   window.__gttour = () => tour(0);
-  // Start once the vault has items on screen and nothing else is in front (the welcome page, What's new, the landing page).
   if (!lsGet('gt_tour_done', 0)) {
     let tries = 0; const tw = setInterval(() => {
       if (++tries > 150 || lsGet('gt_tour_done', 0)) { clearInterval(tw); return; }
@@ -277,7 +262,6 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     }, 2000);
   }
 
-  // ---- About & help card in Settings ----
   const setEl = document.getElementById('settings');
   function cardHTML() {
     return `<div class="card sc" id="gtab"><h2>About &amp; help</h2><p class="mute">Pathfinder ${esc(VER || '')} &middot; ${isWeb() ? 'website' : 'PC app'}. Not made by or affiliated with Bungie.</p>
@@ -290,7 +274,6 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
 <p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new${(+lsGet('gt_news_seen', 0) || 0) < LATEST ? ' <em class="gtnd">new</em>' : ''}</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>
 <div class="sx gtna"><div class="sxt"><b>Show What's new after updates</b><small>The list of changes after each update. What's new above always shows it.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="auto"${auto() ? ' checked' : ''}><i></i></label></div></div>${window.gt && window.gt.usageGet ? `<div class="sx gtna"><div class="sxt"><b>Help count how many people use Pathfinder</b><small>Once a day Pathfinder sends a random number made on this device, app or website, the version and whether you are signed in to a Pathfinder account (with a scrambled code from it, so you count once across your devices). Never your name or Bungie account.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="usage"${window.__gtUsage === false ? '' : ' checked'}><i></i></label></div></div>` : ''}</div>`;
   }
-  // Problems (the error log) is its own card under About & help, after Help, so asking the team comes first.
   function probHTML() {
     const L = lsGet(LOGK, []).slice(-6).reverse();
     const rows = L.length ? `<div class="gtl">${L.map((x) => `<div><small>${esc(new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}${x.n > 1 ? ' &middot; ' + x.n + ' times' : ''}</small>${esc(x.m)}</div>`).join('')}</div>` : '<p class="mute">No problems logged.</p>';

@@ -1,6 +1,3 @@
-// Finder tab (like destiny.report): look up any weapon in the game to see every perk it can actually roll today, column by
-// column, or look up a perk to see every weapon that can roll it. Same look as the God rolls tab (cards, then a weapon view).
-// The data comes from main.js (fd:find, fd:weapon, fd:perk), which reads the game's own perk pools from the item data.
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt || !window.gt.fdFind) return;
@@ -12,10 +9,6 @@
   const ELEM = { 1: ['Kinetic', '#d8dde4'], 2: ['Arc', '#7bd0ff'], 3: ['Solar', '#ff9a3c'], 4: ['Void', '#b98cff'], 6: ['Stasis', '#6fa8ff'], 7: ['Strand', '#4ee08c'] };
   const AMMO = { 1: 'Primary', 2: 'Special', 3: 'Heavy' };
   const RCOL = (r) => (/exotic/i.test(r) ? '#e8c25a' : '#b07cff');
-  // "How to get": one or two short lines, no filler. Bungie's Collections line (cleaned up), the harder version an Adept
-  // (Timelost, Harrowed) copy needs, and for exotic quests the quest's name plus what has to be done before it opens.
-  // EXQ: exotic quest/mission weapons -> [quest or mission, what is needed first]. Bungie's own line for these only says
-  // "An Exotic quest or challenge", so it is replaced. Campaign requirements are listed only where known for sure.
   const EXQ = {
     'xenophage': ['Exotic quest "The Journey"', 'Finish the Shadowkeep campaign first.'],
     'the lament': ['Exotic quest "Lost Lament" from Banshee-44 in the Tower', 'Finish the Beyond Light campaign first.'],
@@ -53,19 +46,12 @@
     'whisper of the worm': ['Exotic mission "The Whisper"', ''],
   };
   const tidySrc = (t) => t.replace(/\s+/g, ' ').replace(/"([^"]+)"\s+Raid\b/g, '"$1" raid').replace(/"([^"]+)"\s+Dungeon\b/g, '"$1" dungeon').replace(/^(Complete|Completing) /i, '').replace(/[.\s]+$/, '');
-  // When Bungie gives no source, the origin trait often tells where a weapon drops (these are the ones known for sure).
   const ORIGIN = [[/vanguard/i, 'Vanguard Ops (strikes)'], [/^skulking wolf$/i, 'Iron Banner'], [/^alacrity$/i, 'Trials of Osiris'], [/^nadir focus$/i, 'Gambit'], [/crucible/i, 'Crucible']];
-  // Places and activities Bungie has taken out of the game (Destiny Content Vault and the end of old seasons): anything whose only
-  // source is one of these no longer drops. Shared with Collections (window.__gtVaulted).
   const VAULTED = [[/tangled shore/i, 'the Tangled Shore'], [/\bon mars\b|braytech futurescape|escalation protocol/i, 'Mars'], [/\bon io\b/i, 'Io'], [/\bon titan\b|new pacific arcology/i, 'Titan'], [/\bon mercury\b|infinite forest/i, 'Mercury'], [/leviathan|eater of worlds|spire of stars/i, 'the Leviathan raids'], [/scourge of the past/i, 'Scourge of the Past'], [/crown of sorrow/i, 'Crown of Sorrow'], [/menagerie/i, 'the Menagerie'], [/black armory|\bforges?\b/i, 'the Black Armory forges'], [/\breckoning\b/i, 'the Reckoning'], [/gambit prime/i, 'Gambit Prime'], [/sundial/i, 'the Sundial'], [/vex offensive/i, 'the Vex Offensive'], [/blind well/i, 'the Blind Well'], [/altars? of sorrow/i, 'Altars of Sorrow']];
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
   const isOld = (d) => !!(d.versions && d.versions.length > 1 && d.versions[0].h !== d.h);
-  // Old seasonal weapons and where their red borders come from now. Each season's exotic mission in Pinnacle Ops has a Classic
-  // Collector modifier that puts that season's weapons back in the drops (patterns included); Xur sells the Plunder, Deep and
-  // Witch sets; Season of the Lost patterns drop in the Shattered Throne. The season comes from Bungie's source line, or for
-  // "Season Pass Reward" weapons from the release they came with.
   const SEAS = { 600: 'Season of the Risen', 610: 'Season of the Haunted', 620: 'Season of Plunder', 630: 'Season of the Seraph', 700: 'Season of Defiance', 710: 'Season of the Deep', 720: 'Season of the Witch', 730: 'Season of the Wish', 800: 'Episode: Echoes' };
   const SEAW = { 'Season of the Risen': ['m', 'Vox Obscura'], 'Season of the Haunted': ['m', 'Presage'], 'Season of the Seraph': ['m', 'Operation: Seraph\'s Shield'], 'Season of Defiance': ['m', 'AVALON'], 'Season of the Wish': ['m', 'Starcrossed'], 'Episode: Echoes': ['m', 'Encore'], 'Season of Plunder': ['x'], 'Season of the Deep': ['x'], 'Season of the Witch': ['x'], 'Season of the Lost': ['d', 'the Shattered Throne dungeon'] };
   function seasonOf(raw, rv) {
@@ -73,25 +59,19 @@
     const m = /season of (the )?(risen|haunted|plunder|seraph|defiance|deep|witch|wish|lost)\b/i.exec(raw);
     if (m) return Object.keys(SEAW).find((k) => k.toLowerCase().endsWith(m[2].toLowerCase())) || '';
     if (/episode:?\s*echoes/i.test(raw)) return 'Episode: Echoes';
-    // Each season's own activities, when Bungie names the activity instead of the season
     const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
     const a = ACT.find(([re]) => re.test(raw)); if (a) return a[1];
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
   function howTo(d) {
-    // "Random Perks: This item cannot be reacquired from Collections." says nothing about where it drops, so it is dropped
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
     if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
-    // Attunable (Bungie's attunement lists): drops from that activity, and attuning to it there raises its drop chance a lot.
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
-    // Loot tables (each activity's "<Activity> Gear" list in Bungie's data): what drops it today.
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
-    // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
-    // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
     if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
@@ -103,7 +83,6 @@
       return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.` } : null;
     }
     let t = tidySrc(raw);
-    // Adept (and the older Timelost / Harrowed) copies come from the hardest version of the activity
     if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
       if (/trials/i.test(t)) t = 'Trials of Osiris: go Flawless (the Lighthouse)';
       else if (/nightfall|grandmaster/i.test(t)) t = 'Grandmaster Nightfalls';
@@ -112,7 +91,6 @@
     }
     return { t: t + '.', pre: '', how: howDo(t, /\((adept|timelost|harrowed)\)\s*$/i.test(name)) };
   }
-  // What to actually do there, one short sentence (only for activity types where it is the same for every weapon)
   function howDo(t, adept) {
     if (/\braid\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured raid can drop it more often).' : 'It drops in that raid: finish its encounters (the weekly featured raid can drop it more often).';
     if (/\bdungeon\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured dungeon can drop it more often).' : 'It drops in that dungeon: finish its encounters (the weekly featured dungeon can drop it more often).';
@@ -126,7 +104,6 @@
     if (/vanguard|strike/i.test(t)) return 'Play Vanguard Ops and rank up with Zavala.';
     if (/exotic engram|xûr|xur/i.test(t)) return 'Open Exotic engrams, or check what Xûr is selling this weekend.';
     if (/lost sector/i.test(t)) return 'Run that lost sector on the difficulty listed (Expert or higher drops the most). It is the featured one only on some days: check Activity > Rotations for today\'s.';
-    // A destination: its world loot drops from what you do there.
     const D = [[/european dead zone|\bedz\b/i, 'the European Dead Zone', 'Devrim Kay in Trostland'], [/nessus/i, 'Nessus', 'Failsafe'], [/\bmoon\b/i, 'the Moon', 'Eris Morn'], [/europa/i, 'Europa', 'Variks'], [/cosmodrome/i, 'the Cosmodrome', 'Shaw Han'], [/dreaming city/i, 'the Dreaming City', 'Petra Venj'], [/throne world/i, "Savathûn's Throne World", 'Fynch'], [/neomuna/i, 'Neomuna', 'Nimbus'], [/pale heart/i, 'the Pale Heart', ''], [/kepler/i, 'Kepler', '']].find(([re]) => re.test(t));
     if (D) return `It drops from what you do on ${D[1]}: public events, patrols, Lost Sectors and chests there${D[2] && /rank-?up/i.test(t) ? `, plus ${D[2]}'s rank-up packages` : ''}. Today's Lost Sectors are in Activity > Rotations.`;
     return '';
@@ -243,7 +220,6 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
   const st = { q: '', mode: 'all', res: null, busy: 0, err: '', perk: null, pbusy: 0, ptype: '', pnew: 0, wv: null };
   let qT = 0, seq = 0;
 
-  // how many copies of a weapon (any of its versions) you have
   const owned = (hs) => { try { const D = V().D && V().D(); if (!D || !D.items) return 0; const set = new Set((hs || []).map(Number)); return D.items.filter((x) => set.has(Number(x.h))).length; } catch (e) { return 0; } };
   const elem = (e) => (ELEM[e] ? `<span style="color:${ELEM[e][1]}">${ELEM[e][0]}</span>` : '');
   const icon = (w) => `<span class="fdic">${img(w.i) ? `<img src="${esc(img(w.i))}" alt="" loading="lazy">` : ''}${img(w.wm) ? `<img class="wm" src="${esc(img(w.wm))}" alt="" loading="lazy">` : ''}</span>`;
@@ -295,8 +271,6 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
   }
   function draw() {
     const body = st.perk ? `<button type="button" class="fdback" data-fback>&#8592; Back${st.q ? ' to results' : ''}</button>${perkPage()}` : results();
-    // The search box is drawn once and then left alone: redrawing it on every result replaced the box you were typing in,
-    // which dropped letters (and closed the keyboard for a moment on phones) unless you typed slowly.
     const w = s.querySelector('.fdw'), inp = document.getElementById('fdq');
     if (w && inp && w.querySelector('.fdbody')) {
       const t = document.createElement('div'); t.innerHTML = head();
@@ -321,10 +295,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     st.pbusy = 0; draw();
   }
 
-  // ---------- weapon view ----------
   const WV = { d: null, sel: {}, hl: '', hs: [], busy: 0, err: '' };
-  // Weapon stats with the picked perks, like crafting a weapon: bars for 0-100 stats (the change from the perks in green or
-  // red), numbers for rounds per minute, magazine, draw and charge time. Shared with the Wish list maker (window.__gtWStats).
   const bRound = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r; };
   const wInterp = (v, s) => {
     const ip = s.ip || []; if (!ip.length) return Math.max(0, Math.round(v));
@@ -361,9 +332,6 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 .wsr b i{font-style:normal;font-size:11.5px;margin-left:4px}.wsr b i.up{color:#5fd38a}.wsr b i.dn{color:#ef6461}
 @media (max-width:520px){.wsr{grid-template-columns:96px 1fr 56px;gap:8px}}
 `; document.head.appendChild(c); }
-  // Other tabs can open a weapon here by name (Triumphs > Exotics: "Perks and stats").
-  // Which encounter drops it, from the Guides' loot lists: weapons by name, armor by slot in the raid or dungeon its source names.
-  // Shared with Collections (window.__gtEnc). Returns lines like "The Abyss, The Bridge (Crota's End)".
   const SLOT = (t) => { t = String(t || '').toLowerCase(); return /helm|mask|hood/.test(t) ? 'helmet' : /gaunt|glove|grip/.test(t) ? 'gauntlets' : /chest|robe|plate|vest/.test(t) ? 'chest armor' : /leg|boot|greave|stride/.test(t) ? 'leg armor' : /cloak|bond|mark|class/.test(t) ? 'class item' : ''; };
   window.__gtEnc = (name, type, src) => {
     const G = window.GT_GUIDES || []; if (!G.length || !name) return [];
@@ -377,13 +345,12 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     return out.slice(0, 3);
   };
   const encH = (n, t, src) => { const l = window.__gtEnc(n, t, src); return l.length ? `<div class="fvfr fvget"><b>Drops from:</b> ${l.map(esc).join('; ')}</div>` : ''; };
-  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) { /* nothing to open */ } };
+  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) {   } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }
     WV.busy = 0; wDraw();
   }
-  // Armor: the same pop-up, with the exotic perk (or archetype), the set bonuses and where it drops.
   async function openArmor(h, hs) {
     WV.d = null; WV.hs = hs; WV.err = ''; wDraw(true);
     let a; try { a = await gt.fdArmor({ h, hs }); } catch (e) { WV.err = clean(e); wDraw(); return; }
@@ -398,7 +365,6 @@ ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
 ${(() => {
-  // World armor sets (the reprised lost sector sets): each belongs to one destination, and that destination's lost sectors drop it.
   const W = { 'seventh seraph': 'the Cosmodrome', 'reverie dawn': 'the Dreaming City', 'wildwood': 'the European Dead Zone', 'crystocrene': 'Europa', 'dreambane': 'the Moon', 'thunderhead': 'Neomuna', 'exodus down': 'Nessus', 'first ascent': 'the Pale Heart', 'veritas': "Savathûn's Throne World" };
   const sk = Object.keys(W).find((k) => (a.set && String(a.set.n || '').toLowerCase() === k) || String(a.n || '').toLowerCase().startsWith(k));
   return sk ? `<div class="fvfr fvget"><b>Where it drops:</b> ${esc(W[sk].charAt(0).toUpperCase() + W[sk].slice(1))}, from activities there and its Lost Sectors. <span class="fvhow">For Tier 5 pieces, run the featured Lost Sector there on Master. Today's lost sectors are in Activity &gt; Rotations.</span></div>` : '';
@@ -416,16 +382,14 @@ ${(() => {
 <div class="fva">${n ? '<button type="button" data-finva>Show my copies in Inventory</button>' : ''}</div></div>`;
     m.dataset.an = a.n;
   }
-  // Switching tabs (the bar at the bottom on phones) closes the view, so it can never be left stuck on top.
   new MutationObserver(() => { const m = document.getElementById('fdm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) wClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
   function wClose() { const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
   function wKey(e) { if (e.key === 'Escape' && document.getElementById('fdm')) { e.stopPropagation(); e.preventDefault(); wClose(); } }
   function wDraw(fresh) {
     let m = document.getElementById('fdm');
-    if (!m) { m = document.createElement('div'); m.id = 'fdm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.className = 'enter'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); // The search box keeps the phone keyboard (and the page's scrolling) until something else is tapped, which left the
-      // pop-up stuck at the top. Let go of it, and give the pop-up the focus so swipes scroll it straight away.
+    if (!m) { m = document.createElement('div'); m.id = 'fdm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.className = 'enter'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      m.tabIndex = -1; document.body.appendChild(m); document.documentElement.classList.add('gtfdopen'); try { m.focus({ preventScroll: true }); } catch (e) { /* fine */ } document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
+      m.tabIndex = -1; document.body.appendChild(m); document.documentElement.classList.add('gtfdopen'); try { m.focus({ preventScroll: true }); } catch (e) {   } document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
     else if (fresh) m.className = '';
     const d = WV.d;
     if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button><div class="fdl">${WV.err ? esc(WV.err) : 'Loading…'}</div></div>`; m.setAttribute('aria-label', 'Weapon'); return; }
@@ -440,7 +404,7 @@ ${(() => {
       return `<div class="fvc"><h5>${esc(c.label)}<small>${c.opts.length === 1 ? 'fixed' : c.opts.length + ' options'}</small></h5><div class="fvos">${opts}</div>${o ? `<p class="fvd">${esc(o.d || '')}${o.d ? '<br>' : ''}<a data-fpk="${esc(o.n)}">Every weapon with ${esc(o.n)} &#8250;</a></p>` : ''}</div>`;
     }).join('');
     const am = AMMO[d.am] ? esc(AMMO[d.am]) + ' ammo' : '';
-    const sy = fresh ? 0 : m.scrollTop; // tapping a perk redraws the pop-up: stay where you were instead of jumping to the top
+    const sy = fresh ? 0 : m.scrollTop;
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(d.r)}">
 <div class="fvh">${icon({ i: d.i, wm: d.wm })}<div class="fvn"><h3>${esc(d.n)}</h3><small>${[esc(d.t), elem(d.e), am].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(d.r || 'Weapon')}</span>${(howTo(d) || {}).gone ? '<span class="tag gone">No longer drops</span>' : ''}${d.fr ? `<span class="tag">${img(d.fr.i) ? `<img src="${esc(img(d.fr.i))}" alt="">` : ''}${esc(d.fr.n)}</span>` : ''}${img(d.bi) ? `<span class="tag"><img src="${esc(img(d.bi))}" alt="">Champion</span>` : ''}${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
@@ -465,7 +429,6 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     if (e.target.closest('[data-fwm]') && WV.d) { const n = WV.d.n; wClose(); window.show('wishmaker'); setTimeout(() => { const q = document.querySelector('#wishmaker input[type=search], #wishmaker input'); if (q) { q.value = n; q.dispatchEvent(new Event('input', { bubbles: true })); } }, 200); }
   });
 
-  // ---------- page events ----------
   s.addEventListener('input', (e) => {
     if (e.target.id === 'fdq') { st.q = e.target.value; st.perk = null; st.res = null; clearTimeout(qT); qT = setTimeout(search, 220); if (st.q.trim().length < 2) draw(); return; }
   });

@@ -1,18 +1,13 @@
-// Notes: a Notes tab (several pages) and a pop-out notepad you can toggle from any tab (Shift+N).
-// Both show the same notes. Lists use "- [ ] item" lines that turn into clickable checkboxes. Everything is saved on this computer only.
-// Founder notes: founder and owner accounts also get a shield button next to Notes. It opens the same notepad, but its pages are
-// kept by the Pathfinder service and shared by every founder and the owner (see the end of this file).
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => 'n' + Math.random().toString(36).slice(2, 9);
   const LI = /^(\s*)[-*]\s\[( |x|X)\]\s?(.*)$/;
   const MAXB = 200000, MAXP = 60;
 
-  // ---- a book of pages: the notes on this computer, or founder notes ----
   const norm = (D, first) => {
     if (!D || !Array.isArray(D.pages)) D = { pages: [], cur: '' };
     D.pages = D.pages.filter((p) => p && typeof p.id === 'string' && typeof p.b === 'string').slice(0, MAXP).map((p) => ({ id: p.id.slice(0, 20), t: String(p.t || 'Untitled').slice(0, 60), b: p.b.slice(0, MAXB), at: +p.at || Date.now() }));
@@ -20,7 +15,6 @@
     if (!D.pages.some((p) => p.id === D.cur)) D.cur = D.pages[0].id;
     return D;
   };
-  // persist(B, now) keeps the pages; foot() is the end of the line under the editor.
   function book(D0, first, persist, foot) {
     const B = { D: norm(D0, first), first, insts: [], foot };
     B.cur = () => B.D.pages.find((p) => p.id === B.D.cur) || B.D.pages[0];
@@ -33,7 +27,6 @@
   const LB = book(lsGet('gt.notes', null), 'My notes', (B, now) => { clearTimeout(saveT); if (now) lsSet('gt.notes', B.D); else saveT = setTimeout(() => lsSet('gt.notes', B.D), 250); }, () => 'saved on this computer');
   window.addEventListener('beforeunload', () => LB.flush());
 
-  // ---- one editor, used by the tab and by the pop-out ----
   function mk(root, side, key, B) {
     let mode = lsGet('gt.notes.mode.' + key, 'edit'), delT = 0;
     root.innerHTML = `<div class="nt-wrap${side ? ' side' : ''}">${side ? '<div class="nt-pages"></div>' : ''}<div class="nt-main"><div class="nt-top">${side ? '' : '<select class="nt-sel" aria-label="Page"></select>'}<input class="nt-title" maxlength="60" aria-label="Page title" placeholder="Page title"><button data-n="new" title="New page">+ Page</button><button data-n="del" title="Delete this page">Delete</button></div><div class="nt-bar"><button data-n="item" title="Start a checklist item on this line">&#9744; Add item</button><button data-n="clean" title="Remove ticked items">Clear done</button><span class="sp"></span><button data-n="mode"></button><button data-n="copy" title="Copy this page">Copy</button></div><textarea class="nta" spellcheck="false" placeholder="Type here. Start a line with - [ ] to make a checklist item."></textarea><div class="ntv" hidden></div><div class="nt-foot"></div></div></div>`;
@@ -66,17 +59,14 @@
       const dl = q('[data-n=del]'); dl.textContent = delT ? 'Really delete?' : 'Delete'; dl.classList.toggle('warn', !!delT);
       stat();
     }
-    // remote: newer founder notes arrived and nothing here is waiting to be saved, so the open page follows even while focused.
     api.pull = (remote) => {
       if (remote && document.activeElement === ta && ta.value !== B.cur().b) { const a = ta.selectionStart, z = ta.selectionEnd; ta.value = B.cur().b; ta.setSelectionRange(Math.min(a, ta.value.length), Math.min(z, ta.value.length)); }
-      if (remote || (document.activeElement !== ta && document.activeElement !== title)) draw(); else stat(); // draw() leaves a focused box alone
+      if (remote || (document.activeElement !== ta && document.activeElement !== title)) draw(); else stat();
     };
     api.stat = stat;
     api.draw = draw; api.focus = () => { (mode === 'edit' ? ta : view).focus(); };
-    // typing
     ta.addEventListener('input', () => { B.cur().b = ta.value.slice(0, MAXB); touch(); });
     title.addEventListener('input', () => { B.cur().t = title.value.slice(0, 60) || 'Untitled'; touch(); if (sel) sel.querySelector('option:checked').textContent = B.cur().t; if (pages) { const b = pages.querySelector('button.on b'); if (b) b.textContent = B.cur().t; } });
-    // Enter continues a checklist; Enter on an empty item ends it.
     ta.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing) return;
       const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s), m = LI.exec(line);
@@ -86,7 +76,6 @@
       else { ta.setRangeText('\n' + m[1] + '- [ ] ', s, s, 'end'); }
       ta.dispatchEvent(new Event('input'));
     });
-    // buttons
     root.addEventListener('click', (e) => {
       const pb = e.target.closest('[data-p]'); if (pb) { B.D.cur = pb.dataset.p; B.flush(); B.sync(null); draw(); return; }
       const cb = e.target.closest('.ntl input[type=checkbox]');
@@ -123,14 +112,12 @@
     return api;
   }
 
-  // ---- the Notes tab ----
   const sec = document.createElement('section'); sec.id = 'notes'; sec.className = 'gdark'; vsec.parentNode.appendChild(sec);
   const nb = document.createElement('button'); nb.textContent = 'Notes'; nb.dataset.t = 'notes';
   const anchor = nav.querySelector('[data-t=check]'); nav.insertBefore(nb, anchor ? anchor.nextSibling : null);
   let tab = null;
   nb.onclick = () => { show('notes'); if (!tab) tab = mk(sec, true, 'tab', LB); else tab.draw(); setTimeout(() => tab.focus(), 30); };
 
-  // ---- the pop-out notepad ----
   const pop = document.createElement('div'); pop.id = 'gtnp'; pop.hidden = true;
   pop.innerHTML = '<div class="nph"><b>Notes</b><span class="sp"></span><button data-pp="tab" title="Open the Notes tab">Open tab</button><button data-pp="x" title="Close (Shift+N)" aria-label="Close">&times;</button></div><div class="npb"></div>';
   document.body.appendChild(pop);
@@ -154,29 +141,21 @@
   }
   fab.onclick = () => setOpen(pop.hidden);
   pop.addEventListener('click', (e) => { const b = e.target.closest('[data-pp]'); if (!b) return; if (b.dataset.pp === 'x') setOpen(false); else nb.onclick(); });
-  // Shift+N (Ctrl+Shift+N is the browser's private window): not while typing in a box, and not when shortcuts are switched off.
   const typing = (t) => !!(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable));
   const keysOn = () => !(window.__gtget && window.__gtget('keyson') === false);
   document.addEventListener('keydown', (e) => { if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'N' || e.key === 'n') && !typing(e.target) && keysOn()) { e.preventDefault(); setOpen(pop.hidden); } else if (e.key === 'Escape' && !pop.hidden && pop.contains(document.activeElement)) { setOpen(false); } });
-  // drag by the header
   pop.querySelector('.nph').addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
     const sx = e.clientX, sy = e.clientY, ox = pp.x, oy = pp.y; const h = e.currentTarget;
-    try { h.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+    try { h.setPointerCapture(e.pointerId); } catch (er) {   }
     const mv = (m) => { pp.x = ox + m.clientX - sx; pp.y = oy + m.clientY - sy; place(); };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); savePop(); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
   });
-  // remember the size after resizing
   if (window.ResizeObserver) { let t = 0; new ResizeObserver(() => { if (pop.hidden) return; clearTimeout(t); t = setTimeout(() => { const r = pop.getBoundingClientRect(); if (r.width > 100) { pp.w = Math.round(r.width); pp.h = Math.round(r.height); savePop(); } }, 300); }).observe(pop); }
   window.addEventListener('resize', () => { if (!pop.hidden) place(); });
   if (pp.open) setOpen(true);
 
-  // ---- founder notes ----
-  // One notepad for founder and owner accounts, kept by the Pathfinder service. Changes save a moment after typing stops, with
-  // the version they were based on. If another founder saved in between, the service sends their version back and the two are
-  // merged page by page: a page only one of you changed keeps that change; a page you both changed keeps yours and adds theirs
-  // as a new page, so nothing anyone wrote is lost. While it is open it checks for others' changes every 20 seconds.
   const g = window.gt;
   if (g && g.fnotesGet && g.fnotesPut && g.pfaStatus) {
     const FN = { open: false, loaded: false, v: '', last: {}, lastS: '', busy: false, again: false, t: 0, by: '', at: 0, err: '', note: '', tries: 0 };
@@ -186,7 +165,6 @@
     const errText = (er) => String((er && er.message) || er || 'Could not reach Pathfinder.').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
     const FB = book({ pages: [], cur: lsGet('gt.fnotes.cur', '') }, 'Founder notes', (B, now) => { lsSet('gt.fnotes.cur', B.D.cur); clearTimeout(FN.t); FN.t = setTimeout(push, now ? 0 : 1200); B.stat(); },
       () => (FN.err ? 'not saved: ' + FN.err : FN.busy ? 'saving…' : JSON.stringify(plain(FB.D.pages)) !== FN.lastS ? 'not saved yet' : 'shared with founders and the owner' + (FN.at ? ' · last saved by ' + (FN.by || 'someone') + ', ' + when(FN.at) : '')) + (FN.note ? ' · ' + FN.note : ''));
-    // the service's copy, as is (nothing here is waiting to be saved)
     const take = (r) => { FB.D = norm({ pages: r.pages, cur: FB.D.cur }, 'Founder notes'); FN.v = r.v || ''; FN.by = r.by || ''; FN.at = r.at || 0; FN.last = snap(FB.D.pages); FN.lastS = JSON.stringify(plain(FB.D.pages)); };
     const merge = (r) => {
       const base = FN.last, T = r.pages || [], mine = new Map(FB.D.pages.map((p) => [p.id, p])), theirs = new Map(T.map((p) => [p.id, p]));
@@ -195,8 +173,8 @@
       [...T.map((p) => p.id), ...FB.D.pages.map((p) => p.id).filter((id) => !theirs.has(id))].forEach((id) => {
         const m = mine.get(id), t = theirs.get(id), b = base[id];
         if (m && t) { const mc = changed(m, b), tc = changed(t, b); if (mc && tc && (m.t !== t.t || m.b !== t.b)) { both++; out.push(m, { id: uid(), t: (t.t + ' (' + who + ')').slice(0, 60), b: t.b, at: t.at || Date.now() }); } else out.push(mc ? m : t); }
-        else if (m) { if (!b || changed(m, b)) out.push(m); } // new here, or changed here after they deleted it
-        else if (t && (!b || changed(t, b))) out.push(t); // new there, or changed there after it was deleted here
+        else if (m) { if (!b || changed(m, b)) out.push(m); }
+        else if (t && (!b || changed(t, b))) out.push(t);
       });
       FB.D = norm({ pages: out, cur: FB.D.cur }, 'Founder notes');
       FN.v = r.v || ''; FN.by = r.by || ''; FN.at = r.at || 0; FN.last = snap(T); FN.lastS = JSON.stringify(plain(T));
@@ -229,7 +207,6 @@
       FB.stat();
     }
 
-    // the window, like the notepad's: drag by the header, resize from the corner, Esc closes
     const fp = document.createElement('div'); fp.id = 'gtfnp'; fp.hidden = true;
     const SHIELD = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
     fp.innerHTML = '<div class="nph">' + SHIELD + '<b>Founder notes</b><span class="sp"></span><button data-fp="refresh" title="Get the latest changes from the other founders">&#8635; Refresh</button><button data-fp="x" title="Close" aria-label="Close">&times;</button></div><div class="npb"></div>';
@@ -259,7 +236,6 @@
     }
     ffab.onclick = () => fOpen(fp.hidden);
     fp.addEventListener('click', (e) => { const b = e.target.closest('[data-fp]'); if (!b) return; if (b.dataset.fp === 'x') { fOpen(false); return; }
-      // Refresh (or Try again): save anything typed here first, then fetch the latest from the other founders.
       FN.err = ''; if (!FN.loaded) body();
       b.disabled = true; clearTimeout(FN.t);
       (FN.loaded ? push() : Promise.resolve()).then(() => pull(true)).finally(() => { b.disabled = false; FB.stat(); clearTimeout(FN.nt); FN.nt = setTimeout(() => { if (/^(up to date|refreshed)$/.test(FN.note)) { FN.note = ''; FB.stat(); } }, 4000); });
@@ -268,7 +244,7 @@
     fp.querySelector('.nph').addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
       const sx = e.clientX, sy = e.clientY, ox = fq.x, oy = fq.y; const h = e.currentTarget;
-      try { h.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+      try { h.setPointerCapture(e.pointerId); } catch (er) {   }
       const mv = (m) => { fq.x = ox + m.clientX - sx; fq.y = oy + m.clientY - sy; fplace(); };
       const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); fsave(); };
       h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
@@ -277,7 +253,6 @@
     window.addEventListener('resize', () => { if (!fp.hidden) fplace(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { chk(); if (FN.open) pull(); } });
     window.addEventListener('beforeunload', () => { if (FN.loaded && JSON.stringify(plain(FB.D.pages)) !== FN.lastS) push(); });
-    // Only founder and owner accounts see the button; a role taken away closes it (vault.js sends 'gtrole').
     const setF = (st) => { const on = !!(st && st.founder); ffab.hidden = !on; document.body.classList.toggle('gtfn', on); if (!on && FN.open) fOpen(false); if (!on) { FN.loaded = false; fe = null; fbody.textContent = ''; } };
     const chk = () => g.pfaStatus().then(setF).catch(() => {});
     window.addEventListener('gtrole', (e) => setF(e.detail));

@@ -1,10 +1,4 @@
-// Slim top bar, like DIM: logo, tabs and the vault search sit on one row.
-// Tabs are renamed and grouped so the bar stays short: the everyday ones stay on the bar,
-// the rest live under "More". On a narrow window everything moves into one menu.
 (() => {
-  // Pop-ups close when you click the dark area around them. Selecting text in a pop-up and letting go outside it also counts as a
-  // click on that dark area (the browser sends the click to the element both ends share), which closed the pop-up and lost what
-  // was typed. Here a click only reaches a full-screen backdrop when the press started on the backdrop too.
   { let downOn = null;
     window.addEventListener('pointerdown', (e) => { downOn = e.target; }, true);
     window.addEventListener('click', (e) => {
@@ -21,37 +15,32 @@
   const TIP = { home: 'Resets, goals and season at a glance', vault: 'Your characters and vault', loadouts: 'Save and equip sets of gear', builds: 'Community builds: browse, vote and import', organizer: 'Sort and compare every weapon and armor piece', optimizer: 'Find the best armor for a build', triumphs: 'Records, seals and titles', collections: 'Every weapon, armor piece, ship and emblem you have collected', activity: 'What you have played lately', clan: 'Your clan: roster, ranks, who is online, clan XP and admin tools', targets: 'Shopping lists: the weapon rolls, exotics and armor stats you are after', reset: 'Daily and weekly reset timers, Xur', check: 'Weekly and daily to-do list', notes: 'Your own notes', wish: 'Track the weapon rolls you are hunting', guides: 'How-to guides for activities', hub: 'Light.gg, DIM and other Destiny sites inside the app', godrolls: 'Your weapons graded with your wish lists', finder: 'Every perk any weapon can roll, and every weapon that can roll a perk', wishmaker: 'Make wish list rolls for any weapon' };
   const PRIMARY = ['home', 'vault', 'loadouts', 'triumphs', 'activity', 'targets'];
   const GROUPS = [['Gear', ['home', 'vault', 'loadouts', 'builds']], ['Progress', ['triumphs', 'collections', 'activity', 'targets']], ['Clan', ['clan']], ['Learn', ['guides', 'hub']], ['Weekly', ['check']], ['Your lists', ['notes']], ['Gear tools', ['organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker']]];
-  const EXTRA = ['collections', 'builds', 'clan', 'guides', 'hub', 'check', 'notes', 'organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker']; // join the bar one by one as the window gets wider
+  const EXTRA = ['collections', 'builds', 'clan', 'guides', 'hub', 'check', 'notes', 'organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker'];
 
-  // The old hamburger menu is replaced by the one below.
   ['gtmenu', 'gtmenup', 'gtcur'].forEach((id) => { const n = document.getElementById(id); if (n) n.remove(); });
 
   hd.classList.add('gtbar');
   hd.title = 'Pathfinder';
   const sub = hd.querySelector('h1 small'); if (sub) sub.remove();
-  hd.appendChild(nav); // nav lives inside the bar now; its buttons are laid out by the bar itself
+  hd.appendChild(nav);
   const slot = document.createElement('div'); slot.id = 'gtsrch'; hd.appendChild(slot);
-  // Phones: the search box is too narrow beside the bar's buttons, so a search button opens it across the whole bar.
   { const MG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
     const sq = document.createElement('button'); sq.id = 'gtsq'; sq.type = 'button'; sq.title = 'Search'; sq.setAttribute('aria-label', 'Search your items'); sq.innerHTML = MG + '<i aria-hidden="true"></i>';
     const sx = document.createElement('button'); sx.id = 'gtsqx'; sx.type = 'button'; sx.title = 'Close search'; sx.setAttribute('aria-label', 'Close search'); sx.textContent = '\u00d7';
-    hd.insertBefore(sq, slot); hd.appendChild(sx); // beside the slot, not in it: the vault replaces everything inside the slot when it redraws
+    hd.insertBefore(sq, slot); hd.appendChild(sx);
     const mark = () => { const i = document.getElementById('vq'); sq.classList.toggle('on', !!(i && i.value.trim())); };
-    const open = (on) => { html.classList.toggle('gtsq-open', on); if (on) { const i = document.getElementById('vq'); if (i) { i.focus(); try { i.select(); } catch (e) { /* not a text box */ } } } mark(); };
+    const open = (on) => { html.classList.toggle('gtsq-open', on); if (on) { const i = document.getElementById('vq'); if (i) { i.focus(); try { i.select(); } catch (e) {   } } } mark(); };
     sq.onclick = () => open(true); sx.onclick = () => open(false);
     document.addEventListener('input', (e) => {
       if (!e.target || e.target.id !== 'vq') return;
       mark();
-      // The search box is on every tab now: typing in it from another page opens Inventory with the results, like DIM.
       if (html.dataset.gtab && html.dataset.gtab !== 'vault') {
         const vb = nav.querySelector('button[data-t="vault"]'); if (vb) vb.click();
-        requestAnimationFrame(() => { const i = document.getElementById('vq'); if (i && document.activeElement !== i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (er) { /* not a text box */ } } });
+        requestAnimationFrame(() => { const i = document.getElementById('vq'); if (i && document.activeElement !== i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (er) {   } } });
       }
     }, true);
     document.addEventListener('keydown', (e) => { if (html.classList.contains('gtsq-open') && (e.key === 'Escape' || (e.key === 'Enter' && e.target && e.target.id === 'vq'))) { open(false); if (e.target && e.target.blur) e.target.blur(); } }, true);
     window.addEventListener('resize', () => { if (html.classList.contains('gtsq-open') && innerWidth > 560) open(false); });
-    // Phones: the bar's other buttons (saved searches, farming, loadouts, reload…) go in a ⋮ menu beside the search button, each
-    // with its icon and its name. The menu clicks the real button, so everything works as before.
     const vm = document.createElement('button'); vm.id = 'gtvm'; vm.type = 'button'; vm.title = 'More'; vm.setAttribute('aria-label', 'More actions'); vm.setAttribute('aria-haspopup', 'menu'); vm.setAttribute('aria-expanded', 'false');
     vm.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg><i aria-hidden="true"></i>';
     sq.after(vm);
@@ -80,7 +69,6 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('gtvmm')) { vmClose(); vm.focus(); } });
     window.addEventListener('resize', () => { if (innerWidth > 560) vmClose(); });
     new MutationObserver(vmMark).observe(slot, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); }
-  // If the vault finished drawing before this file ran, its search bar is still in the page: move it up.
   { const ex = document.querySelector('#vault .vcard .vbar'), v = document.getElementById('vault');
     if (ex && v) { slot.appendChild(ex); ex.onclick = (e) => v.onclick(e); const c = v.querySelector('.vcard'); if (c) c.remove(); } }
 
@@ -99,23 +87,17 @@
   nav.insertBefore(more, set || null);
   const pan = document.createElement('div'); pan.id = 'gtmp'; pan.setAttribute('role', 'menu'); document.body.appendChild(pan);
 
-  // Everything moves into one menu only when the tabs really do not fit (a phone-width window, or a bar too full even with just the main tabs),
-  // not just because a window is in portrait.
   const narrowMQ = window.matchMedia ? window.matchMedia('(max-width:640px)') : { matches: false, addEventListener() {} };
   let tight = false;
   const narrow = { get matches() { return narrowMQ.matches || tight; }, addEventListener: (t, f) => narrowMQ.addEventListener && narrowMQ.addEventListener(t, f) };
   const setNarrowCls = () => html.classList.toggle('gtnarrow', narrow.matches);
-  // Tabs you hid in Settings > Tabs: gone from the bar, from More and from the phone menu.
   const HIDK = 'gt.nav.hide';
   const hidSet = () => { try { const a = JSON.parse(localStorage.getItem(HIDK)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
   let HID = hidSet();
-  // Also gone: tabs switched off on the admin page (or limited to developer accounts) for this account.
   const hidden = (id) => (HID.has(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.toggle('gthide', hidden(b.dataset.t))); }
   applyHide();
   let nProm = 0;
-  // Bar order: the main tabs, then the extras. Inventory is always on the bar; the rest join one by one while they fit.
-  // Tab order (Settings > Appearance > Tabs). Tabs added in a later version slot in where they sit by default.
   const ORDK = 'gt.nav.order', DEF = [...PRIMARY, ...EXTRA];
   const order = () => {
     let a = []; try { const o = JSON.parse(localStorage.getItem(ORDK)); if (Array.isArray(o)) a = o.filter((id, i) => DEF.includes(id) && o.indexOf(id) === i); } catch (e) { a = []; }
@@ -123,7 +105,6 @@
     return a;
   };
   let ORD = order();
-  // The buttons themselves follow the order too, so the bar, More and the phone menu all match.
   function applyOrder() { const ref = more.isConnected ? more : null; ORD.forEach((id) => { const b = btn(id); if (b) nav.insertBefore(b, ref); }); }
   applyOrder();
   const shownAll = () => ORD.filter((id) => !hidden(id) && btn(id));
@@ -134,22 +115,19 @@
     const bar = onBar(n);
     [...PRIMARY, ...EXTRA].forEach((id) => { const b = btn(id); if (!b) return; const on = bar.has(id); b.classList.toggle('gtx', !on); b.classList.toggle('gtp', on); });
     const anyInMore = GROUPS.some(([, ids]) => ids.some((id) => btn(id) && !hidden(id) && !bar.has(id)));
-    more.classList.toggle('gtnone', !narrow.matches && !anyInMore); // a class: the bar's button rule uses !important, which beats an inline style
+    more.classList.toggle('gtnone', !narrow.matches && !anyInMore);
   }
-  // Show as many tabs on the bar as fit while keeping room for the search box; the rest stay under "More".
   function fit() {
     applyHide();
     tight = false; setNarrowCls();
     const all = shownAll();
     if (narrow.matches) { applyProm(0); sync(); return; }
-    // The bar is laid out the same on every tab: room for the search box and its buttons is always kept, so tabs never
-    // stretch, shrink or move into More when you switch pages (they used to jump every time you left or opened Inventory).
     const nb = slot.querySelectorAll('.vbar button').length || 7, need = Math.min(240 + nb * 37, 420);
     html.classList.remove('gtwide');
     const fits = () => (!need || slot.getBoundingClientRect().width >= need) && hd.scrollWidth <= hd.clientWidth + 1;
     let best = -1;
     for (let n = all.length; n >= 1; n--) { applyProm(n); if (fits()) { best = n; break; } }
-    if (best < 0) { tight = true; setNarrowCls(); applyProm(0); sync(); return; } // not even Inventory fits beside the search box: one menu
+    if (best < 0) { tight = true; setNarrowCls(); applyProm(0); sync(); return; }
     applyProm(best); sync();
   }
   let fitq = 0;
@@ -170,7 +148,6 @@
   const close = () => { pan.classList.remove('open'); more.classList.remove('open'); more.setAttribute('aria-expanded', 'false'); };
   function open() {
     const bar = barIds(), a = active();
-    // With your own tab order, More lists the tabs in that order; otherwise in the usual groups.
     const own = !!localStorage.getItem(ORDK);
     const gs = (own ? [['More tabs', ORD]] : GROUPS).map(([label, ids]) => [label, ORD.filter((id) => ids.includes(id) && btn(id) && !bar.has(id) && !hidden(id))]).filter(([, ids]) => ids.length);
     pan.innerHTML = gs.map(([label, ids]) => `<div class="gl">${label}</div>` + ids.map((id) => `<div class="gi${a && a.dataset.t === id ? ' on' : ''}" role="menuitem" data-go="${id}"><b>${NAME[id]}</b>${TIP[id] ? `<small>${TIP[id]}</small>` : ''}</div>`).join('')).join('') + (narrow.matches ? '<div class="gl"></div><div class="gi" role="menuitem" data-go="settings"><b>Settings</b><small>Display, inventory and wish list options</small></div>' : '');
@@ -185,29 +162,24 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', () => { close(); fitSoon(); });
   if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(hd);
-  // A switch changed on the admin page: refit the bar, and leave a tab that was just hidden.
   window.addEventListener('gtflags', () => { const a = active(); if (a && window.__gtTabLocked && window.__gtTabLocked(a.dataset.t)) { const v = btn('vault'); if (v) v.click(); } fit(); window.dispatchEvent(new Event('gtnavchange')); });
   window.__gtnav = {
     name: (id) => NAME[id] || '',
-    // [id, name, hidden, always shown], in tab order. Tabs switched off for this account (admin page) are left out.
     list: () => ORD.filter((id) => btn(id) && NAME[id] && !(window.__gtTabLocked && window.__gtTabLocked(id))).map((id) => [id, NAME[id], hidden(id), id === 'vault']),
-    // Move a tab to just before another one (or to the end), or reset to the usual order.
     move(id, before) {
       if (!DEF.includes(id)) return; const a = ORD.filter((x) => x !== id), i = before ? a.indexOf(before) : -1;
       a.splice(i < 0 ? a.length : i, 0, id); ORD = a;
-      try { localStorage.setItem(ORDK, JSON.stringify(a)); } catch (e) { /* storage off */ }
+      try { localStorage.setItem(ORDK, JSON.stringify(a)); } catch (e) {   }
       applyOrder(); fit(); window.dispatchEvent(new Event('gtnavchange'));
     },
-    resetOrder() { try { localStorage.removeItem(ORDK); } catch (e) { /* storage off */ } ORD = order(); applyOrder(); fit(); window.dispatchEvent(new Event('gtnavchange')); },
+    resetOrder() { try { localStorage.removeItem(ORDK); } catch (e) {   } ORD = order(); applyOrder(); fit(); window.dispatchEvent(new Event('gtnavchange')); },
     custom: () => { try { return !!localStorage.getItem(ORDK); } catch (e) { return false; } },
     set(id, hide) {
       const a = hidSet(); if (hide) a.add(id); else a.delete(id);
-      try { localStorage.setItem(HIDK, JSON.stringify([...a])); } catch (e) { /* storage off */ }
+      try { localStorage.setItem(HIDK, JSON.stringify([...a])); } catch (e) {   }
       HID = a; applyHide(); fit(); window.dispatchEvent(new Event('gtnavchange'));
     },
   };
-  // Drag a tab along the bar to reorder it (it saves the same order as Settings > Appearance > Tabs). Drop it on More to send it
-  // to the end of the list. A short press is still a normal click.
   {
     let dg = null; const mark = document.createElement('div'); mark.id = 'gtnavmark'; document.body.appendChild(mark);
     const barBtns = () => [...nav.querySelectorAll('button[data-t].gtp')].filter((b) => b.offsetParent !== null);
@@ -216,7 +188,6 @@
       if (!more.classList.contains('gtnone') && x >= mr.left - 4) return { before: null, more: true, x: mr.left };
       for (const b of bs) { const r = b.getBoundingClientRect(); if (x < r.left + r.width / 2) return { before: b.dataset.t, x: r.left }; }
       const last = bs[bs.length - 1], lr = last ? last.getBoundingClientRect() : dg.b.getBoundingClientRect();
-      // past the last tab on the bar: right after it, so it stays on the bar
       const ids = ORD.filter((id) => id !== dg.id), li = last ? ids.indexOf(last.dataset.t) : -1;
       return { before: ids[li + 1] || null, x: lr.right };
     };
@@ -224,7 +195,6 @@
       if (!dg) return; const d = dg; dg = null;
       d.b.classList.remove('gtdrag'); d.b.style.transform = ''; html.classList.remove('gtnavdrag'); mark.classList.remove('on');
       if (!d.on) return;
-      // the click that follows the drag must not open the tab
       const eat = (e) => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', eat, true); setTimeout(() => window.removeEventListener('click', eat, true), 0);
       if (drop && d.t && window.__gtnav) window.__gtnav.move(d.id, d.t.before);
     };
@@ -236,7 +206,7 @@
     window.addEventListener('pointermove', (e) => {
       if (!dg || e.pointerId !== dg.pid) return;
       const dx = e.clientX - dg.x0;
-      if (!dg.on) { if (Math.abs(dx) < 7) return; dg.on = true; dg.b.classList.add('gtdrag'); html.classList.add('gtnavdrag'); try { dg.b.setPointerCapture(e.pointerId); } catch (er) { /* fine without */ } }
+      if (!dg.on) { if (Math.abs(dx) < 7) return; dg.on = true; dg.b.classList.add('gtdrag'); html.classList.add('gtnavdrag'); try { dg.b.setPointerCapture(e.pointerId); } catch (er) {   } }
       dg.b.style.transform = 'translateX(' + dx + 'px)';
       dg.t = target(e.clientX); const hr = hd.getBoundingClientRect();
       mark.style.left = Math.round(dg.t.x - 1) + 'px'; mark.style.top = Math.round(hr.top + 8) + 'px'; mark.style.height = Math.round(hr.height - 16) + 'px';
@@ -328,7 +298,4 @@ html.gtnarrow header.gtbar nav button.gtp{display:none!important}html.gtnarrow h
   document.head.appendChild(st);
   sync(); fit(); setTimeout(fitSoon, 600);
 })();
-// The page stays hidden until the bar above is laid out, so the plain first draw never flashes on screen (index.html, #gtpre).
-// The page is revealed by polish.js once the start tab is chosen (otherwise Inventory flashed first); this is the fallback
-// for when polish.js is missing or failed.
 setTimeout(() => document.documentElement.classList.add('gtready'), 1500);

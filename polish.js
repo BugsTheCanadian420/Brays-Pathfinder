@@ -1,6 +1,3 @@
-/* Look and feel shared by every page: activity colors (raids purple, dungeons bronze…), the soft glow around activity
-   cards, page fades and card entrances, and which tab the app opens on. Settings > Appearance > Motion and cards controls
-   it (vault.js puts data-anim, data-cardart and --gt-glow on <html>). Kept quiet on purpose: small, quick, professional. */
 (function () {
   'use strict';
   const css = document.createElement('style'); css.id = 'gtpolish';
@@ -72,24 +69,17 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
 `;
   document.head.appendChild(css);
 
-  // ---------- small floating boxes always stay inside the window ----------
-  // Menus, pickers and info boxes that float over the page (right-click menu, search suggestions, mod info, equip picker,
-  // More menu, notes…) are each placed by their own code next to what was clicked. This is the safety net for all of them:
-  // whenever one appears, grows (its text arrived) or the window changes size, it is measured for real and, if any edge is
-  // outside the window, moved back in; one taller or wider than the window is capped and scrolls. Measuring the real result
-  // means it holds at any Interface scale, window size and position.
   const FLOAT = '#gtctx,#dlpp,#vqs,#eqpick,#gtmp,#gtmenup,#gtdlp,#gtnp,#gtfnp';
   const rel = (el, top0) => { const q = el.getBoundingClientRect(); return { left: q.left, right: q.right, width: q.width, height: q.height, top: q.top - top0, bottom: q.bottom - top0 }; };
   function fit(el) {
     if (!el || !el.isConnected) return;
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position !== 'fixed') return;
     const vw = innerWidth, m = 6, sa = window.__gtsafe ? window.__gtsafe() : { top: 0, bottom: innerHeight };
-    // menus that hang off the top bar itself may sit over it; everything stays above the phone tab bar
     const top0 = /^(gtmp|gtmenup|gtdlp|vqs)$/.test(el.id) ? 0 : sa.top, vh = sa.bottom - top0;
     for (let i = 0; i < 3; i++) {
       let r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
       r = { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top - top0, bottom: r.bottom - top0 };
-      const k = el.offsetWidth ? Math.min(6, Math.max(0.2, r.width / el.offsetWidth)) : 1; // screen px per style px (a zoomed parent)
+      const k = el.offsetWidth ? Math.min(6, Math.max(0.2, r.width / el.offsetWidth)) : 1;
       if (r.height > vh - 2 * m + 1) { el.style.maxHeight = Math.floor((vh - 2 * m) / k) + 'px'; if (!/auto|scroll/.test(cs.overflowY)) el.style.overflowY = 'auto'; r = rel(el, top0); }
       if (r.width > vw - 2 * m + 1) { el.style.maxWidth = Math.floor((vw - 2 * m) / k) + 'px'; if (el.style.width) el.style.width = Math.floor((vw - 2 * m) / k) + 'px'; el.style.minWidth = '0'; r = rel(el, top0); }
       let dx = 0, dy = 0;
@@ -110,32 +100,27 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
     scan();
     new MutationObserver((ms) => ms.forEach((mu) => mu.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.matches && n.matches(FLOAT)) watch(n); }))).observe(document.body, { childList: true });
     let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => document.querySelectorAll(FLOAT).forEach(fit), 60); });
-    // a menu that is shown by changing its style (not by being added) is checked right after the click or key that opened it
     const later = () => requestAnimationFrame(() => document.querySelectorAll(FLOAT).forEach(fit));
     document.addEventListener('contextmenu', later, true); document.addEventListener('click', later, true); document.addEventListener('input', later, true);
-  } catch (e) { /* the boxes keep their own placement */ }
+  } catch (e) {   }
 
-  // ---------- Interface scale never makes a page wider than the window ----------
-  // A scale above 100% on a narrow window (a phone, a tablet, a small PC window) could make the page wider than the window;
-  // phones and tablets then shrink the WHOLE page to fit, so everything, pop-ups included, came out smaller instead of
-  // bigger. Here the scale actually used is the one you chose, lowered just enough that the page you are on fits.
   let fsKey = '', fsZ = 0;
   function fitScale(force) {
     const root = document.documentElement, main = document.querySelector('main'); if (!main) return;
     const want = Math.max(0.5, Math.min(2, (+(window.__gtget && window.__gtget('scale')) || 100) / 100));
     const key = want + '|' + (root.dataset.gsec || '') + '|' + root.clientWidth;
     const over = () => main.scrollWidth - main.clientWidth;
-    if (!force && key === fsKey) { if (fsZ && over() <= 0) return; } // same page, same window: only act if it overflows now (more loaded)
+    if (!force && key === fsKey) { if (fsZ && over() <= 0) return; }
     else { root.style.setProperty('--gt-z', String(want)); fsZ = want; }
     fsKey = key;
     if (want <= 1) return;
     for (let i = 0; i < 4 && fsZ > 1; i++) {
       const sw = main.scrollWidth, cw = main.clientWidth; if (sw - cw <= 0) break;
-      const nz = Math.max(1, Math.floor(fsZ * ((cw - 2) / sw) * 100) / 100 - (i ? 0.01 : 0)); // aim a hair under so rounding cannot leave a pixel over
+      const nz = Math.max(1, Math.floor(fsZ * ((cw - 2) / sw) * 100) / 100 - (i ? 0.01 : 0));
       if (nz >= fsZ) break;
       fsZ = nz; root.style.setProperty('--gt-z', String(nz));
     }
-    if (fsZ !== want) window.dispatchEvent(new Event('resize')); // let pop-ups and the top bar re-fit at the new size
+    if (fsZ !== want) window.dispatchEvent(new Event('resize'));
   }
   window.__gtfitscale = () => fitScale(true);
   try {
@@ -143,13 +128,10 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
     let lastW = document.documentElement.clientWidth;
     window.addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW) { lastW = w; soon(true); } });
     new MutationObserver(() => soon(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
-    setInterval(() => { if (!document.hidden) fitScale(false); }, 2500); // the page can grow after it loads (your vault arriving)
+    setInterval(() => { if (!document.hidden) fitScale(false); }, 2500);
     setTimeout(() => fitScale(true), 600);
-  } catch (e) { /* the chosen scale is used as it is */ }
+  } catch (e) {   }
 
-  // ---------- page fade only when you switch tabs ----------
-  // The fade used to be on every visible page, and this file's styles arrive after the first page is already drawn, so on
-  // every reload the finished page vanished and faded back in (a flash). Now only a page you switch to fades in.
   try {
     let booted = false; setTimeout(() => { booted = true; }, 1200);
     const sh0 = window.show;
@@ -163,24 +145,20 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
       };
       document.addEventListener('animationend', (e) => { if (e.animationName === 'gtfade' && e.target.classList && e.target.classList.contains('gtin')) e.target.classList.remove('gtin'); }, true);
     }
-  } catch (e) { /* pages just appear without fading */ }
+  } catch (e) {   }
 
-  // ---------- which tab the app opens on ----------
-  // The page stays hidden (index.html #gtpre) until the start tab is on screen, so it never flashes Inventory first.
   function reveal() { requestAnimationFrame(() => document.documentElement.classList.add('gtready')); }
   try {
     const get = window.__gtget || (() => undefined);
-    // Settings > Display > "Open the app on" decides. The older "Open the app on Home" box (gt.home.start) only counts for
-    // people who never picked anything in Settings; it used to win over Settings and kept opening Home.
     let st = get('starttab');
-    if (!st) { let homeStart = false; try { homeStart = JSON.parse(localStorage.getItem('gt.home.start') || 'false'); } catch (e) { /* none */ } st = homeStart ? 'home' : 'vault'; }
+    if (!st) { let homeStart = false; try { homeStart = JSON.parse(localStorage.getItem('gt.home.start') || 'false'); } catch (e) {   } st = homeStart ? 'home' : 'vault'; }
     if (st === 'last') st = window.__gtLastTab || 'vault';
-    if (window.__gtReload && window.__gtLastTab) st = window.__gtLastTab; // a refresh stays on the page you were on
+    if (window.__gtReload && window.__gtLastTab) st = window.__gtLastTab;
     if (st && st !== 'vault') {
       if (st === 'home') { if (window.__gthome) window.__gthome.open(); else if (window.show) window.show('vault'); reveal(); } else {
         const go = () => { const b = document.querySelector('#nav button[data-t="' + CSS.escape(st) + '"]'); if (b && !b.classList.contains('gthide')) b.click(); else if (window.show) window.show('vault'); };
         setTimeout(() => { try { go(); } finally { reveal(); } }, 0);
       }
     } else reveal();
-  } catch (e) { reveal(); /* stay on Inventory */ }
+  } catch (e) { reveal();   }
 })();

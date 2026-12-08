@@ -1,11 +1,8 @@
-// Desktop app or website: the same pages say "this computer" or "this device".
 var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
 (() => {
   const nav = document.getElementById('nav'), sec = document.getElementById('vault');
-  document.querySelectorAll('section').forEach((x) => x.classList.add('gdark')); // one dark look for every tab
+  document.querySelectorAll('section').forEach((x) => x.classList.add('gdark'));
   const g = (id) => document.getElementById(id);
-  // Ctrl+V / C / X / A (and Shift+Insert) in text boxes, handled here so they work even when the window menu shortcuts do not.
-  // After pasting or cutting, the box also gets a "change" event: a script edit does not send one by itself, so boxes that save on change (names, notes, settings) never saw the pasted text.
   document.addEventListener('keydown', async (e) => {
     const ins = e.shiftKey && !e.ctrlKey && !e.metaKey && e.key === 'Insert';
     if (!ins && (!(e.ctrlKey || e.metaKey) || e.altKey)) return;
@@ -18,7 +15,7 @@ var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
       e.preventDefault();
       let txt = ''; try { txt = await window.gt.readClipboard(); } catch (er) { txt = ''; }
       if (txt) { if (t.tagName === 'INPUT') txt = String(txt).replace(/[\r\n]+/g, ' '); t.focus(); t.setRangeText(txt, t.selectionStart, t.selectionEnd, 'end'); fire(); }
-      else { try { document.execCommand('paste'); } catch (er) { /* nothing to paste */ } }
+      else { try { document.execCommand('paste'); } catch (er) {   } }
     } else if (k === 'c' || k === 'x') {
       const sel = t.value.slice(t.selectionStart, t.selectionEnd); if (!sel) return;
       e.preventDefault(); try { await window.gt.writeClipboard(sel); } catch (er) { return; }
@@ -30,7 +27,6 @@ var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
   const loSec = document.createElement('section'); loSec.id = 'loadouts'; loSec.className = 'gdark'; sec.after(loSec);
   const loBtn = document.createElement('button'); loBtn.textContent = 'Loadouts'; loBtn.dataset.t = 'loadouts'; loBtn.onclick = () => { show('loadouts'); if (window.__gtl) window.__gtl.render(); };
   nav.insertBefore(loBtn, nav.children[1]);
-  // Tab menu (top left) and a tab row that scales with the window.
   const navCss = document.createElement('style');
   navCss.textContent = `
 nav{padding-left:56px!important;padding-right:12px!important}
@@ -949,15 +945,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.head.appendChild(st4);
 
 
-  // ---------------- settings, update toast ----------------
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
     ui: 'beta', wview: 'classic', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
-  // Item sort rules, like DIM: a checked list in order. d = 1 normal, -1 flipped.
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
   let SET = fresh();
-  try { SET = { ...fresh(), ...(JSON.parse(localStorage.getItem('gt_settings')) || {}) }; } catch (e) { /* defaults */ }
+  try { SET = { ...fresh(), ...(JSON.parse(localStorage.getItem('gt_settings')) || {}) }; } catch (e) {   }
   const fixSort = () => {
     const ok = Array.isArray(SET.sortkeys) && SET.sortkeys.every((q) => q && SORTK.some((z) => z[0] === q.k));
     if (!ok) SET.sortkeys = sortFromOld(SET.sort);
@@ -969,9 +963,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!Array.isArray(SET.charorder)) SET.charorder = [];
   };
   fixSort();
-  const saveSet = () => { try { localStorage.setItem('gt_settings', JSON.stringify(SET)); } catch (e) { /* storage unavailable */ } };
+  const saveSet = () => { try { localStorage.setItem('gt_settings', JSON.stringify(SET)); } catch (e) {   } };
   window.__gtset = (k, v) => { SET[k] = v; saveSet(); }; window.__gtget = (k) => SET[k];
-  // ---- keyboard shortcuts: one table, editable in Settings > Keyboard shortcuts (SET.keys holds only the ones you changed) ----
   const KEYS = [
     ['refresh', 'Reload the vault', 'r'], ['search', 'Jump to the search box', '/'], ['finder', 'Open the god roll finder', 'g'],
     ['lock', 'Lock or unlock the open item', 'l'], ['favorite', 'Tag the open item favorite', '!'], ['keep', 'Tag the open item keep', '@'],
@@ -989,13 +982,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="kyl${SET.keyson === false ? ' off' : ''}">${KEYS.map(([a, lbl]) => `<div class="kyr"><span>${esc(lbl)}</span><button type="button" class="kyb${keyEdit === a ? ' ed' : ''}${keyOf(a) ? '' : ' none'}" data-ky="${a}">${keyEdit === a ? 'Press a key' : esc(keyLabel(keyOf(a)))}</button></div>`).join('')}
       <div class="kyr fx"><span>Open quick notes</span><kbd>Shift + N</kbd></div><div class="kyr fx"><span>Close a pop-up</span><kbd>Esc</kbd></div></div>
       <p><button class="g" data-sa="keyreset">Reset shortcuts</button></p></div>`;
-  // ---- themes ----
-  // Each theme is a colour family (hue h, saturation s) that fills the panel, button and line colours. Some also paint a background:
-  // glow = coloured light behind the page, img = a Destiny 2 picture bundled in app/themes, an = slow drift.
   const rg = (at, h, s, l, a, w, ht) => `radial-gradient(${Math.round((w || 900) * 1.3)}px ${Math.round((ht || 520) * 1.4)}px at ${at},hsl(${h} ${s}% ${l}% / ${Math.min(.8, +(a * 1.7).toFixed(2))}),transparent 72%)`;
-  // Looks are three separate picks you can mix freely: a colour (the tint of every surface plus a starting accent),
-  // the accent colour itself, and a background picture. Any colour works with any picture and any interface style.
-  // id, name, hue, saturation, starting accent, swatch
   const COLS = [
     ['beta', 'Night', 214, 30, '#f2b441', '#0b0e13'],
     ['dim', 'Graphite', 220, 6, '#7ab8e8', '#1b1c1f'],
@@ -1010,27 +997,18 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     ['teal', 'Teal', 178, 32, '#35e3cf', '#10282a'],
     ['rose', 'Rose', 320, 26, '#ff7ad9', '#2a1626'],
   ].map(([id, n, h, s, a, sw]) => ({ id, n, h, s, a, sw }));
-  // Background pictures. 'topo' is the contour-line drawing; the rest are Destiny 2 places.
-  // Pictures that were removed as duplicates: anyone who had one gets the one it duplicated.
   const BGREN = { 'rust-yard': 'cosmodrome-wall' };
   const BGS = [['', 'None'], ['topo', 'Contour lines'], ['blossom-tower', 'Blossom Tower'], ['memorial-garden', 'Memorial Garden'], ['europa-frost', 'Lunar Frost'], ['crimson-spire', 'Crimson Spire'], ['cube-mist', 'Cube Mist'], ['aurora-grove', 'Aurora Grove'], ['vortex', 'Vortex'], ['emerald-lake', 'Emerald Lake'], ['hanging-gardens', 'Hanging Gardens'], ['jupiter-rise', 'Jupiter Rise'], ['cosmodrome-wall', 'Cosmodrome Wall'], ['throne-marsh', 'Nessus'], ['shrouded-statue', 'Shrouded Statue'], ['frozen-array', 'Frozen Array'], ['europa-pyramid', 'Europa Pyramid'], ['tower-sunrise', 'Tower Sunrise'], ['open-valley', 'Open Valley'], ['traveler', 'The Traveler'], ['lantern-gate', 'Lantern Gate'], ['galaxy-pools', 'Galaxy Pools']];
-  // A picture replaced under the same name gets a new version here, so browsers load the new one instead of their saved copy.
   const BGV = { 'galaxy-pools': 2 }, bgQ = (id) => (BGV[id] ? '?v=' + BGV[id] : '');
-  // Bray and Manta are looks their owners set for everyone. Each owner unlocks their style, changes anything (colour, accent, picture,
-  // dimming, animations, card pictures, glow), and locking it sends the look to every copy of Pathfinder (it comes with the feature
-  // switches). The picture a locked Bray or Manta look uses is that style's own: nobody else can pick it while it is (anyone who
-  // already had it keeps it until they pick another). These are the built-in looks, used until a published one arrives.
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
-  // (FLG is set up further down; until the switches arrive the built-in look is used)
-  const lookBg = (k) => { let v = ''; try { v = FLG.looks[k].bg; } catch (e) { /* not loaded yet */ } return v && BGS.some((b) => b[0] === v) ? v : LOCK[k].bg; };
+  const lookBg = (k) => { let v = ''; try { v = FLG.looks[k].bg; } catch (e) {   } return v && BGS.some((b) => b[0] === v) ? v : LOCK[k].bg; };
   const lockBgOf = (id) => (id ? Object.keys(LOCK).find((k) => lookBg(k) === id) || '' : '');
   const myLook = () => { try { return !!(LOCK[SET.ui] && FLG.mylook === SET.ui); } catch (e) { return false; } };
-  // While Bray or Manta has their style unlocked, their changes live in SET.lkd[style] (only on their device) until they lock it.
   const lkDraft = (k) => (myLook() && SET.lkd && SET.lkd[k] && typeof SET.lkd[k] === 'object' ? SET.lkd[k] : null);
   const ANIMS = ['off', 'subtle', 'full'];
   const ownMotion = () => ({ bgdim: +SET.bgdim || 45, anim: ANIMS.includes(SET.anim) ? SET.anim : 'subtle', cardart: SET.cardart !== false, glow: SET.glow === undefined ? 55 : +SET.glow });
   function pubLook(k) {
-    let p = {}; try { p = (FLG.looks && FLG.looks[k]) || {}; } catch (e) { /* not loaded yet */ }
+    let p = {}; try { p = (FLG.looks && FLG.looks[k]) || {}; } catch (e) {   }
     const L = { ...LOCK[k], ...ownMotion(), bg: lookBg(k) };
     if (p.theme && COLS.some((t) => t.id === p.theme)) L.theme = p.theme;
     if (/^#[0-9a-f]{6}$/i.test(String(p.accent || ''))) L.accent = p.accent;
@@ -1038,10 +1016,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (ANIMS.includes(p.anim)) L.anim = p.anim; if (typeof p.cardart === 'boolean') L.cardart = p.cardart;
     return L;
   }
-  // The look in use: Bray's or Manta's published look (or the owner's unlocked changes), otherwise your own picks
-  // (Pathfinder Classic and Custom each keep their own colour, accent and picture).
   const look = () => { const k = SET.ui; if (LOCK[k]) { const d = lkDraft(k); return d ? { ...pubLook(k), ...d } : pubLook(k); } return { theme: SET.theme, accent: SET.accent, bg: SET.bg, ...ownMotion() }; };
-  // Can the look be changed right now? Your own styles: unless you locked them. Bray's and Manta's: only by their owner, while unlocked.
   const lookEdit = () => (LOCK[SET.ui] ? !!lkDraft(SET.ui) : !(SET.lk && SET.lk[SET.ui]));
   function setLook(o) {
     if (!lookEdit()) return false;
@@ -1058,7 +1033,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (EDIT.includes(to) && sv && typeof sv === 'object') { if (tById(sv.theme)) SET.theme = sv.theme; if (/^#[0-9a-f]{6}$/i.test(String(sv.accent))) SET.accent = sv.accent; SET.bg = typeof sv.bg === 'string' ? (BGREN[sv.bg] || sv.bg) : ''; }
     SET.ui = to;
   }
-  // Themes from earlier versions (the gradient and shader-inspired ones are gone; the old picture themes are now a colour plus a picture).
   const MIG = { solar: 'ember', arc: 'blue', stasis: 'blue', strand: 'forest', prism: 'void', aurora: 'teal', nebula: 'rose', midnight: 'blue', synth: 'rose', dawning: 'blue', gilded: 'gold', legion: 'crimson', hive: 'forest', vex: 'slate', taken: 'teal', fallen: 'ember', dreaming: 'rose',
     a_lantern: ['ember', ''], a_blossom: ['rose', 'blossom-tower'], a_memorial: ['blue', 'memorial-garden'], a_rust: ['ember', 'cosmodrome-wall'], a_europa: ['blue', 'europa-frost'], a_spire: ['crimson', 'crimson-spire'], a_mist: ['slate', 'cube-mist'], a_grove: ['forest', 'aurora-grove'], a_vortex: ['blue', 'vortex'], a_lake: ['teal', 'emerald-lake'], a_gardens: ['forest', 'hanging-gardens'] };
   const tById = (id) => COLS.find((t) => t.id === id);
@@ -1069,17 +1043,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (BGREN[SET.bg]) SET.bg = BGREN[SET.bg];
     if (SET.bg === undefined || !BGS.some((b) => b[0] === SET.bg)) SET.bg = '';
     if (SET.ui === 'd2') SET.ui = 'bray';
-    if (SET.ui === 'dim' || SET.ui === 'pf' || !SET.ui) SET.ui = 'beta'; // the DIM and Pathfinder Classic styles were removed: Custom, keeping your colours
+    if (SET.ui === 'dim' || SET.ui === 'pf' || !SET.ui) SET.ui = 'beta';
   }
   const hs = (t, l, a) => `hsl(${t.h} ${t.s}% ${l}%${a !== undefined && a !== '' ? ' / ' + a : ''})`;
   (() => {
-    // Every colour gets the same set of surface shades. With a picture on, surfaces turn see-through so the picture shows.
-    // The classic colours (Graphite, Black, Destiny Blue, Ember, Void, Forest) keep their exact shades from the table near the top.
     const CLASSIC = { dim: ['#0e0f11', '#1b1c1f', '#17181b', '#101113'], black: ['#000', '#0b0b0c', '#050506', '#000'], blue: ['#0a1018', '#121c2a', '#0e1622', '#0a121c'], ember: ['#120d0b', '#1f1713', '#19120f', '#120d0b'], void: ['#0f0a14', '#1b1424', '#150f1d', '#0f0a14'], forest: ['#0b110d', '#141f17', '#101a13', '#0b110d'] };
     const rgba = (hex, a) => { const x = hex.length === 4 ? hex.slice(1).split('').map((c) => c + c).join('') : hex.slice(1); return `rgba(${[0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)).join(',')},${a})`; };
     const cs = COLS.map((t) => {
       const sel = t.id === 'dim' ? ':root:not([data-gt])' : `:root[data-gt="${t.id}"]`, c = CLASSIC[t.id];
-      // --g-tb/--g-tp/--g-ts/--g-tg: the tint the Beta, Bray and Manta styles use for their canvas, panels and light.
       const tint = t.id === 'beta' ? '--g-tb:#06080c;--g-tp:rgba(16,20,27,.78);--g-ts:#0f1319;--g-tg:rgba(64,110,160,.12)'
         : t.id === 'black' ? '--g-tb:#000;--g-tp:rgba(12,12,13,.8);--g-ts:#0b0b0c;--g-tg:rgba(255,255,255,.04)'
         : `--g-tb:${hs(t, 3.5)};--g-tp:${hs(t, 8.5, .78)};--g-ts:${hs(t, 8)};--g-tg:hsl(${t.h} ${Math.max(t.s, 45)}% 45% / .14)`;
@@ -1115,15 +1086,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.setAttribute('data-gx', L.bg ? '1' : '0'); r.setAttribute('data-gan', '0'); r.setAttribute('data-gbg', L.bg || 'none');
     if (L.bg) r.style.setProperty('--g-layers', bgLayers(L)); else r.style.removeProperty('--g-layers');
     r.style.setProperty('--g-dim', String(Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100))));
-    // Custom, Bray and Manta share the Beta style's rules; data-uin carries which one (Bray has its own lettering).
     const ui = ['beta', 'bray', 'manta'].includes(SET.ui) ? SET.ui : 'beta';
     r.setAttribute('data-ui', ui === 'bray' || ui === 'manta' ? 'beta' : ui); r.setAttribute('data-uin', ui);
     r.setAttribute('data-anim', ANIMS.includes(L.anim) ? L.anim : 'subtle'); r.setAttribute('data-cardart', L.cardart === false ? '0' : '1');
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
-    r.style.setProperty('--gt-t', SET.tile + 'px'); if (window.__gtfitscale) window.__gtfitscale(); else r.style.setProperty('--gt-z', SET.scale / 100); // polish.js lowers it if this page would not fit the window
-    // The accent's dark partner (selected tabs, switches, chips). Mixing a light colour like yellow with black turns it olive,
-    // so light accents are used as they are with dark text on top, and darker accents get a deeper shade of the same hue.
+    r.style.setProperty('--gt-t', SET.tile + 'px'); if (window.__gtfitscale) window.__gtfitscale(); else r.style.setProperty('--gt-z', SET.scale / 100);
     const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#7ab8e8', rgb = [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16));
     const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
     const light = lum > 0.45, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
@@ -1131,8 +1099,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.style.setProperty('--g-accent-soft', 'rgba(' + rgb.join(',') + ',.16)');
   }
   applySet();
-  // Bray and Manta load their own lettering; when it arrives the tab bar measures again so tabs that no longer fit move into More.
-  try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => window.dispatchEvent(new Event('resize'))); } catch (e) { /* older browsers */ }
+  try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => window.dispatchEvent(new Event('resize'))); } catch (e) {   }
   let UPD = { state: 'idle', current: '', canUpdate: false };
   const toast = document.createElement('div'); toast.className = 'toast'; document.body.appendChild(toast);
   function drawToast() {
@@ -1145,46 +1112,28 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.querySelector('main').appendChild(settingsSec);
   const sBtn = document.createElement('button'); sBtn.textContent = 'Settings'; sBtn.dataset.t = 'settings'; sBtn.onclick = () => { if (window.gt && gt.pfaStatus && PFA) gt.pfaStatus().then((r) => { if (r && JSON.stringify(r) !== JSON.stringify(PFA)) { PFA = r; flagsLoad(); if (settingsSec.classList.contains('on')) drawSettings(); } }).catch(() => {}); const had = settingsSec.firstChild; if (!had) drawSettings(); show('settings'); if (had) requestAnimationFrame(() => setTimeout(drawSettings, 0)); }; nav.appendChild(sBtn);
   let WL = null, WLMSG = '', WLV = 0, OWNBUSY = false;
-  const WLD = { wlurl: '', wltext: '' }; // what you typed or pasted, kept across redraws (update checks redraw this page)
-  // Ready-made lists: click to turn one on, click again to turn it off. The four Aegis lists (MrCharles, from Aegis's endgame
-  // weapon grades) are turned on the first time Pathfinder runs; the 4th field marks those.
+  const WLD = { wlurl: '', wltext: '' };
   const AEG = (f) => 'https://raw.githubusercontent.com/charlesxcaliber/DIMAegisWeaponWishlist/main/MrCharlesWishlist_' + f + '.txt';
   const WLPRE = [['Voltron (big community list)', 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], ['Choosy Voltron (stricter)', 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/choosy_voltron.txt'],
     ['Aegis S grade, 1 perk per column', AEG('MRS_PPC1'), 'aeg', 1], ['Aegis A grade, 2 perks per column', AEG('MRA_PPC2'), 'aeg', 1], ['Aegis S grade, 2 perks per column', AEG('MRS_PPC2'), 'aeg', 1], ['Aegis S grade, 3 perks per column', AEG('MRS_PPC3'), 'aeg', 1]];
-  // The same list can be linked in different ways (raw link, github.com/.../blob, ?token…): lists are matched by file name.
   const wlKey = (u) => String(u || '').split('?')[0].split('/').pop().toLowerCase();
-  // First run: turn on the default lists once (they can be turned off; they are not added back after that).
   let wlDefBusy = false;
   async function wlDefaults() {
     if (SET.wlDef || wlDefBusy || !window.gt || !gt.wlSet) return;
     wlDefBusy = true; SET.wlDef = 1; saveSet();
     const have = new Set(((WL && WL.lists) || []).map((l) => wlKey(l.url)));
-    for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) { /* skipped; can be turned on in Settings */ } }
+    for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   const wlClean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
   const wlLoad = () => { if (window.gt && window.gt.wlGet) window.gt.wlGet().then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); wlDefaults(); }).catch(() => {}); };
   const wcache = {};
-  // 1 = wish list roll (thumbs up), -1 = trash roll (thumbs down), 0 = no opinion.
-  // Also keeps the notes, tags and the perks that appear in a wish list roll for this weapon.
-  // A legendary weapon that no wish list mentions at all: it gets a small "?" (not yet rated) instead of nothing, so a blank
-  // always means "your lists rated it and it is not a keeper" and nothing good gets dismantled by accident.
   function unrated(x) {
     if (!WL || !x || !x.pk || x.r !== 'Legendary' || !WEAPON.has(x.b) || x.pm) return false;
     const a = WL.rolls[x.h]; return !(a && a.length) && !wish(x).v;
   }
-  // The roll grade used by the God rolls tab, the finder, search and drop alerts:
-  //  S  God roll: a top wish list roll for this weapon, and the perk IN NOW in every perk column of this copy (barrel or sight,
-  //     magazine or the like, both traits; rails and bolts on combat bows) is a perk that roll names. When the roll names an
-  //     origin trait, the one in now must be it too. A top roll comes from a list that keeps only the single best perk per column
-  //     (Aegis S grade, 1 perk per column) or is tagged by its curator as a god roll. So the card and the God roll view show
-  //     exactly the perks that made it a god roll, all ticked.
-  //  R  S rated: matches a roll for an S tier weapon (Aegis "Tier: S", or a god roll tag) but is not a god roll as it is now.
-  //  A  Keeper: any other wish list roll.  C  rated, not a match.  D  trash roll.  ?  not yet rated.
   const SRE = /\bTier:\s*S\b/i, GODT = /god/i, GODN = /\bgod ?roll\b/i, NOTGOD = /\b(not|no|isn'?t|never|almost|near)\b[^.]{0,20}\bgod ?roll/i;
   const gcache = {};
-  // PvE or PvP: a roll's tags (pve, pvp, godpve, godpvp) say which, else its note; the Aegis lists (they say PPC=) are PvE lists.
-  // Rolls that say neither count for both. The God rolls tab can show All, PvE or PvP (Settings: grmode).
   function rollMode(r, note) {
     const t = String(r[3] || '').toLowerCase(), e = /pve/.test(t), v = /pvp/.test(t);
     if (e !== v) return e ? 'pve' : 'pvp';
@@ -1217,7 +1166,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const god = GODT.test(r[3] || '') || (GODN.test(note) && !NOTGOD.test(note)), top = god || SRE.test(note);
       if (!top) continue;
       const R = new Set(r[0]), RN = new Set(r[0].map((h) => pn[h]).filter(Boolean)), named = (h) => R.has(h) || (!!pn[h] && RN.has(pn[h]));
-      // every column: the perk in now (first in the column) is one the roll names; the origin trait in now too, when the roll names one
       const inNow = cols.length >= 2 && cols.every((c) => named(c[0])), ogOk = !oo.some((h) => R.has(h)) || (x.og && named(x.og));
       const canAll = cols.length >= 2 && cols.every((c) => c.some((h) => R.has(h)));
       const gr = inNow && ogOk && (r[4] === 1 || god) ? 'S' : 'R';
@@ -1241,9 +1189,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!h) return r;
     return { v: 1, notes: ['Target: ' + h.name].concat(r.v === 1 ? r.notes : []).slice(0, 3), tags: r.tags, perks: new Set([...r.perks, ...h.perks]) };
   }
-  // Like DIM: the weapon's wish list roll is the FIRST roll (in list order: this weapon's rolls, then rolls for any weapon) whose
-  // perks this copy can roll; that one roll decides the thumbs up (or down for a trash roll), the note and which perks get a thumb.
-  // Mixing perks from every roll that fits used to put thumbs on perks DIM does not mark.
   function wishRoll(x) {
     if (!WL || !x.pk) return null;
     const P = new Set(x.pk);
@@ -1283,8 +1228,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <p><button class="b" data-sa="grf">&#128269; Open the god roll finder</button></p>
     <textarea id="wltext" placeholder="Or paste wish list text here (lines starting with dimwishlist:)" style="width:100%;height:56px">${esc(WLD.wltext)}</textarea><p><button class="g" data-sa="wlpt">Paste from clipboard</button> <button class="g" data-sa="wlpaste">Add pasted text</button></p></div>`;
   }
-  // "Use only my own rolls": one switch for veterans. Remembers which linked lists and community options were on, so turning it
-  // off puts them all back. Pasted or uploaded lists stay (they cannot be fetched again, and they are usually the player's own).
   async function ownToggle(on) {
     if (OWNBUSY || !window.gt || !gt.wlRemove || !gt.wlSet) return;
     OWNBUSY = true; WLMSG = on ? 'Switching to only your own rolls…' : 'Bringing the lists back…'; drawSettings();
@@ -1294,14 +1237,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         SET.ownprev = { urls: linked.map((l) => l.url).slice(0, 20), commrate: SET.commrate !== false, nrmark: SET.nrmark !== false };
         SET.ownonly = true; SET.commrate = false; SET.nrmark = false; saveSet();
         let n = 0;
-        for (const l of linked) { try { const o = await gt.wlRemove({ id: l.id }); WL = o && o.lists && o.lists.length ? o : null; n++; } catch (er) { /* left on */ } }
+        for (const l of linked) { try { const o = await gt.wlRemove({ id: l.id }); WL = o && o.lists && o.lists.length ? o : null; n++; } catch (er) {   } }
         WLMSG = (n ? 'Turned off ' + n + ' linked list' + (n === 1 ? '' : 's') + '. ' : '') + 'Only your own rolls count now.';
       } else {
         const p = SET.ownprev || {};
         SET.ownonly = false; SET.commrate = p.commrate !== false; SET.nrmark = p.nrmark !== false; delete SET.ownprev; saveSet();
         const have = new Set(((WL && WL.lists) || []).map((l) => wlKey(l.url)).filter(Boolean));
         let n = 0;
-        for (const u of (Array.isArray(p.urls) ? p.urls : [])) { if (have.has(wlKey(u))) continue; try { const o = await gt.wlSet({ url: u }); if (o && o.lists && o.lists.length) WL = o; n++; } catch (er) { /* can be turned on again by hand */ } }
+        for (const u of (Array.isArray(p.urls) ? p.urls : [])) { if (have.has(wlKey(u))) continue; try { const o = await gt.wlSet({ url: u }); if (o && o.lists && o.lists.length) WL = o; n++; } catch (er) {   } }
         WLMSG = n ? 'Turned ' + n + ' list' + (n === 1 ? '' : 's') + ' and the community ratings back on.' : 'Community ratings are back on.';
       }
     } catch (er) { WLMSG = wlClean(er); }
@@ -1315,8 +1258,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     return COLS.map((t) => `<div class="th${L.theme === t.id ? ' on' : ''}" data-th="${t.id}"><i class="thc" style="background:${t.sw}"><b style="background:${t.a}"></b></i>${esc(t.n)}</div>`).join('');
   }
   const LKO = '<svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.8"/></svg>';
-  // The lock at the end of the accent row. Your own styles: locking keeps your look as it is on this device. Bray's and Manta's:
-  // only their owner can unlock, and locking again sends the look to everyone using that style.
   function lockBtn() {
     const k = SET.ui, own = LOCK[k], mine = myLook(), on = !lookEdit();
     if (own && !mine) return `<button type="button" class="lkb on" disabled title="Only ${own.n} can change the ${own.n} style" aria-label="Locked: only ${own.n} can change this style">${LKI}<span>Locked</span></button>`;
@@ -1344,18 +1285,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function pickTheme(id) {
     const L = look(), t = tById(id), prev = tById(L.theme);
     if (!t || !lookEdit()) return;
-    // A colour brings its own accent, unless you picked a different accent yourself: that one stays, so any mix works.
     const o = { theme: id }; if (!prev || String(L.accent).toLowerCase() === prev.a.toLowerCase() || L.accent === DEFSET.accent) o.accent = t.a;
     setLook(o); applySet(); saveSet(); markLook();
   }
   function pickBg(id) {
     if (!lookEdit()) return;
-    const lk = lockBgOf(id); if (lk && lk !== (myLook() ? SET.ui : '')) return; // Bray's or Manta's picture
-    if (!id && LOCK[SET.ui]) return; // Bray's and Manta's styles always have a picture
+    const lk = lockBgOf(id); if (lk && lk !== (myLook() ? SET.ui : '')) return;
+    if (!id && LOCK[SET.ui]) return;
     setLook({ bg: id }); applySet(); saveSet(); markLook();
   }
   function pickAcc(c) { if (!setLook({ accent: c })) return; if (!LOCK[SET.ui]) SET.accentUser = ''; applySet(); saveSet(); markLook(); }
-  // The lock button: your own styles lock on this device; Bray and Manta unlock their style, and locking sends it to everyone.
   async function lockToggle() {
     const k = SET.ui; LKMSG = '';
     if (!LOCK[k]) {
@@ -1374,22 +1313,17 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     } catch (e) { LKMSG = 'Still unlocked: the look could not be sent (' + clean(e) + '). Try locking again.'; }
     LKBUSY = false; saveSet(); applySet(); drawSettings();
   }
-  // ---- saved Bungie accounts ----
   let ACL = null, aclBusy = false;
   function aclHTML() {
     if (!window.gt || !gt.acctList) return '';
     if (!ACL) { if (!aclBusy) { aclBusy = true; gt.acctList().then((r) => { ACL = r; aclBusy = false; if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { aclBusy = false; }); } return '<p class="mute">Loading accounts…</p>'; }
     return ACL.list.map((a) => `<div class="acr${a.on ? ' on' : ''}"><b>${esc(a.n)}${a.code ? `<span>#${esc(a.code)}</span>` : ''}</b>${a.from ? `<small class="acfrom" title="This Bungie account came from your Pathfinder account. It was signed in on the ${a.from === 'web' ? 'website' : 'PC app'} and works here too.">from the ${a.from === 'web' ? 'website' : 'PC app'}</small>` : ''}${a.on ? '<em>Active</em>' : `<button class="g" data-acsw="${esc(a.mid)}">Switch</button>`}<button class="g" data-acrm="${esc(a.mid)}" title="Remove this account from ${GT_HERE}">Remove</button>${a.ok ? '' : '<small>Sign-in expired: switching asks you to sign in again</small>'}</div>`).join('');
   }
-  // ---- Pathfinder account (optional): one login that brings all your Bungie accounts to every device and build ----
   let PFA = null, pfaBusy = false, PFAMSG = '', PFANM = '', PFAED = '', PFAEYE = false, PFAEYE2 = false;
   const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const pdn = () => (PFA && (PFA.dn || PFA.name)) || '';
-  // Your profile picture, or the first letter of your name in a circle (signed out: a person outline).
   const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg>';
   const avHTML = (cls) => { const on = !!(PFA && PFA.on), av = on && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(PFA.av || '') && PFA.av.length < 120000 ? PFA.av : ''; return `<span class="gtav ${cls || ''}${on ? '' : ' out'}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : on ? esc((pdn() || '?').slice(0, 1).toUpperCase()) : PERSON}</span>`; };
-  // Picking a profile picture opens an editor (like Discord's): drag to move it, the slider or the mouse wheel to zoom, a button to
-  // turn it. What sits inside the circle becomes a 192 px square (shown round everywhere), small enough to send to every device.
   const picOut = (cv) => { for (const [ty, q] of [['image/webp', 0.86], ['image/jpeg', 0.84], ['image/jpeg', 0.6]]) { const d = cv.toDataURL(ty, q); if (d.startsWith('data:' + ty) && d.length < 85000) return d; } throw new Error('That picture is too detailed. Try another one.'); };
   function picEdit(bm) {
     return new Promise((done) => {
@@ -1414,9 +1348,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const close = (v) => { ov.remove(); document.removeEventListener('keydown', onKey, true); done(v); };
       const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } else if (document.activeElement === cv && /^Arrow/.test(e.key)) { e.preventDefault(); const d = e.shiftKey ? 20 : 5; if (e.key === 'ArrowLeft') st.x += d; if (e.key === 'ArrowRight') st.x -= d; if (e.key === 'ArrowUp') st.y += d; if (e.key === 'ArrowDown') st.y -= d; draw(); } };
       document.addEventListener('keydown', onKey, true);
-      // drag to move (mouse, pen or finger)
       let drag = null;
-      cv.addEventListener('pointerdown', (e) => { drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y, k: V / cv.getBoundingClientRect().width }; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } cv.classList.add('dr'); });
+      cv.addEventListener('pointerdown', (e) => { drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y, k: V / cv.getBoundingClientRect().width }; try { cv.setPointerCapture(e.pointerId); } catch (er) {   } cv.classList.add('dr'); });
       cv.addEventListener('pointermove', (e) => { if (!drag) return; st.x = drag.x + (e.clientX - drag.px) * drag.k; st.y = drag.y + (e.clientY - drag.py) * drag.k; draw(); });
       const up = () => { drag = null; cv.classList.remove('dr'); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       const zoomTo = (z) => { const z2 = Math.max(1, Math.min(4, z)), f = z2 / st.z; st.x *= f; st.y *= f; st.z = z2; zr.value = String(Math.round(z2 * 100)); draw(); };
@@ -1433,7 +1366,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       draw(); setTimeout(() => cv.focus(), 30);
     });
   }
-  // Hidden login names and passwords: always 12 dots of one size, whatever the real length, so the length gives nothing away.
   const DOTS = '<span class="pfdots" role="img" aria-label="Hidden">' + '<i></i>'.repeat(12) + '</span>';
   function pfaHTML() {
     if (!window.gt || !gt.pfaStatus) return '';
@@ -1445,8 +1377,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     if (PFA.on) {
       const when = PFA.at ? new Date(PFA.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-      // Account settings, Steam style: the display name is what everyone sees; the login name only signs in, so it stays hidden
-      // (stars) unless the eye is pressed, which keeps it off screen on streams.
       const lg = esc(PFA.name || ''), stars = DOTS;
       const ed = PFAED === 'dn' ? `<div class="pfaf"><input id="pfadn" type="text" maxlength="32" placeholder="Display name" value="${esc(pdn())}" autocomplete="off"><button class="b" data-pfa="dnsave">Save</button><button class="g" data-pfa="edoff">Cancel</button></div><p class="mute">2 to 32 characters. Everyone sees this name (the team in help requests too). You still sign in with your login name.</p>`
         : PFAED === 'login' ? `<div class="pfaf"><input id="pfalg" type="text" class="pfmask${PFAEYE2 ? ' show' : ''}" maxlength="24" placeholder="New login name" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="g pfeye" data-pfa="eye2" title="Show or hide" aria-label="Show or hide the new login name">${EYE}</button><input id="pfacur" type="password" placeholder="Current password" autocomplete="current-password"><button class="b" data-pfa="lgsave">Change login name</button><button class="g" data-pfa="edoff">Cancel</button></div><p class="mute">3 to 24 letters or numbers (. _ and - too). You sign in with it from now on; your other devices are signed out and sign in with the new one.</p>`
@@ -1462,8 +1392,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
-  // ---- your account in the top right (Steam style): profile picture (or initial) and display name; click it for the menu with
-  // Settings, Help & support, Get the app and Sign in or out. It is also the way into Settings (there is no gear button any more).
   function pfChip() {
     const hd = document.querySelector('header.gtbar') || document.querySelector('header'); if (!hd || !window.gt) return;
     let b = document.getElementById('gtpfn');
@@ -1479,9 +1407,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const html = `${avHTML('gtpfa')}${on ? `<span class="gtpft">${esc(dn)}</span>` : ''}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; const t = on ? dn + ': settings and your Pathfinder account' : 'Settings and sign in'; b.title = t; b.setAttribute('aria-label', t); }
   }
-  // Settings, at the section given (or wherever you were), then an element in it brought into view.
   function goSettings(sec, focusId) {
-    const sb = document.querySelector('#nav button[data-t="settings"]'); if (sb) sb.click(); else window.show('settings'); // the (hidden) Settings tab button redraws the page
+    const sb = document.querySelector('#nav button[data-t="settings"]'); if (sb) sb.click(); else window.show('settings');
     setTimeout(() => {
       const n = sec && settingsSec.querySelector('.sni[data-ssec="' + sec + '"]'); if (n) n.click();
       if (focusId) setTimeout(() => { const t = document.getElementById(focusId) || settingsSec.querySelector('.son'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
@@ -1518,12 +1445,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       else if (k === 'signout') pfaAct('logout').then(pfChip);
     };
   }
-  // Help: the team (anyone who can see the Help desk) goes to the Help desk; everyone else to Help in About & help.
   function helpGo() {
     const desk = settingsSec.querySelector('.sni[data-ssec="Help desk"]') || (FLG && ['dev', 'founder', 'owner'].includes(FLG.role));
     goSettings(desk ? 'Help desk' : 'About & help', desk ? '' : 'gthelp');
   }
-  // The headphones button in the bottom-right corner (next to Notes): straight to help. Settings > About & help can hide it.
   function helpFab() {
     let f = document.getElementById('gthfab');
     const want = !!(window.gt && gt.helpNew) && SET.helpfab !== false;
@@ -1534,7 +1459,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     f.classList.toggle('gtdot', !!n); if (f.title !== t) { f.title = t; f.setAttribute('aria-label', t); }
   }
   setInterval(() => { pfChip(); helpFab(); }, 2500); setTimeout(() => { pfChip(); helpFab(); }, 600);
-  // Signed-in devices: every place this Pathfinder account is signed in, when each was last used, and Sign out for each one.
   const PDEV = { open: false, list: null, busy: false, err: '' };
   function devList() {
     if (!PDEV.open) return '<p><button class="g" data-pfa="devs">Signed-in devices</button></p>';
@@ -1548,13 +1472,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'devshide') { PDEV.open = false; drawSettings(); return; }
     if (a === 'devout') { const r = el && el.closest('[data-sid]'), x = r && (PDEV.list || []).find((q) => q.id === r.dataset.sid); if (!x || !confirm('Sign out ' + x.dev + '?')) return; try { await gt.pfaSessEnd({ id: x.id }); PDEV.list = PDEV.list.filter((q) => q !== x); } catch (er) { PDEV.err = clean(er); } drawSettings(); return; }
     const nm = ((document.getElementById('pfanm') || {}).value || '').trim(), pw = (document.getElementById('pfapw') || {}).value || '';
-    if (nm) PFANM = nm; // keep what you typed when the settings redraw
-    const run = async (label, fn) => { PFAMSG = label; drawSettings(); try { const r = await fn(); if (r && (r.reload || r.restart)) { afterAcct(r); return; } PFA = r && r.avail !== undefined ? r : await gt.pfaStatus(); flagsLoad(); PFAMSG = r && r.added ? `Added ${r.added} Bungie account${r.added === 1 ? '' : 's'} from your Pathfinder account. Switch to ${r.added === 1 ? 'it' : 'them'} above.` : a === 'sync' ? 'Synced.' : ''; ACL = null; } catch (er) { PFAMSG = clean(er); try { PFA = await gt.pfaStatus(); } catch (e2) { /* keep */ } } drawSettings(); };
+    if (nm) PFANM = nm;
+    const run = async (label, fn) => { PFAMSG = label; drawSettings(); try { const r = await fn(); if (r && (r.reload || r.restart)) { afterAcct(r); return; } PFA = r && r.avail !== undefined ? r : await gt.pfaStatus(); flagsLoad(); PFAMSG = r && r.added ? `Added ${r.added} Bungie account${r.added === 1 ? '' : 's'} from your Pathfinder account. Switch to ${r.added === 1 ? 'it' : 'them'} above.` : a === 'sync' ? 'Synced.' : ''; ACL = null; } catch (er) { PFAMSG = clean(er); try { PFA = await gt.pfaStatus(); } catch (e2) {   } } drawSettings(); };
     if (a === 'login') return run('Signing in… (locking your key takes a second)', () => gt.pfaLogin({ name: nm, pw }));
     if (a === 'signup') { if (!confirm('Create the Pathfinder account "' + nm + '"?\n\nYour password cannot be recovered. If you forget it, you just sign in to Bungie again on each device.')) return; return run('Creating your account…', () => gt.pfaSignup({ name: nm, pw })); }
     if (a === 'eye' || a === 'eye2') {
       if (a === 'eye') PFAEYE = !PFAEYE; else PFAEYE2 = !PFAEYE2; drawSettings();
-      // a shown login name hides itself again after 20 seconds, so it is never left on screen (streams)
       clearTimeout(pfaAct.eyeT); if (PFAEYE || PFAEYE2) pfaAct.eyeT = setTimeout(() => { if (PFAEYE || PFAEYE2) { PFAEYE = false; PFAEYE2 = false; if (settingsSec.classList.contains('on')) drawSettings(); } }, 20000);
       return;
     }
@@ -1574,7 +1497,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       if (n1 !== n2) { PFAMSG = 'The two new passwords do not match.'; drawSettings(); return; }
       return run('Changing your password… (locking your key takes a second)', async () => { const r = await gt.pfaChangePw({ old: cur, pw: n1 }); PFAED = ''; setTimeout(() => { PFAMSG = 'Password changed. Sign in with it on your other devices.'; drawSettings(); }, 0); return r; });
     }
-    // Forgot the password: there is no self-service reset. A help request goes to the team, who reset it (to 123456, then you pick a new one).
     if (a === 'forgot') { HLP.view = 'new'; HLP.kind = 'question'; HLP.msg = 'I forgot my Pathfinder password.\nMy login name is: \nSomething that shows the account is mine (my Bungie name, roughly when I made it): '; HLP.note = ''; const s2 = settingsSec.querySelector('.sni[data-ssec="About & help"]'); if (s2) s2.click(); else drawSettings(); setTimeout(() => { const m = document.getElementById('hmsg'); if (m) { m.scrollIntoView({ block: 'center' }); m.focus(); } }, 60); return; }
     if (a === 'setpw') {
       const n1 = (document.getElementById('pfanpw') || {}).value || '', n2 = (document.getElementById('pfanpw2') || {}).value || '';
@@ -1587,46 +1509,30 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'logout') { if (!confirm('Sign out of your Pathfinder account on ' + GT_HERE + '? Your Bungie accounts stay signed in here.')) return; return run('Signing out…', () => gt.pfaLogout()); }
     if (a === 'del') { if (!confirm('Delete your Pathfinder account and the sign-ins saved in it? This cannot be undone. Bungie accounts already on your devices stay signed in.')) return; return run('Deleting…', () => gt.pfaDelete()); }
   }
-  // ---- feature switches and the developer role ----
-  // window.__gtFlag('name') tells a feature whether to show. Switches are set on the admin page: 'on' (everyone), 'dev' (only
-  // Pathfinder accounts with the developer role) or 'off' (nobody, developers included). A switch the admin page has never set
-  // uses the default the feature passes (normally true, so nothing disappears if the token service cannot be reached).
-  // Developers can turn off "Show for me" on a 'dev' switch to check what everyone else sees.
   let FLG = { flags: {}, dev: false, role: '' };
-  // Who sees a switched part: each level also shows to every role above it (Testers = testers, developers, founders, owner).
   const RANK = { '': 0, tester: 1, dev: 2, founder: 3, owner: 4 }, LVR = { on: 0, tester: 1, dev: 2, founder: 3, owner: 4 };
   const LVNAME = { on: 'Everyone', tester: 'Testers', dev: 'Developers', founder: 'Founders', owner: 'Owner', off: 'Nobody' };
   const LVSEE = { on: 'everyone sees it', tester: 'testers and up see it', dev: 'developers and up see it', founder: 'founders and the owner see it', owner: 'only the owner sees it', off: 'hidden for everyone' };
-  // Developer card > "See the app as a player": hides everything set to Developers only, for this device.
   const asPlayer = () => { try { return localStorage.getItem('gt_asplayer') === '1'; } catch (e) { return false; } };
   const devOff = () => { try { const a = JSON.parse(localStorage.getItem('gt_devoff')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const myRank = () => (asPlayer() ? 0 : RANK[FLG.role] || (FLG.dev ? 2 : 0));
   const seesLv = (l, name) => (l === 'on' ? true : l === 'off' || !(l in LVR) ? false : myRank() >= LVR[l] && !devOff().includes(name));
   window.__gtFlag = (name, dflt) => { const l = FLG.flags[name]; if (!l) return dflt === undefined ? true : !!dflt; return seesLv(l, name); };
   window.__gtDev = () => !!FLG.dev;
-  // settings rows that belong to a feature switch ([data-fl]) show or hide when the switches arrive or change
   window.addEventListener('gtflags', () => { document.querySelectorAll('[data-fl]').forEach((el) => { el.hidden = !window.__gtFlag(el.dataset.fl, true); }); });
-  // Tabs have switches too ("tab-optimizer", ...), set on the admin page: Nobody hides the tab for everyone, Developers only shows
-  // it just to developer accounts. Not set = everyone. Inventory, Home and Settings always stay.
   window.__gtTabLocked = (id) => !['vault', 'home', 'settings'].includes(id) && !window.__gtFlag('tab-' + id, true);
   const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab' };
   const fName = (k) => FNAME[k] || (/^tab-/.test(k) && window.__gtnav && window.__gtnav.name && window.__gtnav.name(k.slice(4)) ? window.__gtnav.name(k.slice(4)) + ' tab' : k);
-  // A feature that is for developers until the admin page says otherwise: no switch (or 'dev') = developer accounts only,
-  // 'on' = everyone, 'off' = nobody. Turning off "Show for me" in Settings > Developer hides it for you too.
   window.__gtDevFeature = (name) => seesLv(FLG.flags[name] || 'dev', name);
-  // force: ask now (not from the 10-minute cache). The reply also carries your account's current role: when it changed (the owner
-  // gave or took away developer, founder or owner) the app follows by itself, and Admin / Help desk close if you lost them.
-  // The team's announcement (Admin > Announcement): a bar under the tabs until it is removed, runs out, or you close it.
   function annShow(a) {
     let b = document.getElementById('gtann'), x = ''; try { x = localStorage.getItem('gt_ann_x') || ''; } catch (er) { x = ''; }
     if (!a || !a.text || x === a.id) { if (b) b.remove(); document.body.classList.remove('gtann'); return; }
     if (!b) { b = document.createElement('div'); b.id = 'gtann'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
     b.className = a.level === 'warn' ? 'warn' : '';
     b.innerHTML = `<span class="gai" aria-hidden="true">${a.level === 'warn' ? '!' : 'i'}</span><div class="gat"><b>Pathfinder team:</b> ${esc(a.text)}</div><button type="button" aria-label="Hide this announcement">&times;</button>`;
-    b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_ann_x', a.id); } catch (er) { /* storage off */ } b.remove(); document.body.classList.remove('gtann'); };
+    b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_ann_x', a.id); } catch (er) {   } b.remove(); document.body.classList.remove('gtann'); };
     document.body.classList.add('gtann');
   }
-  // Notes the team puts on a single tab (Founder > Announcement > Tab notes), shown at the top of that tab until closed.
   let TABN = {};
   function tabNoteShow() {
     const id = document.documentElement.dataset.gsec || '', a = TABN[id], sec = document.getElementById(id);
@@ -1636,7 +1542,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (b.nextElementSibling !== sec) sec.parentNode.insertBefore(b, sec);
     b.className = a.level === 'warn' ? 'warn' : '';
     b.innerHTML = `<span class="gai" aria-hidden="true">${a.level === 'warn' ? '!' : 'i'}</span><div class="gat">${esc(a.text)}</div><button type="button" aria-label="Hide this note">&times;</button>`;
-    b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_tabnote_x_' + id, a.id); } catch (er) { /* storage off */ } b.remove(); };
+    b.querySelector('button').onclick = () => { try { localStorage.setItem('gt_tabnote_x_' + id, a.id); } catch (er) {   } b.remove(); };
   }
   new MutationObserver(() => tabNoteShow()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
   { const tn = document.createElement('style'); tn.textContent = `
@@ -1661,19 +1567,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       if (!st.founder && ADM.on) { ADM.on = false; ADM.key = ''; ADM.acc = []; ADM.keys = []; ADM.newKey = null; ADM.code = ''; }
       if (!st.dev) { DSK.list = null; DSK.t = null; SECN['Help desk'] = 0; }
       badges(); if (settingsSec.classList.contains('on')) drawSettings();
-      window.dispatchEvent(new CustomEvent('gtrole', { detail: st })); // founder notes (notes.js) shows or hides its button
+      window.dispatchEvent(new CustomEvent('gtrole', { detail: st }));
     }).catch(() => {});
   }
   setTimeout(flagsLoad, 1500); setInterval(flagsLoad, 6e5);
-  // Developer, founder and owner accounts check every minute, so a role taken away closes their tools quickly; anyone else signed
-  // in to a Pathfinder account every 5 minutes, so a role given to them shows up without pressing Sync.
   let flT = 0;
-  setInterval(() => { if (document.hidden) return; flT++; if (((FLG.dev || FLG.role === 'tester') && flT % 3 === 0) || (PFA && PFA.on && flT % 5 === 0)) flagsLoad(true); }, 6e4); // the team every 3 minutes, everyone signed in every 5
+  setInterval(() => { if (document.hidden) return; flT++; if (((FLG.dev || FLG.role === 'tester') && flT % 3 === 0) || (PFA && PFA.on && flT % 5 === 0)) flagsLoad(true); }, 6e4);
   window.__gtFlagsNow = () => flagsLoad(true);
-  // Redraw just one settings card in place (help, help desk, admin), so clicking around there never rebuilds the whole page.
   function redrawCard(t, fn) {
-    // Settings closed: still swap a card that is already built (so Founder unlocked by a remembered key is unlocked when you
-    // open it), but never build the whole page for it.
     const c = [...settingsSec.querySelectorAll('.card')].find((x) => ((x.querySelector('h2') || {}).textContent || '').trim() === t);
     if (!c) { if (settingsSec.classList.contains('on')) drawSettings(); return; }
     const box = document.createElement('div'); box.innerHTML = fn(); const n = box.firstElementChild;
@@ -1681,22 +1582,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!n) { c.remove(); return; }
     if (c.classList.contains('son')) n.classList.add('son');
     c.replaceWith(n);
-    if (aid) { const f = document.getElementById(aid); if (f) { f.focus(); if (pos != null) { try { f.setSelectionRange(pos, pos); } catch (e) { /* not text */ } } } }
+    if (aid) { const f = document.getElementById(aid); if (f) { f.focus(); if (pos != null) { try { f.setSelectionRange(pos, pos); } catch (e) {   } } } }
   }
   const hDraw = () => redrawCard('Help', helpCard), dDraw = () => redrawCard('Help desk', deskCard), aDraw = () => redrawCard('Founder', admCard);
-  // ---- Help: ask the Pathfinder team, and read their answers here (Settings > About & help) ----
-  // Requests opened on this device are kept by key on this device; signed in to a Pathfinder account they also show on every
-  // device. The team answers in the Help desk (developer and founder accounts) or on the admin page.
   const HK = [['bug', 'Bug'], ['idea', 'Idea'], ['question', 'Question'], ['other', 'Other']], HKN = { bug: 'Bug', idea: 'Idea', question: 'Question', other: 'Other' };
   const HLP = { view: 'list', list: null, loading: false, t: null, kind: 'bug', msg: '', contact: '', rep: true, reply: '', busy: false, note: '', bad: false, unread: 0 };
-  // Who answered, in their colour: the owner in Bray's gold, founders in Manta's teal, developers in green.
   const RC = { owner: 'Owner', founder: 'Founder', dev: 'Developer' };
   const HST = { open: ['Waiting for an answer', 'w'], answered: ['Answered', 'a'], closed: ['Solved', 'c'] };
-  // The Help desk's own words: waiting for us to answer, open (answered, the player may write back), solved.
   const DSN = (s) => (s === 'open' ? 'Waiting for us' : s === 'answered' ? 'Open' : 'Solved');
   const hWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
   const hText = (t) => esc(t).replace(/\n/g, '<br>');
-  // Never leave a button on "Sending…": after 25 s say so (the message may still have arrived; the list is checked again).
   const hTimed = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => { no(new Error('This is taking too long. Check your connection; it may already have gone through, so look at your requests before sending again.')); setTimeout(() => { helpLoad(true); deskLoad(true); }, 3000); }, 25000))]);
   function helpReport() {
     let L = []; try { const a = JSON.parse(localStorage.getItem('gt_errlog')); if (Array.isArray(a)) L = a; } catch (e) { L = []; }
@@ -1705,7 +1600,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     L.slice(-25).forEach((x) => lines.push(new Date(x.t).toISOString().replace('T', ' ').slice(0, 19) + '  ' + String(x.m || '').slice(0, 300) + (x.n > 1 ? '  (x' + x.n + ')' : '') + (x.w ? '  [' + x.w + ']' : '')));
     return lines.join('\n').slice(0, 7900);
   }
-  // A small dot on the Settings button and a count next to Help / Help desk when there is something new to read.
   const SECN = {};
   function secBadge(n) { const c = (n === 'About & help' ? SECN.Help : SECN[n]) || 0; return c ? `<em class="snb" aria-label="${c} new">${c > 9 ? '9+' : c}</em>` : ''; }
   function badges() {
@@ -1713,16 +1607,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     pfChip(); helpFab();
     if (settingsSec.classList.contains('on')) balanceSettings(true);
   }
-  // Desktop notifications: the team answered your help request (anyone), a new help request or reply came in (the team).
-  // Each one can be switched off in its card. On the website the browser asks once for permission.
   const notifOn = (k) => { try { return localStorage.getItem(k) !== '0'; } catch (e) { return true; } };
-  const askNotify = () => { try { if (window.__GT_WEB__ && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* not allowed */ } };
+  const askNotify = () => { try { if (window.__GT_WEB__ && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {   } };
   function noted(key, list, pick, say) {
     let seen = null; try { seen = JSON.parse(localStorage.getItem(key)); } catch (e) { seen = null; }
     const first = !seen || typeof seen !== 'object'; if (first) seen = {};
     const fresh = list.filter((x) => pick(x, seen[x.id]));
     list.forEach((x) => { seen[x.id] = x.n; });
-    try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) { /* storage off */ }
+    try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {   }
     if (!first && gt.notify) fresh.slice(0, 3).forEach((x) => { const m = say(x); if (m) gt.notify(m).catch(() => {}); });
   }
   async function helpLoad(quiet) {
@@ -1774,7 +1666,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('input', (e) => { const id = e.target.id; if (id === 'hmsg') HLP.msg = e.target.value; if (id === 'hcon') HLP.contact = e.target.value; if (id === 'hreply') HLP.reply = e.target.value; if (id === 'dreply') { DSK.reply = e.target.value; DSK.typ = { k: 'reply', at: Date.now() }; } if (id === 'dnote') { DSK.tn = e.target.value; DSK.typ = { k: 'note', at: Date.now() }; } });
   settingsSec.addEventListener('change', (e) => {
     if (e.target.id === 'dcan' && e.target.value) { const x = (DSK.can || []).find((q) => q.id === e.target.value); if (x) { DSK.reply = (DSK.reply.trim() ? DSK.reply.replace(/\s+$/, '') + '\n\n' : '') + x.text; dDraw(); const t = document.getElementById('dreply'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } return; }
-    if (e.target.id === 'hrep') HLP.rep = e.target.checked; if (e.target.dataset && e.target.dataset.ntf) { try { localStorage.setItem(e.target.dataset.ntf, e.target.checked ? '1' : '0'); } catch (er) { /* storage off */ } if (e.target.checked) askNotify(); } });
+    if (e.target.id === 'hrep') HLP.rep = e.target.checked; if (e.target.dataset && e.target.dataset.ntf) { try { localStorage.setItem(e.target.dataset.ntf, e.target.checked ? '1' : '0'); } catch (er) {   } if (e.target.checked) askNotify(); } });
   settingsSec.addEventListener('click', (e) => {
     const k = e.target.closest('[data-hk]'); if (k) { HLP.kind = k.dataset.hk; hDraw(); return; }
     const row = e.target.closest('[data-hid]'); if (row) { helpOpen(row.dataset.hid); return; }
@@ -1784,7 +1676,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'list') { HLP.view = 'list'; HLP.note = ''; hDraw(); return; }
     if (a === 'acct') { const s2 = settingsSec.querySelector('.sni[data-ssec="Accounts"]'); if (s2) s2.click(); setTimeout(() => { const i = document.getElementById('pfanm'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 50); return; }
     if (a === 'refresh') { helpLoad(false); return; }
-    // Refresh the open request (what you were typing stays)
     if (a === 'tref' && HLP.t) { const n0 = HLP.t.msgs.length, s0 = HLP.t.status; helpLoad(true); return act(() => gt.helpGet({ id: HLP.t.id }), (t) => (t.msgs.length > n0 ? 'New message.' : t.status !== s0 ? 'Updated.' : 'Up to date.')); }
     if (a === 'send') {
       if (HLP.msg.trim().length < 3) { HLP.note = 'Write a message first.'; HLP.bad = true; hDraw(); return; }
@@ -1796,9 +1687,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   });
   settingsSec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-hid],[data-did]')) { e.preventDefault(); e.target.click(); } });
 
-  // ---- Help desk: every help request, for developer and founder accounts (Settings > Help desk) ----
   const DSK = { list: null, loading: false, f: 'open', t: null, reply: '', busy: false, note: '', bad: false, tn: '', can: null, canMan: false, typ: null, moved: false };
-  // Who else on the team has the open request on screen (and is typing), so two people do not answer at once.
   const RN = { owner: 'Owner', founder: 'Founder', dev: 'Developer', tester: 'Tester' };
   function hereHTML(t) {
     const H = (t && t.here) || [];
@@ -1818,7 +1707,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       noted('gt_dnot', DSK.list, (x, n0) => x.unread && x.last === 'player' && (n0 || 0) < x.n && !here(x), (x, n0) => (notifOn('gt_notify_desk') ? { title: x.n > 1 ? 'New reply on a help request' : 'New help request', body: (HKN[x.kind] || 'Request') + (x.acct ? ' from ' + x.acct : '') + ': "' + String(x.first || '').slice(0, 80) + '"' } : null));
     }
     catch (er) { if (!quiet) { DSK.note = clean(er); DSK.bad = true; } if (!DSK.list) DSK.list = []; }
-    DSK.loading = false; badges(); if (!quiet || JSON.stringify(DSK.list) !== was) dDraw(); // the list refreshes by itself; nothing redraws when nothing changed
+    DSK.loading = false; badges(); if (!quiet || JSON.stringify(DSK.list) !== was) dDraw();
   }
   function deskCard() {
     if (!FLG.dev || !window.gt || !gt.deskList) return '';
@@ -1849,7 +1738,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   settingsSec.addEventListener('click', (e) => {
     const f = e.target.closest('[data-df]'); if (f) { DSK.f = f.dataset.df; dDraw(); return; }
-    // (see the 10-second check below the Help desk)
     const row = e.target.closest('[data-did]');
     if (row) { const id = row.dataset.did; DSK.reply = ''; DSK.note = ''; if (DSK.can === null) canLoad(); DSK.moved = false; gt.deskGet({ id, here: true }).then((t) => { DSK.t = t; const r = (DSK.list || []).find((x) => x.id === id); if (r) r.unread = false; SECN['Help desk'] = (DSK.list || []).filter((x) => x.unread).length; badges(); dDraw(); const m = settingsSec.querySelector('.hmsgs'); if (m) m.scrollTop = m.scrollHeight; }).catch((er) => { DSK.note = clean(er); DSK.bad = true; dDraw(); }); return; }
     const b = e.target.closest('[data-d]'); if (!b || DSK.busy) return;
@@ -1870,15 +1758,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const force = DSK.moved; let moved = '';
       return act(async () => {
         const t = await gt.deskReply({ id: DSK.t.id, text: DSK.reply.trim(), close: a === 'replyclose', seen: DSK.t.msgs.length, force });
-        if (t && t.moved) { moved = t.moved; DSK.moved = true; delete t.moved; return t; } // nothing sent: read theirs first
+        if (t && t.moved) { moved = t.moved; DSK.moved = true; delete t.moved; return t; }
         DSK.reply = ''; DSK.moved = false; return t;
       }, (t) => (moved ? moved + ' Read it above. Your reply is still here: press Send anyway to send it too, or change it first.' : (a === 'replyclose' ? 'Reply sent and marked as solved.' : 'Reply sent. The player sees it in Settings > About & help.')));
     }
     if (a === 'close' || a === 'reopen') return act(() => gt.deskStatus({ id: DSK.t.id, status: a === 'close' ? 'closed' : 'open' }), a === 'close' ? 'Marked as solved. If the user writes back, it opens again.' : 'Reopened.');
     if (a === 'del') { if (!confirm('Delete this help request for good? The user will no longer see it.')) return; const id = DSK.t.id; return act(async () => { await gt.deskDelete({ id }); DSK.list = (DSK.list || []).filter((x) => x.id !== id); DSK.t = null; return null; }, 'Deleted.'); }
   });
-  // An open conversation (Help or the Help desk) checks for new messages every 10 seconds while it is on screen. It only redraws
-  // when something changed, and what you are typing (and where the cursor is) stays as it is.
   setInterval(() => {
     if (document.hidden || !settingsSec.classList.contains('on') || !window.gt) return;
     if (HLP.view === 'ticket' && HLP.t && !HLP.busy && document.getElementById('hreply') && gt.helpGet) {
@@ -1889,9 +1775,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       }).catch(() => {});
     }
   }, 10000);
-  // The Help desk's open request checks every 4 seconds (and tells the team you are looking at it, and whether you are typing),
-  // so a note or reply from someone else shows up while you work on it. Who else is here updates in place; the rest redraws only
-  // when something changed, and what you are typing stays as it is.
   setInterval(() => {
     if (document.hidden || !settingsSec.classList.contains('on') || !window.gt || !DSK.t || DSK.busy || !document.getElementById('dreply') || !gt.deskGet || DSK.polling) return;
     const id = DSK.t.id, n0 = DSK.t.msgs.length, s0 = DSK.t.status; DSK.polling = true;
@@ -1903,15 +1786,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       dDraw(); if (t.msgs.length > n0) { const m = settingsSec.querySelector('.hmsgs'); if (m) m.scrollTop = m.scrollHeight; }
     }).catch(() => {}).finally(() => { DSK.polling = false; });
   }, 4000);
-  // Coming back to Pathfinder (a phone app switched back to, a laptop woken up, a tab clicked again): bring everything up to
-  // date, because a phone can keep the page asleep for hours. The Pathfinder account (your Bungie accounts) syncs if it has not
-  // for 5 minutes, help answers and switches are checked, and the website reloads itself if a newer version came out.
   let awayAt = 0, verAt = 0;
   async function resumeCheck(away, force) {
     try {
       if (!PFA && window.gt && gt.pfaStatus) PFA = await gt.pfaStatus().catch(() => null);
-      // Your Pathfinder account syncs every time Pathfinder opens and whenever you come back to it after a minute away, so a
-      // Bungie account added on another device (website, phone, PC) shows up here without pressing Sync.
       if (PFA && PFA.on && window.gt && gt.pfaSync && (force || away >= 6e4 || Date.now() - (PFA.at || 0) > 3e5)) {
         const r = await gt.pfaSync().catch(() => null);
         if (r && (r.reload || r.restart)) { afterAcct(r); return; }
@@ -1927,31 +1805,24 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
           if (!document.getElementById('gtnewver')) { const d = document.createElement('div'); d.id = 'gtnewver'; d.setAttribute('role', 'status'); d.innerHTML = '<span>Pathfinder was updated.</span><button type="button">Reload</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); }
         }
       }
-    } catch (e) { /* tried again next time */ }
+    } catch (e) {   }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return; } const away = awayAt ? Date.now() - awayAt : 0; awayAt = 0; if (away > 6e4) resumeCheck(away); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) resumeCheck(6e5); });
   setInterval(() => { if (!document.hidden) resumeCheck(0); }, 18e5);
-  setTimeout(() => resumeCheck(0, true), 2500); // on open
-  // While Admin is open, check every 30 seconds that the access key and the role still hold: a key taken back by the owner, or a
-  // founder role removed, locks Admin on this screen right away instead of at the next click.
+  setTimeout(() => resumeCheck(0, true), 2500);
   setInterval(() => {
     if (!ADM.on || document.hidden || !window.gt || !gt.admCall) return;
     admCall('GET', '/ping').catch((er) => {
-      const m = clean(er); if (!/wrong admin key|only founder|too many|sign-in has ended/i.test(m)) return; // just offline: try again later
+      const m = clean(er); if (!/wrong admin key|only founder|too many|sign-in has ended/i.test(m)) return;
       ADM.on = false; ADM.key = ''; ADM.acc = []; ADM.keys = []; ADM.newKey = null; ADM.code = '';
       ADM.msg = /wrong admin key/i.test(m) ? 'Your access key was taken back. Ask the owner for a new one.' : m;
       if (/only founder|sign-in has ended/i.test(m)) roleChanged(); else aDraw();
     });
   }, 3e4);
-  // Opening Help or Help desk (or Settings itself) checks again, so what you see is current.
   settingsSec.addEventListener('click', (e) => { const n = e.target.closest('[data-ssec]'); if (!n) return; if (n.dataset.ssec === 'About & help') helpLoad(true); if (n.dataset.ssec === 'Help desk') deskLoad(true); });
   { const sb = document.querySelector('#nav button[data-t="settings"]'); if (sb) sb.addEventListener('click', () => { if (SSEC === 'About & help' || SSEC === 'Help') helpLoad(true); if (SSEC === 'Help desk') deskLoad(true); }); }
-  // Check for new answers (players) and new requests (the team) shortly after start, then every 10 minutes.
   setTimeout(() => { helpLoad(true); deskLoad(true); setInterval(() => { helpLoad(true); deskLoad(true); }, 6e5); }, 6000);
-  // More often while it matters: a request of yours still open (every 3 minutes); the team's list every 2 minutes while the
-  // Help desk itself is on screen (the 10-minute check above keeps the dot and alerts going the rest of the time; every copy of
-  // Pathfinder the team has open asks, so this stays light on the token service's free daily limits).
   setInterval(() => { if (HLP.list && HLP.list.some((x) => x.status !== 'closed')) helpLoad(true); }, 18e4);
   setInterval(() => { if (FLG.dev && !document.hidden && settingsSec.classList.contains('on') && SSEC === 'Help desk' && !DSK.t) deskLoad(true); }, 12e4);
   window.addEventListener('gtflags', () => { if (FLG.dev && DSK.list === null) deskLoad(true); });
@@ -1961,8 +1832,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const off = devOff(), names = [...new Set([...Object.keys(FLG.flags), ...(window.__gtDevFeatureNames || [])])].sort();
     const lv = { tester: 'Testers and up', dev: 'Developers and up', founder: 'Founders and the owner', owner: 'Only the owner' };
     const rk = RANK[FLG.role] || (FLG.dev ? 2 : 0), dflt = (n) => FLG.flags[n] || ((window.__gtDevFeatureNames || []).includes(n) ? 'dev' : 'on');
-    // "Show for me" (on = you see it, like everyone it is switched on for). Turn it off to see the app the way players do.
-    // Only parts switched to "Developers only" (being tested) are listed; the section is gone when nothing is being tested.
     const ap = asPlayer();
     const rows = names.filter((n) => { const l = dflt(n); return l in lv && rk >= LVR[l]; }).map((n) => { const lvl = dflt(n); return `<div class="sx"><div class="sxt"><b>${esc(fName(n))}</b><small>${lv[lvl] || esc(lvl)}</small></div><div class="sxc">${lvl in lv ? `<label class="mute" style="display:flex;gap:8px;align-items:center">Show for me <label class="tgl"><input type="checkbox" data-devoff="${esc(n)}"${off.includes(n) ? '' : ' checked'}><i></i></label></label>` : ''}</div></div>`; }).join('');
     const pc = !document.documentElement.classList.contains('gtweb');
@@ -1978,16 +1847,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="pfaf"><input id="devrnf" type="text" class="pfmask" placeholder="Their login name" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(DEVRN.from)}"><input id="devrnt" type="text" placeholder="New display name" spellcheck="false" maxlength="32" value="${esc(DEVRN.to)}"><button class="b" data-dev="rename">${DEVRN.busy ? 'Renaming…' : 'Rename'}</button></div>${DEVRN.msg ? `<p class="admmsg${DEVRN.bad ? ' bad' : ''}">${esc(DEVRN.msg)}</p>` : ''}</div>`;
   }
   settingsSec.addEventListener('change', (e) => {
-    if (e.target.dataset && e.target.dataset.devap) { try { localStorage.setItem('gt_asplayer', e.target.checked ? '1' : '0'); } catch (er) { /* storage off */ } window.dispatchEvent(new Event('gtflags')); if (window.__gtRender) window.__gtRender(); drawSettings(); return; }
+    if (e.target.dataset && e.target.dataset.devap) { try { localStorage.setItem('gt_asplayer', e.target.checked ? '1' : '0'); } catch (er) {   } window.dispatchEvent(new Event('gtflags')); if (window.__gtRender) window.__gtRender(); drawSettings(); return; }
     const t = e.target.closest && e.target.closest('[data-devoff]'); if (!t) return;
-    const a = devOff().filter((x) => x !== t.dataset.devoff); if (!t.checked) a.push(t.dataset.devoff); // off = hidden for you
-    try { localStorage.setItem('gt_devoff', JSON.stringify(a)); } catch (er) { /* storage off */ }
+    const a = devOff().filter((x) => x !== t.dataset.devoff); if (!t.checked) a.push(t.dataset.devoff);
+    try { localStorage.setItem('gt_devoff', JSON.stringify(a)); } catch (er) {   }
     window.dispatchEvent(new Event('gtflags')); if (window.__gtRender) window.__gtRender();
   });
   settingsSec.addEventListener('click', (e) => {
     const b = e.target.closest('[data-dev]'); if (!b) return;
     if (b.dataset.dev === 'tools') gt.devTools().catch((er) => alert(clean(er)));
-    // Report a bug: a new help request (kind Bug) with the problem report attached, in About & help.
     if (b.dataset.dev === 'bug') { Object.assign(HLP, { view: 'new', kind: 'bug', rep: true, note: '' }); const s2 = settingsSec.querySelector('.sni[data-ssec="About & help"]'); if (s2) s2.click(); setTimeout(() => { const m = document.getElementById('hmsg'); if (m) { m.focus(); m.scrollIntoView({ block: 'center' }); } }, 60); return; }
     if (b.dataset.dev === 'maint') { maintPreview(); return; }
     if (b.dataset.dev === 'flags') { FLG = { flags: {}, dev: FLG.dev, role: FLG.role }; flagsLoad(); }
@@ -2004,11 +1872,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       (navigator.clipboard ? navigator.clipboard.writeText(d) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy diagnostics'; }, 1500); }).catch(() => prompt('Diagnostics', d));
     }
   });
-  // ---- Admin (founder accounts only) ----
-  // The admin page's tools inside the app. Needs the founder role (set on the admin page) and the admin key, which is kept only
-  // in memory until Pathfinder closes. Founders cannot be made or changed from here: that stays on the admin page.
   const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
-  // Switch names the app knows better than the token service's list (renamed tabs show their new name straight away).
   const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'] };
   const fixCat = (c) => (Array.isArray(c) ? c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)) : null);
   const AIC = (p) => `<svg class="admi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -2071,20 +1935,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
-  // The admin activity list (who did what) follows every change made here.
   const admLogNow = () => admCall('GET', '/log').then((r) => { if (r && r.log) { ADM.log = r.log; aDraw(); } }).catch(() => {});
-  // Settings > Updates: the switch for the anonymous usage count (on unless turned off).
-  try { if (window.gt && window.gt.usageGet) window.gt.usageGet().then((v) => { window.__gtUsage = !!v; document.querySelectorAll('#usageopt, [data-ab="usage"]').forEach((c) => { c.checked = !!v; }); }).catch(() => {}); } catch (e) { /* fine */ }
+  try { if (window.gt && window.gt.usageGet) window.gt.usageGet().then((v) => { window.__gtUsage = !!v; document.querySelectorAll('#usageopt, [data-ab="usage"]').forEach((c) => { c.checked = !!v; }); }).catch(() => {}); } catch (e) {   }
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'usageopt' && window.gt && window.gt.usageSet) { window.__gtUsage = !!e.target.checked; window.gt.usageSet(!!e.target.checked); } });
-  // Usage: anonymous daily check-ins from every copy of Pathfinder, with or without an account (see the worker's /ping).
   function useH() {
     const u = ADM.use; if (!u || u.off) return '';
-    // People per day for the last 7 days: with and without a Pathfinder account, and PC app or website (phone included).
-    // a / app / ph per day come from the worker; older workers only send the total, so those cells show a dash.
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
     const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-    // The counts are kept per UTC day, so the newest row starts in the afternoon or evening for players in the Americas.
-    // Days run on Mountain time (Edmonton) since Dec 8, 2026; days before that were counted on UTC time.
     const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }));
     const has = (u.days || []).some((x) => x.a !== undefined);
     const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
@@ -2095,27 +1952,22 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
-    // A key remembered on this device unlocks the panel by itself (once per visit; Lock forgets it).
     if (!ADM.on && !ADM.busy && !ADM.remTried && gt.admRemHas) { ADM.remTried = true; gt.admRemHas().then((h) => { if (h && !ADM.on) { ADM.key = ''; ADM.msg = ''; admLoad(); } }).catch(() => {}); }
     if (!ADM.on) return `<div class="card sc"><h2>Founder</h2><p class="mute">Manage Pathfinder accounts, feature switches, help requests and announcements. For founder and owner accounts, with an access key from the owner.</p>
       <div class="pfaf"><input id="admkey" type="password" placeholder="Access key" autocomplete="off" spellcheck="false"><button class="b" data-adm="unlock">${ADM.busy ? 'Checking…' : 'Unlock'}</button></div><label class="admrem"><input type="checkbox" id="admremember"${ADM.remOff ? '' : ' checked'}> Remember the key on this device for 30 days</label>${ADM.msg ? `<p class="admmsg bad">${esc(ADM.msg)}</p>` : ''}</div>`;
     const q = ADM.q.trim().toLowerCase(), RL = { '': 'User', tester: 'Tester', dev: 'Developer', founder: 'Founder', owner: 'Owner' };
-    // Founders look after players and developers; the owner also founders; owner accounts only change on the admin page.
     const may = (r) => (r === 'owner' ? false : r === 'founder' ? !!PFA.owner : true);
     const roleOpts = PFA.owner ? [['', 'User'], ['tester', 'Tester'], ['dev', 'Developer'], ['founder', 'Founder']] : [['', 'User'], ['tester', 'Tester'], ['dev', 'Developer']];
     const cnt = { all: ADM.acc.length, '': 0, tester: 0, dev: 0, founder: 0, locked: 0, sus: 0 }; ADM.acc.forEach((a) => { cnt[a.role === 'owner' ? 'founder' : a.role || ''] += 1; if (a.locked) cnt.locked += 1; if (a.suspended) cnt.sus += 1; });
     const inRf = (a) => ADM.rf === 'all' || (ADM.rf === 'locked' ? a.locked : ADM.rf === 'sus' ? a.suspended : ADM.rf === 'founder' ? ['founder', 'owner'].includes(a.role) : (a.role || '') === ADM.rf);
-    // Quick numbers, from what the service already keeps (nothing new is tracked about players)
     const wk = Date.now() - 7 * 864e5, open = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
     const wkIn = ADM.acc.filter((a) => a.lastLogin > wk).length, wkNew = ADM.acc.filter((a) => a.created > wk).length;
     const rfH = `<div class="admseg admrf" role="group" aria-label="Show accounts">${[['all', 'All'], ['', 'Users'], ['tester', 'Testers'], ['dev', 'Developers'], ['founder', 'Founders'], ['locked', 'Locked'], ['sus', 'Suspended']].filter(([v]) => (v !== 'locked' || cnt.locked) && (v !== 'sus' || cnt.sus) && (v !== 'tester' || cnt.tester)).map(([v, l]) => `<button type="button" data-adm="rf" data-rf="${v}" class="${ADM.rf === v ? 'on' : ''}" aria-pressed="${ADM.rf === v}">${l} ${cnt[v]}</button>`).join('')}</div>`;
-    // Owner first, then founders, developers, testers and users; A to Z within each.
     const RANK = { owner: 0, founder: 1, dev: 2, tester: 3 }, rk = (a) => (a.role in RANK ? RANK[a.role] : 4);
     const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}">
       <div class="admn"><b>${esc(a.display || a.name || '') || '<span class="mute">(name not saved yet)</span>'}</b><small>${a.name ? `Login: <span class="admlg">${ADM.eye ? esc(a.name) : DOTS}</span> &middot; ` : ''}Created ${esc(admWhen(a.created))} &middot; last sign-in ${esc(admWhen(a.lastLogin))}${a.locked ? ' &middot; <span class="bad">locked 15 min</span>' : ''}${a.tmp ? ' &middot; password 123456' : ''}${a.suspended ? ' &middot; <span class="bad">suspended</span>' : ''}</small></div>
       <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${RL[a.role] || 'User'}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.role || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
       ${may(a.role) ? '<button class="g" data-adm="quick" title="Set the password to 123456">Reset to 123456</button><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button>' : ''}${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete</button>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
-    // Feature switches: every switch the app knows, by name, with three buttons. A click saves it (no typing, no Save button).
     const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
     const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || 'on', fq = (ADM.fq || '').trim().toLowerCase();
     const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
@@ -2181,15 +2033,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'unlock') { ADM.key = (document.getElementById('admkey') || {}).value || ''; if (!ADM.key) return; ADM.rem = !!(document.getElementById('admremember') || {}).checked; ADM.remOff = !ADM.rem; ADM.msg = ''; admLoad(); return; }
     if (a === 'lock') { if (gt.admRem) gt.admRem({ forget: true }).catch(() => {}); ADM.key = ''; ADM.on = false; ADM.code = ''; ADM.msg = ''; ADM.newKey = null; ADM.keys = []; aDraw(); return; }
     if (a === 'reload') { ADM.code = ''; admLoad(); return; }
-    if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) { /* storage off */ } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
+    if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) {   } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
     if (a === 'flim') { ADM.flim = !ADM.flim; aDraw(); return; }
-    if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; } // login names stay hidden (stars) unless shown, so they never leak on stream
+    if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; }
     if (a === 'rf') { ADM.rf = b.dataset.rf; aDraw(); return; }
     if (a === 'logmore') { ADM.logN = ADM.logN > 5 ? 5 : 20; aDraw(); return; }
     if (a === 'logdl') { const q2 = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const csv = ['When,Who,Role,Did,Account,Details'].concat((ADM.log || []).map((x) => [new Date(x.t).toISOString(), x.by, x.role, x.a, x.who, x.d].map(q2).join(','))).join('\r\n'); gt.saveCsv({ name: 'pathfinder-admin-actions-' + new Date().toISOString().slice(0, 10) + '.csv', text: csv }).then((r) => { if (r && r.ok) { ADM.msg = 'Saved ' + r.file + '.'; aDraw(); } }).catch((er) => { ADM.msg = clean(er); aDraw(); }); return; }
     if (a === 'backup') { ADM.msg = 'Making the backup…'; aDraw(); return run(async () => { const d = await admCall('GET', '/backup'); const r = await gt.saveCsv({ name: 'pathfinder-team-backup-' + new Date().toISOString().slice(0, 10) + '.json', text: JSON.stringify(d, null, 1) }); ADM.msg = r && r.ok ? 'Backup saved as ' + r.file + ': ' + d.accounts.length + ' accounts, ' + d.help.length + ' help requests. Keep it somewhere private.' : ''; }, ''); }
-    if (a === 'annpost') { const text = ADM.annText.trim(); if (text.length < 3) { ADM.msg = 'Write the announcement first.'; aDraw(); return; } if (ADM.ann && !confirm('Replace the announcement that is showing now?')) return; return run(async () => { ADM.ann = (await admCall('POST', '/announce', { text, level: ADM.annLv, hours: +ADM.annH || 0 })).ann; ADM.annText = ''; try { localStorage.removeItem('gt_ann_x'); } catch (er) { /* storage off */ } flagsLoad(true); }, 'Posted. Every copy of Pathfinder shows it within 10 minutes.'); }
-    if (a === 'tnpost') { const text = ADM.tnText.trim(); if (text.length < 3) { ADM.msg = 'Write the note first.'; aDraw(); return; } return run(async () => { TABN = (await admCall('POST', '/announce', { tab: ADM.tnTab, text, level: ADM.tnLv })).tabs || {}; ADM.tnText = ''; try { localStorage.removeItem('gt_tabnote_x_' + ADM.tnTab); } catch (er) { /* storage off */ } flagsLoad(true); }, 'Posted. Everyone sees it on that tab within 10 minutes.'); }
+    if (a === 'annpost') { const text = ADM.annText.trim(); if (text.length < 3) { ADM.msg = 'Write the announcement first.'; aDraw(); return; } if (ADM.ann && !confirm('Replace the announcement that is showing now?')) return; return run(async () => { ADM.ann = (await admCall('POST', '/announce', { text, level: ADM.annLv, hours: +ADM.annH || 0 })).ann; ADM.annText = ''; try { localStorage.removeItem('gt_ann_x'); } catch (er) {   } flagsLoad(true); }, 'Posted. Every copy of Pathfinder shows it within 10 minutes.'); }
+    if (a === 'tnpost') { const text = ADM.tnText.trim(); if (text.length < 3) { ADM.msg = 'Write the note first.'; aDraw(); return; } return run(async () => { TABN = (await admCall('POST', '/announce', { tab: ADM.tnTab, text, level: ADM.tnLv })).tabs || {}; ADM.tnText = ''; try { localStorage.removeItem('gt_tabnote_x_' + ADM.tnTab); } catch (er) {   } flagsLoad(true); }, 'Posted. Everyone sees it on that tab within 10 minutes.'); }
     if (a === 'tnclear') { const k = b.closest('[data-tnk]').dataset.tnk; if (!confirm('Remove the note on this tab for everyone?')) return; return run(async () => { TABN = (await admCall('POST', '/announce', { tab: k, clear: true })).tabs || {}; flagsLoad(true); }, 'Note removed. It disappears everywhere within 10 minutes.'); }
     if (a === 'annclear') { if (!confirm('Remove the announcement for everyone?')) return; return run(async () => { await admCall('POST', '/announce', { clear: true }); ADM.ann = null; flagsLoad(true); }, 'Announcement removed. It disappears everywhere within 10 minutes.'); }
     if (a === 'unblock') { const k = b.closest('[data-bk]').dataset.bk, x = (ADM.blocks || []).find((q) => q.k === k); return run(async () => { ADM.blocks = (await admCall('POST', '/help/unblock', { k })).blocks || []; }, (x ? x.name : 'They') + ' can send help requests again.'); }
@@ -2250,22 +2102,19 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
-  // Settings redraws whenever something changes in the background (a sync, the feature switches, help answers, coming back to the
-  // app). What you were typing in the account boxes (sign in, passwords, names) and where your cursor was stay put through it.
   function drawSettings() {
     const keep = {}; settingsSec.querySelectorAll('input[id^="pfa"]:not([type=file]):not([type=checkbox])').forEach((i) => { keep[i.id] = i.value; });
     const ae = document.activeElement, fid = ae && ae.id && settingsSec.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? ae.id : '';
-    let ss = null, se = null; try { if (fid) { ss = ae.selectionStart; se = ae.selectionEnd; } } catch (e) { /* no selection on this kind of box */ }
+    let ss = null, se = null; try { if (fid) { ss = ae.selectionStart; se = ae.selectionEnd; } } catch (e) {   }
     drawSettings0();
     Object.keys(keep).forEach((id) => { const i = document.getElementById(id); if (i && keep[id] && i.value !== keep[id] && !i.dataset.fresh) i.value = keep[id]; });
-    if (fid) { const back = () => { const i = document.getElementById(fid); if (i && document.activeElement !== i && (!document.activeElement || document.activeElement === document.body || !settingsSec.contains(document.activeElement) || document.activeElement.id === fid)) { try { i.focus({ preventScroll: true }); if (ss != null) i.setSelectionRange(ss, se); } catch (e) { /* not focusable now */ } } }; back(); setTimeout(back, 0); }
+    if (fid) { const back = () => { const i = document.getElementById(fid); if (i && document.activeElement !== i && (!document.activeElement || document.activeElement === document.body || !settingsSec.contains(document.activeElement) || document.activeElement.id === fid)) { try { i.focus({ preventScroll: true }); if (ss != null) i.setSelectionRange(ss, se); } catch (e) {   } } }; back(); setTimeout(back, 0); }
   }
   function drawSettings0() {
     const sx = (title, desc, ctl, wide) => `<div class="sx${wide ? ' wide' : ''}"><div class="sxt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</div><div class="sxc">${ctl}</div></div>`;
     const tgl = (k) => `<label class="tgl"><input type="checkbox" data-sk="${k}"${SET[k] ? ' checked' : ''}><i></i></label>`;
     const rng = (k, min, max, unit) => `<input type="range" data-sk="${k}" min="${min}" max="${max}" value="${SET[k]}"><output>${SET[k]}${unit}</output>`;
     const opt = (k, list) => `<select data-sk="${k}"${NUMK.has(k) ? ' data-num="1"' : ''}>${list.map((o) => `<option value="${o[0]}"${String(SET[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
-    // Look controls (dimming, animations, card pictures, glow): they show the look in use and follow the appearance lock.
     const LV = look(), LD = lookEdit() ? '' : ' disabled';
     const lrng = (k, min, max) => `<input type="range" data-sk="${k}" min="${min}" max="${max}" value="${LV[k]}"${LD}><output>${LV[k]}%</output>`;
     const ltgl = (k) => `<label class="tgl"><input type="checkbox" data-sk="${k}"${LV[k] ? ' checked' : ''}${LD}><i></i></label>`;
@@ -2292,7 +2141,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const sortList = `<div class="sortl">${SET.sortkeys.map((q, i) => `<div class="sri${q.on ? ' on' : ''}" draggable="true" data-si="${i}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-sc="${i}"${q.on ? ' checked' : ''}> ${esc((SORTK.find((z) => z[0] === q.k) || [0, q.k])[1])}</label><button class="g" data-sd="${i}" title="${q.d === 1 ? 'Default order. Click to flip it' : 'Flipped. Click to go back'}">${q.d === 1 ? '&#9650;' : '&#9660;'}</button></div>`).join('')}</div>`;
     const cst = [0, 1, 2].map((c) => `<div class="cstr"><b>${CL[c]}</b>${CSTN.map((n, i) => `<button class="chip${SET.cst[c][i] ? ' on' : ''}" data-cst="${c}:${i}">${n}</button>`).join('')}</div>`).join('');
     const navL = window.__gtnav ? window.__gtnav.list() : [];
-    // Tabs: tick the ones to show and put them in the order you like (drag, or the arrows). The bar fills from the top of the list.
     const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Untick the tabs you don't use and drag them into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you untick move into the Hub, so you can still open them from there.</p><div class="sortl navl">${navL.map(([id, n, h, lock], i) => `<div class="sri${h ? '' : ' on'}" draggable="true" data-ni="${esc(id)}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled title="Always shown"' : ''}> ${esc(n)}</label><button class="g" data-navm="${esc(id)}" data-d="-1"${i ? '' : ' disabled'} title="Move up" aria-label="Move ${esc(n)} up">&#9650;</button><button class="g" data-navm="${esc(id)}" data-d="1"${i < navL.length - 1 ? '' : ' disabled'} title="Move down" aria-label="Move ${esc(n)} down">&#9660;</button></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
@@ -2345,14 +2193,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
-    </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd; // Updates now live in About & help (news.js)
-    balanceSettings(true); // lay the page out right away, so the full list of cards never shows for a moment
+    </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd;
+    balanceSettings(true);
   }
-  // Settings cards in even columns: each card, in a sensible order, goes into whichever column is shortest, so no side runs
-  // far longer than the other. Re-done when cards are added (Farming, Reminders… come from another file) or the window resizes.
   const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Farming', 'Reminders', 'Shortcuts', 'Stream overlay', 'Backup', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder'];
-  // Settings as a menu (like a browser's settings page): the sections are listed on the left and only the one you pick is shown.
-  // Cards come from several files (Farming, Reminders, About & help…), so this runs again whenever new cards show up.
   const SICO = {
     'Accounts': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     'Item display': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-3 2 2 3-4"/>',
@@ -2384,32 +2228,29 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     loose.forEach((c) => { if (c.parentElement && (c.parentElement === root || c.parentElement.classList.contains('setgrid') || c.parentElement.classList.contains('scol') || c.parentElement.classList.contains('scols'))) pane.appendChild(c); });
     root.querySelectorAll(':scope > .setgrid, :scope > .scols').forEach((g2) => { if (!g2.querySelector('.card')) g2.remove(); });
     const title = (c) => ((c.querySelector('h2') || {}).textContent || '').trim();
-    // Help (ask the team) and Problems (the error log) show under About & help, not as sections of their own.
     const sect = (c) => (title(c) === 'Help' || title(c) === 'Problems' ? 'About & help' : title(c));
     const key = (c) => { const i = SORD.indexOf(title(c)); return i < 0 ? 99 : i; };
     const now = [...pane.children].filter((c) => c.classList.contains('card')), cards = now.slice().sort((a, b) => key(a) - key(b));
-    // Moving a card takes the cursor out of any box in it (on a phone that also closes the keyboard, which resizes the page and
-    // lays it out again), so cards only move when they are out of order, and the box you were typing in gets the cursor back.
     if (cards.some((c, i) => c !== now[i])) {
-      const ae = document.activeElement, has = ae && ae !== document.body && root.contains(ae); let ss = null, se = null; try { if (has) { ss = ae.selectionStart; se = ae.selectionEnd; } } catch (e) { /* no selection here */ }
+      const ae = document.activeElement, has = ae && ae !== document.body && root.contains(ae); let ss = null, se = null; try { if (has) { ss = ae.selectionStart; se = ae.selectionEnd; } } catch (e) {   }
       cards.forEach((c) => pane.appendChild(c));
-      if (has && document.activeElement !== ae && ae.isConnected) { try { ae.focus({ preventScroll: true }); if (ss != null) ae.setSelectionRange(ss, se); } catch (e) { /* not focusable now */ } }
+      if (has && document.activeElement !== ae && ae.isConnected) { try { ae.focus({ preventScroll: true }); if (ss != null) ae.setSelectionRange(ss, se); } catch (e) {   } }
     }
     const names = [...new Set(cards.map(sect).filter(Boolean))];
     if (SSEC === 'Help') SSEC = 'About & help';
-    if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts'; // renamed sections
+    if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts';
     if (!names.includes(SSEC)) SSEC = names[0] || 'Accounts';
     cards.forEach((c) => { c.classList.toggle('son', sect(c) === SSEC); });
     const navH = names.map((n) => `<div role="button" tabindex="0" class="sni${n === SSEC ? ' on' : ''}" data-ssec="${esc(n)}"${n === SSEC ? ' aria-current="page"' : ''}>${sico(n)}<span>${esc(n)}</span>${secBadge(n)}</div>`).join('');
     if (nav.dataset.h !== navH) {
       nav.innerHTML = navH; nav.dataset.h = navH;
-      const on = nav.querySelector('.sni.on'); if (on && nav.scrollWidth > nav.clientWidth + 2) nav.scrollLeft = Math.max(0, on.offsetLeft - 12); // phones: the row scrolls, keep the open section in view
+      const on = nav.querySelector('.sni.on'); if (on && nav.scrollWidth > nav.clientWidth + 2) nav.scrollLeft = Math.max(0, on.offsetLeft - 12);
     }
   }
   settingsSec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.sni,.acw,[data-wp]')) { e.preventDefault(); e.target.click(); } });
   settingsSec.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ssec]'); if (!b) return;
-    SSEC = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) { /* remembered for now */ }
+    SSEC = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) {   }
     balanceSettings(true); const p = settingsSec.querySelector('.spane'); if (p && p.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
   });
   new MutationObserver(() => { clearTimeout(balT); balT = setTimeout(() => balanceSettings(false), 30); }).observe(settingsSec, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -2428,7 +2269,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (e.target.id !== 'pfapic' || !e.target.files || !e.target.files[0] || !gt.pfaAvatar) return;
     const f = e.target.files[0]; e.target.value = '';
     let bm; try { bm = await createImageBitmap(f); if (!bm.width || !bm.height) throw new Error('empty'); } catch (er) { PFAMSG = 'Could not open that picture. Try a PNG, JPG, WebP or GIF.'; drawSettings(); return; }
-    const img = await picEdit(bm); if (!img) return; // cancelled
+    const img = await picEdit(bm); if (!img) return;
     PFAMSG = 'Saving your picture…'; drawSettings();
     try { if (img.err) throw img.err; PFA = await gt.pfaAvatar({ img }); PFAMSG = 'Profile picture saved.'; } catch (er) { PFAMSG = 'Could not use that picture: ' + clean(er); }
     drawSettings(); pfChip();
@@ -2439,7 +2280,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (f.size > 150e6) { WLMSG = 'That file is too big to be a wish list.'; drawSettings(); return; }
     const rd = new FileReader(); rd.onload = () => wlDo({ text: String(rd.result || ''), name: f.name.replace(/\.[^.]+$/, '') }); rd.onerror = () => { WLMSG = 'Could not read that file.'; drawSettings(); }; rd.readAsText(f);
   });
-  // Changing a shortcut: the next key pressed becomes it. A key already used elsewhere moves here (the other one is cleared).
   document.addEventListener('keydown', (e) => {
     if (!keyEdit) return;
     e.preventDefault(); e.stopPropagation();
@@ -2475,7 +2315,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const nm = e.target.closest('[data-navm]'); if (nm && window.__gtnav && !nm.disabled) { const L = window.__gtnav.list().map((x) => x[0]), i = L.indexOf(nm.dataset.navm), d = +nm.dataset.d, j = i + d; if (i >= 0 && j >= 0 && j < L.length) { window.__gtnav.move(L[i], d < 0 ? L[j] : L[j + 1] || null); drawSettings(); const b = settingsSec.querySelector(`[data-navm="${CSS.escape(L[i])}"][data-d="${d}"]`); if (b && !b.disabled) b.focus(); } return; }
     if (e.target.closest('[data-navreset]') && window.__gtnav) { window.__gtnav.resetOrder(); drawSettings(); return; }
     const asw = e.target.closest('[data-acsw]');
-    if (asw) { try { localStorage.setItem('gt_acct_ns', acctNs(asw.dataset.acsw, ACL && ACL.prim)); } catch (er) { /* storage off */ } try { afterAcct(await gt.acctSwitch({ mid: asw.dataset.acsw })); } catch (er) { alert(clean(er)); } return; }
+    if (asw) { try { localStorage.setItem('gt_acct_ns', acctNs(asw.dataset.acsw, ACL && ACL.prim)); } catch (er) {   } try { afterAcct(await gt.acctSwitch({ mid: asw.dataset.acsw })); } catch (er) { alert(clean(er)); } return; }
     const arm = e.target.closest('[data-acrm]');
     if (arm) { const a1 = ACL && ACL.list.find((x) => x.mid === arm.dataset.acrm); if (!confirm('Remove ' + ((a1 && a1.n) || 'this account') + ' from ' + GT_HERE + '? You can add it again any time.')) return; try { afterAcct(await gt.acctRemove({ mid: arm.dataset.acrm })); } catch (er) { alert(clean(er)); } return; }
     const pfb = e.target.closest('[data-pfa]');
@@ -2491,7 +2331,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       catch (er) { WLMSG = 'Could not read the clipboard.'; }
       drawSettings(); return;
     }
-    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) { /* sign-in screen shows next */ } if (r && r.switched) { afterAcct(r); return; } sel = null; ACL = null; show('vault'); init(); return; }
+    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) {   } if (r && r.switched) { afterAcct(r); return; } sel = null; ACL = null; show('vault'); init(); return; }
     if (a === 'wlfile') { const f = document.getElementById('wlfile'); if (f) f.click(); return; }
     if (a === 'wlload') { const url = ((document.getElementById('wlurl') || {}).value || WLD.wlurl).trim(); if (!url) { WLMSG = 'Enter a link or pick one above.'; drawSettings(); return; } await wlDo({ url }); return; }
     if (a === 'wlpaste') { const text = (document.getElementById('wltext') || {}).value || WLD.wltext; if (!text.trim()) { WLMSG = 'Paste the wish list text first.'; drawSettings(); return; } await wlDo({ text }); return; }
@@ -2515,7 +2355,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (c !== undefined) { SET.sortkeys[+c].on = e.target.checked; saveSet(); drawSettings(); if (window.__gtRender) window.__gtRender(); }
   });
   let sdrag = -1;
-  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-si]'); if (!r) return; sdrag = +r.dataset.si; try { e.dataTransfer.setData('text/plain', 'sort'); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* ignore */ } });
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-si]'); if (!r) return; sdrag = +r.dataset.si; try { e.dataTransfer.setData('text/plain', 'sort'); e.dataTransfer.effectAllowed = 'move'; } catch (er) {   } });
   settingsSec.addEventListener('dragover', (e) => { if (sdrag >= 0 && e.target.closest('[data-si]')) e.preventDefault(); });
   settingsSec.addEventListener('drop', (e) => {
     const r = e.target.closest('[data-si]'); if (!r || sdrag < 0) return; e.preventDefault();
@@ -2523,9 +2363,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (to !== from) { const [m] = SET.sortkeys.splice(from, 1); SET.sortkeys.splice(to, 0, m); saveSet(); drawSettings(); if (window.__gtRender) window.__gtRender(); }
   });
   settingsSec.addEventListener('dragend', () => { sdrag = -1; ndrag = ''; });
-  // Dragging tabs in Settings > Appearance > Tabs: drop on a tab to put the dragged one there.
   let ndrag = '';
-  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-ni]'); if (!r) return; ndrag = r.dataset.ni; try { e.dataTransfer.setData('text/plain', 'tab'); e.dataTransfer.effectAllowed = 'move'; } catch (er) { /* ignore */ } });
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-ni]'); if (!r) return; ndrag = r.dataset.ni; try { e.dataTransfer.setData('text/plain', 'tab'); e.dataTransfer.effectAllowed = 'move'; } catch (er) {   } });
   settingsSec.addEventListener('dragover', (e) => { if (ndrag && e.target.closest('[data-ni]')) e.preventDefault(); });
   settingsSec.addEventListener('drop', (e) => {
     const r = e.target.closest('[data-ni]'); if (!r || !ndrag || !window.__gtnav) return; e.preventDefault();
@@ -2540,8 +2379,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
     const k = e.target.dataset.sk; if (!k) return;
-    // The look (accent, dimming, animations, card pictures, glow) follows the appearance lock, and on Bray's or Manta's style an
-    // unlocked owner's changes go to their unsent look rather than their own settings.
     if (LOOKK.has(k) && (!lookEdit() || LOCK[SET.ui])) {
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
       if (setLook({ [k]: v })) { const o = e.target.nextElementSibling; if (o && o.tagName === 'OUTPUT') o.textContent = v + '%'; applySet(); clearTimeout(cssSave); cssSave = setTimeout(saveSet, 300); } else drawSettings();
@@ -2550,9 +2387,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     SET[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.dataset.num ? +e.target.value : e.target.value;
     const o = e.target.nextElementSibling; if (o && o.tagName === 'OUTPUT') o.textContent = SET[k] + (k === 'tile' ? 'px' : '%');
     if (k === 'accent') SET.accentUser = SET.accent;
-    // Interface scale resizes the whole window, which moves the slider under the pointer, so it only applies when the slider is let go (see the change listener below).
     if (k === 'scale') return;
-    // Colour, size and dimming sliders only change CSS values: apply them once per frame, save once they stop, and never rebuild the vault for them.
     if (CSSONLY.has(k)) {
       if (!cssRaf) cssRaf = requestAnimationFrame(() => { cssRaf = 0; applySet(); });
       clearTimeout(cssSave); cssSave = setTimeout(saveSet, 300);
@@ -2564,7 +2399,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (k === 'clarity') clarLoad();
     if (k === 'helpfab') helpFab();
     if (k === 'keyson') drawSettings();
-    if (k === 'starttab') { try { localStorage.setItem('gt.home.start', JSON.stringify(SET.starttab === 'home')); } catch (er) { /* storage off */ } }
+    if (k === 'starttab') { try { localStorage.setItem('gt.home.start', JSON.stringify(SET.starttab === 'home')); } catch (er) {   } }
   });
   settingsSec.addEventListener('change', (e) => {
     if (e.target.dataset.sk !== 'scale') return;
@@ -2578,13 +2413,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const gt = window.gt;
   if (!gt) { sec.innerHTML = '<div class="card"><h2>Vault</h2><p class="mute">The vault needs the desktop app. Run it with npm start. See README.txt.</p></div>'; return; }
 
-  const VCAP = 1300; // vault size, same as DIM shows
+  const VCAP = 1300;
   const CL = ['Titan', 'Hunter', 'Warlock'];
   const SL = [[1498876634, 'Kinetic'], [2465295065, 'Energy'], [953998645, 'Power'], [3448274439, 'Helmet'], [3551918588, 'Gauntlets'], [14239492, 'Chest'], [20886954, 'Legs'], [1585787867, 'Class item'], [4023194814, 'Ghost'], [2025709351, 'Sparrow']];
   const GROUPS = [['Weapons', SL.slice(0, 3).map((s) => s[0])], ['Armor', SL.slice(3, 8).map((s) => s[0])], ['General', SL.slice(8).map((s) => s[0])]];
   const WEAPON = new Set(SL.slice(0, 3).map((s) => s[0]));
-  // Read-only rows in the General section, shown only when you own something of that kind.
-  // Read-only extras that can still be dragged between characters and the vault (ships).
   const RODRAG = new Set([284967655]);
   const noDrag = (it) => !!it.ro && !RODRAG.has(it.b);
   const XROWS = [[3284755031, 'Subclass'], [284967655, 'Ship'], [4274335291, 'Emblem'], [3683254069, 'Finisher'], [3054419239, 'Emote'], [4292445962, 'Clan banner']];
@@ -2613,21 +2446,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
   let D = null, q = '', busy = '', sel = null, dragId = null;
   let resync = 0, Q = Promise.resolve(), qn = 0, qbad = '';
-  // Plain moves of different items run side by side (up to 3 at once, like DIM), so dragging several items does not make each
-  // one wait for the last. Equips, loadouts and anything else still run one at a time, after the moves in progress.
   const PAR = new Set(), ITQ = {}; let parN = 0; const parWait = [];
   const parSlot = () => (parN < 3 ? (parN++, Promise.resolve()) : new Promise((r) => parWait.push(r)));
   const parFree = () => { const n = parWait.shift(); if (n) n(); else parN--; };
-  // Runs fn over a list, 3 at a time; every item gets its turn, then the first error (if any) is reported.
   async function pmap(list, fn) { let i = 0, err = null; await Promise.all([0, 1, 2].map(async () => { while (i < list.length) { const x = list[i++]; try { await fn(x); } catch (e) { if (!err) err = e; } } })); if (err) throw err; }
   const LEDGER = {}, LED_MS = 90000;
-  // Finished moves are remembered across a restart too (Bungie can still be showing the old place for a few minutes).
-  const saveLed = () => { try { const o = {}; Object.keys(LEDGER).forEach((k) => { if (LEDGER[k].at) o[k] = LEDGER[k]; }); localStorage.setItem('gt_ledger', JSON.stringify(o)); } catch (e) { /* screen only */ } };
-  try { const o = JSON.parse(localStorage.getItem('gt_ledger') || '{}'), now = Date.now(); Object.keys(o).forEach((k) => { const l = o[k]; if (l && l.at && now - l.at < 600000 && typeof l.k === 'string') LEDGER[k] = l; }); } catch (e) { /* none */ }
+  const saveLed = () => { try { const o = {}; Object.keys(LEDGER).forEach((k) => { if (LEDGER[k].at) o[k] = LEDGER[k]; }); localStorage.setItem('gt_ledger', JSON.stringify(o)); } catch (e) {   } };
+  try { const o = JSON.parse(localStorage.getItem('gt_ledger') || '{}'), now = Date.now(); Object.keys(o).forEach((k) => { const l = o[k]; if (l && l.at && now - l.at < 600000 && typeof l.k === 'string') LEDGER[k] = l; }); } catch (e) {   }
   const DET = {};
   const allI = () => D.items.concat(D.gen || []);
   const byId = (id) => D && (D.items.find((x) => x.id === id) || (D.gen || []).find((x) => x.id === id) || aggOf(id));
-  // The Inventory tiles (consumables, mods, shaders, materials) add up everything you own; this rebuilds that total with its per-place pieces.
   function aggOf(id) {
     if (typeof id !== 'string' || id.slice(0, 2) !== 'a:' || !D) return null;
     const h = +id.slice(2), parts = (D.gen || []).filter((x) => x.h === h && x.id.slice(0, 2) === 's:');
@@ -2643,31 +2471,24 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     archive: 'M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z',
   };
   const tagSvg = (k, z) => `<svg viewBox="0 0 24 24" width="${z || 12}" height="${z || 12}" fill="currentColor" aria-hidden="true"><path d="${TGP[k] || ''}"/></svg>`;
-  // [id, icon, color, label]. The icon is an inline SVG so it looks the same everywhere.
   const TG = [['favorite', tagSvg('favorite'), '#e8b84a', 'Favorite'], ['keep', tagSvg('keep'), '#4caf50', 'Keep'], ['infuse', tagSvg('infuse'), '#4aa3df', 'Infuse'], ['junk', tagSvg('junk'), '#d9534f', 'Junk'], ['archive', tagSvg('archive'), '#9a7bd1', 'Archive']];
   const TAGS = () => { try { return JSON.parse(localStorage.getItem('gt_tags')) || {}; } catch (e) { return {}; } };
-  const saveTAGS = (o) => { const old = TAGS(); try { localStorage.setItem('gt_tags', JSON.stringify(o)); } catch (e) { /* storage unavailable */ } if (SET.locksync) lockSync(old, o); };
-  // "Sync item lock state with tag": favorite, keep and archive lock the item; junk and infuse unlock it. Crafted items stay unlocked so they can be reshaped.
+  const saveTAGS = (o) => { const old = TAGS(); try { localStorage.setItem('gt_tags', JSON.stringify(o)); } catch (e) {   } if (SET.locksync) lockSync(old, o); };
   async function lockSync(old, now) {
     if (!D || !window.gt || !gt.itemLock) return;
     const want = {};
     for (const id of Object.keys(now)) { if (old[id] !== now[id]) want[id] = ['favorite', 'keep', 'archive'].includes(now[id]); }
     const its = Object.keys(want).map((id) => byId(id)).filter((x) => x && !x.ro && !x.pm && /^\d+$/.test(x.id) && !(want[x.id] && x.cr) && !!x.lk !== want[x.id]);
-    for (const x of its) { try { await gt.itemLock({ id: x.id, state: want[x.id], char: charFor(x) }); x.lk = want[x.id] ? 1 : 0; } catch (e) { /* leave it as it was */ } }
+    for (const x of its) { try { await gt.itemLock({ id: x.id, state: want[x.id], char: charFor(x) }); x.lk = want[x.id] ? 1 : 0; } catch (e) {   } }
     if (its.length) renderGrid();
   }
   const STN = ['weapons', 'health', 'class', 'grenade', 'super', 'melee'];
   const clean = (e) => String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
   const noBar = () => { const sl = document.getElementById('gtsrch'); if (sl) sl.replaceChildren(); };
-  // While the vault loads for a long time (the first load downloads Bungie's item list, slow on a phone), ways out show under the
-  // message after 15 seconds: sign in to Bungie again, bring the accounts in from the Pathfinder account, or start over.
   let LOADT = 0, MSGT = '', slowT = 0;
   const slowHTML = () => (LOADT && Date.now() - LOADT > 15000 ? `<div class="gtslow" style="margin-top:14px"><p class="mute" style="font-size:13px">Taking a while? The first load downloads Bungie's item list, which can take a minute or two on a phone. You can keep waiting, or:</p><p><button class="b" data-act="presetlogin">Sign in with Bungie</button> ${PFA && PFA.on ? '<button class="g" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button> ' : ''}<button class="g" data-act="retry">Start over</button></p></div>` : '');
   const msg = (t, err) => { if (t && err && MAINT_RE.test(t)) maintShow(); noBar(); MSGT = t; if (err) LOADT = 0; sec.innerHTML = `<div class="card"><h2>Vault</h2><p class="${err ? '' : 'mute'}">${esc(t)}</p>${err ? (/sign-?in|session expired|not signed|authoriz|token/i.test(t) ? '<button class="b" data-act="out">Sign in again</button> ' : '') + '<button class="g" data-act="retry">Try again</button>' : slowHTML()}</div>`; };
   let noteT = 0;
-  // ---- Bungie maintenance banner ----
-  // When Bungie says it is down for maintenance, a bar under the tabs shows where its timeline is (what is happening now and
-  // what comes next, in your own time), from Bungie's Server and Update Status page. It goes away once the vault loads again.
   const MAINT_RE = /maintenance|systemdisabled|temporarily disabled|offline for/i;
   const BMON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   function bWhen(title, time, tz) {
@@ -2680,11 +2501,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   let maintT = 0, maintOff = false;
   async function maintShow(preview) {
     if (preview !== true && (maintOff || !window.gt || !gt.bungieStatus || !window.__gtFlag('maint-bar', true))) { maintHide(); return; }
-    clearTimeout(maintT); if (preview !== true) maintT = setTimeout(maintShow, 3e5); // keep it current while it lasts
+    clearTimeout(maintT); if (preview !== true) maintT = setTimeout(maintShow, 3e5);
     const now = Date.now(), ds = (t) => new Date(t).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     const pt = (t) => { const d = new Date(t - 8 * 3600e3); return (d.getUTCHours() % 12 || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + (d.getUTCHours() < 12 ? ' AM' : ' PM') + ' PST'; };
-    // Developer card > Preview the maintenance bar: a made-up timeline around now (Bungie's own page is not touched)
-    const ev = (t, time, item) => ({ title: ds(t - 8 * 3600e3) + ' - Preview', rows: [{ time, items: [item] }] }); // each step dated in Bungie's time
+    const ev = (t, time, item) => ({ title: ds(t - 8 * 3600e3) + ' - Preview', rows: [{ time, items: [item] }] });
     const j = preview === true ? { events: [ev(now - 30 * 60e3, pt(now - 30 * 60e3), 'Destiny 2 and all APIs are offline for maintenance (preview).'), ev(now + 90 * 60e3, '~' + pt(now + 90 * 60e3), 'The update is available on all platforms (preview).')] } : await gt.bungieStatus().catch(() => null);
     const steps = []; ((j && j.events) || []).forEach((ev) => (ev.rows || []).forEach((r) => { const at = bWhen(ev.title, r.time, r.tz); if (at) steps.push({ at, r }); }));
     steps.sort((a, b) => a.at - b.at);
@@ -2702,9 +2522,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const setNote = (t) => { if (t && MAINT_RE.test(t)) maintShow(); else if (t && /up to date/i.test(t)) { maintOff = false; maintHide(); } if (t && /^(Failed|Could not|Error)/i.test(t) && window.__gtLog) window.__gtLog(t, 'inventory'); const n = g('vnote'); if (!n) return; n.textContent = t || ''; clearTimeout(noteT); if (t && !/^Working/.test(t)) noteT = setTimeout(() => { if (n.textContent === t) n.textContent = ''; }, /^Failed/.test(t) ? 9000 : 3500); };
   gt.onProgress((m) => { if (sec.dataset.busy) msg(m); });
 
-  // While Bungie's sign-in page is open. On an iPhone or iPad app added to the home screen, iOS opens Bungie's page in Safari and the
-  // sign-in finishes there, so this page would wait for ever: it offers a way out, and (with a Pathfinder account) to bring the Bungie
-  // accounts in from it, which is one small request rather than anything running over and over.
   const homeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   function waitSignIn() {
     noBar();
@@ -2712,11 +2529,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     sec.innerHTML = `<div class="card gtwait" style="max-width:520px;margin:40px auto;text-align:center"><h2>Vault</h2><p class="mute">Waiting for Bungie sign-in…</p>
       <div class="gtwx"${homeApp() ? '' : ' hidden'}><p class="mute" style="font-size:13px">Signed in to Bungie but nothing happened? ${homeApp() ? 'On an iPhone or iPad Pathfinder opened from the home screen, Bungie\'s page finishes in Safari instead of here.' : 'The sign-in may have finished in another tab or window.'} ${pf ? 'Get my accounts brings them in from your Pathfinder account.' : 'Try again, or sign in to a Pathfinder account (Settings > Accounts) on a device where Bungie works to bring your accounts here.'}</p>
       <p>${pf ? '<button class="b" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button> ' : ''}<button class="g" data-act="presetlogin">Try again</button> <button class="g" data-act="waitx">Cancel</button></p></div></div>`;
-    // coming back to Pathfinder (from Safari or another tab) or after a few seconds: show the way out
     const reveal = () => { const x = sec.querySelector('.gtwx'); if (x) x.hidden = false; };
     setTimeout(reveal, 6000); document.addEventListener('visibilitychange', function f() { if (!document.hidden) { reveal(); document.removeEventListener('visibilitychange', f); } });
   }
-  // Bring the Bungie accounts saved in your Pathfinder account onto this device now (Settings > Accounts > Sync now does the same).
   async function pfaPull(btn) {
     if (!gt.pfaSync) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Getting your accounts…'; }
@@ -2728,35 +2543,29 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       throw new Error((r && r.err) || 'Your Pathfinder account has no Bungie sign-in that works here yet. Sign in to Bungie on any device that is signed in to your Pathfinder account, then try this again.');
     } catch (er) { if (btn) { btn.disabled = false; btn.textContent = 'Get my accounts'; } const p0 = sec.querySelector('.gtwerr') || Object.assign(document.createElement('p'), { className: 'pmsg bad gtwerr' }); p0.textContent = clean(er); const card = sec.querySelector('.card'); if (card && !p0.isConnected) card.appendChild(p0); }
   }
-  // Accounts arriving from the Pathfinder account (the sync when Pathfinder opens or comes back) while the vault is not showing
-  // anything yet: load it straight away instead of leaving the sign-in screen up.
   window.addEventListener('gtaccts', () => { if (!D && !sec.querySelector('.vt')) gt.cfgGet().then((c) => { if (c.signedIn) { delete sec.dataset.busy; load(); } }).catch(() => {}); });
-  // Sign in with Bungie: from the vault's own button, the waiting and slow-loading screens, and the account menu at the top.
   async function bLogin() {
     if (!sec.classList.contains('on') && window.show) window.show('vault');
     LOADT = 0; clearTimeout(slowT);
-    try { sec.dataset.busy = 1; waitSignIn(); await gt.login(); load(); } catch (er) { delete sec.dataset.busy; let c = { preset: true }; try { c = await gt.cfgGet(); } catch (e2) { /* welcome anyway */ } setup(c, clean(er)); }
+    try { sec.dataset.busy = 1; waitSignIn(); await gt.login(); load(); } catch (er) { delete sec.dataset.busy; let c = { preset: true }; try { c = await gt.cfgGet(); } catch (e2) {   } setup(c, clean(er)); }
   }
-  async function init() { const c = await gt.cfgGet(); try { localStorage.setItem('gt_acct_ns', acctNs(c.mid, c.prim)); } catch (e) { /* storage off */ } ACL = null; c.signedIn ? load() : setup(c); }
+  async function init() { const c = await gt.cfgGet(); try { localStorage.setItem('gt_acct_ns', acctNs(c.mid, c.prim)); } catch (e) {   } ACL = null; c.signedIn ? load() : setup(c); }
   function setup(c, err) {
     noBar();
     const note = err ? `<p class="pmsg bad" style="margin:0 0 10px">Sign-in did not finish: ${esc(err)}</p>` : '';
     if (c.preset) {
       sec.innerHTML = `<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>Welcome to Pathfinder</h2>${note}<p class="mute">Sign in with your own Bungie account to see your characters, vault, loadouts and triumphs. Everything stays on ${GT_HERE}, and nothing is shared with anyone.</p><p><button class="b" data-act="presetlogin" style="padding:10px 22px;font-size:15px">Sign in with Bungie</button></p>${PFA && PFA.on ? `<p class="mute" style="font-size:13px;margin-top:14px">Signed in to your Pathfinder account as <b>${esc(pdn())}</b>. Already signed in to Bungie on another device?</p><p><button class="g" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button></p>` : ''}</div>`;
-      // Accounts saved here (for example after cancelling "Add another account"): one click to go back to one.
       if (gt.acctList) gt.acctList().then((r) => {
         const l = (r && r.list) || []; if (!l.length || !sec.querySelector('.card')) return;
         const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'max-width:520px;margin:-24px auto 40px;text-align:center';
         box.innerHTML = '<p class="mute">Or switch to an account saved on ' + GT_HERE + ':</p>' + l.map((a) => `<button class="g" data-acsw2="${esc(a.mid)}" style="margin:3px">${esc(a.n)}${a.code ? ' #' + esc(a.code) : ''}</button>`).join('');
-        box.onclick = async (e) => { const bt = e.target.closest('[data-acsw2]'); if (!bt) return; try { localStorage.setItem('gt_acct_ns', acctNs(bt.dataset.acsw2, r.prim)); } catch (er) { /* storage off */ } try { afterAcct(await gt.acctSwitch({ mid: bt.dataset.acsw2 })); } catch (er) { alert(clean(er)); } };
+        box.onclick = async (e) => { const bt = e.target.closest('[data-acsw2]'); if (!bt) return; try { localStorage.setItem('gt_acct_ns', acctNs(bt.dataset.acsw2, r.prim)); } catch (er) {   } try { afterAcct(await gt.acctSwitch({ mid: bt.dataset.acsw2 })); } catch (er) { alert(clean(er)); } };
         sec.appendChild(box);
       }).catch(() => {});
       return;
     }
     sec.innerHTML = '<div class="card" style="max-width:560px;margin:40px auto"><h2>Bungie app not set up in this copy</h2><p class="mute">This copy of Pathfinder was built without its Bungie app details, so it can\u2019t offer a sign-in. Nothing is wrong with your account.</p><p class="mute">To fix it, run <b>set-bungie-app.bat</b> (in the Pathfinder folder), paste your Bungie app\u2019s API key and client ID, then run <b>update.bat</b> to build and install the new version. Use an app whose OAuth client type is <b>Public</b>, so no secret is ever needed.</p><p><button class="g" data-act="retry">Check again</button></p></div>';
   }
-  // Quick reload: fetch in the background and redraw in place, keeping your scroll, search and open sections.
-  // Moves still waiting on Bungie are kept (fetchD reconciles them). Falls back to the full load when nothing is on screen yet.
   let qload = false;
   async function quickLoad() {
     if (!D) { load(); return; }
@@ -2774,8 +2583,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.addEventListener('keydown', (e) => {
     if (keyAct(e) === 'refresh' && !keyEdit && !e.ctrlKey && !e.metaKey && !e.altKey && sec.classList.contains('on') && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) && !e.target.isContentEditable) { e.preventDefault(); quickLoad(); }
   });
-  // Bungie is down (or unreachable) but a vault was saved last time: it stays on screen, read-only, with a line saying when it is
-  // from, and Pathfinder tries again every 2 minutes until Bungie answers.
   let offT = 0;
   function offline(at, why) {
     if (!D) return;
@@ -2798,18 +2605,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   sec.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-act=retryon]')) retryOnline(); });
   async function load() {
-    // Speed, like DIM: draw the vault saved last time straight away, then swap in Bungie's answer as soon as it arrives.
     if (!D && gt.vaultCached) {
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
         D = c; sel = null; shell(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
-          D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]); // keeps any move you made in the meantime
+          D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
           setNote('Vault up to date.'); setTimeout(() => { const v = document.getElementById('vnote'); if (v && /up to date/.test(v.textContent)) setNote(''); }, 2500);
         } catch (e) {
           const t = clean(e);
-          // Bungie down (maintenance) can also fail the sign-in refresh: that is not a signed-out account, so the saved vault stays.
           if (!MAINT_RE.test(t) && /sign-?in|session expired|not signed|authoriz|token/i.test(t)) { D = null; msg(t, true); } else offline(c.cachedAt, t);
         }
         return;
@@ -2821,30 +2626,22 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     catch (e) { delete sec.dataset.busy; LOADT = 0; msg(clean(e), true); }
   }
 
-  // ---------------- search, like DIM ----------------
-  // Words are ANDed; "or" between words ORs them; a leading minus (or not:) excludes; "quotes" keep words together.
-  // Plain words match the item's name, type, perks (weapon perks and their options, armor perks and mods, subclass aspects and
-  // fragments), ornament, notes and tag. Filters: is:/not:, perk:, exactperk:, name:, exactname:, notes:, tag:, element:, slot:,
-  // class:, ammo:, breaker:, power:/light:, stat:<name>:, total:, customtotal:, energy:, tier:, hash:, target:, wishlistnotes:.
   const nz = (v) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]/g, '');
   const cmpN = (v, op, n) => (op === '>' ? v > n : op === '>=' ? v >= n : op === '<' ? v < n : op === '<=' ? v <= n : op === '!=' ? v !== n : v === n);
   const ELN = { kinetic: 1, arc: 2, solar: 3, void: 4, stasis: 6, strand: 7 };
   const AMMO = { primary: 1, special: 2, heavy: 3 };
   const BRKQ = { barrier: 1, antibarrier: 1, shieldpiercing: 1, overload: 2, disruption: 2, unstoppable: 3, stagger: 3 };
-  // Short names DIM accepts for weapon and armor types (the full type name always works too, without spaces: is:handcannon).
   const TYA = { hc: 'handcannon', auto: 'autorifle', ar: 'autorifle', pulse: 'pulserifle', scout: 'scoutrifle', smg: 'submachinegun', bow: 'combatbow', sniper: 'sniperrifle', fusion: 'fusionrifle', lfr: 'linearfusionrifle', linear: 'linearfusionrifle', gl: 'grenadelauncher', grenade: 'grenadelauncher', rocket: 'rocketlauncher', rl: 'rocketlauncher', mg: 'machinegun', lmg: 'machinegun', trace: 'tracerifle', cloak: 'hunter cloak', mark: 'titanmark', bond: 'warlockbond' };
   const SLOTA = { kinetic: 1498876634, kineticslot: 1498876634, energy: 2465295065, energyslot: 2465295065, power: 953998645, powerslot: 953998645, heavyslot: 953998645, helmet: 3448274439, gauntlets: 3551918588, arms: 3551918588, chest: 14239492, legs: 20886954, leg: 20886954, classitem: 1585787867, class: 1585787867, ghost: 4023194814, sparrow: 2025709351, vehicle: 2025709351, ship: 284967655, emblem: 4274335291, subclass: 3284755031, finisher: 3683254069, emote: 3054419239 };
   const STA = { weapons: 0, weapon: 0, health: 1, hp: 1, class: 2, grenade: 3, super: 4, melee: 5 };
   const inLo = () => {
-    const s2 = new Set(); try { Object.values(D.lo || {}).forEach((l) => l.forEach((L) => (L.items || []).forEach((id) => s2.add(id)))); } catch (e) { /* none */ }
-    try { const ns = localStorage.getItem('gt_acct_ns') || ''; (JSON.parse(localStorage.getItem('gt_dimlo2' + ns)) || []).forEach((l) => (l.it || []).forEach((q) => s2.add(q.id))); } catch (e) { /* none */ }
+    const s2 = new Set(); try { Object.values(D.lo || {}).forEach((l) => l.forEach((L) => (L.items || []).forEach((id) => s2.add(id)))); } catch (e) {   }
+    try { const ns = localStorage.getItem('gt_acct_ns') || ''; (JSON.parse(localStorage.getItem('gt_dimlo2' + ns)) || []).forEach((l) => (l.it || []).forEach((q) => s2.add(q.id))); } catch (e) {   }
     return s2;
   };
   let LOSET = null, LOSETq = '';
-  // Tags and notes read once per moment, not once per item (a search runs over every item).
   let QC = { t: 0, tags: {}, notes: {} };
   const qc = () => { const n = Date.now(); if (n - QC.t > 400) QC = { t: n, tags: TAGS(), notes: NOTES() }; return QC; };
-  // Per item, worked out once: its words (name, type, ornament) and the names of its perks.
   const SX = new WeakMap();
   const sx = (x) => {
     let o = SX.get(x); if (o) return o;
@@ -2912,14 +2709,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if ((m = t.match(/^slot:(\w+)$/))) return SLOTA[m[1]] !== undefined ? x.b === SLOTA[m[1]] : nz(slotName(x.b)) === m[1];
     if ((m = t.match(/^(?:power|light):(>=|<=|!=|[<>=]?)(\d+)$/))) return cmpN(x.p || 0, m[1], +m[2]);
     if ((m = t.match(/^class:(\w+)$/))) { const i = CL.findIndex((c) => c.toLowerCase() === m[1]); return i >= 0 && x.c === i; }
-    // plain words (or a "quoted phrase"): name, type, ornament, perks, notes, tag
     const w = u(t); if (!w) return true;
     const o = sx(x); if (o.w.includes(w) || o.p.some((n) => n.includes(w))) return true;
     const wz = nz(w); if (wz.length > 2 && o.pz.some((n) => n.includes(wz))) return true;
     const nt = qc().notes[x.id]; if (nt && nt.toLowerCase().includes(w)) return true;
     const tg = qc().tags[x.id]; return !!tg && tg === w;
   }
-  // The search, split once per change: "or" groups of words that must all match. Half-typed filters ("is:", "power:>") are skipped, like DIM.
   let QP = { q: null, g: [] };
   const qparts = () => {
     if (QP.q === q) return QP.g;
@@ -2930,7 +2725,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const one = (x, t) => ((t[0] === '-' && t.length > 1) ? !ok(x, t.slice(1)) : ok(x, t));
   const match = (x) => { if (!q) return true; const G = qparts(); return !G.length || G.some((l) => l.every((t) => one(x, t))); };
 
-  // ---- suggestions under the search box (like DIM): filters, values, perk names and item names as you type ----
   const SKEYS = ['is:', 'not:', 'perk:', 'exactperk:', 'name:', 'exactname:', 'notes:', 'tag:', 'element:', 'slot:', 'class:', 'ammo:', 'breaker:', 'power:>=', 'stat:', 'total:>=', 'customtotal:>=', 'energy:>=', 'tier:>=', 'target:', 'wishlistnotes:'];
   const ISV = () => {
     const ty = [...new Set(D.items.filter((x) => (WEAPON.has(x.b) || ARMOR.has(x.b)) && x.t).map((x) => nz(x.t)))];
@@ -2961,8 +2755,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     return out;
   }
-  // ---- autocorrect: a finished word (or two or three) that names a filter becomes that filter, like "arc " -> "is:arc ",
-  // "anti barrier " -> "is:barrier ", "hand cannon " -> "is:handcannon ". Backspace right after puts back what you typed.
   let ACM = null, ACMn = 0, LASTAC = null;
   const acMap = () => {
     if (ACM && ACMn === D.items.length) return ACM;
@@ -2971,14 +2763,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     [['anti barrier', 'barrier'], ['antibarrier', 'barrier'], ['shield piercing', 'barrier'], ['disruption', 'overload'], ['stagger', 'unstoppable'], ['dupe', 'duplicate'], ['dupes', 'duplicate'], ['duplicates', 'duplicate'], ['duplicate', 'duplicate'], ['class item', 'classitem'], ['chest armor', 'chest'], ['leg armor', 'legs'], ['in loadout', 'inloadout'], ['deep sight', 'deepsight'], ['red border', 'deepsight']].forEach(([k, v]) => put(k, 'is:' + v));
     Object.keys(TYA).forEach((k) => { if (k.length > 1 && !['grenade', 'class', 'mark', 'bond', 'cloak', 'auto', 'pulse', 'scout', 'linear', 'rocket', 'trace', 'fusion', 'sniper', 'bow'].includes(k)) put(k, 'is:' + nz(TYA[k])); });
     [...new Set(D.items.filter((x) => WEAPON.has(x.b) && x.t).map((x) => x.t))].forEach((t) => { put(t, 'is:' + nz(t)); put(t + 's', 'is:' + nz(t)); });
-    // Every weapon type works even when you own none ("pulserifle", "pulse rifles").
     ['handcannon', 'autorifle', 'pulserifle', 'scoutrifle', 'submachinegun', 'combatbow', 'sniperrifle', 'fusionrifle', 'linearfusionrifle', 'grenadelauncher', 'rocketlauncher', 'machinegun', 'tracerifle', 'sidearm', 'shotgun', 'sword', 'glaive'].forEach((t) => { put(t, 'is:' + t); put(t + 's', 'is:' + t); });
     ACM = m; ACMn = D.items.length; return m;
   };
   function autoFix(inp, e, enter) {
     if (!D || !e || (!enter && (e.inputType !== 'insertText' || e.data !== ' '))) return false;
     const v = enter ? inp.value.replace(/\s+$/, '') + ' ' : inp.value, pos = enter ? v.length : inp.selectionStart; if (pos !== v.length) return false;
-    const head = v.slice(0, -1); if ((head.match(/"/g) || []).length % 2) return false; // inside quotes: leave it
+    const head = v.slice(0, -1); if ((head.match(/"/g) || []).length % 2) return false;
     const words = head.split(/\s+/), M = acMap();
     for (let n = Math.min(3, words.length); n >= 1; n--) {
       const part = words.slice(-n); if (part.some((w) => !w || /[:"]/.test(w) || (w[0] === '-' && w !== part[0]))) continue;
@@ -2995,7 +2786,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     let box = document.getElementById('vqs');
     const val = inp.value, caret = inp.selectionStart == null ? val.length : inp.selectionStart, before = val.slice(0, caret), mt = before.match(/(-?[a-z]+:"[^"]*|-?"[^"]*|\S*)$/), tok = mt ? mt[0] : '';
     SUG = { list: D ? sugList(tok.toLowerCase()) : [], i: -1, tok, start: caret - tok.length, end: caret };
-    // "anti bar", "hand can": offer the filter for the whole phrase, replacing those words.
     if (D && tok && !/[:"]/.test(tok)) {
       const M = acMap(), ws = before.trimEnd().split(/\s+/);
       for (let n = 3; n >= 2; n--) {
@@ -3023,8 +2813,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const inp = e.target, box = document.getElementById('vqs');
     if (e.key === 'Backspace' && LASTAC && inp.value === LASTAC.after) { e.preventDefault(); const b0 = LASTAC.before.replace(/ $/, ''); LASTAC = null; inp.value = b0; inp.setSelectionRange(b0.length, b0.length); q = b0.toLowerCase(); renderGrid(); sugDraw(inp); setNote(''); return; }
     if (e.key === 'Escape') { if (box) { box.remove(); e.stopPropagation(); } return; }
-    // Enter: use the highlighted suggestion; with none highlighted, a word that is exactly a filter ("pulserifle", "hand cannon")
-    // turns into it (is:pulserifle). Either way the list closes.
     if (e.key === 'Enter') {
       e.preventDefault();
       if (box && SUG.list.length) {
@@ -3041,9 +2829,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (e.key === 'Tab') { e.preventDefault(); sugPick(inp, SUG.i >= 0 ? SUG.i : 0); }
   }
   const CC = ['#4a5a78', '#5c6b49', '#7a5a3f'];
-  // ---- saved searches (kept on this computer) ----
   const SQ = () => { try { const a = JSON.parse(localStorage.getItem('gt_savedq')); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 30) : []; } catch (e) { return []; } };
-  const saveSQ = (a) => { try { localStorage.setItem('gt_savedq', JSON.stringify(a.slice(0, 30))); } catch (e) { /* storage off */ } };
+  const saveSQ = (a) => { try { localStorage.setItem('gt_savedq', JSON.stringify(a.slice(0, 30))); } catch (e) {   } };
   const SQPRE = ['is:duplicate -is:locked', 'is:wishlist -is:locked', 'is:trashlist', 'is:weapon is:crafted', 'is:armor total:>=65', 'tag:junk'];
   function savqMenu(t) {
     const old = document.getElementById('chpop'); if (old) { const same = old.dataset.c === 'savq'; old.remove(); if (same) return; }
@@ -3061,21 +2848,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     };
     document.body.appendChild(m);
   }
-  // ---- farming mode toggle (the Farming card in Settings has the details) ----
   let FARM = { on: false };
   if (gt && gt.farmGet) { gt.farmGet().then((m) => { FARM = m || FARM; const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); }).catch(() => {}); }
   if (gt && gt.onFarm) gt.onFarm((m) => { const was = FARM.on; FARM = m || FARM; if (was !== !!FARM.on) { const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); } });
-  // ---- vault cleanup: things you could dismantle, by reason, with bulk tag / move / keep ----
   const tot = (o) => (o.st ? o.st.reduce((a, b) => a + b, 0) : 0);
-  // Every suggestion has one reason (the first that applies): a trash roll on your wish lists, a copy of something better you own,
-  // legendary armor well below your best stats for that slot, or gear far below your power level. Never suggested: equipped,
-  // locked, Favorite/Keep tags, wish list rolls, postmaster items.
   function junkScan() {
     const T = TAGS(), byH = {}, out = [], gear = (o) => (WEAPON.has(o.b) || ARMOR.has(o.b)) && !o.pm && !o.ro;
     D.items.forEach((o) => { if (gear(o)) (byH[o.h] = byH[o.h] || []).push(o); });
     const score = (o) => [wish(o).v === 1 ? 1 : 0, o.cr ? 1 : 0, o.lk ? 1 : 0, o.mw ? 1 : 0, ARMOR.has(o.b) ? tot(o) : 0, o.p || 0];
     const better = (a, b) => { const x = score(a), y = score(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-    // best armor stat total for each slot and class
     const bestArm = {}; D.items.forEach((o) => { if (ARMOR.has(o.b) && !o.pm && o.st) { const k = o.b + '|' + o.c; bestArm[k] = Math.max(bestArm[k] || 0, tot(o)); } });
     const topPow = Math.max(0, ...D.items.filter(gear).map((o) => o.p || 0));
     for (const x of D.items) {
@@ -3149,21 +2930,12 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     const nl = m.querySelector('.jkl'); if (nl && keepSel) nl.scrollTop = scroll;
   }
 
-  // ---- God roll finder: every legendary weapon you own, graded against your wish lists ----
-  // S = a roll your lists call a god roll, A = any wish list roll (both get the thumbs up: keep), C = rated but not a match,
-  // D = a trash roll (both safe to dismantle), ? = no list has this weapon yet (keep it until you check).
   let GTAB = 'S';
   const GTABS = [['S', 'God rolls', 'The best of the best: the perk in every column of this copy (barrel, magazine, both traits, and the origin trait when it matters) is the top pick for an S tier weapon. Keep these.'], ['R', 'S rated', 'S tier weapons that are not a god roll as they are: some columns do not have the top perk in. Worth keeping; the God roll view says which.'], ['A', 'Keepers', 'Rolls on your wish lists (thumbs up). Keep these.'], ['CD', 'Not keepers', 'Your lists rate these weapons and this copy is not one of their rolls (or is a trash roll). Safe to dismantle unless you use it.'], ['?', 'Not yet rated', 'No wish list mentions these weapons yet, so keep them until you check them.']];
   const GCOL = { S: '#e8b84a', R: '#c58cff', A: '#4caf50', C: '#8b8f97', D: '#d9534f', '?': '#ffd27a' };
-  // Opened from the magnifying glass next to the vault refresh, the G key, or Settings. The button and G also close it,
-  // and so do Esc, the X and clicking outside it. While it is open the page behind it does not scroll.
   const grfClose = () => { const m = g('junkm'); if (m) m.remove(); };
   const grfToggle = () => { const m = g('junkm'); if (m && m.classList.contains('grf')) { m.remove(); return; } if (sel) { sel = null; renderPop(); } grfOpen(); };
   function grfOpen() { grfRender(null); }
-  // The finder draws as a window over the page (host = null) or inside the God rolls tab (host = that page).
-  // ---- The God rolls tab: the same grades as the finder, as a page of weapon cards ----
-  // Four tiles filter by grade (with counts); each card shows the weapon, where it is, its grade, the perks it rolled (the
-  // ones your wish list asks for are ticked) and the wish list's note. Clicking a card opens the weapon's pop-up beside it.
   let GPQ = '', GPS = 'name';
   const GNAME = { S: 'God roll', R: 'S rated', A: 'Keeper', C: 'Not a keeper', D: 'Trash roll', '?': 'Not rated yet' };
   function grPage(host) {
@@ -3181,10 +2953,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     const card = (o) => {
       const x = o.x, w = wish(x), want = new Set([...(w.perks || [])].filter((p2) => typeof p2 === 'string').map((p2) => p2.toLowerCase()));
       const el = ELEM[x.el], ep = Array.isArray(x.ep) ? x.ep : [];
-      // frame first, then the two trait perks big, barrel and magazine small
       const pn = (D && D.pn) || {}, wh = w.perks || new Set(), row = (hh) => { const n = pn[hh] || ''; return { n, want: wh.has(hh) || want.has(n.toLowerCase()) }; };
-      // From the perk columns (barrel, magazine, traits) plus the origin trait: the same perks as the God roll view. Older data
-      // without columns falls back to the socket names.
       let rows;
       if (Array.isArray(x.pc) && x.pc.length) {
         const base = [ep.length ? { n: ep[0], want: false } : null, ...x.pc.slice(0, 2).map((c) => row(c[0]))].filter((r) => r && r.n);
@@ -3192,7 +2961,6 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         rows = [...base.map((r) => ({ ...r, i: 0 })), ...tr.map((r) => ({ ...r, i: 3 }))];
       } else rows = ep.map((n, i) => ({ n, i, want: want.has(String(n).toLowerCase()) }));
       const perkRow = (r) => `<li class="${r.want ? 'want' : ''}"><i aria-hidden="true">${r.want ? '&#10003;' : ''}</i><span>${esc(r.n)}</span>${r.want ? '<em>wish list</em>' : ''}</li>`;
-      // the two trait perks as the main list; frame, barrel and magazine on one quiet line above (ticked when wanted)
       const traits = rows.filter((r) => r.i >= 3), base = rows.filter((r) => r.i < 3);
       const note = (w.notes && w.notes[0]) || (o.gr === '?' ? 'No wish list has this weapon yet. Keep it until one does.' : o.gr === 'C' ? 'Your lists rate this weapon; this copy is not one of their rolls.' : o.gr === 'D' ? 'Your wish list marks this roll as trash.' : '');
       const tg = T[x.id];
@@ -3225,10 +2993,6 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     host.oninput = (e) => { if (e.target.id === 'gpq') { GPQ = e.target.value; clearTimeout(host._t); host._t = setTimeout(redraw, 120); } };
     host.onchange = (e) => { if (e.target.id === 'gps') { GPS = e.target.value; redraw(); } };
   }
-  // ---- A weapon opened from the God rolls tab: its own view, in the page's card style ----
-  // Every perk column side by side: what is in the weapon now, what your wish list wants (ticked) and what this copy can switch
-  // to. One button picks the wish list perks, one puts them in (each change checked against Bungie's answer), with the stats,
-  // tags, lock, move and equip below. Nothing here is the Inventory pop-up.
   const GV = { id: '', pick: {}, msg: '', bad: 0, busy: 0, more: {} };
   const COLN = [[/^barrels?/, 'Barrel'], [/^scopes?/, 'Sight'], [/^magazines?|^magazines_gl/, 'Magazine'], [/^batter/, 'Battery'], [/^arrows?/, 'Arrow'], [/^bowstrings?/, 'Bowstring'], [/^blades?/, 'Blade'], [/^guards?/, 'Guard'], [/^tubes?/, 'Launcher'], [/^hafts?/, 'Haft'], [/^rails?/, 'Rail'], [/^bolts?/, 'Bolts'], [/^origins?/, 'Origin trait']];
   function gvCols(d) {
@@ -3248,7 +3012,6 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     gvDraw();
     if (!DET[id] || DET[id].err) { delete DET[id]; fetchDet(x).then(() => { if (GV.id === id) gvDraw(); }); }
   }
-  // Switching tabs (the bar at the bottom on phones) closes the weapon view, so it can never be left stuck on top.
   new MutationObserver(() => { const m = g('gvm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) gvClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
   function gvClose() { GV.id = ''; GV.from = ''; const m = g('gvm'); if (m) m.remove(); document.removeEventListener('keydown', gvKey, true); }
   function gvKey(e) { if (e.key === 'Escape' && g('gvm')) { e.stopPropagation(); gvClose(); } }
@@ -3280,8 +3043,6 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         return `<div class="gvs"><span>${esc(q.n)}</span><b>${esc(q.v)}</b>${bar ? `<i><u style="width:${Math.max(0, Math.min(100, (q.v / (q.max || 100)) * 100))}%"></u></i>` : '<i class="nb"></i>'}</div>`;
       }).join('');
       const acts = `<div class="gva"><button class="b" data-gv="apply"${ch.length && !GV.busy ? '' : ' disabled'}>${GV.busy ? 'Applying…' : ch.length ? '&#10003; Apply ' + ch.length + ' perk' + (ch.length > 1 ? 's' : '') : 'Apply perks'}</button>${best && bestDiff ? '<button class="g" data-gv="wish">&#9733; Pick my wish list perks</button>' : best ? '<span class="gvok">&#10003; This copy already has its wish list perks in.</span>' : ''}${Object.keys(GV.pick).length ? '<button class="g" data-gv="undo">Clear picks</button>' : ''}</div>`;
-      // S rated: say which columns keep it from being a full god roll
-      // S rated: which columns keep it from being a god roll, and whether Apply can fix them
       const offC = gr === 'R' ? cols.filter((c) => !want(c.on) && (c.name !== 'Origin trait' || c.col.some(want))) : [];
       const noTop = offC.filter((c) => !c.col.some(want)).map((c) => c.name), notIn = offC.filter((c) => c.col.some(want)).map((c) => c.name);
       const lst = (a) => esc(a.join(', '));
@@ -3305,7 +3066,6 @@ ${note ? `<p class="gvnote">${esc(note)}</p>` : ''}
 ${body}</div>`;
     gvMoreBtns(m);
   }
-  // Long perk descriptions are cut to a few lines; a More button under the ones that are cut shows the rest.
   function gvMoreBtns(m) {
     requestAnimationFrame(() => m.querySelectorAll('.gvc').forEach((c) => { const d = c.querySelector('.gvd'), b = c.querySelector('.gvmore'); if (d && b) b.hidden = !(c.classList.contains('more') || d.scrollHeight > d.clientHeight + 2); }));
   }
@@ -3378,18 +3138,15 @@ ${list.length ? `<div class="jkl">${list.map((o) => `<div class="jkr" data-jid="
 ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="junk">Tag ${junkable.length} as junk</button> <span class="mute">Skips equipped items and anything tagged favorite or keep.</span></p>` : ''}` : `<p class="jke"><b>${GTAB === '?' ? 'Every weapon you own is rated.' : 'Nothing here.'}</b></p>`}</div>`;
     m.onclick = (e) => {
       if (!host && e.target === m) { m.remove(); return; }
-      // Only the finder's own tab buttons: the page itself also carries data-gt (the colour theme), which every other click reached.
       const tb = e.target.closest('button[data-gt]'); if (tb && m.contains(tb) && GTABS.some((t) => t[0] === tb.dataset.gt)) { GTAB = tb.dataset.gt; redraw(); return; }
       const b = e.target.closest('[data-gk]');
       if (b && b.dataset.gk === 'x') { close(); return; }
       if (b && b.dataset.gk === 'junk') { const o = TAGS(); junkable.forEach((q2) => { o[q2.x.id] = 'junk'; }); saveTAGS(o); renderGrid(); setNote(junkable.length + ' weapons tagged junk.'); redraw(); return; }
-      // In the God rolls tab the weapon's pop-up opens right there, beside it; from the finder window it opens in the Inventory.
       const r = e.target.closest('[data-jid]'); if (r) { e.stopPropagation(); if (host && window.__gtx && window.__gtx.openHere) window.__gtx.openHere(r.dataset.jid, r.querySelector('.vt') || r); else { close(); goItem(r.dataset.jid); } }
     };
     if (!host) document.body.appendChild(m);
   }
   window.__gtGrfInto = (host) => grfRender(host);
-  // Shows a weapon picked in a list (god roll finder, junk finder): its tile is scrolled into view and its pop-up opens beside it.
   function goItem(id) {
     if (!sec.classList.contains('on')) show('vault');
     const t = sec.querySelector('.vt[data-id="' + CSS.escape(id) + '"]');
@@ -3399,19 +3156,15 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   window.__gtgrf = () => { if (D) grfOpen(); };
   const SV_UP = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.3l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
   const SV_LK = '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>';
-  // Our own Arc / Solar / Void marks (drawn in the footer's text colour), so they never depend on the Bungie icon files.
   const ELSVG = {
     1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4.6" stroke-width="2.6"/><path d="M19.2 12.0L22.8 12.0M17.1 17.1L19.6 19.6M12.0 19.2L12.0 22.8M6.9 17.1L4.4 19.6M4.8 12.0L1.2 12.0M6.9 6.9L4.4 4.4M12.0 4.8L12.0 1.2M17.1 6.9L19.6 4.4" stroke-width="3"/></svg>',
     2: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 1 4.5 13.5h6L9 23l10.5-14h-6.4z"/></svg>',
     3: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v4.2M12 18.3v4.2M1.5 12h4.2M18.3 12h4.2M4.6 4.6l3 3M16.4 16.4l3 3M4.6 19.4l3-3M16.4 7.6l3-3"/></svg>',
     4: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zm0 3.2a7.3 7.3 0 1 1 0 14.6 7.3 7.3 0 0 1 0-14.6z"/><path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4A3 3 0 1 1 12 7.6z"/></svg>'
   };
-  // Crafted weapons: a small red mark under the tier pips, like the in-game and DIM marker.
   const CRSVG = '<span class="crf" title="Crafted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.4 15.6 12 12 15.6 8.4 12z" fill="currentColor"/></svg></span>';
-  // Turns a frame icon (light glyph on a dark or see-through badge) into a clean black glyph, whatever the file looks like.
-  try { if (!document.getElementById('gtfrsvg')) (document.body || document.documentElement).insertAdjacentHTML('beforeend', '<svg id="gtfrsvg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><filter id="gtfr" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .85 2.86 .29 4 -6"/></filter></svg>'); } catch (e) { /* the badge just stays plain */ }
+  try { if (!document.getElementById('gtfrsvg')) (document.body || document.documentElement).insertAdjacentHTML('beforeend', '<svg id="gtfrsvg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><filter id="gtfr" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .85 2.86 .29 4 -6"/></filter></svg>'); } catch (e) {   }
   const CLSV = ['<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 6v7c0 4 3.6 7.4 9 9 5.4-1.6 9-5 9-9V6zM12 5.2l6 2.6v5c0 2.7-2.3 5-6 6.3-3.7-1.3-6-3.6-6-6.3v-5z"/><path d="M12 8l3.5 1.6v3.1c0 1.6-1.4 3-3.5 3.8-2.1-.8-3.5-2.2-3.5-3.8V9.6z"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2.5 20h4.2L12 9.6 17.3 20h4.2z"/><path d="M12 14.5 9.6 20h4.8z"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 9 9 2.5 7l3 8L12 21l6.5-6 3-8L15 9zM12 8.2l1.6 2.8L12 18l-1.6-7z"/></svg>'];
-  // Search: matches first (Settings). Keeps the normal order inside each half, so items do not jump around otherwise.
   const mfirst = (arr) => { if (!q || SET.matchfirst === false) return arr; const a = [], b = []; arr.forEach((x) => (match(x) ? a : b).push(x)); return a.concat(b); };
   const tile = (x) => {
     const w = wish(x), tgv = TAGS()[x.id], tgd = tgv && TG.find((t) => t[0] === tgv), ic = (D && D.ic) || {};
@@ -3426,14 +3179,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   };
   let plast = null, pmOpen = true;
 
-  // Total of the six armor stats on what this character is wearing (like the numbers under each character in DIM).
   const STL = [['W', 'Weapons'], ['H', 'Health'], ['C', 'Class'], ['G', 'Grenade'], ['S', 'Super'], ['M', 'Melee']];
   const SV_HELM = '<svg class="hm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-4.6 0-7.8 3.3-7.8 7.9v5.6c0 .7.3 1.3.8 1.7l3.2 2.4h7.6l3.2-2.4c.5-.4.8-1 .8-1.7v-5.6c0-4.6-3.2-7.9-7.8-7.9z"/><path d="M7.4 10h9.2v2.3l-1.7 1.7h-1.5v2.6h-2.8V14H9.1l-1.7-1.7z" fill="#0c0d10"/></svg>';
   const SV_LIGHT = '<svg class="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5 17 12 12 21.5 7 12z"/></svg>';
   const SV_TRI = '<svg class="hm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5 21 20H3z"/><path d="M12 9.5 16.4 18H7.6z" fill="currentColor"/></svg>';
   const SV_MODS = '<svg class="hm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg>';
   const SV_SEAL = '<svg class="sl" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 5v6c0 5 3.2 8.6 7.5 11 4.3-2.4 7.5-6 7.5-11V5z" fill-opacity=".92"/><path d="M12 6.5 15.2 12 12 17.5 8.8 12z" fill="#1b1d22"/></svg>';
-  // The highest power you could reach with the best item you own in each of the eight gear slots.
   function maxPow(c) {
     let t = 0;
     [...WEAPON, ...ARMOR].forEach((b) => { let m = 0; allI().forEach((x) => { if (x.b === b && !x.pm && (WEAPON.has(b) || x.c === 3 || x.c === undefined || x.c === c.cls) && (x.p || 0) > m) m = x.p; }); t += m; });
@@ -3444,10 +3195,9 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!w.length) return '';
     const t = [0, 0, 0, 0, 0, 0]; w.forEach((x) => x.st.forEach((v, i) => { t[i] += v; }));
     const ic = D.sti || [];
-    const GO = [1, 5, 3, 4, 2, 0]; // the game's order: Health, Melee, Grenade, Super, Class, Weapons
+    const GO = [1, 5, 3, 4, 2, 0];
     return `<div class="cst" title="Armor stats: ${GO.map((i) => STL[i][1] + ' ' + t[i]).join(', ')}">${GO.map((i) => `<span title="${STL[i][1]}">${ic[i] ? `<img src="${esc(icon(ic[i]))}" alt="">` : `<em>${STL[i][0]}</em>`}${t[i]}</span>`).join('')}</div>`;
   }
-  // Characters in the order chosen in Settings. Single-character view keeps only the first one.
   const idCmp = (a, b) => { try { const x = BigInt(a.id), y = BigInt(b.id); return x < y ? -1 : x > y ? 1 : 0; } catch (e) { return 0; } };
   function sortedChars() {
     const a = D.chars.slice(), m = SET.charsort;
@@ -3457,12 +3207,10 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     else if (m === 'custom') { const o = SET.charorder || []; a.sort((x, y) => { const i = o.indexOf(x.id), j = o.indexOf(y.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); }
     return a;
   }
-  // Phone-width screens show one character at a time (pick it with the switcher above the grid) with the vault underneath, like DIM on a phone.
   const PHONE = window.matchMedia ? window.matchMedia('(max-width:760px)') : { matches: false };
   let phChar = '';
   const visChars = () => { const a = sortedChars(); if (PHONE.matches) { const c = a.find((x) => x.id === phChar) || a[0]; return c ? [c] : []; } return SET.single ? a.slice(0, 1) : a; };
   if (PHONE.addEventListener) PHONE.addEventListener('change', () => { if (D) { renderGrid(); requestAnimationFrame(fitTiles); } });
-  // With single-character view, items held by the other characters show up with the vault if this character can use them.
   const hiddenUsable = (x) => {
     if (!SET.single || x.loc === 'vault' || x.e || x.pm) return false;
     const vis = visChars(); if (!vis.length || vis.some((c) => c.id === x.loc)) return false;
@@ -3472,7 +3220,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   function charCell(c, h) {
     const mine = allI().filter((x) => x.loc === c.id && !x.pm && x.b === h);
     const eq = mine.find((x) => x.e), inv = mfirst(mine.filter((x) => !x.e).sort(sortI));
-    // Like DIM: the equipped item has its own box (drop here to equip), with a + under it to pick something to equip.
     return `<div class="dc" data-drop="char" data-loc="${esc(c.id)}" data-b="${h}"><div class="eq" title="${esc(slotName(h))}: drop here to equip" data-drop="eq" data-loc="${esc(c.id)}" data-b="${h}">${eq ? tile(eq) : ''}<i class="eqp" data-act="eqpick" data-c="${esc(c.id)}" data-b="${h}" title="Choose something to equip">+</i></div><div class="inv">${inv.map(tile).join('')}</div></div>`;
   }
   function vaultCell(h) {
@@ -3496,9 +3243,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const slots = eg.map(tile).join('') + '<i class="pms"></i>'.repeat(Math.max(0, 10 - eg.length));
     return `<div class="pmc"><div class="pml">${slots}</div><div class="row1">${its.map((x) => x.eg ? tile(x).replace(/<\/div>$/, '<b class="pmw" title="Collect Postmaster moves engrams to your engram slots when there is room; open them at the Tower">&#9888;</b></div>') : tile(x)).join('')}</div>${can.length && !SET.hidecollect ? `<button class="g pmb" data-act="collect" data-c="${esc(c.id)}">&#9993; <b>${can.length}</b> Collect Postmaster</button>` : ''}</div>`;
   }
-  // Collect Postmaster, like DIM: if a weapon or armor slot is full, the least wanted unequipped items in that slot go to the
-  // vault first so everything fits; engrams come out too while there is room in the engram slots.
-  // Which unequipped items leave for the vault so n more fit in slot b on this character (least wanted first: junk, untagged, lowest power).
   function roomFor(ch, b, n) {
     if (!(WEAPON.has(b) || ARMOR.has(b))) return [];
     const tags = TAGS(), keepRank = (x) => { const t = tags[x.id]; return t === 'junk' ? 0 : !t ? 1 : t === 'infuse' ? 2 : t === 'archive' ? 3 : 9; };
@@ -3506,11 +3250,8 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const over = here.length + n - 9; if (over <= 0) return [];
     return here.filter((o) => keepRank(o) < 9).sort((a, c) => keepRank(a) - keepRank(c) || (a.p || 0) - (c.p || 0)).slice(0, over);
   }
-  // A postmaster item's real id for moving it once it is out (weapons and armor carry it as their id; other one-of-a-kind items as inst).
   const pmInst = (x) => (/^\d+$/.test(String(x.id)) ? String(x.id) : x.mv && x.inst && x.inst !== '0' ? String(x.inst) : '');
   const pmCanSend = (x) => !!(x && x.pm && !x.eg && pmInst(x));
-  // Postmaster -> anywhere, like DIM: pull it onto the character whose postmaster holds it (making room in that slot if it is
-  // full), then move it on to the vault or another character. Things that only stack (materials, engrams) can only be pulled.
   function pmSend(x, to) {
     const ch = x.loc, it = slim(x), inst = pmInst(x), onward = to !== ch && !!inst;
     if (to !== ch && !inst) { setNote(x.n + ' can only be pulled to the character whose postmaster it is in.'); return; }
@@ -3518,7 +3259,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const who = (loc) => { if (loc === 'vault') return 'the vault'; const c = D.chars.find((k) => k.id === loc); return c ? CL[c.cls] || 'your character' : 'your character'; };
     quickPlace(x, to, false);
     act((onward ? 'send ' : 'pull ') + x.n + ' to ' + who(to), () => { room.forEach((o) => { o.loc = 'vault'; }); x.pm = 0; x.loc = to; x.e = 0; }, async () => {
-      for (const s of roomS) { try { await gt.move({ item: s, from: ch, to: 'vault' }); } catch (e) { /* the pull below says if it still does not fit */ } }
+      for (const s of roomS) { try { await gt.move({ item: s, from: ch, to: 'vault' }); } catch (e) {   } }
       const r = await gt.pmPull({ items: [it], char: ch });
       if (r && Array.isArray(r.revert) && r.revert.length) throw new Error((r.failed && r.failed[0] && r.failed[0].why) || 'it could not be pulled');
       if (!onward) return true;
@@ -3538,7 +3279,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const roomS = room.map(slim), snaps = its.map(slim);
     const label = 'collect postmaster' + (room.length ? ' (moving ' + room.length + ' to the vault to make room)' : '');
     act(label, () => { room.forEach((o) => { o.loc = 'vault'; }); its.forEach((o) => { o.pm = 0; }); }, async () => {
-      for (const s of roomS) { try { await gt.move({ item: s, from: ch, to: 'vault' }); } catch (e) { /* the pull below reports what did not fit */ } }
+      for (const s of roomS) { try { await gt.move({ item: s, from: ch, to: 'vault' }); } catch (e) {   } }
       return gt.pmPull({ items: snaps, char: ch });
     }, true);
   }
@@ -3549,9 +3290,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     act('make room (' + its.length + ' items)', () => its.forEach((o) => { o.loc = 'vault'; }), () => pmap(snaps, (s) => gt.move({ item: s, from: ch, to: 'vault' })), true);
   }
   let dragPend = false, qT = 0;
-  // Narrow or portrait screens: shrink the item tiles just enough that the characters and the vault fit the window, instead of scrolling sideways.
-  // The grid's width comes from a ResizeObserver (measured after the browser lays out anyway), so redrawing the items never
-  // forces an extra layout just to read it; that read was over a quarter of the time a search keystroke took with a big vault.
   let fitT = 0, vgW = 0, vgRO = null, vgEl = null;
   function watchGrid() {
     const el = g('vgrid'); if (!el || el === vgEl || !window.ResizeObserver) return; vgEl = el;
@@ -3561,7 +3299,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   function fitTiles() {
     const v = document.getElementById('vault'), g0 = v && v.querySelector('#vgrid'); if (!v || !g0 || !D || !v.classList.contains('on')) return;
     const avail = (g0 === vgEl && vgW) || g0.clientWidth; if (!avail) return;
-    const ph = PHONE.matches; // phone: one character at a time, vault underneath, so nothing else needs room beside the character
+    const ph = PHONE.matches;
     const n = visChars().length, iw = +SET.invw || 3, gap = ph ? 0 : 30, vmin = SET.vaultunder || ph ? 0 : 240;
     const want = +SET.tile || 44, per = n * (iw + 1.9), fit = Math.floor((avail - n * (10 + gap) - vmin) / per);
     const t = Math.max(26, Math.min(want, fit));
@@ -3569,10 +3307,9 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   { const vs = document.getElementById('vault'); if (vs) new MutationObserver(() => { if (vs.classList.contains('on')) requestAnimationFrame(fitTiles); }).observe(vs, { attributes: true, attributeFilter: ['class'] }); }
   let fitQ = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitTiles); });
-  // Replace only the cells that changed, so a move does not rebuild (and re-decode) every item picture.
   let lastGridHTML = '';
   function patchGrid(el, html) {
-    if (html === lastGridHTML && el.firstElementChild) return; // nothing changed: skip parsing and painting entirely
+    if (html === lastGridHTML && el.firstElementChild) return;
     lastGridHTML = html;
     const t = document.createElement('template'); t.innerHTML = html;
     const nu = t.content.firstElementChild, old = el.firstElementChild;
@@ -3582,7 +3319,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (a.length !== b.length) { el.replaceChildren(t.content); return; }
     for (let i = a.length - 1; i >= 0; i--) {
       if (a[i].isEqualNode(b[i])) continue;
-      // The two columns of "Keep characters packed together": patch inside them so a move only redraws the cells it touched.
       if ((a[i].className === 'dsl' || a[i].className === 'dsr') && a[i].className === b[i].className && a[i].children.length === b[i].children.length) {
         const ca = a[i].children, cb = b[i].children;
         for (let j = ca.length - 1; j >= 0; j--) if (!ca[j].isEqualNode(cb[j])) ca[j].replaceWith(cb[j]);
@@ -3591,8 +3327,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   let gridDirty = false;
   new MutationObserver(() => { if (gridDirty && sec.classList.contains('on')) { gridDirty = false; renderGrid(); } }).observe(sec, { attributes: true, attributeFilter: ['class'] });
-  // Share my kept rolls (Settings, off by default): weapon and perk numbers of weapons you lock, tag favorite or keep, or have
-  // equipped, each copy once, to the community ratings. Nothing about you or your account is sent.
   let shareT = 0;
   function shareRolls() {
     if (!SET.sharerolls || !window.gt || !gt.ratingsShare || !D || shareT) return;
@@ -3605,17 +3339,15 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
         const part = pick.slice(i, i + 60);
         try { await gt.ratingsShare({ rolls: part.map((x) => ({ h: x.h, p: x.ah.slice(0, 24) })) }); part.forEach((x) => { done[x.id] = 1; }); } catch (e) { break; }
       }
-      try { localStorage.setItem('gt_shared', JSON.stringify(done)); } catch (e) { /* tried again next time */ }
+      try { localStorage.setItem('gt_shared', JSON.stringify(done)); } catch (e) {   }
     }, 15000);
   }
   function renderGrid() {
     shareRolls();
-    if (dragId) { dragPend = true; return; } // never rebuild the page under a drag in progress
-    if (!sec.classList.contains('on') && g('vgrid') && g('vgrid').firstChild) { gridDirty = true; return; } // hidden: rebuilt when shown
+    if (dragId) { dragPend = true; return; }
+    if (!sec.classList.contains('on') && g('vgrid') && g('vgrid').firstChild) { gridDirty = true; return; }
     const y = window.scrollY, el = g('vgrid'); if (!el || !D) return;
     const vc = D.items.filter((x) => x.loc === 'vault').length, vis = visChars(), under = SET.vaultunder || PHONE.matches;
-    // Keep characters packed together (Settings): characters and the vault become two separate columns, so a long vault
-    // section no longer stretches the matching character row and leaves gaps between the slots.
     const sep = !!SET.vaultsep && !under;
     let L = '', R = '';
     const add = (left, right) => { if (sep) { L += left; R += right || ''; } else h += left + (right || ''); };
@@ -3632,9 +3364,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const vgrid = top3.map(cell).join('') + vcell + `<span class="vcm" title="Consumables and materials">${SV_TRI}${kinds.size}/50<div class="mpop"><h4>Material counts</h4><div class="mpg">${mpop}</div></div></span><span title="Modifications">${SV_MODS}${modsN}/50</span>`;
     const maxAll = Math.max(0, ...vis.map(maxPow));
     const lastP = D.chars.reduce((m, c) => Math.max(m, c.dp || 0), 0);
-    // Search results beside the vault stats: everything the search finds, as normal tiles (click, drag and right-click work as
-    // they do anywhere else), weapons first, then armor, then the rest, highest power first. Only there while searching; it grows
-    // with the results and then scrolls. The rest of the inventory still fades what does not match.
     const srHits = () => {
       const ord = new Map(); GROUPS.forEach(([, ids], gi) => ids.forEach((b, i) => ord.set(b, gi * 100 + i)));
       const at = (x) => (ord.has(x.b) ? ord.get(x.b) : 9000);
@@ -3643,8 +3372,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const SRMAX = 300, srL = q ? srHits() : [];
     const srHead = () => `<div class="vsrh"><b>${srL.length ? srL.length.toLocaleString() + (srL.length === 1 ? ' result' : ' results') : 'No results'}</b><span class="vsrq">for “${esc(q)}”${srL.length > SRMAX ? ` · showing the first ${SRMAX}` : ''}</span><button type="button" class="vsrx" data-act="qclear" title="Clear the search" aria-label="Clear the search">&times;</button></div>`;
     const srBody = () => `<div class="vsrw"><div class="vsr" role="region" aria-label="Search results">${srL.length ? `<div class="vsrg">${srL.slice(0, SRMAX).map(tile).join('')}</div>` : '<p class="vsre">Nothing matches. Try fewer words, or a filter like is:handcannon or perk:rampage.</p>'}</div></div>`;
-    // While searching, the vault header reaches down beside the Postmaster rows (empty space in the vault column), and the
-    // results fill it: as tall as they need, never taller than that space (then they scroll).
     const span = !!q && !under && !sep && !!SET.postmaster, spanN = 1 + (SET.postmaster ? (pmOpen ? 2 : 1) : 0);
     const chH = vis.map((c) => `<div class="ch${SET.emblems && c.em ? ' em' : ''}" style="--cc:${CC[c.cls] || '#3a3d43'}"><div class="chb"><div class="cht" style="${SET.emblems && c.em ? `background-image:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.45)),url(${esc(icon(c.em))})` : ''}">${lastP && c.dp === lastP ? '<i class="chn" title="Last played"></i>' : ''}<div class="chnm"><b>${esc(CL[c.cls] || 'Guardian')}</b>${c.tt ? `<small class="ttl${c.gl ? ' gld' : ''}">${esc(c.tt)}${c.gl ? SV_SEAL : ''}</small>` : ''}</div><span class="chp" title="Light level">${SV_LIGHT}${c.light}</span></div><button class="chm" data-act="chmenu" data-c="${esc(c.id)}" title="Character menu">&#8942;</button></div><div class="chr"><span class="chx" title="Highest power level you could reach with the gear you own">${SV_HELM}${maxPow(c)}</span><span class="chs">${(c.sb || []).map((q) => `<span class="cbn" title="${esc((q.sn ? q.sn + ' - ' : '') + q.n + (q.d ? '\n' + q.d : ''))}"><img src="${esc(icon(q.i))}" alt="" draggable="false"></span>`).join('')}</span></div>${armorStats(c)}</div>`).join(''), vH = `<div class="ch vlt${q ? ' srch' : ''}${span ? ' span' : ''}"${span ? ` style="grid-row:span ${spanN}"` : ''}><div class="chb"><div class="cht vh"><svg class="vlg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="6"/><path d="M16 4v6M16 22v6M4 16h6M22 16h6" stroke-linecap="round"/></svg><div class="chnm"><b>Vault</b></div><span class="chp" title="Highest power level you could reach">${SV_LIGHT}${maxAll}</span><button class="vrf${qload ? ' spin' : ''}" data-act="qrefresh" title="Reload your vault from Bungie (R)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div><div class="vbd">${q ? `<div class="vtop"><div class="vcg">${vgrid}</div>${srHead()}</div>${srBody()}` : `<div class="vcg">${vgrid}</div>`}</div></div>`;
     add(chH, vH);
@@ -3659,11 +3386,9 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       ids.forEach((b) => add(vis.map((c) => charCell(c, b)).join(''), (sep ? `<div class="vsl">${esc(slotName(b))}</div>` : '') + vaultCell(b)));
     });
     if (sep) h += `<div class="dsl">${L}</div><div class="dsr">${R}</div>`;
-    // Inventory: engrams per character, then the account-wide stacks (consumables, mods, shaders, materials).
     const gen = D.gen || [];
     if (gen.length) {
       h += '<div class="dsec">Inventory</div>';
-      // One grid of consumables and materials, then one of mods and shaders. (The seasonal artifact is not shown here; it has its own page.)
       const merge = (bs) => { const m = {}; gen.filter((x) => bs.includes(x.b)).forEach((x) => { if (m[x.h]) m[x.h] = { ...m[x.h], q: m[x.h].q + x.q }; else m[x.h] = { ...x, id: 'a:' + x.h }; }); return mfirst(Object.values(m).sort(sortI)); };
       const g1 = merge([1469714392, 3865314626]), g2 = merge([3313201758, 2973005342]);
       if (g1.length) h += `<div class="xg">${g1.map(tile).join('')}</div>`;
@@ -3672,10 +3397,9 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     patchGrid(el, h + '</div>');
     watchGrid(); fitTiles();
     window.scrollTo(0, y);
-    try { pmBadge(vis); } catch (e) { /* badge is optional */ }
+    try { pmBadge(vis); } catch (e) {   }
     if (window.__gtf) { try { window.__gtf.after(); } catch (e) { console.error('features: ' + (e && e.stack || e)); } }
   }
-  // Postmaster count of the first character, drawn on the taskbar icon (Windows).
   let lastBadge = -1;
   function pmBadge(vis) {
     if (!window.gt || !gt.badge) return;
@@ -3691,7 +3415,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     gt.badge({ n, png }).catch(() => {});
   }
   window.__gtRender = () => { if (D) { renderGrid(); renderLoTab(); } };
-  // What the extra features (features.js) need from the vault screen.
   window.__gtv = {
     D: () => D, byId: (id) => byId(id), act: (...a) => act(...a), slim: (x) => slim(x), tile: (x) => tile(x), gt: () => gt, esc,
     TAGS: () => TAGS(), saveTAGS: (o) => saveTAGS(o), charFor: (x) => charFor(x), WEAPON: () => WEAPON, ARMOR: () => ARMOR, CL: () => CL, icon: (p) => icon(p),
@@ -3710,7 +3433,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (D && D.offline) setTimeout(roLine, 0);
     if (slot) { slot.replaceChildren(); slot.insertAdjacentHTML('beforeend', bar); slot.querySelector('.vbar').onclick = (e) => sec.onclick(e); }
     const vqi = g('vq');
-    // A big vault redraws once typing pauses for a moment instead of on every key.
     vqi.oninput = (e) => { if (!autoFix(e.target, e)) LASTAC = null; q = e.target.value.toLowerCase(); clearTimeout(qT); if (D && D.items.length > 700) qT = setTimeout(renderGrid, 110); else renderGrid(); sugDraw(e.target); };
     vqi.onkeydown = sugKey;
     vqi.onfocus = (e) => sugDraw(e.target);
@@ -3718,18 +3440,10 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     renderGrid();
   }
 
-  // ---- actions (optimistic: the screen updates at once, then Bungie confirms) ----
-  // Every action is applied on screen immediately and its calls to Bungie wait in a line, one after another, so you can keep
-  // dragging while earlier moves are still going. A short "ledger" remembers where Bungie has been told things went, because
-  // Bungie's profile lags behind for a while; without it a reload brought back items that had already been moved (ghosts).
   const stamp = (x) => (x.loc || '') + '|' + (x.e ? 1 : 0) + '|' + (x.pm ? 1 : 0);
-  // Bungie says when the item data it sent was made: data made before a move finished is stale and the move is kept on screen
-  // (for up to 10 minutes); data made well after it is believed, so a change made in game afterwards still shows.
   function reconcile(n) {
-    try { dropCheck(n); } catch (e) { /* alerts are extra */ }
+    try { dropCheck(n); } catch (e) {   }
     const now = Date.now(), ids = Object.keys(LEDGER); if (!ids.length) return n;
-    // Items are dated by responseMintedTimestamp (Bungie: the secondary timestamp is only for records, collectibles and the like,
-    // and using it kept moves made in the game or in DIM hidden for minutes).
     const by = new Map(n.items.map((x) => [x.id, x])), made = n.ts || 0;
     ids.forEach((id) => {
       const l = LEDGER[id];
@@ -3737,18 +3451,16 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       const stale = !l.at || (made ? made < l.at + 20000 : age < LED_MS);
       if (l.at && (age > 600000 || (!stale && !l.pmx) || (l.pmx && age > 600000))) { delete LEDGER[id]; return; }
       const s = by.get(id);
-      if (!s) return; // gone from Bungie's list (dismantled or deleted): leave it gone
-      if (stamp(s) === l.k) { if (l.at) delete LEDGER[id]; return; } // Bungie has caught up
-      s.loc = l.loc; s.e = l.e; s.pm = l.pm; // Bungie is still showing the old place
+      if (!s) return;
+      if (stamp(s) === l.k) { if (l.at) delete LEDGER[id]; return; }
+      s.loc = l.loc; s.e = l.e; s.pm = l.pm;
     });
-    // Only one item can be equipped per slot: if the screen now shows two (a kept move plus Bungie's stale one), the kept one wins.
     const eqd = new Map();
     n.items.forEach((x) => { if (!x.e || x.loc === 'vault') return; const k = x.loc + '|' + x.b; (eqd.get(k) || eqd.set(k, []).get(k)).push(x); });
     eqd.forEach((arr) => { if (arr.length > 1) { const keep = arr.find((x) => LEDGER[x.id] && LEDGER[x.id].e) || arr[0]; arr.forEach((x) => { if (x !== keep) x.e = 0; }); } });
     saveLed();
     return n;
   }
-  // Loads the vault from Bungie. An older copy than the one on screen is ignored, so a lagging reply cannot undo what you just did.
   async function fetchD(force) {
     const n = await gt.loadVault();
     if (!force && D && n.ts && D.ts && n.ts < D.ts) return D;
@@ -3762,14 +3474,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const led = [];
     D.items.forEach((x) => { const b = before.get(x.id); if (b && b.k !== stamp(x)) { led.push({ id: x.id, b }); LEDGER[x.id] = { loc: x.loc, e: x.e ? 1 : 0, pm: x.pm ? 1 : 0, k: stamp(x), at: 0, pmx: b.pm && !x.pm ? 1 : 0 }; } });
     qn++; busy = label; qNote(label);
-    // Phones: the item sheet closes in this frame and the grid redraws right after, so the tap feels instant.
     if (lazyNext || PHONE.matches) { lazyNext = false; requestAnimationFrame(() => setTimeout(() => { renderGrid(); renderLoTab(); }, 0)); } else { renderGrid(); renderLoTab(); }
     const run = async () => {
       qNote(label);
       let good = true, why = '';
       let part = null;
       try { part = await call(); } catch (e) { good = false; why = clean(e); }
-      // A call may report that only some of its items worked: those (and the items they pushed aside) go back to what Bungie says.
       if (good && part && Array.isArray(part.revert) && part.revert.length) {
         const bad = new Set(part.revert), slots = new Set();
         bad.forEach((id) => { delete LEDGER[id]; }); saveLed();
@@ -3781,18 +3491,17 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (good) { const t = Date.now(); led.forEach((l) => { if (LEDGER[l.id]) LEDGER[l.id].at = t; }); saveLed(); }
       else {
         led.forEach((l) => { delete LEDGER[l.id]; });
-        // Put those items back where Bungie says they are; if Bungie cannot be reached, put them back where they were.
         try { D = await fetchD(true); } catch (e) { led.forEach((l) => { const o = byId(l.id); if (o) { o.loc = l.b.loc; o.e = l.b.e; o.pm = l.b.pm; } }); }
         qbad = why;
       }
-      if (good && refresh && qn === 0) { try { D = await fetchD(); } catch (e) { /* keep screen state */ } }
+      if (good && refresh && qn === 0) { try { D = await fetchD(); } catch (e) {   } }
       if (qn === 0) busy = '';
       renderGrid(); renderLoTab();
       const pnote = part && Array.isArray(part.failed) && part.failed.length ? 'Done, except ' + part.failed.slice(0, 3).map((f) => f.n + ' (' + f.why.replace(/^.*?:\s*/, '') + ')').join(', ') + (part.failed.length > 3 ? ' and ' + (part.failed.length - 3) + ' more' : '') : '';
       if (qn === 0) { setNote(qbad ? 'Failed: ' + qbad : pnote || 'Done: ' + label); qbad = ''; }
       else if (pnote) setNote(pnote);
       else if (!good) setNote('Failed: ' + why);
-      if (good) { clearTimeout(resync); resync = setTimeout(async () => { if (qn > 0 || sel) return; try { D = await fetchD(); renderGrid(); renderLoTab(); } catch (e) { /* ignore */ } }, 8000); }
+      if (good) { clearTimeout(resync); resync = setTimeout(async () => { if (qn > 0 || sel) return; try { D = await fetchD(); renderGrid(); renderLoTab(); } catch (e) {   } }, 8000); }
       return good;
     };
     if (par) {
@@ -3805,19 +3514,14 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     Q = Q.then(() => Promise.allSettled([...PAR])).then(run, run);
     return Q;
   }
-  // Keep up with what happens in game: reload quietly when you come back to the window and every minute while it is open,
-  // but never while moves are still going, a menu is open, or a loadout is being edited.
   let lastSync = Date.now();
   async function autoSync(why) {
     if (!D || qn > 0 || sel || document.hidden || !sec.classList.contains('on') && !document.getElementById('loadouts').classList.contains('on')) return;
     if (document.getElementById('dlmod') || document.getElementById('apm') || document.getElementById('dled')) return;
     if (Date.now() - lastSync < (why === 'focus' ? 15000 : 55000)) return;
     lastSync = Date.now();
-    try { D = await fetchD(); renderGrid(); renderLoTab(); } catch (e) { /* try again next time */ }
+    try { D = await fetchD(); renderGrid(); renderLoTab(); } catch (e) {   }
   }
-  // ---- New drops: while you are in the game (Bungie only sends "transitory" data then), Pathfinder checks every 10 seconds and
-  // says whether each new weapon is a god roll, a keeper, not a keeper, or not yet rated. Only Bungie's API is used, like DIM:
-  // nothing reads the screen or touches the game. Bungie itself can take a few seconds to a minute to report a drop.
   let SEEN = null;
   const DROPW = { S: ['God roll', '#e8b84a'], R: ['S rated', '#c58cff'], A: ['Keeper', '#4caf50'], C: ['Not a keeper', '#8b8f97'], D: ['Trash roll', '#d9534f'], '?': ['Not yet rated', '#ffd27a'] };
   function dropCheck(n) {
@@ -3826,7 +3530,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!SEEN) { SEEN = new Set(ids); return; }
     const fresh = n.items.filter((x) => !SEEN.has(x.id) && x.pk && (WEAPON.has(x.b) || x.pm) && (x.r === 'Legendary' || x.r === 'Exotic'));
     ids.forEach((id) => SEEN.add(id));
-    if (!fresh.length || SET.dropalert === false || fresh.length > 6) return; // a big jump is an account switch or a first sync, not drops
+    if (!fresh.length || SET.dropalert === false || fresh.length > 6) return;
     setTimeout(() => dropAway(fresh.map(dropToast)), 0);
   }
   function dropToast(x) {
@@ -3840,8 +3544,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 15000);
     return { n: x.n, s: (x.r === 'Exotic' ? 'Exotic' : w[0]) + (nm ? ' - ' + nm : ''), c: w[1], i: typeof x.i === 'string' && x.i[0] === '/' ? x.i : '' };
   }
-  // The game is in front (this window is hidden or not the active one): on the PC app a small card appears over the game for a
-  // few seconds plus a Windows notification; on the website a browser notification.
   function dropAway(list) {
     if (!list.length || !(document.hidden || !document.hasFocus())) return;
     const web = document.documentElement.classList.contains('gtweb');
@@ -3856,7 +3558,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!playing || dropBusy || qn > 0 || sel || !gt.loadVault) return;
     if (document.getElementById('dlmod') || document.getElementById('apm') || document.getElementById('dled')) return;
     dropBusy = true;
-    try { const n = await fetchD(); if (n !== D) { D = n; lastSync = Date.now(); if (!sel) { renderGrid(); renderLoTab(); } } } catch (e) { /* next time */ }
+    try { const n = await fetchD(); if (n !== D) { D = n; lastSync = Date.now(); if (!sel) { renderGrid(); renderLoTab(); } } } catch (e) {   }
     dropBusy = false;
   }
   setTimeout(dropTick, 15000);
@@ -3873,7 +3575,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     renderPop(); renderGrid(); renderLoTab();
   }
   function setTag(x, v) { const o = TAGS(); if (o[x.id] === v) delete o[x.id]; else o[x.id] = v; saveTAGS(o); renderPop(); renderGrid(); renderLoTab(); }
-  // Put the dragged tile where it is going right away (same frame as the drop); the full redraw follows a moment later.
   let lazyNext = false;
   function quickPlace(it, loc, equip) {
     try {
@@ -3884,13 +3585,10 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       else if (loc === 'vault') { const v = sec.querySelector('#vgrid .dc.v[data-b="' + it.b + '"]'); dst = v && (v.querySelector('.vgt') || v); }
       else if (eq) dst = eq.parentElement.querySelector('.inv');
       if (dst) { dst.appendChild(t); t.classList.remove('dragging'); lastGridHTML = ''; lazyNext = true; }
-    } catch (e) { /* the full redraw puts it right */ }
+    } catch (e) {   }
   }
-  // An equipped item cannot be moved, so (like DIM) something else is equipped in its place first: from the same character,
-  // then the vault, then another character; a non-exotic with the most power is preferred.
   function standIn(it) {
     const c = D.chars.find((x) => x.id === it.loc); if (!c) return null;
-    // Ships live with the cosmetics (read-only list) but can be moved, so they can stand in for each other too.
     const fits = (o) => o !== it && o.b === it.b && !o.e && !o.pm && !noDrag(o) && (o.c === 3 || o.c === undefined || o.c === c.cls);
     const rank = (o) => (o.loc === it.loc ? 0 : o.loc === 'vault' ? 1 : 2) * 10 + (o.r === 'Exotic' ? 1 : 0);
     return allI().filter(fits).sort((p, q) => rank(p) - rank(q) || (q.p || 0) - (p.p || 0))[0] || null;
@@ -3915,7 +3613,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const s = slim(it), from = it.loc;
     act('move ' + it.n, () => { it.loc = to; }, () => gt.move({ item: s, from, to }), false, String(it.id));
   }
-  // The + under an equipped item: everything you could equip in that slot on that character, best power first. One click equips it.
   function eqPick(t) {
     const old = document.getElementById('eqpick'); if (old) { const same = old.dataset.k === t.dataset.c + t.dataset.b; old.remove(); if (same) return; }
     const c = D.chars.find((x) => x.id === t.dataset.c), b = +t.dataset.b; if (!c) return;
@@ -3940,15 +3637,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }, () => gt.equip({ item: s, to }));
   }
 
-  // ---- drag and drop ----
-  // Drop on a character's equipped slot to equip. Drop anywhere else on a character column to move it there. Drop on the vault column to vault it.
   let overEl = null, dzEls = [];
   const clearDz = () => { dzEls.forEach((z) => z.classList.remove('dz', 'eqok')); dzEls = []; };
   const clearOver = () => { if (overEl) overEl.classList.remove('over'); overEl = null; };
   function dropInfo(zone) {
     const it = byId(dragId); if (!it || noDrag(it)) return null;
     const kind = zone.dataset.drop, loc = zone.dataset.loc;
-    // from the postmaster: any character column or the vault (dropping on its own character pulls it)
     if (it.pm) return pmCanSend(it) && kind !== 'eq' && (loc === 'vault' || D.chars.some((c) => c.id === loc)) ? { kind: 'move', loc } : null;
     if (kind === 'eq') {
       const c = D.chars.find((x) => x.id === loc);
@@ -3964,13 +3658,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     while (z) { const info = dropInfo(z); if (info) return { z, info }; z = z.parentElement ? z.parentElement.closest('[data-drop]') : null; }
     return null;
   }
-  // Dragging items: done with the mouse directly (like DIM's feel) instead of the browser's built-in drag and drop, which on Windows
-  // waits on the system drag loop and can add half a second before a drop lands. A press that moves less than 5px is still a click.
   let pd = null, swallowClick = false;
   const lightZones = (it) => { dzEls = [...sec.querySelectorAll('#vgrid .dc[data-b="' + it.b + '"]')].filter((z) => z.dataset.drop === 'vault' || dropInfo(z) || z.dataset.loc === it.loc); dzEls.forEach((z) => { z.classList.add('dz'); const q = z.querySelector(':scope > .eq'); if (q && dropInfo(q)) { q.classList.add('eqok'); dzEls.push(q); } }); };
   sec.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || !D) return;
-    if (e.pointerType === 'touch' && PHONE.matches) return; // on a phone a finger on an item scrolls the page; items move with the buttons in the item sheet
+    if (e.pointerType === 'touch' && PHONE.matches) return;
     const t = e.target.closest && e.target.closest('#vgrid .vt'); if (!t) return;
     const it = byId(t.dataset.id); if (!it || noDrag(it) || (it.pm && !(pmCanSend(it) && (WEAPON.has(it.b) || ARMOR.has(it.b))))) return;
     pd = { id: it.id, t, x: e.clientX, y: e.clientY, on: false, g: null, raf: 0, lx: e.clientX, ly: e.clientY };
@@ -3998,7 +3690,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!pd) return;
     const p = pd; pd = null;
     if (p.raf) cancelAnimationFrame(p.raf);
-    if (!p.on) return; // it was a click
+    if (!p.on) return;
     swallowClick = true; setTimeout(() => { swallowClick = false; }, 0);
     const el = cancel ? null : document.elementFromPoint(e.clientX, e.clientY), r = el ? zoneAt({ target: el, clientX: e.clientX, clientY: e.clientY }) : null, it = byId(dragId);
     if (p.g) p.g.remove(); p.t.classList.remove('dragging'); document.body.classList.remove('vdragging');
@@ -4012,24 +3704,22 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pd && pd.on) pdEnd(e, true); });
   sec.addEventListener('click', (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
   sec.addEventListener('dragstart', (e) => {
-    if (e.isTrusted && e.target.closest && e.target.closest('#vgrid .vt')) { e.preventDefault(); return; } // real drags use the mouse code above
+    if (e.isTrusted && e.target.closest && e.target.closest('#vgrid .vt')) { e.preventDefault(); return; }
     const t = e.target.closest && e.target.closest('.vt'); if (!t || !D) return;
     const it = byId(t.dataset.id);
     if (!it || it.pm || noDrag(it)) { e.preventDefault(); return; }
     dragId = it.id; t.classList.add('dragging');
-    // light up every column this item can be dropped in, right away
     dzEls = [...sec.querySelectorAll('#vgrid .dc[data-b="' + it.b + '"]')].filter((z) => { return z.dataset.drop === 'vault' || dropInfo(z) || z.dataset.loc === it.loc; });
     dzEls.forEach((z) => z.classList.add('dz'));
     try {
       e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.id);
-      const im = t.querySelector('img'); if (im && im.width) e.dataTransfer.setDragImage(im, im.width / 2, im.height / 2); // small picture: much faster than snapshotting the whole tile
-    } catch (er) { /* ignore */ }
+      const im = t.querySelector('img'); if (im && im.width) e.dataTransfer.setDragImage(im, im.width / 2, im.height / 2);
+    } catch (er) {   }
   });
   sec.addEventListener('dragend', () => {
     dragId = null; clearOver(); clearDz(); sec.querySelectorAll('.dragging').forEach((n) => n.classList.remove('dragging'));
     if (dragPend) { dragPend = false; renderGrid(); }
   });
-  // The zone under the pointer, or (in the small gaps between columns) the lit-up column nearest to it, so a drop never just fails.
   function zoneAt(e) {
     const r = zoneFor(e.target); if (r) return r;
     let best = null, bd = 40;
@@ -4044,7 +3734,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!dragId) return;
     const r = zoneAt(e);
     if (!r) { clearOver(); return; }
-    e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (er) { /* ignore */ }
+    e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (er) {   }
     if (overEl !== r.z) { clearOver(); r.z.classList.add('over'); overEl = r.z; }
   });
   sec.addEventListener('drop', (e) => {
@@ -4056,14 +3746,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     r.info.kind === 'equip' ? doEquip(it, r.info.loc) : doMove(it, r.info.loc);
   });
 
-  // ---- click menu: stats and perks, laid out like DIM ----
   const ELEM = { 1: ['Kinetic', '#d0d0d0'], 2: ['Arc', '#7ac7f2'], 3: ['Solar', '#f58a3a'], 4: ['Void', '#b58be8'], 6: ['Stasis', '#7fa9e6'], 7: ['Strand', '#59d18a'] };
   let psel = {}, noteEdit = false, PMSG = '', pex = '';
   const BRK = { 1: 'Barrier (shield-piercing)', 2: 'Overload (disruption)', 3: 'Unstoppable (stagger)' };
   const NOTES = () => { try { return JSON.parse(localStorage.getItem('gt_notes')) || {}; } catch (e) { return {}; } };
   const pimg = (p) => (p && p.i ? `<img src="${esc(icon(p.i))}" alt="">` : '');
-  // "Preview Wishlist Perks": like DIM, the weapon's wish list roll (the first roll that fits, the one its thumbs come from) is put
-  // in the preview, perk by perk. A shopping list item for this weapon comes first.
   function bestRoll(x, d) {
     const P = new Set(x.pk || []), name = (h) => (D && D.pn && D.pn[h]) || '';
     const cols = []; d.groups.forEach((gr, gi) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col, ci) => cols.push({ k: gi + '-' + ci, col, on: col.find((p) => p.on) || col[0] })); });
@@ -4075,12 +3762,10 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     let best = null;
     const allH = new Set(); cols.forEach(({ col }) => col.forEach((p) => { if (p.h) allH.add(p.h); }));
     cand.forEach((c, order) => {
-      // by hash; by name only for a perk this copy has in its other version (enhanced or not), so names never match the wrong column
       const want = new Set(c.hs), wantN = new Set([...c.hs.filter((h) => !allH.has(h)).map(name).filter(Boolean), ...c.names.filter(() => c.pri)]), pick = {}; let spec = 0, keep = 0, can = 0;
       cols.forEach(({ k, col, on }) => {
         const hits = col.filter((p) => want.has(p.h) || wantN.has(p.n)); if (!hits.length) return;
         spec++;
-        // what is already in the weapon first; otherwise one Bungie lets you put in (the enhanced one if both are there)
         const ch = hits.find((p) => p === on) || hits.filter((p) => p.ci).pop() || hits[hits.length - 1];
         if (ch === on) keep++; if (ch === on || ch.ci) can++;
         pick[k] = col.indexOf(ch);
@@ -4091,7 +3776,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     });
     return best;
   }
-  // Stats after the perks you have clicked: current stats, minus the active perk's bonus, plus the previewed perk's bonus.
   function liveStats(d) {
     const delta = {};
     d.groups.forEach((gr, gi) => gr.cols.forEach((col, ci) => {
@@ -4100,15 +3784,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       (pick.s || []).forEach(([h, v]) => { delta[h] = (delta[h] || 0) + v; });
       ((on && on.s) || []).forEach(([h, v]) => { delta[h] = (delta[h] || 0) - v; });
     }));
-    // a stat that tuning took below zero (-5) stays negative here; it used to be shown as 0, which also made the total 5 too high
     return d.stats.map((s) => { const dv = delta[s.h] || 0; return { ...s, nv: Math.max(Math.min(0, s.v), s.num ? s.v + dv : Math.min(s.max || 100, s.v + dv)), dv }; });
   }
-  // After a perk change, Bungie keeps sending the old perk for a few seconds. Show the new perk right away, then check with Bungie
-  // a little later and take its answer once it agrees (or once enough time has passed that it must be right).
-  // Community ratings per weapon (item hash -> numbers from the ratings service; 0 when there are none).
   const RAT = {};
   const ratOf = (x, h) => { const r = SET.commrate !== false && x && RAT[x.h]; if (!r || !r.perks) return null; const t = (r.seen.s || 0) + (r.seen.p || 0); if (t < 5) return null; const p = r.perks[h]; return { pct: p ? Math.round((((p.s || 0) + (p.p || 0)) / t) * 100) : 0, t }; };
-  const MODO = {}; // item:socket -> options from Bungie (or the promise while loading)
+  const MODO = {};
   function modPicker(x, d, col, on) {
     const key = x.id + ':' + on.si, got = MODO[key];
     if (!got) {
@@ -4134,15 +3814,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   function markPlug(id, si, h) {
     const d = DET[id], x = byId(id);
     if (d && d.groups) d.groups.forEach((gr) => gr.cols.forEach((col) => { if (col.some((q) => q.si === si && q.h === h)) { const old = col.find((q) => q.on); col.forEach((q) => { q.on = q.h === h; }); if (x && x.pk && old && old.h !== h && !x.pk.includes(h)) x.pk.push(h); if (x && x.og && old && x.og === old.h) x.og = h; } }));
-    // the perk columns keep the perk that is in now first (the God roll card reads it)
     if (x && Array.isArray(x.pc)) x.pc = x.pc.map((c) => (c.includes(h) ? [h, ...c.filter((v) => v !== h)] : c));
     if (x) { [wcache, gcache].forEach((c) => Object.keys(c).forEach((k) => { if (k.startsWith(id + ':')) delete c[k]; })); }
     if (x && Array.isArray(x.ep) && d && d.groups) d.groups.forEach((gr) => gr.cols.forEach((col) => { const nw = col.find((q) => q.si === si && q.h === h); if (!nw) return; const pn = D && D.pn ? D.pn : {}; x.ep = x.ep.map((n) => (col.some((q) => q.n === n && q.h !== h) ? nw.n : n)); void pn; }));
     grRefresh();
   }
-  // Reads the weapon back from Bungie 6 and 20 seconds later. When Bungie's answer to the change confirmed it (sure), a read
-  // that still shows the old perk is Bungie's copy lagging, so the change stays. When it was never confirmed and Bungie still
-  // shows the old perk after 20 seconds, Bungie's version wins and you are told: it used to keep showing the new perk anyway.
   function confirmPlugs(id, h, want, sure) {
     if (!want.length) return;
     const agrees = (d) => want.every(([si, ph]) => d && d.groups && d.groups.some((gr) => gr.cols.some((col) => col.some((q) => q.si === si && q.h === ph && q.on))));
@@ -4160,7 +3836,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (sel === id) renderPop(); if (GV.id === id) gvDraw();
     }, ms));
   }
-  // Perks you have clicked that differ from what is equipped right now.
   function psChanges(d) {
     const out = [];
     d.groups.forEach((gr, gi) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col, ci) => {
@@ -4170,14 +3845,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }); });
     return out;
   }
-  // Clarity community perk descriptions (hash -> text), fetched once by the main process.
   let CLAR = null, CLARQ = false;
   function clarLoad() {
     if (SET.clarity === 'bungie' || CLAR || CLARQ || !window.gt || !gt.clarity) return;
     CLARQ = true;
     gt.clarity().then((o) => { CLAR = o && typeof o === 'object' ? o : {}; CLARQ = false; renderPop(); }).catch(() => { CLAR = {}; CLARQ = false; });
   }
-  // Custom stat total: the armor stats picked for this item's class in Settings.
   const cRow = (x) => (x && ARMOR.has(x.b) && x.c >= 0 && x.c <= 2 && SET.cst && SET.cst[x.c] && SET.cst[x.c].some(Boolean) ? SET.cst[x.c] : null);
   const cTot = (x) => { const r = cRow(x); return r && x.st ? x.st.reduce((a, v, i) => a + (r[i] ? v : 0), 0) : null; };
   function customRow(x, stats) {
@@ -4188,9 +3861,8 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!n) { const t = cTot(x); if (t === null) return ''; v = t; }
     return `<div class="dpsb cust" title="${esc(names.join(' + '))}"><span>Custom Total</span><b>${v}</b><i>${esc(names.map((z) => z.slice(0, 3)).join(' + '))}</i></div>`;
   }
-  // Things that can be worn or used from the inventory (not just stored): subclass, ghost, sparrow, ship, emblem.
   const EQB = new Set([3284755031, 284967655, 4274335291, 4023194814, 2025709351]);
-  const NOMOVE = new Set([3865314626, 375726501]); // materials and engrams cannot be moved between places
+  const NOMOVE = new Set([3865314626, 375726501]);
   const isStack = (x) => !!(x && x.ro && typeof x.id === 'string' && /^[sa]:/.test(x.id));
   let ptab = 'ov', scol = false, stq = 0, popEl = null;
   const INFO = {};
@@ -4199,7 +3871,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const stats = liveStats(d);
     const isA = !!(x && ARMOR.has(x.b)), sti = (D && D.sti) || [], SHI = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
     const SHORT = { 'Rounds Per Minute': 'RPM', 'Airborne Effectiveness': 'Airborne', 'Aim Assistance': 'Aim Assist', 'Ammo Generation': 'Ammo Gen', 'Charge Time': 'Charge Time', 'Blast Radius': 'Blast Radius' };
-    const DORD = [392767087, 4244567218, 1735777505, 144602215, 1943323491, 2996146975]; // health, melee, grenade, super, class, weapons (DIM's armor order)
+    const DORD = [392767087, 4244567218, 1735777505, 144602215, 1943323491, 2996146975];
     const prim = new Set(); if (d.arche && d.arche.d) { const m1 = /Primary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d), m2 = /Secondary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d); [m1, m2].forEach((m) => { if (m) prim.add(m[1].trim().toLowerCase()); }); }
     const seg = (s, mx) => {
       const mb = s.mb || 0, mw = s.mw || 0, base = Math.max(0, Math.min(s.v, s.nv) - mb - mw), diff = Math.abs(s.nv - s.v);
@@ -4228,18 +3900,13 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const nm = (h) => { const q = d.stats.find((z) => z.h === h); return q ? q.n : ''; };
     const clr = (p) => (SET.clarity !== 'bungie' && CLAR && p && CLAR[p.h]) || '';
     const prow = [];
-    // Weapons in DIM's order (traits and origin at the top, barrel at the bottom); subclasses in the game's order (super, class
-    // ability, jump, melee, grenade, aspects, fragments); anything else as Bungie lists it.
     const SRK = [/super/i, /class_abilit|classabilit/i, /movement|jump/i, /melee/i, /grenade/i, /aspect/i, /fragment/i];
     const srk = (col) => { const c = ((col.find((p) => p.on) || col[0] || {}).c) || ''; const i = SRK.findIndex((re) => re.test(c)); return i < 0 ? 9 : i; };
     const order = (cols) => { const a = cols.map((col, ci) => [col, ci]); if (x && WEAPON.has(x.b)) return a.reverse(); if (x && x.b === 3284755031) return a.sort((p, q) => srk(p[0]) - srk(q[0]) || p[1] - q[1]); return a; };
-    // Subclasses, like DIM: the super big on the left, then a row each for abilities, aspects and fragments. Click a socket to
-    // see everything that fits it; click one to put it in right away (no separate Apply step).
     let subH = '';
     if (x && x.b === 3284755031) {
       const socks = []; d.groups.forEach((gr, gi) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col, ci) => socks.push({ k: gi + '-' + ci, col, r: srk(col) })); });
       socks.sort((a, b2) => a.r - b2.r);
-      // opened from a subclass icon on the Loadouts tab: start with that socket's options showing
       if (sbWant) { const w = socks.find((q) => q.col.some((p) => p.on && p.h === sbWant)); if (w) pex = 'sb' + w.k; sbWant = 0; }
       const cur = (sk) => { const on = sk.col.find((p) => p.on) || sk.col[0]; return { on, cur: on }; };
       const used = new Set(socks.filter((sk) => sk.r === 6).map((sk) => cur(sk).on.h));
@@ -4274,22 +3941,18 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const pbtn = (hasWp ? `<button class="g pbtn" data-a="wlp">${SV_UP} Preview Wishlist Perks</button>` : '') + (canApply ? `<button class="b pbtn" data-a="applyp">&#10003; Apply Perks</button>` : changed ? '<span class="mute pnoap">Preview only: Bungie does not let this item change perks in game.</span>' : '');
     const rr = x && SET.commrate !== false && RAT[x.h], cmb = rr && rr.combos && rr.combos[0] && (rr.seen.s || 0) >= 5 ? rr.combos.slice(0, 2).map((c) => [(D.pn && D.pn[c[0]]) || '', (D.pn && D.pn[c[1]]) || '', Math.round(c[2] / rr.seen.s * 100)]).filter((c) => c[0] && c[1]) : [];
     const perks = subH || (prow.length ? `<div class="dpp">${prow.join('')}</div>` + (cmb.length ? `<div class="cmb">Most used together: ${cmb.map((c) => `<b>${esc(c[0])} + ${esc(c[1])}</b> (${c[2]}%)`).join(', ')}</div>` : '') : '');
-    // Mods, catalysts and masterworks: click one to see every option for that socket, put in any you have unlocked,
-    // and see the ones you do not have yet with where they come from.
     let mpick = '';
     const mrows = d.groups.map((gr, gi) => (gr.label !== 'Mods' ? '' : gr.cols.map((col, ci) => {
       const on = col.find((p) => p.on) || col[0], k = 'm' + gi + '-' + ci;
       if (pex === k && x) mpick = modPicker(x, d, col, on);
       return `<div class="dmod${/tuning/i.test(on.c || '') ? ' tun' : ''}${pex === k ? ' open' : ''}" role="button" tabindex="0" data-mod="${k}" title="${esc(on.n)}${on.d ? ' - ' + esc(on.d) : ''} (click to change)">${pimg(on)}</div>`;
     }).join(''))).join('');
-    // one row of icons at the bottom, like DIM: mods, then cosmetics
     const crows = (d.cos || []).map((o) => `<div class="cos1" title="${esc(o.n)}${o.d ? ' - ' + esc(o.d) : ''}">${pimg(o)}</div>`).join('');
     const mods = (mrows || crows ? `<div class="dpmr dpall">${mrows}${crows}</div>` : '') + mpick; void cosm;
     return rows + energy + arche + setb + frame + objs + perks + mods + (changed ? '<div class="rst" data-a="rst">Reset perk preview</div>' : '') + (pbtn ? `<div class="dpbt">${pbtn}</div>` : '') || '<p class="dpmu">No stats or perks to show for this item.</p>';
   }
   const ent = (id) => D.chars.find((c) => c.id === id);
   const whereOf = (o) => { const c = ent(o.loc); return o.loc === 'vault' ? 'Vault' : (CL[c && c.cls] || '') + (o.e ? ' (equipped)' : ''); };
-  // Triage: your other copies of this item, and the saved loadouts that use it.
   function triageHTML(x) {
     const same = D.items.filter((o) => o.h === x.h && o.id !== x.id && !o.pm);
     const sum = (o) => (o.st ? 'Armor stat total ' + o.st.reduce((a, v) => a + v, 0) : o.ep && o.ep.length ? o.ep.slice(0, 6).join(', ') : '');
@@ -4368,20 +4031,16 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }
     return `<div class="dp${scol ? ' sc' : ''}"><div class="dpm">${head}${main}${PMSG ? `<div class="pmsg${/^Could not|^Failed/.test(PMSG) ? ' bad' : ''}">${esc(PMSG)}</div>` : ''}</div><div class="dps acts">${sideHTML(x)}</div></div>`;
   }
-  // Put the pop-up next to the tile that was clicked (right side, or left when there is no room), like DIM.
   function anchorEl() {
     if (popEl && popEl.isConnected && popEl.offsetParent !== null) return popEl;
     if (!sel) return null;
     const all = document.querySelectorAll('.vt'); for (const t of all) if (t.dataset.id === sel && t.offsetParent !== null) return t;
     return null;
   }
-  // The pop-up is placed once, next to the item, and then stays put: it moves with the item when the page scrolls, and when its
-  // contents change (a perk opened, details arriving) it only shifts up if it would run off the bottom of the window.
   let POS = null;
   function placePop(why) {
     const dp = document.querySelector('#vsheet .dp'); if (!dp) return;
     const vw = innerWidth, vh = innerHeight;
-    // Phone website: a bottom sheet between the top of the screen and the tab bar, at normal size (Interface scale is left out so it always fits).
     if (document.documentElement.classList.contains('gtweb') && vw < 640) {
       const sh = dp.parentElement, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gt-z')) || 1;
       if (sh && sh.style.zoom !== String(1 / z)) sh.style.zoom = String(1 / z);
@@ -4392,15 +4051,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       dp.style.left = ''; dp.style.top = ''; POS = null;
       return;
     }
-    // Everything below is in real screen pixels, then turned into the pop-up's own units (see popUnits): that is what keeps it
-    // the right size and next to the item at any Interface scale, window size and position.
     if (dp.style.zoom) dp.style.zoom = '';
     let u = popUnits(dp, '');
-    // the room it may use: under the top bar (which would cover it) and above the phone tab bar
     const sa = safeArea(), A = sa.top + 6, B = sa.bottom - 6, room = Math.max(160, B - A);
     dp.querySelectorAll('.dpm,.dps').forEach((n) => { n.style.maxHeight = Math.floor(room / u.ky) + 'px'; });
     let bx = dp.getBoundingClientRect();
-    if (bx.width > vw - 16) { // wider than the window (a small window at a big scale): shrink the whole pop-up to fit
+    if (bx.width > vw - 16) {
       const f = Math.max(0.45, (vw - 16) / bx.width); dp.style.zoom = String(f); u = popUnits(dp, f.toFixed(3));
       dp.querySelectorAll('.dpm,.dps').forEach((n) => { n.style.maxHeight = Math.floor(room / u.ky) + 'px'; });
       bx = dp.getBoundingClientRect();
@@ -4420,8 +4076,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       }
     }
     dp.style.left = Math.round((L - u.ox) / u.kx) + 'px'; dp.style.top = Math.round((T - u.oy) / u.ky) + 'px';
-    if (why === 'scroll') return; // while the page scrolls the pop-up rides along with its item, even off the edge
-    // Last check against the real result: nudge it back if any edge is still outside the window.
+    if (why === 'scroll') return;
     for (let i = 0; i < 2; i++) {
       const r2 = dp.getBoundingClientRect(); let dx = 0, dy = 0;
       if (r2.right > vw - 4) dx = vw - 4 - r2.right; if (r2.left + dx < 4) dx = 4 - r2.left;
@@ -4431,10 +4086,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (POS && t) { const r3 = t.getBoundingClientRect(); POS.L = L + dx; POS.dy = T + dy - r3.top; }
     }
   }
-  // Screen pixels per unit of the pop-up's own left/top/max-height, and where its 0,0 lands on screen. Interface scale zooms the
-  // page the pop-up lives in, so those units are not screen pixels; this measures them (two test positions) instead of assuming,
-  // so it is right at any scale and in any browser. Measured once per scale and window size.
-  // The part of the window a floating box may use: below the top bar when it is pinned to the top, above the phone tab bar.
   function safeArea() {
     let top = 0, bottom = innerHeight;
     const hd = document.querySelector('header.gtbar');
@@ -4456,13 +4107,12 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     PK = { key, kx: okk(kx), ky: okk(ky), ox: a.left, oy: a.top };
     return PK;
   }
-  // The pop-up can also open over another tab (Loadouts): then it lives in its own layer on the page, with the same handlers.
   let POPX = false;
   function popBox() {
     if (!POPX) return g('vpop');
     let b = g('vpopx');
     if (!b) {
-      b = document.createElement('div'); b.id = 'vpopx'; b.style.zoom = 'var(--gt-z,1)'; document.body.appendChild(b); // same size as in the Inventory at any Interface scale
+      b = document.createElement('div'); b.id = 'vpopx'; b.style.zoom = 'var(--gt-z,1)'; document.body.appendChild(b);
       b.addEventListener('click', (e) => sec.onclick(e)); b.addEventListener('change', (e) => { if (sec.onchange) sec.onchange(e); }); b.addEventListener('input', onSecInput);
     }
     return b;
@@ -4475,18 +4125,15 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       box.innerHTML = `<div id="vsheet">${itemPop(x)}</div>`;
       const nw = box.querySelector('.dpm'); if (nw && top) nw.scrollTop = top;
       placePop();
-      const pk = box.querySelector('.sbpk'); if (pk && nw) { const a = pk.getBoundingClientRect(), c = nw.getBoundingClientRect(); if (a.bottom > c.bottom || a.top < c.top) nw.scrollTop += a.height > c.height ? a.top - c.top : a.bottom - c.bottom + 6; } // subclass options just opened below the fold: bring them into view
+      const pk = box.querySelector('.sbpk'); if (pk && nw) { const a = pk.getBoundingClientRect(), c = nw.getBoundingClientRect(); if (a.bottom > c.bottom || a.top < c.top) nw.scrollTop += a.height > c.height ? a.top - c.top : a.bottom - c.bottom + 6; }
       return;
     }
     sel = null;
     box.innerHTML = '';
     if (POPX) { POPX = false; const v = g('vpop'); if (v) v.innerHTML = ''; }
   }
-  // Postmaster engrams and other things without an instance id: Bungie has no per-item details for them, only the description.
   const noInst = (x) => !!(x && (x.eg || !/^\d+$/.test(String(x.id))));
   let sbWant = 0;
-  // Inventory clicks: weapons open in the God roll style view when that is picked in Settings > Appearance; everything else
-  // (armour, mods, items without their own copy) keeps the classic pop-up.
   function openItemView(id, el) {
     const x = byId(id);
     if (x && SET.wview === 'gr' && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && WEAPON.has(x.b) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
@@ -4495,9 +4142,8 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   async function openPop(id, el) {
     const x = byId(id); if (!x) return;
     sel = id; psel = {}; plast = null; pex = ''; noteEdit = false; PMSG = ''; ptab = 'ov'; stq = 0; popEl = el || null;
-    if (DET[id] && DET[id].err) delete DET[id]; // a failed load is tried again when the item is opened again
+    if (DET[id] && DET[id].err) delete DET[id];
     if (SET.commrate !== false && WEAPON.has(x.b) && RAT[x.h] === undefined && gt.ratingsGet) { RAT[x.h] = null; gt.ratingsGet({ h: x.h }).then((r) => { RAT[x.h] = r || 0; if (sel === id) renderPop(); }, () => { RAT[x.h] = 0; }); }
-    // Wait a moment for the details (usually already on their way from the hover) so the pop-up opens once, at its full size.
     if (!x.ro && !noInst(x) && !DET[id]) { const p = fetchDet(x); await Promise.race([p, new Promise((r) => setTimeout(r, 350))]); if (sel !== id) return; }
     renderPop();
     if (x.ro || noInst(x)) {
@@ -4510,18 +4156,14 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     await fetchDet(x);
     if (sel === id) renderPop();
   }
-  // Details are fetched once per item, shared between the hover prefetch and the click.
   const PEND = {};
   function fetchDet(x) {
     const id = x.id; if (DET[id]) return Promise.resolve(DET[id]);
     if (!PEND[id]) PEND[id] = Promise.race([gt.itemDetail({ id, h: x.h }), new Promise((_, no) => setTimeout(() => no(new Error('Bungie is taking too long to answer. Close and open the item to try again.')), 15000))]).then((d) => (DET[id] = d), (e) => (DET[id] = { err: clean(e) })).finally(() => { delete PEND[id]; });
-    // The pop-up opens from the vault data straight away; kill trackers and crafted levels arrive a moment later.
     PEND[id].then((d) => { if (d && d.more && !d.obj && gt.itemCounters) { d.more = 0; gt.itemCounters({ id }).then((o) => { if (DET[id] === d && o && o.length) { d.obj = o; if (sel === id) renderPop(); } }).catch(() => {}); } });
     return PEND[id];
   }
-  // Point at an item for a moment and its details start loading, so the pop-up usually opens complete instead of filling in a second later.
   let preT = 0;
-  // Phones and touch screens: start loading on the touch itself, a moment before the tap becomes a click.
   sec.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' || !D) return; const v = e.target.closest && e.target.closest('.vt[data-id]'); if (!v) return;
     const x = byId(v.dataset.id); if (x && !x.ro && !noInst(x) && !DET[x.id]) fetchDet(x);
@@ -4530,8 +4172,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (e.pointerType !== 'mouse' || !D) return; const v = e.target.closest && e.target.closest('.vt[data-id]'); if (!v) return;
     clearTimeout(preT); preT = setTimeout(() => { const x = byId(v.dataset.id); if (x && !x.ro && !noInst(x) && !DET[x.id] && v.matches(':hover')) fetchDet(x); }, 140);
   });
-  // The Loadouts tab lives in loadouts.js; this just asks it to redraw.
-  function renderLoTab() { const l = document.getElementById('loadouts'); if (l && !l.classList.contains('on')) return; if (window.__gtl) window.__gtl.render(); } // hidden tab redraws itself when opened
+  function renderLoTab() { const l = document.getElementById('loadouts'); if (l && !l.classList.contains('on')) return; if (window.__gtl) window.__gtl.render(); }
 
   sec.onclick = async (e) => {
     if (window.__gtf && window.__gtf.onClick(e)) return;
@@ -4606,8 +4247,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }
     if (t.dataset.a === 'applyp' && x) {
       const d = DET[sel], id = x.id, list = d && !x.ro ? psChanges(d).filter((c) => c.ci) : []; if (!list.length) return;
-      // One perk at a time, a short pause between them (Bungie refuses changes sent back to back), carrying on past a refusal.
-      // Afterwards the item is always read again, so the pop-up shows what is really equipped, not the preview.
       const bad = [], done = []; let ok = 0, sure = true;
       for (let k = 0; k < list.length; k++) {
         const c = list[k]; PMSG = 'Applying ' + (k + 1) + ' of ' + list.length + '...'; renderPop();
@@ -4666,7 +4305,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     else if (a === 'out') { await gt.logout(); init(); }
   };
   sec.onchange = (e) => {
-    if (e.target.id === 'vnotebox' && sel) { const n = NOTES(); const v = e.target.value.trim(); if (v) n[sel] = v; else delete n[sel]; try { localStorage.setItem('gt_notes', JSON.stringify(n)); } catch (er) { /* ignore */ } noteEdit = false; setTimeout(renderPop, 0); }
+    if (e.target.id === 'vnotebox' && sel) { const n = NOTES(); const v = e.target.value.trim(); if (v) n[sel] = v; else delete n[sel]; try { localStorage.setItem('gt_notes', JSON.stringify(n)); } catch (er) {   } noteEdit = false; setTimeout(renderPop, 0); }
   };
   const matchQ = (x, qq) => !qq || qq.split(/\s+/).filter(Boolean).every((t) => (t[0] === '-' && t.length > 1) ? !ok(x, t.slice(1)) : ok(x, t));
   window.__gtx = {
@@ -4676,7 +4315,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     detail: async (x) => { if (!DET[x.id]) DET[x.id] = await gt.itemDetail({ id: x.id, h: x.h }); return DET[x.id]; },
     equip: async (ids, ch) => { const its = ids.map(byId).filter(Boolean); if (!its.length) return; await act('apply armor set', () => {}, () => gt.applyLoadout({ items: its.map(slim), char: ch }), true); },
   };
-  // ---- right-click menu on any item, and keyboard shortcuts like DIM ----
   const ctx = document.createElement('div'); ctx.id = 'gtctx'; document.body.appendChild(ctx);
   const ctxClose = () => ctx.classList.remove('open');
   function ctxOpen(x, px, py) {
@@ -4724,20 +4362,18 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   });
   document.addEventListener('click', (e) => { if (!ctx.contains(e.target)) ctxClose(); });
   window.addEventListener('blur', ctxClose); window.addEventListener('scroll', ctxClose, true);
-  // The pop-up has no dark backdrop: clicking anywhere else closes it, and it follows its tile when the page moves.
   document.addEventListener('click', (e) => {
     if (!sel || !e.target.closest) return;
     if (e.target.closest('.dp, .vt, #gtctx, #apm, #dled, #dlmod, .gtmodal')) return;
     sel = null; renderPop();
   }, true);
-  window.addEventListener('scroll', (e) => { if (sel && !(e.target && e.target.closest && e.target.closest('#vsheet'))) placePop('scroll'); }, true); // scrolling inside the pop-up must not move it
+  window.addEventListener('scroll', (e) => { if (sel && !(e.target && e.target.closest && e.target.closest('#vsheet'))) placePop('scroll'); }, true);
   window.addEventListener('resize', () => { POS = null; if (sel) placePop(); });
   sec.addEventListener('input', (e) => onSecInput(e));
   function onSecInput(e) {
     if (!e.target) return;
     if (e.target.id === 'vstq') stq = parseInt(e.target.value, 10) || 0;
-    // Item notes save as you type or paste (they used to save only when the box lost focus).
-    if (e.target.id === 'vnotebox' && sel) { const n = NOTES(), v = e.target.value.trim(); if (v) n[sel] = v; else delete n[sel]; try { localStorage.setItem('gt_notes', JSON.stringify(n)); } catch (er) { /* ignore */ } }
+    if (e.target.id === 'vnotebox' && sel) { const n = NOTES(), v = e.target.value.trim(); if (v) n[sel] = v; else delete n[sel]; try { localStorage.setItem('gt_notes', JSON.stringify(n)); } catch (er) {   } }
   }
   const TAGKEYS = ['favorite', 'keep', 'infuse', 'junk', 'archive'];
   document.addEventListener('keydown', (e) => {
@@ -4755,7 +4391,5 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   drawSettings(); wlLoad();
   if (window.gt && gt.farmSet && SET.farmspaces !== 3) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
   init();
-  // Straight to the page chosen in Settings > Display > Open the app on (polish.js finishes opening it), so the Inventory
-  // does not flash first.
   { const st0 = SET.starttab === 'last' || (window.__gtReload && window.__gtLastTab) ? window.__gtLastTab : SET.starttab; show(st0 && /^[a-z]{2,20}$/.test(st0) ? st0 : 'vault'); }
 })();
