@@ -10,21 +10,19 @@
   const AMMO = { 1: 'Primary', 2: 'Special', 3: 'Heavy' };
   const RCOL = (r) => (/exotic/i.test(r) ? '#e8c25a' : '#b07cff');
   const EXQ = {
-    'xenophage': ['Exotic quest "The Journey"', 'Finish the Shadowkeep campaign first.'],
     'the lament': ['Exotic quest "Lost Lament" from Banshee-44 in the Tower', 'Finish the Beyond Light campaign first.'],
     'deathbringer': ['Exotic quest "Symphony of Death"', 'Needs Shadowkeep.'],
     'divinity': ['Exotic quest "Divine Fragmentation" (Garden of Salvation raid)', 'Needs Shadowkeep.'],
     'salvation\'s grip': ['Exotic quest "The Stasis Prototype"', 'Needs Beyond Light.'],
     'the chaperone': ['Exotic quest "Tex Mechanica Tournament"', 'Needs Beyond Light.'],
     'dead man\'s tale': ['Exotic mission "Presage"', 'Needs Beyond Light.'],
-    'parasite': ['Exotic quest "Of Queens and Worms"', 'Needs The Witch Queen.'],
+    'parasite': ['Exotic quest "Parasitic Pilgrimage"', 'Needs The Witch Queen.'],
     'dead messenger': ['Exotic mission "Vox Obscura"', 'Needs The Witch Queen.'],
     'revision zero': ['Exotic mission "Operation: Seraph\'s Shield"', 'Needs The Witch Queen.'],
-    'deterministic chaos': ['Exotic quest "Unfinished Business"', 'Needs Lightfall.'],
+    'deterministic chaos': ['Exotic quest "What Remains"', 'Needs Lightfall.'],
     'winterbite': ['Exotic quest "Strider"', 'Needs Lightfall.'],
     'final warning': ['Exotic quest "The Final Strand"', 'Needs Lightfall.'],
     'wish-keeper': ['Exotic mission "Starcrossed"', 'Needs Lightfall.'],
-    'arbalest': ['Exotic quest "Another Last City"', 'Needs Lightfall.'],
     'ergo sum': ['Exotic quest "Hope"', 'Needs The Final Shape.'],
     'still hunt': ['Exotic quest "Wild Card"', 'Needs The Final Shape.'],
     'choir of one': ['Exotic mission "Encore"', ''],
@@ -32,12 +30,16 @@
     'barrow-dyad': ['Exotic quest "Derealize"', ''],
     'wolfsbane': ['Exotic quest "Heliostat"', 'Needs The Edge of Fate.'],
     'praxic blade': ['Exotic quest "Fire and Ice"', 'Needs Renegades.'],
-    'wish-ender': ['Exotic quest "Hunter\'s Remembrance"', 'Needs Forsaken.'],
-    'gjallarhorn': ['Exotic mission "And Out Fly the Wolves"', 'Needs the 30th Anniversary Pack.'],
     'cull\'s shadow': ['Exotic quest "Oblation: Bloodline"', ''],
-    'necrochasm': ['Exotic quest "Bottomless Pit"', ''],
-    'wicked implement': ['Exotic quest "Whetstone"', ''],
-    'heir apparent': ['Exotic quest "Top of Class"', ''],
+    'osteo striga': ['Exotic mission "Vox Obscura", in the exotic mission rotator (Pinnacle Ops)', 'Check which mission is up this week. Needs The Witch Queen.'],
+    'vexcalibur': ['Exotic mission "//node.ovrd.AVALON//", in the exotic mission rotator (Pinnacle Ops)', 'Check which mission is up this week.'],
+    'edge of intent': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'edge of concurrence': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'edge of action': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'graviton spike': ['Exotic quest "Graviton Through the Ages" from Lodi on Kepler: find the four parts, then run a Sieve', 'Finish The Edge of Fate campaign first.'],
+    'khvostov 7g-0x': ['The Pale Heart: collect the nine Lost Encryption Bits (Micah-10\'s "Alone in the Dark"), open the Cosmodrome chest, then upgrade it with Motes of Light', 'Needs The Final Shape.'],
+    'microcosm': ['Exotic quest "Convalescence" from Micah-10 in the Pale Heart (after "Queens, Part 1")', 'Needs The Final Shape. The "Budding" step needs a three-player fireteam.'],
+    'cloudstrike': ['Master Empire Hunts on Europa (from Variks)', 'Needs Beyond Light.'],
     'malfeasance': ['Exotic quest "Darkness in the Light"', ''],
     'forerunner': ['Exotic quest "Magnum Opus"', ''],
     'outbreak perfected': ['Exotic mission "Zero Hour"', ''],
@@ -49,7 +51,7 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
-  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light/i;
+  const STALE = /^reclaim\.?$|clean getaway|earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine|treasure hoard in eternity|crimson days|a loud racket|vanguard ops \(strikes\)|^battlegrounds\.?$|season of the deep fishing|^season of [a-z ]+\.?$|another last city|top of class|hunt for the wrathborn|bottomless pit|whetstone|the journey\b|and out fly the wolves|hunter's remembrance/i;
   window.__gtStale = (t) => STALE.test(String(t || ''));
   function staleTxt(raw) {
     const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
@@ -59,7 +61,15 @@
     if ((m = /rank-up packages (?:on|in|from) (?:the )?([^.]+)/i.exec(t))) return 'the old ' + m[1].replace(/'s$/, '') + ' rank-ups';
     if (/black armory/i.test(t)) return 'the Black Armory forges';
     if (/into the light/i.test(t)) return 'the Into the Light event in 2024';
+    if (/episode:?\s*(heresy|revenant)/i.test(t)) return 'Episode ' + (/heresy/i.test(t) ? 'Heresy' : 'Revenant') + ', whose activities left with The Edge of Fate';
+    if (/rite of the nine/i.test(t)) return 'Rite of the Nine, a one-time event';
+    if (/pre-?order|limited edition|deluxe edition/i.test(t)) return 'a pre-order or special edition bonus, so it can\'t be earned in the game';
+    if (/adventure "/i.test(t)) return 'an old Adventure reward (' + t.replace(/^adventure /i, '').replace(/\.$/, '') + ')';
+    if (/contact public event/i.test(t)) return 'the Contact public event on Io';
+    if (/glory rank|associated (crucible|vanguard) quest|weapon's associated/i.test(t)) return 'an old pinnacle quest (' + t.replace(/\.$/, '') + ')';
     if (/season pass reward/i.test(t)) return 'an old Season Pass';
+    if (/^reclaim\.?$/i.test(t)) return 'Reclaim, a limited-time Ash & Iron event in September 2025';
+    if (/clean getaway/i.test(t)) return 'the 2019 Gambit ritual quest "Clean Getaway"';
     return tidySrc(t);
   }
   const VWHO = { vanguard: 'Commander Zavala', gunsmith: 'Banshee-44', crucible: 'Lord Shaxx', trials: 'Saint-14', 'iron banner': 'Lord Saladin', gambit: 'the Drifter' };
@@ -70,13 +80,16 @@
       let t = '';
       if (/attunement/i.test(n)) continue;
       const f = /^([a-z ]+):\s*(weapons|armor) focusing/i.exec(n);
-      if (/strange (gear )?offers/i.test(n)) t = 'Xûr sells it (his Strange Offers change every week)';
+      if (/rotating stock/i.test(n)) t = 'Xûr can sell it: it is in his rotating stock, so check what he has';
+      else if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it right now';
       else if (f) t = `Focus it with ${VWHO[f[1].toLowerCase()] || f[1]}` + (/iron banner/i.test(f[1]) ? ' while Iron Banner is on' : '');
       else if (/^legacy gear|exotics$/i.test(n)) t = 'Exotic Archive in the Tower';
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
       else if (/weekly: vanguard arms/i.test(n)) t = 'Zavala\'s weekly Vanguard Arms reward';
-      else if (/^banshee-44/i.test(n)) t = 'Banshee-44 sells it (his stock changes daily)';
+      else if (/^banshee-44/i.test(n)) t = 'Banshee-44 is selling it today';
+      else if (/^ada-1/i.test(n)) t = 'Ada-1 is selling it today';
       else if (/arms week/i.test(n)) t = 'Focus it with Banshee-44 during Arms Week';
+      else if (/^(season of |episode:? )/i.test(n)) t = 'The Seasonal Archive in the Tower (' + n.replace(/^episode:?\s*/i, 'Episode ') + ')';
       else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
       if (!out.includes(t)) out.push(t);
     }
@@ -96,26 +109,107 @@
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
-  function howTo(d) {
+  const CUR = {
+    'The Desert Perpetual': ['raid', 'Antedate, Lance Ephemeral, Intercalary, Finite Maybe, The When and Where, Opaque Hourglass, Cusp Sempiternal, Starscape Null, The Ever-Present, Whirling Ovation'],
+    "Salvation's Edge": ['raid', 'Nullify, Non-Denouement, Imminence, Summum Bonum, Forthcoming Deviance, Critical Anomaly, Euphony'],
+    "Crota's End": ['raid', 'Song of Ir Yût, Fang of Ir Yût, Abyss Defiant, Swordbreaker, Oversoul Edict, Word of Crota, Necrochasm'],
+    'Root of Nightmares': ['raid', "Briar's Contempt, Koraxis's Distress, Nessa's Oblation, Mykel's Reverence, Rufus's Fury, Acasia's Dejection, Conditional Finality"],
+    "King's Fall": ['raid', "Doom of Chelchis, Qullim's Terminus, Smite of Merain, Defiance of Yasmin, Midha's Reckoning, Zaouli's Bane, Touch of Malice"],
+    'Vow of the Disciple': ['raid', "Submission, Deliverance, Cataclysmic, Insidious, Forbearance, Lubrae's Ruin, Collective Obligation"],
+    'Vault of Glass': ['raid', "Vision of Confluence, Found Verdict, Corrective Measure, Praedyth's Revenge, Fatebringer, Hezen Vengeance, Vex Mythoclast"],
+    'Deep Stone Crypt': ['raid', 'Trustee, Succession, Heritage, Posterity, Bequest, Commemoration, Eyes of Tomorrow'],
+    'Garden of Salvation': ['raid', "Zealot's Reward, Accrued Redemption, Prophet of Doom, Reckless Oracle, Ancient Gospel, Sacred Provenance, Omniscient Eye, Divinity"],
+    'Last Wish': ['raid', 'Age-Old Bond, Apex Predator, Chattering Bone, Nation of Beasts, Techeun Force, The Supremacy, Transfiguration, Tyranny of Heaven, One Thousand Voices'],
+    'Equilibrium': ['dungeon', 'Zealous Ideal, Voltaic Shade, Bitter End, Conspiracy Honed, Heirloom, High Tyrant, Sullen Claw'],
+    'Sundered Doctrine': ['dungeon', "Unworthy, Unloved, Unsworn, Unvoiced, Finality's Auger"],
+    "Vesper's Host": ['dungeon', 'VS Chill Inhibitor, VS Gravitic Arrest, VS Velocity Baton, VS Pyroelectric Propellant, Ice Breaker'],
+    "Warlord's Ruin": ['dungeon', "Vengeful Whisper, Dragoncult Sickle, Indebted Kindness, Naeem's Lance, Buried Bloodline"],
+    'Ghosts of the Deep': ['dungeon', 'No Survivors, New Pacific Epitaph, Cold Comfort, Greasy Luck, The Navigator'],
+    'Spire of the Watcher': ['dungeon', 'Terminus Horizon, Long Arm, Seventh Seraph Carbine, Seventh Seraph Officer Revolver, Liminal Vigil, Wilderflight, Hierarchy of Needs'],
+    'Duality': ['dungeon', 'Lingering Dread, The Epicurean, Stormchaser, Unforgiven, New Purpose, Fixed Odds, Heartshadow'],
+    'Grasp of Avarice': ['dungeon', 'Matador 64, Hero of Ages, Eyasluna, 1000 Yard Stare, Gjallarhorn'],
+    'Prophecy': ['dungeon', 'Relentless, Prosecutor, A Sudden Death, Adjudicator, Judgment, Darkest Before'],
+    'Pit of Heresy': ['dungeon', 'Adamantite, Refusal of the Call, Psychopomp, Eyes Unveiled, Xenophage'],
+    'The Shattered Throne': ['dungeon', 'Fractethyst, Canis Major, Chrysura Melo, Vulpecula, Wish-Ender'],
+  };
+  const DEST = {
+    'the EDZ': 'Battle Scar, Cartesian Coordinate, Last Foray, Nasreddin, Parabellum, Scathelocke',
+    'Nessus': 'Pluperfect, Pyroclastic Flow, Temporal Clause, The Deicide, Trophy Hunter, True Prophecy',
+    'the Cosmodrome': 'Seventh Seraph Carbine, Seventh Seraph CQC-12, Seventh Seraph Officer Revolver, Seventh Seraph SAW, Seventh Seraph SI-2, Seventh Seraph VY-7',
+    'the Dreaming City': 'Abide the Return, Retold Tale, Sleepless, Tigerspite, Twilight Oath, Vouchsafe, Waking Vigil',
+    'the Moon': 'A Fine Memorial, Apostate, Arc Logic, Blasphemer, Dream Breaker, Every Waking Moment, Heretic, Loud Lullaby, Love and Death, Night Terror, One Small Step, Premonition, Tranquility',
+    'Europa': 'Arctic Haze, Biting Winds, Bonechiller, Coriolis Force, Hailing Confusion, High Albedo, Subzero Salvo, Thermal Erosion',
+    'the Throne World': "Come to Pass, Empirical Evidence, Father's Sins, Fel Taradiddle, Forensic Nightmare, Likely Suspect, Pointed Inquiry, Red Herring, Tarnation, The Enigma",
+    'Neomuna': 'Circular Logic, Epochal Integration, Round Robin, Basso Ostinato, Dimensional Hypotrochoid, Iterative Loop, Phyllotactic Spiral, Synchronic Roulette, Volta Bracket',
+    'the Pale Heart': 'Axial Lacuna, Bold Endings, Embraced Identity, False Idols, No Hesitation, Pro Memoria, Someday, The Call',
+    'Kepler': "Agape, Giver's Blessing, Last Thursday, Precipial, Sublimation, Ulterior Observation",
+    'the Lawless Frontier': 'All or Nothing, Compact Defender, M-17 "Fast Talker", Modified B-7 Pistol, Refurbished A499, Uncivil Discourse',
+  };
+  const DESTW = {}; for (const [a, l] of Object.entries(DEST)) l.split(', ').forEach((w) => { DESTW[w.toLowerCase().replace(/[’]/g, "'")] = a; });
+  const ZAV = new Set("Shadow Price, Loaded Question, PLUG ONE.1, Rake Angle, Wild Style, Wendigo GL3, Warden's Law, Scintillation, Cruel Mercy, Mindbender's Ambition, Buzzard, Uzume RR4, Duty Bound, A Good Shout, Sarpedon-D, Horror's Least, Oxygen SR3, Forced Memorializer, Seraphine Haze, Pre Astyanax IV, Lionfish-4FR, Theodolite, Outrageous Fortune".toLowerCase().split(', '));
+  const PIN = new Set("The Hothead, D.F.A., The Slammer, Lotus-Eater, The Palindrome, Mint Retrograde, Adored, Null Composure, Salvager's Salvo, Whatchamacallit, Ouster Engine".toLowerCase().split(', '));
+  const TRI = new Set("Igneous Hammer, The Messenger, Shayura's Wrath, The Summoner, The Inquisitor, Astral Horizon, Corundum Hammer, Forgiveness, Aisha's Embrace, The Scholar, Exile's Curse, Sola's Scar, Exalted Truth, Eye of Sol, The Immortal, Aisha's Care, Cataphract GL3, Willful Hamartia".toLowerCase().split(', '));
+  const CURW = {}; for (const [a, [t, l]] of Object.entries(CUR)) l.split(', ').forEach((w) => { CURW[w.toLowerCase().replace(/[’]/g, "'")] = { a, t }; });
+  const curOf = (name) => CURW[String(name || '').toLowerCase().replace(/\s*\((adept|timelost|harrowed)\)\s*$/, '').replace(/[’]/g, "'").trim()] || null;
+  const normN = (x) => String(x || '').toLowerCase().replace(/\s*\((adept|timelost|harrowed)\)\s*$/, '').replace(/[’]/g, "'").trim();
+  let GLOOT = null;
+  function curLoot(raw) {
+    if (!GLOOT) GLOOT = (window.GT_GUIDES || []).filter((g) => /raid|dungeon/i.test(g.type || '')).map((g) => {
+      const L = new Set(), show = new Set();
+      const add = (x) => { const n = typeof x === 'string' ? x : x && x.n; if (!n || /armor$/i.test(n)) return; L.add(normN(n)); show.add(n); };
+      (g.lootAll || []).forEach(add); (g.enc || []).forEach((e) => (e.loot || []).forEach(add));
+      return { n: g.n, keys: [g.n, ...(g.k || [])].map((x) => String(x).toLowerCase()), L, show };
+    }).filter((g) => g.L.size >= 5);
+    const r = String(raw).toLowerCase();
+    const ca = Object.keys(CUR).find((a) => r.includes(a.toLowerCase().replace(/^the /, '')));
+    if (ca) { const show = new Set(CUR[ca][1].split(', ')); return { n: ca, L: new Set([...show].map((x) => normN(x))), show }; }
+    return GLOOT.find((g) => g.keys.some((k) => r.includes(k))) || null;
+  }
+  function howTo0(d) {
+    const r = howTo00(d);
+    if (!r || !r.gone || !/exotic/i.test(d.r || '') || /\((adept|timelost|harrowed)\)\s*$/i.test(String(d.n || ''))) return r;
+    const raw = String(d.src || '').replace(/^source:\s*/i, '');
+    if (/season pass|rewards pass/i.test(raw)) return { t: 'Exotic Archive (Monument to Lost Lights) in the Tower.', pre: 'It was a Season Pass reward; past seasons\' exotics are sold there now.', soft: 1 };
+    if (/pre-?order|deluxe|edition/i.test(raw)) return { t: 'An edition or pre-order bonus.', pre: 'It unlocks in Collections if you own that edition.', soft: 1 };
+    return { t: tidySrc(raw) + '.', pre: 'Exotics stay obtainable once you own the content. Check the Exotic Archive in the Tower and Xûr too.', soft: 1 };
+  }
+  function howTo00(d) {
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
-    if (/exotic/i.test(d.r || '') && vendTxt(d.vs).includes('Exotic Archive in the Tower')) return { t: 'Exotic Archive in the Tower.', pre: q && q[1] && !isOld(d) ? `Or the ${q[0].replace(/^Exotic /, '')} (${q[1].replace(/\.$/, '').toLowerCase()}).` : '' };
-    if (q && !isOld(d)) { const vv = vendTxt(d.vs); return { t: q[0] + '.', pre: q[1], how: vv.length ? 'Also: ' + vv.join('; ') + '.' : '' }; }
+    if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
+      const bn = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, ''), c = curOf(bn);
+      if (c && /raid/i.test(c.t)) return { t: `${c.a} raid on Master, when it is the featured raid.`, pre: 'Adept copies drop from its encounter challenges on Master, and only while it is the featured raid. You can also buy them with Spoils of Conquest.', how: '' };
+      if (TRI.has(base) || /trials/i.test(raw)) return { t: 'Trials of Osiris: go Flawless (the Lighthouse).', pre: 'Adept copies come from the Lighthouse.', how: 'Win seven matches on one card without a loss, then open the chest at the Lighthouse.' };
+      return { t: 'No longer drops.', pre: `Master dungeons and Grandmaster Ops give Tier 5 copies now instead of Adepts. Look up ${bn} for where Tier 5 copies drop.`, gone: 1 };
+    }
+    if (TRI.has(base)) return { t: 'Trials of Osiris.', pre: 'In the weekly pools or the Lighthouse chest; you can also attune to it.', how: 'Win Trials matches and rank up with Saint-14; a flawless card gives a Tier 4 copy.' };
+    if (ZAV.has(base)) return { t: 'Pinnacle Ops: Commander Zavala\'s rank-up packages or his tiered focusing.', pre: 'The old Nightfall weapons only come from Zavala now.', how: '' };
+    if (PIN.has(base)) return { t: 'Pinnacle Ops.', pre: '', how: '' };
+    { const dn = DESTW[base]; if (dn && !isOld(d)) return { t: `${dn.charAt(0).toUpperCase() + dn.slice(1)}: public events, patrols and Lost Sectors there.`, pre: /kepler|lawless/i.test(dn) ? '' : 'Or buy it with Legendary Marks from the Guardian Tenet vendors in the Tower (Monument of Triumph).', how: '' }; }
+    if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
+    { const c = curOf(name); if (c && !isOld(d)) { const ad = /\((adept|timelost|harrowed)\)\s*$/i.test(name), t = `${c.a} ${c.t}` + (ad ? ', on Master difficulty' : ''); return { t: t + '.', pre: '', how: howDo(t, ad) }; } }
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
-    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); const vv = vendTxt(d.vs); return { t: t + '.', pre: '', how: howDo(t, adeptN) + (vv.length ? ' Also: ' + vv.join('; ') + '.' : '') }; }
-    { const vv = vendTxt(d.vs); if (vv.length && !/raid|dungeon|trials|nightfall|grandmaster/i.test(raw)) return { t: vv[0] + '.', pre: '', how: vv.slice(1).join('. ') + (vv.length > 1 ? '.' : '') }; }
+    if (d.lt) d = { ...d, lt: d.lt.filter((x) => !/pantheon/i.test(x)) };
+    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
     if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
-    if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
+    if (sw && sw[0] === 'x') return { t: 'Xûr can sell it: it is in his rotating stock, so check what he has.', pre: `It comes from ${sn}; those weapons are only sold by Xûr now.`, how: '' };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
-    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
+    if (/^(?:grandmaster )?nightfalls?\.?$|nightfall strike|^nightfall\b/i.test(raw) && !/legendary engrams/i.test(raw)) return { t: 'No longer drops.', pre: 'The Nightfall playlist was retired in update 9.7.0, and this weapon isn\'t in Zavala\'s Pinnacle Ops list.', gone: 1 };
+    if (/^(?:exploring |activities in )?(?:the )?(?:moon|europa|neomuna|pale heart|throne world|dreaming city|european dead zone|edz|cosmodrome|nessus|kepler)\b/i.test(raw)) return { t: 'No longer drops.', pre: `It isn't in that destination's current loot (${tidySrc(raw).replace(/\.$/, '')}).`, gone: 1 };
+    if (/trials of osiris|purchase from lord shaxx|competitive/i.test(raw) && !(d.att && d.att.length)) return { t: 'No longer drops.', pre: 'Older Trials and Crucible weapons left their activities and vendors; Xûr sells some of them.', gone: 1 };
+    if (STALE.test(raw)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
+    if ((/raid|dungeon/i.test(raw) || Object.keys(CUR).some((k) => normN(k) === normN(raw.replace(/\.$/, '')))) && !/exotic/i.test(d.r || '')) {
+      const g = curLoot(raw);
+      if (g && !g.L.has(normN(name))) return { t: 'No longer drops.', pre: `Bungie's item data still says ${g.n}, but it isn't in ${g.n}'s loot anymore.`, how: `${g.n} drops ${[...g.show].slice(0, 6).join(', ')} now.`, gone: 1 };
+    }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
-      return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.` } : null;
+      return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.`, soft: 1 } : null;
     }
     let t = tidySrc(raw);
     if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
@@ -126,7 +220,15 @@
     }
     return { t: t + '.', pre: '', how: howDo(t, /\((adept|timelost|harrowed)\)\s*$/i.test(name)) };
   }
+  function howTo(d) {
+    const r = howTo0(d), vv = vendTxt(d.vs);
+    if (!vv.length) return r;
+    if (r && r.soft) return { t: vv[0] + '.', pre: [vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', (/^Going by its /.test(r.pre || '') ? 'Its ' + r.pre.replace(/^Going by its /, '').replace(/\.$/, '') + ' points to ' + r.t.replace(/\.$/, '') + ' too.' : '')].filter(Boolean).join(' '), how: '' };
+    if (!r || r.gone) return { t: vv[0] + '.', pre: vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', how: r && r.pre && r.gone ? r.pre.replace(/^It isn't in any current activity, Portal loot pool or vendor\. /, 'It no longer drops anywhere. ') : '' };
+    return { ...r, how: [r.how, 'Also: ' + vv.join('; ') + '.'].filter(Boolean).join(' ') };
+  }
   window.__gtHowTo = howTo;
+  const cardGone = (w) => { if (w.src === undefined) return false; try { const r = howTo({ n: w.n, r: w.r, rv: w.rv, src: w.src, att: w.att, lt: w.lt, ar: w.ar, cols: [], vs: w.vs || [] }); return !!(r && r.gone); } catch (e) { return false; } };
   function howDo(t, adept) {
     if (/\braid\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured raid can drop it more often).' : 'It drops in that raid: finish its encounters (the weekly featured raid can drop it more often).';
     if (/\bdungeon\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured dungeon can drop it more often).' : 'It drops in that dungeon: finish its encounters (the weekly featured dungeon can drop it more often).';
@@ -265,7 +367,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
     const n = owned(w.hs);
     return `<button type="button" class="fdc" style="--gc:${RCOL(w.r)}" data-fw="${w.h}" data-hs="${esc((w.hs || []).join(','))}">
 <div class="fdct">${icon(w)}<div class="fdn"><b>${esc(w.n)}</b><small>${sub(w)}</small></div></div>
-<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${w.gone ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
+<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${cardGone(w) ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
   };
   const aCard = (a) => {
     const n = owned(a.hs);
@@ -426,6 +528,7 @@ ${(() => {
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('') + vline;
   if (vv.length) return `<div class="fvfr fvget"><b>How to get:</b> ${vv.map(esc).join('; ')}.</div>`;
+  if (/exotic/i.test(a.r || '') && !live.length) return `<div class="fvfr fvget"><b>How to get:</b> Exotic engrams. <span class="fvpre">Exotic armor comes from Exotic engrams from any activity; each one favors pieces you haven't collected yet.</span></div>`;
   if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It isn't in any current activity, Portal loot pool or vendor. It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}.</span></div>`;
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
   if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;

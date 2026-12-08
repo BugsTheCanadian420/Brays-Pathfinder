@@ -243,8 +243,10 @@ function manifest() {
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
+let LVWARM = 0;
 function defs() {
   if (!DEFSP) DEFSP = defsLoad().finally(() => { DEFSP = null; });
+  if (!LVWARM) { LVWARM = 1; DEFSP.then((df) => setTimeout(() => { if (typeof liveVend === 'function' && rd().tok) liveVend(df).catch(() => { LVWARM = 0; }); }, 8000)).catch(() => { LVWARM = 0; }); }
   return DEFSP;
 }
 async function defsLoad() {
@@ -367,16 +369,28 @@ function lootTables(df) {
   return LTP;
 }
 let LVC = null, LVP = null;
+const lvFile = () => path.join(app.getPath('userData'), 'vendors-today.json');
 function liveVend(df) {
+  if (!LVC) { try { const o = JSON.parse(fs.readFileSync(lvFile(), 'utf8')); if (o.v === df.v && o.mid === String((rd().tok || {}).mid || '') && Date.now() - o.at < 24 * 3600e3) LVC = o; } catch (e) {   } }
   if (LVC && LVC.v === df.v && Date.now() - LVC.at < 6 * 3600e3) return Promise.resolve(LVC.m);
+  if (LVC && LVC.v === df.v && Date.now() - LVC.at < 24 * 3600e3) { if (!LVP) liveVendRun(df).catch(() => {}); return Promise.resolve(LVC.m); }
+  return liveVendRun(df);
+}
+function liveVendRun(df) {
   if (!LVP) LVP = (async () => {
     await lootTables(df); const vi = df.vi || {};
     const m0 = await acct(), c = await pickChar(m0, '');
-    const r = await api(pbase(m0) + `Character/${c}/Vendors/?components=400`);
+    const r = await api(pbase(m0) + `Character/${c}/Vendors/?components=400,402`);
     const hs = Object.keys((r.vendors && r.vendors.data) || {}).filter((h) => r.vendors.data[h].enabled !== false && vi[h]);
-    const ds = await pool(hs, 8, (h) => vendorDef(h).catch(() => null)), m = {};
-    hs.forEach((h, i) => { const d = ds[i]; if (!d || !d.n) return; const n = vlabel(d); for (const w of vi[h]) (m[w] = m[w] || []).includes(n) || m[w].push(n); });
-    LVC = { v: df.v, at: Date.now(), m }; return m;
+    const ds = await pool(hs, 8, (h) => vendorDef(h).catch(() => null)), m = {}, sales = (r.sales && r.sales.data) || {}, an = df.an || {};
+    hs.forEach((h, i) => {
+      const d = ds[i]; if (!d || !d.n) return; const n = vlabel(d);
+      const rot = /strange|^x[uû]r|^banshee-44$|^ada-1/i.test(n);
+      const names = rot ? [...new Set(Object.values((sales[h] && sales[h].saleItems) || {}).map((x) => { const w = an[x.itemHash] || (df.d[x.itemHash] && df.d[x.itemHash].n); return w ? w.toLowerCase() : ''; }).filter(Boolean))] : vi[h];
+      for (const w of names) (m[w] = m[w] || []).includes(n) || m[w].push(n);
+      if (/strange/i.test(n)) for (const w of vi[h] || []) if (!names.includes(w)) (m[w] = m[w] || []).includes('Xûr rotating stock') || m[w].push('Xûr rotating stock');
+    });
+    LVC = { v: df.v, at: Date.now(), m, mid: String((rd().tok || {}).mid || '') }; try { fs.writeFileSync(lvFile(), JSON.stringify(LVC)); } catch (e) {   } return m;
   })().finally(() => { LVP = null; });
   return LVP;
 }
@@ -517,7 +531,33 @@ function restartApp() {
   return { restart: 1 };
 }
 const acctRow = (t, on) => ({ from: isForeign(t) ? (t.app === 'web' ? 'web' : 'pc') : '', mid: String(t.mid || ''), n: t.n || (t.m && (t.m.bungieGlobalDisplayName || t.m.displayName)) || 'Bungie account', code: t.m && t.m.bungieGlobalDisplayNameCode ? String(t.m.bungieGlobalDisplayNameCode).padStart(4, '0') : '', on: on ? 1 : 0, ok: t.refresh && Date.now() < (t.rexp || 0) ? 1 : 0 });
-H('acct:list', () => {
+let ANAT = 0, ANP = null;
+async function acctNames() {
+  if (Date.now() - ANAT < 600000) return; if (ANP) return ANP;
+  ANP = (async () => {
+    const c = rd(), all = [c.tok, ...Object.values(c.accts || {})].filter((t) => t && t.mid);
+    const got = {};
+    await pool(all, 4, async (t) => {
+      try {
+        const r = await api(`/User/GetMembershipsById/${t.mid}/${(t.m && t.m.membershipType) || -1}/`, false);
+        const d = (r.destinyMemberships || []).find((x) => String(x.membershipId) === String(t.mid)) || (r.destinyMemberships || [])[0] || {}, u = r.bungieNetUser || {};
+        const n = d.bungieGlobalDisplayName || u.cachedBungieGlobalDisplayName || '', code = d.bungieGlobalDisplayNameCode != null ? d.bungieGlobalDisplayNameCode : u.cachedBungieGlobalDisplayNameCode;
+        if (n) got[t.mid] = { n, code };
+      } catch (e) {   }
+    });
+    const c2 = rd(); let ch = false; const now = Date.now();
+    for (const t of [c2.tok, ...Object.values(c2.accts || {})]) {
+      const g = t && got[t.mid]; if (!g) continue;
+      const cur = (t.m && t.m.bungieGlobalDisplayName) || t.n || '', cc = t.m && t.m.bungieGlobalDisplayNameCode;
+      if (cur !== g.n || String(cc == null ? '' : cc) !== String(g.code == null ? '' : g.code)) { t.m = { ...(t.m || {}), bungieGlobalDisplayName: g.n, bungieGlobalDisplayNameCode: g.code }; t.n = g.n; t.nat = now; ch = true; }
+    }
+    if (ch) { wr(c2); if (c2.pfa && c2.pfa.sess) pfaRun().catch(() => {}); }
+    ANAT = Date.now();
+  })().finally(() => { ANP = null; });
+  return ANP;
+}
+H('acct:list', async () => {
+  await Promise.race([acctNames().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   const c = rd(), out = [];
   if (c.tok) out.push(acctRow(c.tok, true));
   Object.values(c.accts || {}).forEach((t) => { if (t && t.mid && (!c.tok || String(t.mid) !== String(c.tok.mid))) out.push(acctRow(t, false)); });
@@ -644,10 +684,11 @@ async function pfaSync(boxIn, verIn) {
       } else if (own && isForeign(L, c)) {
         ['cid', 'app', 'key', 'ori'].forEach((k) => delete L[k]); Object.assign(L, { access: e.access, refresh: e.refresh, exp: e.exp, rexp: e.rexp, cid }); changed = true;
       } else if (String(L.cid || cid) === String(e.cid || cid) && (e.rexp || 0) > (L.rexp || 0) + 60000) { Object.assign(L, { access: e.access, refresh: e.refresh, exp: e.exp, rexp: e.rexp }); changed = true; }
+      if (L && e && (e.nat || 0) > (L.nat || 0) && e.n && e.m) { L.n = e.n; L.m = { ...(L.m || {}), bungieGlobalDisplayName: e.m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: e.m.bungieGlobalDisplayNameCode }; L.nat = e.nat; changed = true; }
     }
     for (const L of local) {
       const lc = String(L.cid || cid), mid = String(L.mid), e = B[mid] && B[mid][lc], mine = lc === cid;
-      if (!e || ((L.rexp || 0) > (e.rexp || 0) + 60000 && L.refresh !== e.refresh) || (!e.n && L.n) || (mine && !e.key)) {
+      if (!e || ((L.rexp || 0) > (e.rexp || 0) + 60000 && L.refresh !== e.refresh) || (!e.n && L.n) || (mine && !e.key) || (L.nat || 0) > (e.nat || 0)) {
         const { part, ...t } = L; void part; B[mid] = B[mid] || {};
         B[mid][lc] = mine ? { ...t, cid, app: APPN, key: c.apiKey, ...(myOri() ? { ori: myOri() } : {}) } : { ...t, cid: lc };
         push = true;
@@ -2458,6 +2499,7 @@ function nameSync(m) {
     if (cur === m.bungieGlobalDisplayName && String(code || '') === String(m.bungieGlobalDisplayNameCode || '')) return;
     t.m = { ...(t.m || {}), bungieGlobalDisplayName: m.bungieGlobalDisplayName, bungieGlobalDisplayNameCode: m.bungieGlobalDisplayNameCode, displayName: m.displayName || (t.m && t.m.displayName) || '' };
     if (t.n) t.n = m.bungieGlobalDisplayName;
+    t.nat = Date.now();
     wr(c);
   } catch (e) {   }
 }
@@ -3211,12 +3253,12 @@ async function coldefs() {
   try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) {   }
   return (COLD = o);
 }
-H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih]; col[k] = d && d.t ? { ...c, t: d.t } : c; } return { ...o, col }; } catch (e) { return o; } });
+H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih], p = c.ih && df.p[c.ih], m = p && /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(p.d || ''), f = m && !/^(this|your|a|an) /i.test(m[1]) ? m[1] : ''; col[k] = d && d.t ? { ...c, t: d.t } : f ? { ...c, f } : c; } return { ...o, col }; } catch (e) { return o; } });
 H('col:state', async () => {
   const m = await acct(), pr = await api(pbase(m) + '?components=800');
   const P = (pr.profileCollectibles && pr.profileCollectibles.data) || {}, cc = (pr.characterCollectibles && pr.characterCollectibles.data) || {};
   const st = {};
-  const put = (C) => { for (const h in C) { const s = C[h].state; if (s & 4) continue; st[h] = st[h] === 1 || !(s & 1) ? 1 : 0; } };
+  const put = (C) => { for (const h in C) { const s = C[h].state; st[h] = st[h] === 1 || (!(s & 1) && !(s & 4)) ? 1 : 0; } };
   put(P.collectibles || {}); for (const c in cc) put(cc[c].collectibles || {});
   return { root: P.collectionCategoriesRootNodeHash || 3790247699, badges: P.collectionBadgesRootNodeHash || 498211331, st };
 });
@@ -3229,8 +3271,7 @@ H('act:exotics', async () => {
   const by = {};
   for (const h in E.c) {
     const x = E.c[h], st = stateOf(h); if (st === undefined) continue;
-    if (st & 4) continue;
-    const got = !(st & 1), key = x.n + '|' + x.cl;
+    const got = !(st & 1) && !(st & 4), key = x.n + '|' + x.cl;
     if (!by[key] || (got && !by[key].got)) by[key] = { h: +h, ih: x.ih, n: x.n, i: x.i, b: x.b, cl: x.cl, t: x.t, src: x.src, got: got ? 1 : 0 };
   }
   return { items: Object.values(by).sort((a, b) => a.n.localeCompare(b.n)) };
@@ -3574,6 +3615,7 @@ const fdBetter = (df, a, b) => {
   return (a.pp || []).length > (b.pp || []).length;
 };
 const FD_GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
+async function fdAddVs(df, list) { const lv = (await lvQuick(df).catch(() => null)) || {}; for (const w of list) w.vs = lv[String(w.n || '').toLowerCase()] || []; return list; }
 function fdGroups(df, test) {
   const by = {};
   for (const k in df.d) {
@@ -3585,8 +3627,10 @@ function fdGroups(df, test) {
   }
   return Object.values(by).map((g) => {
     const d = df.d[g.h] || {}, fr = d.fi && df.p[d.fi] ? df.p[d.fi].n : '';
-    const src = d.so !== undefined && df.srcs ? df.srcs[d.so] || '' : '', gone = FD_GONE.test(src) ? 1 : 0;
-    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone };
+    const real = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
+    let src = real(d); if (!src) { const alt = g.hs.map((h) => df.d[h]).filter((q) => q && real(q)).sort((a, b) => (b.rv || 0) - (a.rv || 0))[0]; if (alt) src = real(alt); }
+    const lc = g.n.toLowerCase(), rw = ACTS && ACTS.rw, ar = rw ? g.hs.some((h) => rw[h] && rw[h].length) : false;
+    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
   });
 }
 function fdIndex(df) {
@@ -3618,6 +3662,7 @@ const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait'
 H('fd:find', async (e, v) => {
   OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
   const df = await defs(); liveVend(df).catch(() => {});
+  if (!ACTS) await actsDefs().catch(() => null);
   const w0 = q.split(/\s+/).filter(Boolean), w1 = w0.filter((w) => !/^(of|the|to|a|an|and|for)$/.test(w)), words = w1.length ? w1 : w0, X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
@@ -3647,6 +3692,7 @@ H('fd:find', async (e, v) => {
     if (orn.length >= 60) break;
   }
   orn.sort((a, b) => a.st - b.st || a.n.localeCompare(b.n));
+  await fdAddVs(df, weapons);
   return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
 const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
@@ -3732,6 +3778,7 @@ H('fd:perk', async (e, v) => {
     const all = allG[g.n + '|' + g.t + '|' + g.r] || g;
     return { ...g, col: where(g.h), newest: all.h === g.h ? 1 : 0 };
   }).sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+  await fdAddVs(df, weapons);
   if (fp) return { n: fp.n, i: fp.i || (p && p.i) || '', d: fp.d || (p && p.d) || '', kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
   return { n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), weapons };
 });

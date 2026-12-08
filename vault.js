@@ -1874,8 +1874,17 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
   });
   const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
-  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'] };
-  const fixCat = (c) => (Array.isArray(c) ? c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)) : null);
+  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
+  const fixCat = (c) => {
+    if (!Array.isArray(c)) return null;
+    const out = c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)), have = new Set(out.map((x) => x.k));
+    let at = out.reduce((i, x, j) => (x.group === 'Tabs' ? j + 1 : i), 0);
+    document.querySelectorAll('#nav [data-t]').forEach((b) => {
+      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || have.has(k)) return; have.add(k);
+      out.splice(at++, 0, { k, name: (b.textContent.trim() || id) + ' tab', about: b.title || '', group: 'Tabs' });
+    });
+    return out;
+  };
   const AIC = (p) => `<svg class="admi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const AICO = {
     home: AIC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
@@ -1909,6 +1918,28 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings button.admst:hover{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent)}
 #settings .admst b{font-size:24px;font-weight:800;line-height:1.1}
 #settings .admst span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+#settings .admstats2{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))!important}
+#settings button.admst{position:relative;overflow:hidden;flex-direction:row!important;align-items:center!important;gap:12px;padding:14px 16px!important;border:1px solid color-mix(in srgb,var(--sc,#7ab8e8) 35%,var(--g-line,#2b2e33))!important;background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7ab8e8) 18%,transparent),rgba(255,255,255,.02) 75%)!important}
+#settings button.admst:hover{border-color:var(--sc,#7ab8e8)!important}
+#settings .admst i.sic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc,#7ab8e8) 20%,transparent);color:var(--sc,#7ab8e8)}
+#settings .admst i.sic svg{width:20px;height:20px}
+#settings .admst .stx{display:flex;flex-direction:column;min-width:0}
+#settings .admst .stx b{font-size:26px;color:#fff!important}#settings .admst .stx span{line-height:1.3}
+#settings .admst.hot{--sc:#ef6b6b}#settings .admst.hot b{color:#ff8a8a}
+#settings .admuse2{margin:4px 0 12px;padding:16px 18px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:rgba(255,255,255,.025)}
+#settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings .admuse2 .uh b{font-size:15px}
+#settings .upills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+#settings .upill{padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--g-line,#2b2e33)}#settings .upill b{display:block;font-size:20px;line-height:1.1}#settings .upill span{font-size:12px;color:var(--mute,#9aa1ab)}
+#settings .uchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:190px;padding:0 2px;border-bottom:1px solid var(--g-line,#2b2e33)}
+#settings .ucol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+#settings .ucol em{font-style:normal;font-weight:800;font-size:14px}
+#settings .ubar{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:3px;background:rgba(255,255,255,.06)}
+#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border-radius:0}
+#settings .ubar .pc{background:#7ab8e8}#settings .ubar .wb{background:#b98cf0}#settings .ubar .ph{background:#4fd1b5}
+#settings .ucol.tod .ubar{box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 70%,transparent)}
+#settings .udays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:6px 2px 0;text-align:center;font-size:12px;color:var(--mute,#9aa1ab)}#settings .udays .tod{color:var(--g-accent,#e8b84a);font-weight:700}
+#settings .ulegend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--mute,#9aa1ab)}#settings .ulegend span>b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#settings .admuse2 details{margin-top:12px}#settings .admuse2 summary{cursor:pointer;font-size:13px;color:var(--mute,#9aa1ab)}
 #settings .admqa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 #settings .admfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
 #settings #admfq{flex:1 1 220px;max-width:360px}
@@ -1947,9 +1978,19 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const has = (u.days || []).some((x) => x.a !== undefined);
     const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
     const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
-    return `<div class="admuse"><div class="admuseh"><b>People using Pathfinder</b><span class="mute">${u.week} this week &middot; ${u.month} this month (each device counted once)</span><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
-      <div class="admut"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on Mountain time (Edmonton): each new day starts at midnight there. Days before Dec 8 were counted on UTC time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
+    const daysL = D7.slice().reverse(), vals = daysL.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph }; });
+    const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
+    const pct = (v) => (v / top * 100).toFixed(1) + '%';
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people, ${v.app} PC app, ${v.wb} website, ${v.ph} phone${has ? ', ' + v.a + ' with an account' : ''}"><em>${v.n}</em><div class="ubar" style="height:${pct(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}</div></div>`; }).join('');
+    const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : esc(new Date(v.d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short' }))}</span>`).join('');
+    const s7 = vals.reduce((a, v) => a + v.n, 0), a7 = vals.reduce((a, v) => a + v.a, 0), p7 = vals.reduce((a, v) => a + v.ph, 0), w7 = vals.reduce((a, v) => a + v.ph + v.wb, 0);
+    const pill = (n, l) => `<div class="upill"><b>${n}</b><span>${l}</span></div>`;
+    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
+      <div class="upills">${pill(vals[vals.length - 1].n, 'today so far')}${pill(u.week, 'this week')}${pill(u.month, 'this month')}${has && s7 ? pill(Math.round(a7 / s7 * 100) + '%', 'signed in to an account') : ''}${w7 ? pill(Math.round(p7 / w7 * 100) + '%', 'of website visits on a phone') : ''}</div>
+      <div class="uchart">${cols}</div><div class="udays">${dayl}</div>
+      <div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website on a phone</span></div>
+      <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
+      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Counted anonymously, days start at midnight Edmonton time. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';
@@ -2000,8 +2041,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
     const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
-    const st = (n, l, v, rf) => `<button type="button" class="admst" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><b>${n}</b><span>${l}</span></button>`;
-    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all')}${st(wkIn, 'signed in this week', 'acc', 'all')}${st(wkNew, 'new this week', 'acc', 'all')}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help')}${st(limN, 'switches not for everyone', 'sw')}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus') : ''}</div>
+    const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
+    const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
+    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
       <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>${useH()}`;
     const bodies = {
       home: homeH,
