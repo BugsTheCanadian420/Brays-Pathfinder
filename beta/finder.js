@@ -38,9 +38,7 @@
     'necrochasm': ['Exotic quest "Bottomless Pit"', ''],
     'wicked implement': ['Exotic quest "Whetstone"', ''],
     'heir apparent': ['Exotic quest "Top of Class"', ''],
-    'riskrunner': ['Exotic quest "A Spark of Hope"', ''],
     'malfeasance': ['Exotic quest "Darkness in the Light"', ''],
-    'sweet business': ['Exotic quest "The Queen Beckons"', ''],
     'forerunner': ['Exotic quest "Magnum Opus"', ''],
     'outbreak perfected': ['Exotic mission "Zero Hour"', ''],
     'whisper of the worm': ['Exotic mission "The Whisper"', ''],
@@ -78,6 +76,7 @@
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
       else if (/weekly: vanguard arms/i.test(n)) t = 'Zavala\'s weekly Vanguard Arms reward';
       else if (/^banshee-44/i.test(n)) t = 'Banshee-44 sells it (his stock changes daily)';
+      else if (/arms week/i.test(n)) t = 'Focus it with Banshee-44 during Arms Week';
       else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
       if (!out.includes(t)) out.push(t);
     }
@@ -102,7 +101,7 @@
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
     if (/exotic/i.test(d.r || '') && vendTxt(d.vs).includes('Exotic Archive in the Tower')) return { t: 'Exotic Archive in the Tower.', pre: q && q[1] && !isOld(d) ? `Or the ${q[0].replace(/^Exotic /, '')} (${q[1].replace(/\.$/, '').toLowerCase()}).` : '' };
-    if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
+    if (q && !isOld(d)) { const vv = vendTxt(d.vs); return { t: q[0] + '.', pre: q[1], how: vv.length ? 'Also: ' + vv.join('; ') + '.' : '' }; }
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); const vv = vendTxt(d.vs); return { t: t + '.', pre: '', how: howDo(t, adeptN) + (vv.length ? ' Also: ' + vv.join('; ') + '.' : '') }; }
