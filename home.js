@@ -56,7 +56,7 @@
 #home .hm-c::before{content:'';position:absolute;left:0;top:0;right:0;height:2px;background:var(--hc,var(--g-accent,#6aa6e0));opacity:.85}
 #home .hm-c:hover{border-color:rgba(255,255,255,.28);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #home .hm-c.w12{grid-column:span 12}#home .hm-c.w6{grid-column:span 6}#home .hm-c.w8{grid-column:span 8}#home .hm-c.w3{grid-column:span 3}#home .hm-c.w4{grid-column:span 4}
-#home .hm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11.5px;letter-spacing:2.5px;text-transform:uppercase;color:#aeb2b9;font-weight:600}
+#home .hm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11.5px;letter-spacing:0;text-transform:none;color:#aeb2b9;font-weight:600}
 #home .hm-h svg{color:var(--hc,var(--g-accent,#6aa6e0))}
 #home .hm-h .ct{margin-left:auto;letter-spacing:0;text-transform:none;color:#8b8f97;font-weight:400;font-size:12px}
 #home .hm-h .x{margin:-6px -6px -6px 2px;background:none;border:0;color:#8b8f97;cursor:pointer;font-size:16px;padding:0;line-height:1;min-width:28px;min-height:28px;border-radius:4px}#home .hm-h .x:hover{color:#fff}
@@ -76,7 +76,7 @@
 #home .hm-row.lnk{margin:6px -8px 0;padding:3px 8px;border-radius:4px;transition:background .12s}#home .hm-row.lnk:hover{background:rgba(255,255,255,.07)}#home .hm-row.lnk:hover b{color:var(--g-accent,#fff)}
 #home .hm-rs{display:flex;flex-direction:column;gap:10px}
 #home .hm-rs .rs b{display:flex;justify-content:space-between;color:#fff;font-size:17px;font-variant-numeric:tabular-nums;font-weight:600}
-#home .hm-rs .hm-when{display:block;color:#8b8f97;font-size:11.5px;margin-top:3px}#home .hm-rs .rs b span{color:#9aa0a8;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;align-self:center}
+#home .hm-rs .hm-when{display:block;color:#8b8f97;font-size:11.5px;margin-top:3px}#home .hm-rs .rs b span{color:#9aa0a8;font-size:11px;letter-spacing:0;text-transform:none;font-weight:500;align-self:center}
 #home .hm-chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #home .hm-ch{position:relative;background:#111316 center/cover no-repeat;border:1px solid #2b2e33;border-radius:4px;padding:14px 16px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end}
 #home .hm-ch b{color:#fff;font-size:20px;text-shadow:0 1px 4px #000;display:flex;align-items:baseline;gap:10px}
@@ -86,19 +86,19 @@
 #home .hm-ch .hm-pt{color:#cfe3ff;font-weight:600;letter-spacing:.3px}
 #home .hm-ch.warn .pm i{background:#e8a53a}#home .hm-ch.warn small{color:#f3c27a}
 #home .hm-hd{display:flex;align-items:center;gap:12px;margin:0 0 12px}
-#home .hm-hd h2{margin:0;font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#fff;font-weight:600}
+#home .hm-hd h2{margin:0;font-size:16px;letter-spacing:0;text-transform:none;color:#fff;font-weight:600}
 #home .hm-hd label{margin-left:auto;color:#9aa0a8;font-size:12.5px;display:flex;align-items:center;gap:6px}
 #home .hm-hd label input{width:auto;margin:0}
 #home .hm-hd button{padding:4px 10px;white-space:nowrap}
 @media (max-width:560px){#home .hm-hd{flex-wrap:wrap;row-gap:6px}#home .hm-hd label{font-size:12px}}
-#home .hm-sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 -2px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#cfd2d8;font-weight:600}
+#home .hm-sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 -2px;font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
 #home .hm-sec::after{content:'';flex:1;height:1px;background:var(--g-line,#2b2e33)}
 #home .gob{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;align-items:center;font-size:11.5px;color:#b9bec6;margin-top:2px}
 #home .gob span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #home .gob i{height:5px;background:#2c2f34;border-radius:3px;overflow:hidden}#home .gob i b{display:block;height:100%;background:#5d93c9}
 #home .hm-tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#home .hm-tiles img{width:44px;height:44px;border:1px solid #3a3d43;border-radius:2px;background:#0d0f12}#home .hm-tiles img.w1{border-color:#4caf50;box-shadow:0 0 0 1px #4caf50}
 #home .hm-empty{grid-column:1/-1;border:1px dashed #3a3d43;border-radius:6px;padding:18px;color:#9aa0a8;font-size:13px;text-align:center}
-#home .hm-c[data-go]:not([data-go='']){padding-bottom:30px}#home .hm-c .go{position:absolute;right:12px;bottom:9px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8b8f97}
+#home .hm-c[data-go]:not([data-go='']){padding-bottom:30px}#home .hm-c .go{position:absolute;right:12px;bottom:9px;font-size:11px;letter-spacing:0;text-transform:none;color:#8b8f97}
 #home .hm-c:hover .go{color:#cfd2d8}
 #home .hm-c .apply{margin-top:10px;padding:4px 12px}
 .hmpin{display:inline-flex!important;align-items:center;gap:5px;padding:3px 9px!important;font-size:11.5px!important;letter-spacing:.5px!important;text-transform:none!important;white-space:nowrap}
@@ -122,7 +122,7 @@
   const rsPct = (k) => { const r = rsF(); if (!r) return 0; return k === 'd' ? 1 - (r.d - r.n) / 864e5 : k === 'w' ? 1 - (r.w - r.n) / 6048e5 : r.n >= r.fri ? 1 - (r.w - r.n) / (4 * 864e5) : 1 - (r.fri - r.n) / (3 * 864e5); };
   setInterval(() => { if (!s.classList.contains('on')) return; s.querySelectorAll('[data-hrs]').forEach((n) => { n.textContent = rs(n.dataset.hrs); }); s.querySelectorAll('[data-rsp]').forEach((n) => { n.style.width = Math.round(rsPct(n.dataset.rsp) * 100) + '%'; }); }, 1000);
 
-  const card = (o, inner) => `<div class="hm-c ${o.w || ''}" style="--hc:${o.c || 'var(--g-accent,#6aa6e0)'}" data-go="${esc(o.go || '')}"${o.pin ? ` data-pt="${esc(o.pin.t)}" data-pid="${esc(o.pin.id)}"` : ''}><div class="hm-h">${ic(o.i)}<span>${o.h}</span>${o.ct ? `<span class="ct">${o.ct}</span>` : ''}${o.pin ? `<button class="x" data-unpin="1" title="Remove from Home">&times;</button>` : ''}</div>${inner}${o.go ? '<span class="go">Open &rsaquo;</span>' : ''}</div>`;
+  const card = (o, inner) => `<div class="hm-c ${o.w || ''}" style="--hc:${o.c || 'var(--g-accent,#6aa6e0)'}" data-go="${esc(o.go || '')}"${o.pin ? ` data-pt="${esc(o.pin.t)}" data-pid="${esc(o.pin.id)}"` : ''}><div class="hm-h">${ic(o.i)}<span>${o.h}</span>${o.ct ? `<span class="ct">${o.ct}</span>` : ''}${o.pin ? `<button class="x" data-unpin="1" title="Remove from Home">&times;</button>` : ''}</div>${inner}${o.go ? '<span class="go">Open</span>' : ''}</div>`;
   const msgSub = (k, t) => `<div class="hm-sub">${H.err[k] ? esc(H.err[k]) : t || 'Loading…'}</div>`;
 
   function charsCard(D) {

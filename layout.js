@@ -11,11 +11,11 @@
   const nav = document.getElementById('nav'), hd = document.querySelector('header');
   if (!nav || !hd) return;
   const html = document.documentElement;
-  const NAME = { home: 'Home', vault: 'Inventory', loadouts: 'Loadouts', builds: 'Builds', organizer: 'Organizer', optimizer: 'Optimizer', triumphs: 'Triumphs', collections: 'Collections', activity: 'Activity', clan: 'Clan', targets: 'Shopping', check: 'Checklist', notes: 'Notes', wish: 'Roll Tracker', guides: 'Guides', hub: 'Hub', godrolls: 'God rolls', finder: 'Finder', wishmaker: 'Wish list maker', settings: 'Settings' };
-  const TIP = { home: 'Resets, goals and season at a glance', vault: 'Your characters and vault', loadouts: 'Save and equip sets of gear', builds: 'Community builds: browse, vote and import', organizer: 'Sort and compare every weapon and armor piece', optimizer: 'Find the best armor for a build', triumphs: 'Records, seals and titles', collections: 'Every weapon, armor piece, ship and emblem you have collected', activity: 'What you have played lately', clan: 'Your clan: roster, ranks, who is online, clan XP and admin tools', targets: 'Shopping lists: the weapon rolls, exotics and armor stats you are after', reset: 'Daily and weekly reset timers, Xur', check: 'Weekly and daily to-do list', notes: 'Your own notes', wish: 'Track the weapon rolls you are hunting', guides: 'How-to guides for activities', hub: 'Light.gg, DIM and other Destiny sites inside the app', godrolls: 'Your weapons graded with your wish lists', finder: 'Every perk any weapon can roll, and every weapon that can roll a perk', wishmaker: 'Make wish list rolls for any weapon' };
+  const NAME = { home: 'Home', vault: 'Inventory', loadouts: 'Loadouts', builds: 'Builds', organizer: 'Organizer', optimizer: 'Optimizer', triumphs: 'Triumphs', collections: 'Collections', report: 'Report', activity: 'Activity', clan: 'Clan', targets: 'Shopping', check: 'Checklist', notes: 'Notes', wish: 'Roll Tracker', guides: 'Guides', hub: 'Hub', godrolls: 'God rolls', finder: 'Finder', wishmaker: 'Wish list maker', settings: 'Settings' };
+  const TIP = { home: 'Resets, goals and season at a glance', vault: 'Your characters and vault', loadouts: 'Save and equip sets of gear', builds: 'Community builds: browse, vote and import', organizer: 'Sort and compare every weapon and armor piece', optimizer: 'Find the best armor for a build', triumphs: 'Records, seals and titles', collections: 'Every weapon, armor piece, ship and emblem you have collected', report: 'Anyone\'s raid and dungeon clears, by Bungie name', activity: 'What you have played lately', clan: 'Your clan: roster, ranks, who is online, clan XP and admin tools', targets: 'Shopping lists: the weapon rolls, exotics and armor stats you are after', reset: 'Daily and weekly reset timers, Xur', check: 'Weekly and daily to-do list', notes: 'Your own notes', wish: 'Track the weapon rolls you are hunting', guides: 'How-to guides for activities', hub: 'Light.gg, DIM and other Destiny sites inside the app', godrolls: 'Your weapons graded with your wish lists', finder: 'Every perk any weapon can roll, and every weapon that can roll a perk', wishmaker: 'Make wish list rolls for any weapon' };
   const PRIMARY = ['home', 'vault', 'loadouts', 'triumphs', 'activity', 'targets'];
-  const GROUPS = [['Gear', ['home', 'vault', 'loadouts', 'builds']], ['Progress', ['triumphs', 'collections', 'activity', 'targets']], ['Clan', ['clan']], ['Learn', ['guides', 'hub']], ['Weekly', ['check']], ['Your lists', ['notes']], ['Gear tools', ['organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker']]];
-  const EXTRA = ['collections', 'builds', 'clan', 'guides', 'hub', 'check', 'notes', 'organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker'];
+  const GROUPS = [['Gear', ['home', 'vault', 'loadouts', 'builds']], ['Progress', ['triumphs', 'collections', 'activity', 'report', 'targets']], ['Clan', ['clan']], ['Learn', ['guides', 'hub']], ['Weekly', ['check']], ['Your lists', ['notes']], ['Gear tools', ['organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker']]];
+  const EXTRA = ['collections', 'report', 'builds', 'clan', 'guides', 'hub', 'check', 'notes', 'organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker'];
 
   ['gtmenu', 'gtmenup', 'gtcur'].forEach((id) => { const n = document.getElementById(id); if (n) n.remove(); });
 
@@ -93,6 +93,7 @@
   const setNarrowCls = () => html.classList.toggle('gtnarrow', narrow.matches);
   const HIDK = 'gt.nav.hide';
   const hidSet = () => { try { const a = JSON.parse(localStorage.getItem(HIDK)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
+  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
   let HID = hidSet();
   const hidden = (id) => (HID.has(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.toggle('gthide', hidden(b.dataset.t))); }
@@ -228,10 +229,10 @@ header.gtbar>.plogo{content:url(logo-s.png);object-fit:contain;filter:drop-shado
 header.gtbar nav svg{width:auto!important;height:auto!important;color:inherit!important;filter:none!important}
 header.gtbar nav button.gtset svg{width:18px!important;height:18px!important}
 header.gtbar nav #gtmore svg{width:9px!important;height:9px!important}
-header.gtbar h1{order:1;margin:0 10px 0 0!important;font-size:13px!important;letter-spacing:3px!important;font-weight:600;text-transform:uppercase;white-space:nowrap;color:#fff;display:none}
+header.gtbar h1{order:1;margin:0 10px 0 0!important;font-size:13px!important;letter-spacing:0!important;font-weight:600;text-transform:none;white-space:nowrap;color:#fff;display:none}
 @media (min-width:2400px){header.gtbar h1{display:block}}
 header.gtbar nav{display:contents!important}
-header.gtbar nav button{order:2;flex:none;position:relative;height:48px;margin:0;padding:0 clamp(8px,.72vw,12px)!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;border:0!important;border-radius:0!important;background:none!important;color:#9b9ea5!important;font-family:inherit;font-size:clamp(11px,.74vw,12.5px)!important;font-weight:600;letter-spacing:clamp(.8px,.1vw,1.6px)!important;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .12s,background .12s}
+header.gtbar nav button{order:2;flex:none;position:relative;height:48px;margin:0;padding:0 clamp(8px,.72vw,12px)!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;border:0!important;border-radius:0!important;background:none!important;color:#9b9ea5!important;font-family:inherit;font-size:clamp(11px,.74vw,12.5px)!important;font-weight:600;letter-spacing:0!important;text-transform:none;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .12s,background .12s}
 header.gtbar nav button:hover{color:#fff!important;background:rgba(255,255,255,.05)!important}
 header.gtbar nav button.on{color:#fff!important;background:rgba(255,255,255,.04)!important;box-shadow:inset 0 -2px 0 var(--g-accent,#7ab8e8)}
 header.gtbar nav button.on::after{display:none!important}
@@ -250,7 +251,7 @@ header.gtbar nav button.gtset{order:6;width:42px;padding:0!important;display:inl
 html:not([data-gtab="vault"]) #gtsrch .vbar .vtg{display:none!important}
 #gtsrch .vbar input{flex:1;min-width:70px;width:auto;margin:0;height:32px;padding:0 10px 0 32px;font-size:13.5px;color:#fff;background:var(--g-deep,#0f1012) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9ea5' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 10px center/15px;border:1px solid #3a3d43;border-radius:3px}
 #gtsrch .vbar input:focus{outline:0;border-color:var(--g-accent,#7ab8e8)}
-#gtsrch .vbar .vnm{display:none;flex:none;max-width:min(300px,16vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8d9097;margin-right:4px}
+#gtsrch .vbar .vnm{display:none;flex:none;max-width:min(300px,16vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:0;text-transform:none;color:#8d9097;margin-right:4px}
 @media (min-width:2400px){#gtsrch .vbar .vnm{display:block}}
 #gtsrch .vbar .vtg{display:inline-flex;flex:none;background:var(--g-btn,#1b1d21);border:1px solid #33363c;border-radius:6px;padding:2px;gap:2px}
 #gtsrch .vbar button.g{flex:none;width:30px;height:28px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1;background:transparent!important;border:0!important;border-radius:4px!important;color:#b4b8bf!important;box-shadow:none!important;min-width:0!important;transition:background .12s,color .12s}
@@ -285,7 +286,7 @@ html.gtsq-open #gtsqx{display:inline-flex;position:fixed;right:8px;top:calc(var(
 }
 #gtmp{position:fixed;z-index:70;min-width:260px;max-width:320px;max-height:calc(100vh - 70px);overflow:auto;background:var(--g-panel,#1a1c20);border:1px solid #4a4d54;box-shadow:0 12px 34px rgba(0,0,0,.65);padding:4px 0 6px;display:none}
 #gtmp.open{display:block}
-#gtmp .gl{padding:10px 16px 3px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#6f737b}
+#gtmp .gl{padding:10px 16px 3px;font-size:10px;letter-spacing:0;text-transform:none;color:#6f737b}
 #gtmp .gl:empty{padding:0;margin:4px 12px;border-top:1px solid var(--g-line,#2b2e33)}
 #gtmp .gi{padding:7px 16px;cursor:pointer;border-left:3px solid transparent}
 #gtmp .gi:hover{background:rgba(255,255,255,.07)}

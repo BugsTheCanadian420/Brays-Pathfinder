@@ -55,7 +55,7 @@
 #clan .clhb{display:flex;gap:8px;align-items:center}
 #clan .clrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin:12px 0}
 #clan .clcard{background:var(--cl-panel);border:1px solid var(--cl-line);border-radius:6px;padding:14px 16px}
-#clan .clcard h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#cfd2d8;font-weight:600}
+#clan .clcard h3{margin:0 0 10px;font-size:13px;letter-spacing:0;text-transform:none;color:#cfd2d8;font-weight:600}
 #clan .lv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #clan .lv b{font-size:30px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 #clan .clbar{height:8px;background:#0d0f12;border-radius:4px;overflow:hidden;margin:8px 0 4px}#clan .clbar i{display:block;height:100%;background:var(--cl-acc);border-radius:4px}
@@ -95,7 +95,7 @@
 #clan .mem .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;font-size:12px;color:#aab0b8}
 #clan .mem .rt .clpw{color:#e8d27a;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 #clan .mem .xp{color:#e0b64a;font-variant-numeric:tabular-nums}
-#clan .rk{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid #4a4e55;color:#cfd2d8;flex:none}
+#clan .rk{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:999px;border:1px solid #4a4e55;color:#cfd2d8;flex:none}
 #clan .rk.r5,#clan .rk.r4{border-color:#c9a43a;color:#f2d47a;background:rgba(201,164,58,.12)}#clan .rk.r3{border-color:var(--cl-acc);color:#cfe6fa;background:rgba(122,184,232,.12)}#clan .rk.r1{color:#9aa0a8;border-style:dashed}
 #clan .more{min-width:34px;padding:4px 8px!important;font-size:16px!important;line-height:1}
 #clan .mnu{position:absolute;right:8px;top:calc(100% - 6px);z-index:30;min-width:200px;background:#16191e;border:1px solid #3a3d43;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:6px;display:flex;flex-direction:column;gap:2px}

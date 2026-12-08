@@ -38,9 +38,7 @@
     'necrochasm': ['Exotic quest "Bottomless Pit"', ''],
     'wicked implement': ['Exotic quest "Whetstone"', ''],
     'heir apparent': ['Exotic quest "Top of Class"', ''],
-    'riskrunner': ['Exotic quest "A Spark of Hope"', ''],
     'malfeasance': ['Exotic quest "Darkness in the Light"', ''],
-    'sweet business': ['Exotic quest "The Queen Beckons"', ''],
     'forerunner': ['Exotic quest "Magnum Opus"', ''],
     'outbreak perfected': ['Exotic mission "Zero Hour"', ''],
     'whisper of the worm': ['Exotic mission "The Whisper"', ''],
@@ -51,6 +49,40 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
+  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light/i;
+  window.__gtStale = (t) => STALE.test(String(t || ''));
+  function staleTxt(raw) {
+    const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
+    if (/earned while leveling/i.test(t)) return 'the old leveling rewards';
+    if (/faction rank-up|open legendary engrams/i.test(t)) return 'the old faction rank-ups and world engrams';
+    if ((m = /rank-up packages from ([^.]+)/i.exec(t))) return m[1].replace(/^the /i, 'the ') + '\'s old rank-up packages';
+    if ((m = /rank-up packages (?:on|in|from) (?:the )?([^.]+)/i.exec(t))) return 'the old ' + m[1].replace(/'s$/, '') + ' rank-ups';
+    if (/black armory/i.test(t)) return 'the Black Armory forges';
+    if (/into the light/i.test(t)) return 'the Into the Light event in 2024';
+    if (/season pass reward/i.test(t)) return 'an old Season Pass';
+    return tidySrc(t);
+  }
+  const VWHO = { vanguard: 'Commander Zavala', gunsmith: 'Banshee-44', crucible: 'Lord Shaxx', trials: 'Saint-14', 'iron banner': 'Lord Saladin', gambit: 'the Drifter' };
+  function vendTxt(list) {
+    const out = [];
+    for (const n0 of list || []) {
+      const n = String(n0).replace(/\s*\(\d+\)$/, '');
+      let t = '';
+      if (/attunement/i.test(n)) continue;
+      const f = /^([a-z ]+):\s*(weapons|armor) focusing/i.exec(n);
+      if (/strange (gear )?offers/i.test(n)) t = 'Xûr sells it (his Strange Offers change every week)';
+      else if (f) t = `Focus it with ${VWHO[f[1].toLowerCase()] || f[1]}` + (/iron banner/i.test(f[1]) ? ' while Iron Banner is on' : '');
+      else if (/^legacy gear|exotics$/i.test(n)) t = 'Exotic Archive in the Tower';
+      else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
+      else if (/weekly: vanguard arms/i.test(n)) t = 'Zavala\'s weekly Vanguard Arms reward';
+      else if (/^banshee-44/i.test(n)) t = 'Banshee-44 sells it (his stock changes daily)';
+      else if (/arms week/i.test(n)) t = 'Focus it with Banshee-44 during Arms Week';
+      else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
+      if (!out.includes(t)) out.push(t);
+    }
+    return out;
+  }
+  window.__gtVendTxt = vendTxt;
   const isOld = (d) => !!(d.versions && d.versions.length > 1 && d.versions[0].h !== d.h);
   const SEAS = { 600: 'Season of the Risen', 610: 'Season of the Haunted', 620: 'Season of Plunder', 630: 'Season of the Seraph', 700: 'Season of Defiance', 710: 'Season of the Deep', 720: 'Season of the Witch', 730: 'Season of the Wish', 800: 'Episode: Echoes' };
   const SEAW = { 'Season of the Risen': ['m', 'Vox Obscura'], 'Season of the Haunted': ['m', 'Presage'], 'Season of the Seraph': ['m', 'Operation: Seraph\'s Shield'], 'Season of Defiance': ['m', 'AVALON'], 'Season of the Wish': ['m', 'Starcrossed'], 'Episode: Echoes': ['m', 'Encore'], 'Season of Plunder': ['x'], 'Season of the Deep': ['x'], 'Season of the Witch': ['x'], 'Season of the Lost': ['d', 'the Shattered Throne dungeon'] };
@@ -59,7 +91,7 @@
     const m = /season of (the )?(risen|haunted|plunder|seraph|defiance|deep|witch|wish|lost)\b/i.exec(raw);
     if (m) return Object.keys(SEAW).find((k) => k.toLowerCase().endsWith(m[2].toLowerCase())) || '';
     if (/episode:?\s*echoes/i.test(raw)) return 'Episode: Echoes';
-    const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
+    const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station|seraph bount/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
     const a = ACT.find(([re]) => re.test(raw)); if (a) return a[1];
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
@@ -68,15 +100,18 @@
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
-    if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
+    if (/exotic/i.test(d.r || '') && vendTxt(d.vs).includes('Exotic Archive in the Tower')) return { t: 'Exotic Archive in the Tower.', pre: q && q[1] && !isOld(d) ? `Or the ${q[0].replace(/^Exotic /, '')} (${q[1].replace(/\.$/, '').toLowerCase()}).` : '' };
+    if (q && !isOld(d)) { const vv = vendTxt(d.vs); return { t: q[0] + '.', pre: q[1], how: vv.length ? 'Also: ' + vv.join('; ') + '.' : '' }; }
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
-    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
+    if (d.lt && d.lt.length) { const t = d.lt.join(' or '); const vv = vendTxt(d.vs); return { t: t + '.', pre: '', how: howDo(t, adeptN) + (vv.length ? ' Also: ' + vv.join('; ') + '.' : '') }; }
+    { const vv = vendTxt(d.vs); if (vv.length && !/raid|dungeon|trials|nightfall|grandmaster/i.test(raw)) return { t: vv[0] + '.', pre: '', how: vv.slice(1).join('. ') + (vv.length > 1 ? '.' : '') }; }
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
     if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
+    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
@@ -91,6 +126,7 @@
     }
     return { t: t + '.', pre: '', how: howDo(t, /\((adept|timelost|harrowed)\)\s*$/i.test(name)) };
   }
+  window.__gtHowTo = howTo;
   function howDo(t, adept) {
     if (/\braid\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured raid can drop it more often).' : 'It drops in that raid: finish its encounters (the weekly featured raid can drop it more often).';
     if (/\bdungeon\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured dungeon can drop it more often).' : 'It drops in that dungeon: finish its encounters (the weekly featured dungeon can drop it more often).';
@@ -178,7 +214,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvn small{display:block;margin:3px 0 8px;color:#a3aab4;font-size:13px}
 #fdm .fvn small i{font-style:normal;margin:0 5px;opacity:.6}
 #fdm .fvb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#fdm .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent)}
+#fdm .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent)}
 #fdm .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#cfd5de;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 #fdm .tag img{width:16px;height:16px}
 #fdm .fvx{align-self:flex-start;flex:none;width:38px;height:38px;border-radius:12px;padding:0!important;font-size:16px}
@@ -191,7 +227,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvget{margin-top:14px}
 #fdm .fvcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:16px 0 0}
 #fdm .fvc{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
-#fdm .fvc h5{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9aa1ab}
+#fdm .fvc h5{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:#9aa1ab}
 #fdm .fvc h5 small{font-weight:600;letter-spacing:0;text-transform:none;color:#6f7782;margin-left:4px}
 #fdm .fvos{display:flex;flex-direction:column;gap:5px}
 #fdm .fvo{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:5px 8px!important;border-radius:10px!important;border:1px solid transparent!important;background:rgba(255,255,255,.03)!important;color:#dfe4ea!important;text-align:left;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -206,7 +242,8 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fva{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
 #fdm .fva button{border-radius:12px!important;padding:9px 16px!important;font-weight:700;font-size:14px}
 #fdm .fvhint{margin:12px 2px 0;font-size:12.5px;color:#8b929c}
-#fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa1ab}
+#fdm .fvorn{display:flex;gap:12px;align-items:center;margin-top:12px}#fdm .fvorn img{width:44px;height:44px;border-radius:6px;flex:none}
+#fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:0;text-transform:none;color:#9aa1ab}
 #fdm .fvar{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.035);border-left:2px solid var(--gc)}
 #fdm .fvai{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent)}#fdm .fvai img{width:26px;height:26px;object-fit:contain}#fdm .fvai i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
 #fdm .fvab{display:block;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px;font-weight:600}
@@ -241,7 +278,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 ${p.d ? `<p>${esc(p.d)}</p>` : ''}</button>`;
 
   function head() {
-    return `<div class="fdh"><div><h2>Finder</h2><p>Look up any weapon to see every perk it can roll today, column by column, or a perk to see every weapon that can roll it. Look up any armor piece for its exotic perk, set bonuses and where it drops. Perks that no longer drop are left out.</p></div>
+    return `<div class="fdh"><div><h2>Finder</h2><p>Every perk a weapon can roll right now, every weapon that rolls a perk, and where each armor piece drops.</p></div>
 <div class="fdq"><input id="fdq" type="search" placeholder="Search a weapon, perk, frame or armor (for example Rampage, Fatebringer, lightweight hand cannon, Gyrfalcon's Hauberk)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search weapons, perks, frames and armor">
 <div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['armor', 'Armor'], ['perks', 'Perks']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
 ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button type="button" data-fs="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
@@ -255,6 +292,8 @@ ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button typ
     if (sp && perks.length) h += `<h3 class="fdt">Perks<small>${perks.length}${perks.length >= 40 ? '+' : ''}</small></h3><div class="fdgrid">${perks.map(pCard).join('')}</div>`;
     if (sw && weapons.length) h += `<h3 class="fdt">Weapons<small>${weapons.length}${weapons.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${weapons.map((w) => wCard(w)).join('')}</div>`;
     if (sa && armor.length) h += `<h3 class="fdt">Armor<small>${armor.length}${armor.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${armor.map(aCard).join('')}</div>`;
+    const orn = st.res.orn || [];
+    if ((st.mode === 'all' || st.mode === 'armor' || st.mode === 'weapons') && orn.length) h += `<h3 class="fdt">Ornaments<small>${orn.length}</small></h3><div class="fdgrid">${orn.map((o) => `<button type="button" class="fdc" style="--gc:#ceae33" data-fo="${o.h}"><div class="fdct">${icon(o)}<div class="fdn"><b>${esc(o.n)}</b><small>Ornament for ${esc(o.f)}</small></div></div></button>`).join('')}</div>`;
     return h || `<div class="fdempty">Nothing matches "${esc(st.q)}"${st.mode !== 'all' ? ' in ' + st.mode : ''}. Check the spelling, or try fewer words.</div>`;
   }
   function perkPage() {
@@ -345,11 +384,21 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     return out.slice(0, 3);
   };
   const encH = (n, t, src) => { const l = window.__gtEnc(n, t, src); return l.length ? `<div class="fvfr fvget"><b>Drops from:</b> ${l.map(esc).join('; ')}</div>` : ''; };
-  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) {   } };
+  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); else { const o = (r.orn || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.orn || [])[0]; if (o) openOrn(o.h); } } } catch (e) {   } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }
     WV.busy = 0; wDraw();
+  }
+  async function openOrn(h) {
+    let o; try { o = await gt.fdOrn({ h }); } catch (e) { return; }
+    ORNB = `<div class="fvfr fvget fvorn">${img(o.i) ? `<img src="${esc(img(o.i))}" alt="">` : ''}<div><b>${esc(o.n)}</b> is an ornament for ${esc(o.f || 'this item')}. <span class="fvhow">How to get the ornament: ${esc(o.src || 'Bungie does not say.')}</span></div></div>`;
+    const keep = ORNB, r = await gt.fdFind({ q: o.f || o.n }), lc = String(o.f || '').toLowerCase();
+    const a = (r.armor || []).find((x) => x.n.toLowerCase() === lc), w = (r.weapons || []).find((x) => x.n.toLowerCase() === lc);
+    ORNB = keep;
+    if (a) return openArmor(a.h, a.hs);
+    if (w) return openWeapon(w.h, w.hs);
+    WV.d = null; WV.err = ''; wDraw(true); const m = document.getElementById('fdm'); if (m) m.innerHTML = `<div class="fvp"><div class="fvh"><div class="fvn"><h3>${esc(o.n)}</h3><small>${esc(o.t)}</small></div><button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${keep}</div>`;
   }
   async function openArmor(h, hs) {
     WV.d = null; WV.hs = hs; WV.err = ''; wDraw(true);
@@ -360,7 +409,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(a.r)}">
 <div class="fvh">${icon({ i: a.i })}<div class="fvn"><h3>${esc(a.n)}</h3><small>${[esc(a.t), esc(a.cl)].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(a.r || 'Armor')}</span>${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
-<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>
+<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${ORNB}
 ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
@@ -372,9 +421,12 @@ ${(() => {
   const WS = ['seventh seraph', 'reverie dawn', 'wildwood', 'crystocrene', 'dreambane', 'thunderhead', 'exodus down', 'first ascent', 'veritas'].some((k) => (a.set && String(a.set.n || '').toLowerCase() === k) || String(a.n || '').toLowerCase().startsWith(k));
   const L = (a.srcs && a.srcs.length ? a.srcs : a.src ? [a.src] : []).filter((x) => !(WS && /^season pass reward\.?$/i.test(String(x).trim())));
   if (WS && !L.length) return '';
-  const live = L.filter((x) => !vaulted(x)).sort((p, q) => (/raid|dungeon/i.test(q) ? 1 : 0) - (/raid|dungeon/i.test(p) ? 1 : 0)), gone = L.filter((x) => vaulted(x));
+  const vv = vendTxt(a.vs), vline = vv.length ? `<div class="fvfr fvget"><b>Also from:</b> ${vv.map(esc).join('; ')}.</div>` : '';
+  const live = L.filter((x) => !vaulted(x) && !STALE.test(x)).sort((p, q) => (/raid|dungeon/i.test(q) ? 1 : 0) - (/raid|dungeon/i.test(p) ? 1 : 0)), gone = L.filter((x) => vaulted(x));
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
-  if (live.length) return live.map(one).join('');
+  if (live.length) return live.map(one).join('') + vline;
+  if (vv.length) return `<div class="fvfr fvget"><b>How to get:</b> ${vv.map(esc).join('; ')}.</div>`;
+  if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It isn't in any current activity, Portal loot pool or vendor. It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}.</span></div>`;
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
   if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;
   return '<div class="fvfr fvget"><b>How to get:</b> Bungie does not say where this drops. It may be from an event, a past season or a reissue.</div>';
@@ -383,7 +435,8 @@ ${(() => {
     m.dataset.an = a.n;
   }
   new MutationObserver(() => { const m = document.getElementById('fdm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) wClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
-  function wClose() { const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
+  let ORNB = '';
+  function wClose() { ORNB = ''; const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
   function wKey(e) { if (e.key === 'Escape' && document.getElementById('fdm')) { e.stopPropagation(); e.preventDefault(); wClose(); } }
   function wDraw(fresh) {
     let m = document.getElementById('fdm');
@@ -408,7 +461,7 @@ ${(() => {
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(d.r)}">
 <div class="fvh">${icon({ i: d.i, wm: d.wm })}<div class="fvn"><h3>${esc(d.n)}</h3><small>${[esc(d.t), elem(d.e), am].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(d.r || 'Weapon')}</span>${(howTo(d) || {}).gone ? '<span class="tag gone">No longer drops</span>' : ''}${d.fr ? `<span class="tag">${img(d.fr.i) ? `<img src="${esc(img(d.fr.i))}" alt="">` : ''}${esc(d.fr.n)}</span>` : ''}${img(d.bi) ? `<span class="tag"><img src="${esc(img(d.bi))}" alt="">Champion</span>` : ''}${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
-<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>
+<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${ORNB}
 ${vers}
 ${d.fr && d.fr.d ? `<div class="fvfr"><b>${esc(d.fr.n)}:</b> ${esc(d.fr.d)}</div>` : ''}
 ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This weapon has no random perks.</div>'}
@@ -442,8 +495,9 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     const fs = e.target.closest('[data-fs]'); if (fs) { st.q = fs.dataset.fs; st.perk = null; st.res = null; draw(); search(); return; }
     if (e.target.closest('[data-fback]')) { st.perk = null; draw(); return; }
     const fp = e.target.closest('[data-fp]'); if (fp) { openPerk(fp.dataset.fp); return; }
-    const fa = e.target.closest('[data-fa]'); if (fa) { openArmor(+fa.dataset.fa, (fa.dataset.hs || '').split(',').map(Number).filter(Boolean)); return; }
-    const fw = e.target.closest('[data-fw]'); if (fw) { const hs = (fw.dataset.hs || '').split(',').map(Number).filter(Boolean); openWeapon(+fw.dataset.fw, hs, st.perk && st.perk.n); }
+    const fo = e.target.closest('[data-fo]'); if (fo) { openOrn(+fo.dataset.fo); return; }
+    const fa = e.target.closest('[data-fa]'); if (fa) { ORNB = ''; openArmor(+fa.dataset.fa, (fa.dataset.hs || '').split(',').map(Number).filter(Boolean)); return; }
+    const fw = e.target.closest('[data-fw]'); if (fw) { ORNB = ''; const hs = (fw.dataset.hs || '').split(',').map(Number).filter(Boolean); openWeapon(+fw.dataset.fw, hs, st.perk && st.perk.n); }
   });
   new MutationObserver(() => { if (s.classList.contains('on') && !s.firstChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
   if (s.classList.contains('on')) draw();

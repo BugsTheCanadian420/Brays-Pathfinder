@@ -148,7 +148,7 @@
 #wishmaker .wmw2{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto;align-items:start}
 #wishmaker .wml,#wishmaker .wmrt{background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:12px;padding:14px}
 #wishmaker .wml{position:sticky;top:64px;max-height:calc(100vh - 90px);display:flex;flex-direction:column}
-#wishmaker .wmcl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#9aa1ab);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#wishmaker .wmcl{font-size:12px;letter-spacing:0;text-transform:none;color:var(--mute,#9aa1ab);margin:0 0 8px;display:flex;align-items:center;gap:8px}
 #wishmaker #wmq{width:100%;box-sizing:border-box;margin-bottom:10px}
 #wishmaker .wmres{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:3px}
 #wishmaker .wmr{display:flex;gap:10px;align-items:center;padding:5px;border-radius:8px;cursor:pointer;border:1px solid transparent}

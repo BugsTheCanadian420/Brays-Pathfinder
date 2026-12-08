@@ -250,9 +250,10 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json'); await webBig();
   const m = await manifest();
-  const v = m.version + '.21';
+  const v = m.version + '.23';
   if (DEFS && DEFS.v === v) return DEFS;
-  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) {   }
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) { defsShare(o); return (DEFS = o); } } catch (e) {   }
+  { const o = await defsShared(v); if (o) { try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) {   } return (DEFS = o); } }
   const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {};
   const ATTL = [], ATTN = {};
   send('Downloading item data. This only happens on the first run and after game updates.');
@@ -335,21 +336,74 @@ async function defsLoad() {
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric, ip: (q.displayInterpolation || []).map((z) => [z.value, z.weight]) }));
-  const lt = {};
-  if (P.DestinyVendorDefinition) {
-    try {
-      await table(P.DestinyVendorDefinition, (k, x) => {
-        const n = ((x.displayProperties || {}).name || '').trim(); if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
-        const act = n.replace(/ Gear$/, '');
-        for (const q of x.itemList || []) { const wn = ATTN[q.itemHash] || (d[q.itemHash] && d[q.itemHash].n); if (!wn) continue; const kk = wn.toLowerCase(); (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act); }
-      });
-    } catch (e) {   }
-  }
   const att = {};
   for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n); if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
-  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, lt };
-  if (Object.keys(psd).length) fs.writeFileSync(f, JSON.stringify(o));
+  const wn = new Set(Object.values(d).map((q) => String(q.n || '').toLowerCase())), an = {};
+  for (const k in ATTN) if (wn.has(ATTN[k].toLowerCase())) an[k] = ATTN[k];
+  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, an };
+  if (Object.keys(psd).length) { fs.writeFileSync(f, JSON.stringify(o)); defsShare(o); }
   return (DEFS = o);
+}
+let LTP = null;
+function lootTables(df) {
+  if (df.lt && df.vi) return Promise.resolve(df.lt);
+  if (!LTP) LTP = (async () => {
+    const f = path.join(app.getPath('userData'), 'loot.json');
+    try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === df.v && o.vi) { df.vi = o.vi; return (df.lt = o.lt); } } catch (e) {   }
+    const m = await manifest(), P = m.jsonWorldComponentContentPaths.en, lt = {}, vi = {}, an = df.an || {};
+    if (!P.DestinyVendorDefinition) { df.vi = vi; return (df.lt = lt); }
+    await table(P.DestinyVendorDefinition, (k, x) => {
+      const n = ((x.displayProperties || {}).name || '').trim(); if (!n) return;
+      const names = new Set();
+      for (const q of x.itemList || []) { const wn = an[q.itemHash] || (df.d[q.itemHash] && df.d[q.itemHash].n); if (wn) names.add(wn.toLowerCase()); }
+      if (names.size) vi[k] = [...names];
+      if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
+      const act = n.replace(/ Gear$/, '');
+      for (const kk of names) (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act);
+    });
+    try { fs.writeFileSync(f, JSON.stringify({ v: df.v, lt, vi })); } catch (e) {   }
+    df.vi = vi; return (df.lt = lt);
+  })().finally(() => { LTP = null; });
+  return LTP;
+}
+let LVC = null, LVP = null;
+function liveVend(df) {
+  if (LVC && LVC.v === df.v && Date.now() - LVC.at < 6 * 3600e3) return Promise.resolve(LVC.m);
+  if (!LVP) LVP = (async () => {
+    await lootTables(df); const vi = df.vi || {};
+    const m0 = await acct(), c = await pickChar(m0, '');
+    const r = await api(pbase(m0) + `Character/${c}/Vendors/?components=400`);
+    const hs = Object.keys((r.vendors && r.vendors.data) || {}).filter((h) => r.vendors.data[h].enabled !== false && vi[h]);
+    const ds = await pool(hs, 8, (h) => vendorDef(h).catch(() => null)), m = {};
+    hs.forEach((h, i) => { const d = ds[i]; if (!d || !d.n) return; const n = vlabel(d); for (const w of vi[h]) (m[w] = m[w] || []).includes(n) || m[w].push(n); });
+    LVC = { v: df.v, at: Date.now(), m }; return m;
+  })().finally(() => { LVP = null; });
+  return LVP;
+}
+const lvQuick = (df) => Promise.race([liveVend(df).catch(() => null), new Promise((r) => setTimeout(() => r(null), 1200))]);
+const defsBase = () => (preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '');
+const defsOk = (o, v) => !!(o && o.v === v && o.d && o.p && o.psd && Object.keys(o.d).length > 1000 && Object.keys(o.psd).length);
+async function defsShared(v) {
+  const base = defsBase(); if (!base) return null;
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
+  try {
+    send('Getting item data...');
+    const r = await fetch(base + '/defs/' + encodeURIComponent(v), { signal: ac.signal });
+    if (!r.ok) return null;
+    const o = await r.json(); return defsOk(o, v) ? o : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+const DEFSUP = new Set();
+async function defsShare(o) {
+  try {
+    const base = defsBase(), c = rd(), sess = c.pfa && c.pfa.sess;
+    if (!base || !sess || !['dev', 'founder', 'owner'].includes(c.pfa.role) || DEFSUP.has(o.v)) return;
+    DEFSUP.add(o.v);
+    const h = await fetch(base + '/defs/' + encodeURIComponent(o.v), { method: 'HEAD' }); if (h.ok) return;
+    await lootTables(o);
+    const gz = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    await fetch(base + '/defs/' + encodeURIComponent(o.v), { method: 'PUT', headers: { Authorization: 'Bearer ' + sess, 'Content-Type': 'application/gzip' }, body: new Uint8Array(gz) });
+  } catch (e) {   DEFSUP.delete(o && o.v); }
 }
 
 let LODEFS = null;
@@ -2930,6 +2984,78 @@ H('act:clears', async () => {
   return { rows: Object.values(g).filter((o) => o.c > 0).sort((a, b) => (a.t === b.t ? b.c - a.c : a.t < b.t ? -1 : 1)).map((o) => ({ ...o, c: Math.round(o.c), mc: Math.round(o.mc) })) };
 });
 
+async function repPost(p, body) {
+  const c = rd(), r = await fetch(BASE + '/Platform' + p, { method: 'POST', headers: { 'X-API-Key': c.apiKey, 'User-Agent': UA, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await readJson(r); if (j.ErrorCode !== 1) throw new Error(j.Message || 'Bungie error ' + j.ErrorCode); return j.Response;
+}
+const repPick = (ms) => (ms || []).find((d) => !d.crossSaveOverride || d.crossSaveOverride === d.membershipType) || (ms || [])[0];
+H('rep:find', async (e, v) => {
+  OBJ(v); const q = TXT(v.q, 60).trim(); if (q.length < 2) return [];
+  const m = /^(.+)#(\d{1,4})$/.exec(q);
+  if (m) {
+    const r = await repPost('/Destiny2/SearchDestinyPlayerByBungieName/-1/', { displayName: m[1].trim(), displayNameCode: Number(m[2]) });
+    const p = repPick(r); return p ? [{ mt: p.membershipType, mid: String(p.membershipId), n: String(p.bungieGlobalDisplayName || p.displayName || '').slice(0, 40), code: pad4(p.bungieGlobalDisplayNameCode), icon: bpath(p.iconPath) }] : [];
+  }
+  const r = await repPost('/User/Search/GlobalName/0/', { displayNamePrefix: q });
+  return ((r && r.searchResults) || []).slice(0, 12).map((u) => { const p = repPick(u.destinyMemberships); return p ? { mt: p.membershipType, mid: String(p.membershipId), n: String(u.bungieGlobalDisplayName || '').slice(0, 40), code: pad4(u.bungieGlobalDisplayNameCode), icon: bpath(p.iconPath) } : null; }).filter(Boolean);
+});
+const REPC = new Map();
+async function repChars(mt, mid) {
+  const k = mt + '|' + mid, c = REPC.get(k); if (c && Date.now() - c.at < 600000) return c;
+  const acc = await api(`/Destiny2/${mt}/Account/${mid}/Stats/`, false);
+  const all = ((acc && acc.characters) || []).map((x) => ({ id: String(x.characterId), del: !!x.deleted }));
+  let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200`, false); } catch (er) {   }
+  const cd = (pr.characters && pr.characters.data) || {}, pp = (pr.profile && pr.profile.data && pr.profile.data.userInfo) || {};
+  const chars = all.map((x) => { const q = cd[x.id]; return { ...x, cls: q ? q.classType : -1, light: q ? q.light : 0, em: q ? bpath(q.emblemBackgroundPath) : '', last: q ? Date.parse(q.dateLastPlayed) || 0 : 0 }; });
+  const o = { at: Date.now(), chars, n: pp.bungieGlobalDisplayName || pp.displayName || '', code: pad4(pp.bungieGlobalDisplayNameCode) };
+  if (REPC.size > 50) REPC.clear(); REPC.set(k, o); return o;
+}
+H('rep:clears', async (e, v) => {
+  OBJ(v); const mt = INT(v.mt, 0, 300), mid = ID(v.mid), ad = await actsDefs(), P = await repChars(mt, mid);
+  const parts = await pool(P.chars, 3, async (c) => { for (let t = 0; t < 3; t++) { try { return await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/AggregateActivityStats/`, false); } catch (er) { if (t === 2) return null; await new Promise((r) => setTimeout(r, 400 * (t + 1))); } } return null; });
+  const g = {};
+  parts.forEach((p, ci) => ((p && p.activities) || []).forEach((a) => {
+    const d = ad.a[a.activityHash]; if (!d) return;
+    const vv = a.values || {}, c = ((vv.activityCompletions || {}).basic || {}).value || 0, ms = ((vv.fastestCompletionMsForActivity || {}).basic || {}).value || 0, sec = ((vv.activitySecondsPlayed || {}).basic || {}).value || 0, k = ((vv.activityKills || {}).basic || {}).value || 0;
+    const base = clrBase(d.n), o = (g[d.t + '|' + base] = g[d.t + '|' + base] || { n: base, t: d.t, c: 0, mc: 0, f: 0, s: 0, k: 0, img: '' });
+    o.c += c; if (/master|prestige/i.test(d.n)) o.mc += c; o.s += sec; o.k += k;
+    if (ms > 0 && (!o.f || ms < o.f)) o.f = ms;
+    if (d.img && !o.img) o.img = d.img;
+  }));
+  const rows = Object.values(g).filter((o) => o.c > 0).sort((a, b) => (a.t === b.t ? b.c - a.c : a.t < b.t ? -1 : 1)).map((o) => ({ ...o, c: Math.round(o.c), mc: Math.round(o.mc) }));
+  return { mt, mid, n: P.n, code: P.code, chars: P.chars, rows, priv: parts.every((p) => !p) };
+});
+const REPPG = new Map();
+H('rep:runs', async (e, v) => {
+  OBJ(v); const mt = INT(v.mt, 0, 300), mid = ID(v.mid), name = TXT(v.n, 120), t = v.t === 'raid' ? 'raid' : 'dungeon';
+  const ad = await actsDefs(), P = await repChars(mt, mid), mode = t === 'raid' ? 4 : 82, all = [];
+  await pool(P.chars, 3, async (c) => {
+    for (let page = 0; page < 10; page++) {
+      let r; try { r = await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/Activities/?mode=${mode}&count=250&page=${page}`, false); } catch (er) { break; }
+      const a = (r && r.activities) || []; a.forEach((x) => { const d = ad.a[x.activityDetails && x.activityDetails.referenceId]; if (d && d.t === t && clrBase(d.n) === name) { x._c = c.id; all.push(x); } });
+      if (a.length < 250) break;
+    }
+  });
+  all.sort((a, b) => String(b.period).localeCompare(String(a.period)));
+  const isOk = (x) => hv(x, 'completed') === 1 && hv(x, 'completionReason') === 0;
+  const quick = all.filter(isOk).sort((a, b) => hv(a, 'activityDurationSeconds') - hv(b, 'activityDurationSeconds')).slice(0, 15);
+  const need = [...new Set([...quick, ...all.filter((x) => isOk(x) && (hv(x, 'playerCount') <= 3 || hv(x, 'deaths') === 0))])].filter((x) => !REPPG.has(x.activityDetails.instanceId));
+  await pool(need.slice(0, v.more ? 120 : 60), 6, async (x) => {
+    const id = x.activityDetails.instanceId;
+    try {
+      const p = await pgcr(id), ents = p.entries || [], ids = new Set(ents.map((q) => ((q.player || {}).destinyUserInfo || {}).membershipId).filter(Boolean));
+      REPPG.set(id, { fresh: p.activityWasStartedFromBeginning !== false, np: ids.size, flaw: ents.length > 0 && ents.every((q) => hv(q, 'deaths') === 0) });
+    } catch (er) {   }
+  });
+  if (REPPG.size > 20000) REPPG.clear();
+  const tagOf = (x) => { const f = REPPG.get(x.activityDetails.instanceId); if (!f || !f.fresh) return ''; const sz = f.np === 1 ? 'Solo' : f.np === 2 ? 'Duo' : f.np === 3 ? 'Trio' : ''; return [sz, f.flaw ? 'Flawless' : ''].filter(Boolean).join(' '); };
+  const runs = all.map((x) => { const d = ad.a[x.activityDetails.referenceId]; return { id: x.activityDetails.instanceId, at: Date.parse(x.period) || 0, c: x._c, v: d.n, img: d.img, ok: isOk(x) ? 1 : 0, dur: hv(x, 'activityDurationSeconds'), k: hv(x, 'kills'), d: hv(x, 'deaths'), pc: hv(x, 'playerCount'), tag: isOk(x) ? tagOf(x) : '' }; });
+  const clears = runs.filter((r) => r.ok), durs = clears.filter((r) => { const f = REPPG.get(r.id); return f && f.fresh; }).map((r) => r.dur).filter((x) => x > 0), tags = {};
+  clears.forEach((r) => { if (r.tag) tags[r.tag] = (tags[r.tag] || 0) + 1; });
+  const left = all.filter((x) => isOk(x) && (hv(x, 'playerCount') <= 3 || hv(x, 'deaths') === 0) && !REPPG.has(x.activityDetails.instanceId)).length;
+  return { n: name, t, img: (runs.find((r) => r.img) || {}).img || '', total: runs.length, clears: clears.length, full: clears.filter((r) => { const f = REPPG.get(r.id); return f && f.fresh; }).length, fastest: durs.length ? Math.min(...durs) : 0, time: runs.reduce((a, r) => a + r.dur, 0), first: clears.length ? clears[clears.length - 1].at : 0, last: clears.length ? clears[0].at : 0, tags, left, chars: P.chars, runs: runs.slice(0, 300) };
+});
+
 const clrBase = (n) => n.replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|explorer|eternity|ultimatum|customi[sz]e)\b.*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 let FEATS = null, HIST = null;
 const featFile = () => apath('feats.json');
@@ -3491,7 +3617,8 @@ function fdIndex(df) {
 const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait' : l || (c ? c.replace(/[_-]+/g, ' ').replace(/^./, (q) => q.toUpperCase()).replace(/s$/, '') : 'Perk'); };
 H('fd:find', async (e, v) => {
   OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
-  const df = await defs(), words = q.split(/\s+/).filter(Boolean), X = fdIndex(df);
+  const df = await defs(); liveVend(df).catch(() => {});
+  const w0 = q.split(/\s+/).filter(Boolean), w1 = w0.filter((w) => !/^(of|the|to|a|an|and|for)$/.test(w)), words = w1.length ? w1 : w0, X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
   const perks = [];
@@ -3509,7 +3636,18 @@ H('fd:find', async (e, v) => {
   perks.sort((a, b) => a.st - b.st || b.cnt - a.cnt || a.n.localeCompare(b.n));
   const armor = fdArmor(df, (d) => { const hay = (d.n + ' ' + (d.t || '') + ' ' + (FD_CLS[d.c] || '') + ' ' + (d.r || '')).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n) || a.cl.localeCompare(b.cl)).slice(0, 80);
-  return { weapons, perks: perks.slice(0, 40), armor };
+  const orn = [];
+  for (const k in df.p) {
+    const p = df.p[k]; if (!p || !p.n || !/skin|ornament/i.test(p.c || '') || /shader/i.test(p.c || '')) continue;
+    const m = /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(p.d || ''); if (!m) continue;
+    if (/^(this|your|a|an) /i.test(m[1]) || p.n.toLowerCase() === m[1].toLowerCase()) continue;
+    const hay = (p.n + ' ' + m[1]).toLowerCase(); if (!words.every((w) => hay.includes(w))) continue;
+    if (orn.some((o) => o.n === p.n && o.f === m[1])) continue;
+    orn.push({ h: +k, n: p.n, i: p.i || '', f: m[1], st: p.n.toLowerCase().startsWith(q) ? 0 : 1 });
+    if (orn.length >= 60) break;
+  }
+  orn.sort((a, b) => a.st - b.st || a.n.localeCompare(b.n));
+  return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
 const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
 const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
@@ -3523,11 +3661,17 @@ function fdArmor(df, test) {
   }
   return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
 }
+H('fd:orn', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), o = await entDef('DestinyInventoryItemDefinition', h); if (!o) throw new Error('That ornament is not in the game data.');
+  const dp = o.displayProperties || {}, m = /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(dp.description || '');
+  let src = ''; try { const cd = o.collectibleHash && await entDef('DestinyCollectibleDefinition', o.collectibleHash); src = String((cd && cd.sourceString) || '').replace(/^Source:\s*/i, '').trim(); } catch (er) { src = ''; }
+  return { h, n: dp.name || '', i: dp.icon || '', f: m ? m[1] : '', t: o.itemTypeAndTierDisplayName || o.itemTypeDisplayName || 'Ornament', src };
+});
 H('fd:armor', async (e, v) => {
   OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
   const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
-  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  const srcOf = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
   let src = srcOf(d); if (!src) { const alt = hs.find((x) => srcOf(df.d[x])); if (alt) src = srcOf(df.d[alt]); }
   const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
   const idf = await entDef('DestinyInventoryItemDefinition', h);
@@ -3542,6 +3686,7 @@ H('fd:armor', async (e, v) => {
     if (srcs.length >= 4) break;
   }
   out.srcs = srcs; if (!out.src && srcs.length) out.src = srcs[0];
+  out.vs = ((await lvQuick(df)) || {})[String(d.n || '').toLowerCase()] || [];
   const seen = new Set();
   for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
     const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
@@ -3572,10 +3717,10 @@ H('fd:weapon', async (e, v) => {
   const h = hs.reduce((b, x) => (fdBetter(df, df.d[x], df.d[b]) ? x : b), h0), d = df.d[h];
   const versions = [{ h, wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', wi: fdWi(d), i: d.i || '', cols: (d.pp || []).length }];
   const fr = d.fi && df.p[d.fi] ? { n: df.p[d.fi].n, i: df.p[d.fi].i || '', d: String(df.p[d.fi].d || '').slice(0, 300) } : null;
-  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  const srcOf = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
   let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) {   }
-  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
+  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (await lootTables(df).catch(() => ({})))[String(d.n || '').toLowerCase()] || [], vs: ((await lvQuick(df)) || {})[String(d.n || '').toLowerCase()] || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);

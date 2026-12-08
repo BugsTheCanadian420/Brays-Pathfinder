@@ -589,7 +589,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .tsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tsum div{background:linear-gradient(160deg,#1f2227,#17191d);border:1px solid #2c2f35;border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
 .tsum b{font-size:26px;font-weight:600;color:#fff;line-height:1.1}.tsum b.gold{color:#f5dc7a}.tsum b.grn{color:#7fd48a}
-.tsum span{color:var(--mute);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.tsum span{color:var(--mute);font-size:11px;letter-spacing:0;text-transform:none}
 .ttools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .tseg{display:inline-flex;border:1px solid #3a3d43;border-radius:6px;overflow:hidden}
 .tseg button{border:0!important;border-radius:0!important;border-right:1px solid #3a3d43!important}.tseg button:last-child{border-right:0!important}
@@ -612,7 +612,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .tr .how{flex:none;font-size:11px!important;padding:3px 9px!important;white-space:nowrap}.tr .how.on{background:var(--g-accent2)!important;border-color:var(--g-accent)!important;color:var(--g-on-accent,#fff)!important}
 .tr .acts2{display:flex;flex-direction:column;gap:5px;align-items:stretch}
 .howp{margin-top:8px;padding:8px 10px;background:#14161a;border:1px solid #2b2e33;border-left:3px solid var(--g-accent,#7ab8e8);border-radius:4px;font-size:12px;color:#c9ccd2;line-height:1.45}
-.howp h5{margin:8px 0 3px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8d9097;font-weight:600}.howp h5:first-child{margin-top:0}
+.howp h5{margin:8px 0 3px;font-size:10px;letter-spacing:0;text-transform:none;color:#8d9097;font-weight:600}.howp h5:first-child{margin-top:0}
 .howp ol,.howp ul{margin:0;padding-left:18px}.howp li{margin:1px 0}
 .howp .hwp{color:#9da1a8}.howp .hwl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.howp .hwl button{font-size:11px!important;padding:3px 9px!important}
 .howp .hwr{display:flex;align-items:center;gap:6px}.howp .hwr img{width:24px;height:24px;border:1px solid #3a3d43}
@@ -625,7 +625,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .seal:not(.done) .ring img{filter:saturate(.6) brightness(.85)}
 .seal b{display:block;color:#fff;font-size:15px;line-height:1.2}
 .seal .ttl{color:var(--sc);font-size:12px;font-style:italic;margin-top:1px;filter:brightness(1.35)}
-.seal .meta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px;color:#9da1a8;text-transform:uppercase;letter-spacing:1px}
+.seal .meta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px;color:#9da1a8;text-transform:none;letter-spacing:0}
 .seal .chip{border:1px solid currentColor;border-radius:10px;padding:0 7px;font-size:10px;letter-spacing:1px}
 .seal .chip.ok{color:#7fd48a}.seal .chip.gd{color:#f5dc7a;background:#2a2517}
 .seal.gild{border-color:#d9b44a;box-shadow:0 0 0 1px #d9b44a55,0 0 18px #d9b44a22}
@@ -635,7 +635,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
 .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.exo{display:flex;gap:10px;align-items:flex-start;background:var(--g-panel);border:1px solid var(--g-line);padding:8px;border-radius:3px}.exo img{width:48px;height:48px;border:1px solid #ceae33;flex:none}.exo.miss img{filter:grayscale(1) brightness(.6);border-color:#555}.exo b{color:#fff;display:block}.exo small{display:block;color:#9da1a8;font-size:12px}.exo small.src{color:#cfd2d8;margin-top:3px}.exc{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:#9da1a8;cursor:pointer}.exc .ebar{width:80px;display:inline-block;height:5px;margin:0}.exc b{color:#cfd2d8;font-weight:500}.exc.ok b{color:#7fd48a}.tfl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .twrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}.twrap.side{grid-template-columns:minmax(0,1fr) 340px}.twrap>.card{margin:0}.tside{display:flex;flex-direction:column;gap:8px;position:sticky;top:60px}.tside .card{margin:0}.tsr{display:grid;grid-template-columns:30px minmax(0,1fr) 38px;gap:8px;align-items:center;padding:5px 0;cursor:pointer;border-top:1px solid rgba(255,255,255,.04)}.tsr:hover b{color:#9fc4ee}.tsr img,.tsr>i{width:30px;height:30px;border:1px solid #3a3d43;background:#0d0f12}.tsr b{display:block;color:#e6e7ea;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsr .sbar{margin-top:4px;height:5px}.tsr em{font-style:normal;font-size:11.5px;color:#9da1a8;text-align:right}
 .tclose{color:var(--mute);font-size:12px;margin:0 0 6px}
-.tcol{display:flex;gap:8px;align-items:center;margin:8px 0 2px;color:#9da1a8;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.tcol{display:flex;gap:8px;align-items:center;margin:8px 0 2px;color:#9da1a8;font-size:11px;letter-spacing:0;text-transform:none}
 `;
   document.head.appendChild(st);
   const { esc } = X, icon = X.icon;
@@ -851,7 +851,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
 #exom .dx{position:absolute;right:12px;top:10px;background:none;border:0;color:#9aa0a8;font-size:24px;cursor:pointer}
 #exom .exh{display:flex;gap:12px;align-items:center;margin:0 30px 6px 0}#exom .exh img{width:56px;height:56px;border-radius:6px}
 #exom h3{margin:0;font-size:18px;color:#fff}#exom small{color:#9aa0a8}
-#exom h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
+#exom h5{margin:16px 0 6px;font-size:12px;letter-spacing:0;text-transform:none;color:#9aa0a8}
 #exom .exr{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid rgba(255,255,255,.18);margin-bottom:6px}
 #exom .exr.on{border-left-color:#e8c74a}#exom .exr b{color:#e9ecf1}#exom .exr p,#exom p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
 html:has(#exom){overflow:hidden}
@@ -970,7 +970,7 @@ html:has(#exom){overflow:hidden}
 .trdp .dhd{display:flex;gap:12px;align-items:center}.trdp .dhd img{width:56px;height:56px;flex:none;border-radius:6px;background:#111}
 .trdp h3{margin:0;font-size:20px;color:#fff;font-weight:600}.trdp .dhd small{display:block;color:#8b8f97;font-size:11.5px;margin-top:3px}
 .trdp .dd{color:#c3c7cd;font-size:13.5px;line-height:1.5;margin:12px 0}
-.trdp h5{margin:16px 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8b8f97;font-weight:700}.trdp h5 small{color:#6a6f77;margin-left:4px}
+.trdp h5{margin:16px 0 8px;font-size:11px;letter-spacing:0;text-transform:none;color:#8b8f97;font-weight:700}.trdp h5 small{color:#6a6f77;margin-left:4px}
 .trdp .dmeta{display:flex;gap:8px;flex-wrap:wrap}.trdp .dmeta span,.trdp .dme span{font-size:12px;padding:2px 8px;border:1px solid #3a3d43;border-radius:10px;color:#b9bec6}.trdp .ok{color:#9fe3a8!important;border-color:#3f8f4c!important}
 .trdp .dob{display:flex;gap:8px;align-items:center;margin-bottom:6px}.trdp .dob .bx{width:14px;height:14px;border:1px solid #6a6f77;flex:none}.trdp .dob.ok .bx{background:#5fbf6c;border-color:#5fbf6c}
 .trdp .db{position:relative;flex:1;height:24px;background:#23262b;overflow:hidden;border-radius:2px}.trdp .db i{position:absolute;inset:0 auto 0 0;background:#3f8f4c}.trdp .dob.ok .db i{background:#4b9e58}
@@ -1071,23 +1071,23 @@ html:has(#exom){overflow:hidden}
   st.textContent = `
 :root[data-gsec="hub"] main > #hub{max-width:none!important;margin:0!important;zoom:1!important;padding:0 12px}
 #hub .hbar{display:flex;align-items:center;gap:6px;padding:8px 0;flex-wrap:wrap}
-#hub .hbar button{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn);padding:6px 14px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+#hub .hbar button{border-radius:3px;border:1px solid #3a3d43;color:#cfd2d8;background:var(--g-btn);padding:6px 14px;cursor:pointer;letter-spacing:0;text-transform:none;font-size:12px}
 #hub .hbar button.on{background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff);border-color:#8fb3d9}
 #hub .hbar .sp{margin-left:auto;display:flex;gap:6px}
 #hub .hbar .sp button{letter-spacing:0;text-transform:none;font-size:12px;padding:4px 10px}
 #hub .hhero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border:1px solid var(--g-line);border-radius:8px;background:radial-gradient(120% 140% at 100% 0,var(--g-accent-soft,rgba(122,184,232,.16)),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0)),var(--g-panel)}
-#hub .hhero small{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--g-accent,#7ab8e8);font-weight:700}#hub .hhero h2{border:0!important;padding:0!important;margin:4px 0 6px;font-size:24px;color:#fff;font-weight:600;letter-spacing:.5px}#hub .hhero p{margin:0;color:#aeb3bb;font-size:13.5px;max-width:560px}
+#hub .hhero small{font-size:11px;letter-spacing:0;text-transform:none;color:var(--g-accent,#7ab8e8);font-weight:700}#hub .hhero h2{border:0!important;padding:0!important;margin:4px 0 6px;font-size:24px;color:#fff;font-weight:600;letter-spacing:.5px}#hub .hhero p{margin:0;color:#aeb3bb;font-size:13.5px;max-width:560px}
 .hhero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.hdisc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#5865f2;color:#fff!important;font-weight:700;font-size:14px;text-decoration:none!important;box-shadow:0 6px 18px rgba(88,101,242,.35)}.hdisc:hover{background:#4752c4}
-#hub .hsec{display:flex;align-items:baseline;gap:10px;margin:20px 0 0}#hub .hsec h4{margin:0;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#d9dce1;font-weight:700}#hub .hsec span{color:#8b8f97;font-size:12.5px}
+#hub .hsec{display:flex;align-items:baseline;gap:10px;margin:20px 0 0}#hub .hsec h4{margin:0;font-size:12px;letter-spacing:0;text-transform:none;color:#d9dce1;font-weight:700}#hub .hsec span{color:#8b8f97;font-size:12.5px}
 #hub .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}#hub .hcard{min-height:140px}
 #hub .hcard{position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--hc) 10%,transparent),transparent 55%),var(--g-panel);border:1px solid color-mix(in srgb,var(--hc) 28%,var(--g-line,#2b2e33));border-radius:8px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 #hub .hcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hc)}
 #hub .hcard:hover{border-color:color-mix(in srgb,var(--hc) 60%,transparent);box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 calc(26px * var(--gt-glow,.55)) calc(-8px) var(--hc);transform:translateY(-2px)}
 #hub .hct{display:flex;align-items:center;gap:10px;min-width:0}#hub .hct h3{flex:1;min-width:0;overflow-wrap:anywhere}#hub .hct .hmpin{margin-left:auto;flex:none}
 #hub .hmono{flex:none;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:800 13px/1 'Open Sans',system-ui,sans-serif;letter-spacing:.5px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--hc) 75%,#fff 0%),color-mix(in srgb,var(--hc) 55%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-#hub .hcard h3{margin:0;font-size:14px;letter-spacing:1.5px;line-height:1.25;text-transform:uppercase;color:#fff;font-weight:600}
+#hub .hcard h3{margin:0;font-size:14px;letter-spacing:0;line-height:1.25;text-transform:none;color:#fff;font-weight:600}
 #hub .hcard p{margin:0;color:var(--mute);font-size:13px;line-height:1.45}
-#hub .hcard .go{margin-top:auto;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--hc);transition:letter-spacing .18s}#hub .hcard:hover .go{letter-spacing:2.6px}
+#hub .hcard .go{margin-top:auto;font-size:12px;letter-spacing:0;text-transform:none;color:var(--hc);transition:letter-spacing .18s}#hub .hcard:hover .go{letter-spacing:2.6px}
 #hub .hnote{color:var(--mute);font-size:12px;margin-top:14px}
 #hub .cpbox{height:calc(100vh - 190px);min-height:360px;border:1px solid var(--g-line);background:#0b0c0f}
 #hub webview{width:100%;height:100%;display:flex}
@@ -1101,7 +1101,7 @@ html:has(#exom){overflow:hidden}
 #hub .hlive{display:flex;gap:10px;flex:2 1 420px;flex-wrap:wrap}
 #hub .hlv{flex:1 1 130px;min-width:0;text-align:left;cursor:pointer;background:rgba(0,0,0,.28);border:1px solid var(--g-line);border-radius:8px;padding:10px 14px;color:inherit;font:inherit;transition:border-color .15s}
 #hub .hlv:hover{border-color:var(--g-accent,#7ab8e8)}
-#hub .hlv .hlk{display:block;font-style:normal;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0a8;font-weight:700}
+#hub .hlv .hlk{display:block;font-style:normal;font-size:11px;letter-spacing:0;text-transform:none;color:#9aa0a8;font-weight:700}
 #hub .hlv b{display:block;margin-top:3px;font-size:20px;color:#fff;font-weight:700;white-space:nowrap}
 #hub .hlv span{display:block;font-size:12px;color:var(--mute)}
 #hub .hlv.hxon{border-color:rgba(232,199,74,.5)}#hub .hlv.hxon b{color:#e8c74a}
@@ -1123,6 +1123,7 @@ html:has(#exom){overflow:hidden}
     clan: 'Your clan roster with Bungie names, weekly clan rewards and who is online.',
     triumphs: 'Triumphs, seals, catalysts and your exotic collection.',
     collections: 'Every weapon, armor piece, ship, sparrow, ghost and emblem, and which ones you have.',
+    report: 'Look up anyone by Bungie name: raid and dungeon clears, fastest times, lowmans and flawless runs.',
     targets: 'What to farm and buy next for the gear and upgrades you want.',
     check: 'Your weekly checklist: pinnacles, vendors and the things you do every reset.',
     notes: 'Your own notes, kept with your account.',
@@ -1130,7 +1131,7 @@ html:has(#exom){overflow:hidden}
     optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
     wishmaker: 'Make your own wish lists of the rolls you want and share them.',
   };
-  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
@@ -1145,9 +1146,9 @@ html:has(#exom){overflow:hidden}
   const draw = () => {
     const L = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []).filter(([id]) => id !== 'hub' && id !== 'settings');
     const hid = L.filter((x) => x[2]), rest = L.filter((x) => !x[2]);
-    s.innerHTML = `<div class="hhero"><div><small>Hub</small><h2>Pathfinder Tools</h2><p>Every tool in Pathfinder in one place. Tabs you hide from the top bar stay here, one click away.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
-      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4><span>${hid.length ? 'Still here whenever you need them' : ''}</span></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Tabs you hide in Settings &rsaquo; Appearance &rsaquo; Tabs show up here, so you can still open them without the top bar.</div>'}</div>`
-      + `<div class="hsec"><h4>All tools</h4><span>On your top bar</span></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
+    s.innerHTML = `<div class="hhero"><div><h2>Pathfinder Tools</h2><p>Every tab, including the ones you've hidden.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
+      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Nothing hidden. Tabs you hide in Settings, Appearance, Tabs end up here.</div>'}</div>`
+      + `<div class="hsec"><h4>On your top bar</h4></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
   };
   const openTab = (id) => { const nb = nav.querySelector('button[data-t="' + CSS.escape(id) + '"]'); if (nb) nb.click(); else if (window.show) window.show(id); window.scrollTo(0, 0); };
   s.addEventListener('click', (e) => {
@@ -1255,7 +1256,7 @@ html:has(#exom){overflow:hidden}
   }
   function draw() {
     const tot = st.D && st.S ? cnt(st.S.root) : null;
-    const head = `<div class="clh"><div><h2>Collections</h2><p>Every weapon, armor piece, ship, sparrow, ghost shell, emblem and more, and which ones you have. Click anything for where it comes from.</p></div>${tot ? `<div class="clbig"><b>${tot[1].toLocaleString()}</b><span>of ${tot[0].toLocaleString()} collected (${pct(tot)}%)</span><div class="clbar"><i style="width:${pct(tot)}%"></i></div></div>` : ''}</div>
+    const head = `<div class="clh"><div><h2>Collections</h2><p>What you have, what you're missing, and where to get it.</p></div>${tot ? `<div class="clbig"><b>${tot[1].toLocaleString()}</b><span>of ${tot[0].toLocaleString()} collected (${pct(tot)}%)</span><div class="clbar"><i style="width:${pct(tot)}%"></i></div></div>` : ''}</div>
 <div class="cltools"><input id="clq" type="search" placeholder="Search your collections (for example Gjallarhorn, sparrow, ghost shell)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search collections"><div class="clseg">${[['all', 'All'], ['miss', 'Missing'], ['got', 'Collected']].map(([k, l]) => `<button type="button" data-cf="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div><button type="button" class="b" data-crl>Refresh</button></div>`;
     const inp = document.getElementById('clq'), bd = s.querySelector('.clbody');
     if (inp && bd && document.activeElement === inp) { bd.innerHTML = body(); s.querySelectorAll('[data-cf]').forEach((x) => x.classList.toggle('on', x.dataset.cf === st.f)); return; }
@@ -1267,7 +1268,7 @@ html:has(#exom){overflow:hidden}
     catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
     st.busy = 0; draw();
   }
-  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark/i;
+  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark|ornament/i;
   function openItem(k) {
     const c = st.D && st.D.col[k]; if (!c) return;
     const got = st.S.st[k] === 1;
