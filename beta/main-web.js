@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.8: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.9: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2862,8 +2862,17 @@ H('act:rot', async (e, v) => {
   const pubKinds = new Set(nowF.filter((x) => x.pub).map((x) => x.k));
   Object.keys(sv.f).forEach((key) => { if (pubKinds.has(sv.f[key].k) && !pubNames.has(key)) delete sv.f[key]; });
   nowF.forEach((x) => { const key = x.k + '|' + x.n.toLowerCase(); if (pubKinds.has(x.k) && !x.pub) return; sv.f[key] = { k: x.k, n: x.n, img: x.img || (sv.f[key] || {}).img || '' }; });
-  try { fs.writeFileSync(apath('rotfeat.json'), JSON.stringify(sv)); } catch (e) { /* disk full or locked */ }
+  // The featured dungeons and Pantheon only come from characters played since the weekly reset. An account that has not been
+  // played this week (an alt) borrows what the other accounts on this device saw this week, so the page is never half empty.
+  const others = [];
+  try {
+    const ud = app.getPath('userData'), mine = apath('rotfeat.json');
+    [path.join(ud, 'rotfeat.json'), ...fs.readdirSync(ud).filter((d) => /^acct-\d+$/.test(d)).map((d) => path.join(ud, d, 'rotfeat.json'))].forEach((p) => {
+      if (p === mine) return; try { const o = JSON.parse(fs.readFileSync(p, 'utf8')); if (o && o.v === 2 && o.wk === wk && o.f) others.push(o); } catch (e) { /* none there */ }
+    });
+  } catch (e) { /* no other accounts */ }
   const featAll = Object.keys(sv.f).map((k) => ({ ...sv.f[k], dn: 0 }));
+  others.forEach((o) => Object.keys(o.f).forEach((key) => { const x = o.f[key]; if (!x || pubKinds.has(x.k) || featAll.some((y) => y.k + '|' + y.n.toLowerCase() === key)) return; featAll.push({ k: x.k, n: x.n, img: x.img || '', dn: 0 }); }));
   // Pantheon: the week's featured Reprise and Encore bosses (the game lists them as "Featured Reprise: <boss>" / "Featured Encore: <boss>").
   try {
     // Names look like "Featured Encore: Insurrection Prime: The Pantheon". Older copies named "...: Atraks Sovereign" stay in the
@@ -2876,8 +2885,16 @@ H('act:rot', async (e, v) => {
       const score = (/^the pantheon$/i.test(mt[3] || '') ? 4 : /atraks/i.test(mt[3] || '') ? 0 : 2) + (a.canJoin ? 1 : 0) + (a.isVisible === false ? -1 : 0);
       cand[sub].push({ k: 'Pantheon', n: baseName(mt[2]), s: sub, img: d.img || '', dn: 0, score });
     });
-    for (const sub of ['Reprise', 'Encore']) { const best = cand[sub].sort((x, y) => y.score - x.score)[0]; if (best) { delete best.score; featAll.push(best); } }
+    // Kept for the week too (and shared with the other accounts here), so it does not vanish when this character's list is old.
+    sv.p = sv.p || {};
+    for (const sub of ['Reprise', 'Encore']) {
+      let best = cand[sub].sort((x, y) => y.score - x.score)[0];
+      if (best) { delete best.score; sv.p[sub] = best; }
+      else best = sv.p[sub] || (others.find((o) => o.p && o.p[sub]) || { p: {} }).p[sub];
+      if (best) featAll.push({ ...best, dn: 0 });
+    }
   } catch (e) { /* Pantheon is optional: the raids and dungeons above still show */ }
+  try { fs.writeFileSync(apath('rotfeat.json'), JSON.stringify(sv)); } catch (e) { /* disk full or locked */ }
   // Lost sectors: the ones Bungie lists for your characters today at a harder difficulty (Legend, Expert, Master...) are the
   // featured ones of the day. Their rewards (from the activity), place and modifiers (champions, shields) come along.
   let ls = [], lsN = 0; const lsr = {}; // lsr: armor set per lost sector, from d2lostsector.report
