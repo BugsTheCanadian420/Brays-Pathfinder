@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.6: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.7: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2880,7 +2880,7 @@ H('act:rot', async (e, v) => {
   } catch (e) { /* Pantheon is optional: the raids and dungeons above still show */ }
   // Lost sectors: the ones Bungie lists for your characters today at a harder difficulty (Legend, Expert, Master...) are the
   // featured ones of the day. Their rewards (from the activity), place and modifiers (champions, shields) come along.
-  let ls = [], lsN = 0;
+  let ls = [], lsN = 0; const lsr = {}; // lsr: armor set per lost sector, from d2lostsector.report
   try {
     // Every character counts here (not only those played since the weekly reset): Bungie works the list out when asked.
     const ad = await actsDefs(), by = {}, seenL = new Set();
@@ -2892,7 +2892,6 @@ H('act:rot', async (e, v) => {
     scan(actD); scan(pmAll);
     // Bungie does not list them for apps, so today's list comes from d2lostsector.report through our token service (it reads the
     // page every 20 minutes; the website could not read that site itself). Credited on the page.
-    const lsr = {};
     if (!hits.size && preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl)) {
       try {
         const j = await (await fetch(preset.tokenUrl.replace(/\/+$/, '') + '/lostsectors', { headers: { Accept: 'application/json' } })).json();
