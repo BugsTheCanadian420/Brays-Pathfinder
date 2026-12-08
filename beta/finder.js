@@ -16,10 +16,10 @@
     'salvation\'s grip': ['Exotic quest "The Stasis Prototype"', 'Needs Beyond Light.'],
     'the chaperone': ['Exotic quest "Tex Mechanica Tournament"', 'Needs Beyond Light.'],
     'dead man\'s tale': ['Exotic mission "Presage"', 'Needs Beyond Light.'],
-    'parasite': ['Exotic quest "Of Queens and Worms"', 'Needs The Witch Queen.'],
+    'parasite': ['Exotic quest "Parasitic Pilgrimage"', 'Needs The Witch Queen.'],
     'dead messenger': ['Exotic mission "Vox Obscura"', 'Needs The Witch Queen.'],
     'revision zero': ['Exotic mission "Operation: Seraph\'s Shield"', 'Needs The Witch Queen.'],
-    'deterministic chaos': ['Exotic quest "Unfinished Business"', 'Needs Lightfall.'],
+    'deterministic chaos': ['Exotic quest "What Remains"', 'Needs Lightfall.'],
     'winterbite': ['Exotic quest "Strider"', 'Needs Lightfall.'],
     'final warning': ['Exotic quest "The Final Strand"', 'Needs Lightfall.'],
     'wish-keeper': ['Exotic mission "Starcrossed"', 'Needs Lightfall.'],
@@ -42,7 +42,7 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
-  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine|another last city|top of class|hunt for the wrathborn|bottomless pit|whetstone|the journey\b|and out fly the wolves|hunter's remembrance/i;
+  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine|treasure hoard in eternity|crimson days|a loud racket|vanguard ops \(strikes\)|^battlegrounds\.?$|season of the deep fishing|^season of [a-z ]+\.?$|another last city|top of class|hunt for the wrathborn|bottomless pit|whetstone|the journey\b|and out fly the wolves|hunter's remembrance/i;
   window.__gtStale = (t) => STALE.test(String(t || ''));
   function staleTxt(raw) {
     const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
@@ -170,7 +170,7 @@
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
     const sn = !adeptN && /legendary/i.test(d.r || '') ? seasonOf(raw, d.rv || 0) : '', sw = sn && SEAW[sn];
     if (sw && sw[0] === 'm') return { t: `Pinnacle Ops: ${sw[1]}, with the Classic Collector modifier on.`, pre: `It comes from ${sn}.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
-    if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
+    if (sw && sw[0] === 'x') return { t: 'Xûr can sell it: it is in his rotating stock, so check what he has.', pre: `It comes from ${sn}; those weapons are only sold by Xûr now.`, how: '' };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (/^(?:grandmaster )?nightfalls?\.?$|nightfall strike|^nightfall\b/i.test(raw) && !/legendary engrams/i.test(raw)) return { t: 'No longer drops.', pre: 'The Nightfall playlist was retired in update 9.7.0, and this weapon isn\'t in Zavala\'s Pinnacle Ops list.', gone: 1 };
