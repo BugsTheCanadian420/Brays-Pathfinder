@@ -1119,7 +1119,9 @@ html:has(#exom){overflow:hidden}
 #hub .hcard:hover h3{color:var(--hc)}
 #hub .hcard h3{letter-spacing:0;text-transform:none;font-size:15px}
 #hub .hmono,#hub .hcard .go{display:none}
-#hub .hhid .hcard{border-style:solid}`;
+#hub .hhid .hcard{border-style:solid}
+#hub#hub .hgrid{background:var(--g-panel,rgba(16,18,22,.92))!important;border:1px solid var(--g-line,#2b2e33);border-radius:8px;padding:2px 18px 6px;backdrop-filter:blur(8px)}
+#hub .hempty{background:var(--g-panel,rgba(16,18,22,.92))}`;
   document.head.appendChild(st);
   const DESC = {
     home: 'Your dashboard: pinned items, loadouts and what is happening this week.',
