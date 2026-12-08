@@ -1167,10 +1167,10 @@ html:has(#exom){overflow:hidden}
 #hub .hlive{display:flex;gap:10px;flex:2 1 420px;flex-wrap:wrap}
 #hub .hlv{flex:1 1 130px;min-width:0;text-align:left;cursor:pointer;background:rgba(0,0,0,.28);border:1px solid var(--g-line);border-radius:8px;padding:10px 14px;color:inherit;font:inherit;transition:border-color .15s}
 #hub .hlv:hover{border-color:var(--g-accent,#7ab8e8)}
-#hub .hlv small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0a8;font-weight:700}
+#hub .hlv .hlk{display:block;font-style:normal;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0a8;font-weight:700}
 #hub .hlv b{display:block;margin-top:3px;font-size:20px;color:#fff;font-weight:700;white-space:nowrap}
 #hub .hlv span{display:block;font-size:12px;color:var(--mute)}
-#hub .hlv.on b{color:#e8c74a}
+#hub .hlv.hxon{border-color:rgba(232,199,74,.5)}#hub .hlv.hxon b{color:#e8c74a}
 #hub .hcard{cursor:pointer;min-height:122px}
 #hub .hshow{margin-left:auto;flex:none;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--g-line);background:rgba(255,255,255,.05);color:#cfd2d8;cursor:pointer}
 #hub .hshow:hover{border-color:var(--hc);color:#fff}
@@ -1203,9 +1203,9 @@ html:has(#exom){overflow:hidden}
   const nextAt = (dow) => { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17)); if (dow == null) { if (t <= n) t.setUTCDate(t.getUTCDate() + 1); return t; } let add = (dow - t.getUTCDay() + 7) % 7; if (add === 0 && t <= n) add = 7; t.setUTCDate(t.getUTCDate() + add); return t; };
   const live = () => {
     const now = Date.now(), day = nextAt(), wk = nextAt(2), fri = nextAt(5), xur = fri > wk; // Tuesday comes before Friday: he is here now
-    return `<div class="hlive"><button class="hlv" data-hgo="rot" title="Open Rotations"><small>Daily reset</small><b>${span(day - now)}</b><span>New lost sectors and bounties</span></button>`
-      + `<button class="hlv" data-hgo="rot" title="Open Rotations"><small>Weekly reset</small><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
-      + `<button class="hlv${xur ? ' on' : ''}" data-hgo="xur" title="Open Xûr"><small>Xûr</small><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
+    return `<div class="hlive"><button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Daily reset</i><b>${span(day - now)}</b><span>New lost sectors and bounties</span></button>`
+      + `<button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Weekly reset</i><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
+      + `<button class="hlv${xur ? ' hxon' : ''}" data-hgo="xur" title="Open Xûr"><i class="hlk">Xûr</i><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
   };
   const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the top bar">Show on top bar</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
   const draw = () => {
