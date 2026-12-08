@@ -312,7 +312,7 @@
 #lsm p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
 #lsm .lsb{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid #e8c74a;margin-bottom:6px}
 #lsm .lsb img{width:30px;height:30px;flex:none}#lsm .lsb b{color:#e9ecf1}
-#lsm .lsb .pc{flex:none;font-size:11px;font-weight:700;color:#1a1c20;background:#e8c74a;border-radius:4px;padding:2px 6px;margin-top:2px}
+#lsm .lsb .pc{flex:none;white-space:nowrap;font-size:11px;font-weight:700;color:#1a1c20;background:#e8c74a;border-radius:4px;padding:2px 6px;margin-top:2px}
 #lsm .lsp{margin-bottom:6px}#lsm .lsp small{color:#9aa0a8;display:block;margin-bottom:3px}
 #lsm .lsp div,#lsm .lsrw{display:flex;flex-wrap:wrap;gap:6px}
 #lsm .lsp span,#lsm .lsrw span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d6d9de;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 7px 3px 3px}
