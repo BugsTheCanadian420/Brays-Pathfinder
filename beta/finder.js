@@ -76,8 +76,8 @@
       let t = '';
       if (/attunement/i.test(n)) continue;
       const f = /^([a-z ]+):\s*(weapons|armor) focusing/i.exec(n);
-      if (/rotating stock/i.test(n)) t = 'Xûr can sell it: it is in his rotating stock, so check what he has each weekend';
-      else if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it this week';
+      if (/rotating stock/i.test(n)) t = 'Xûr can sell it: it is in his rotating stock, so check what he has';
+      else if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it right now';
       else if (f) t = `Focus it with ${VWHO[f[1].toLowerCase()] || f[1]}` + (/iron banner/i.test(f[1]) ? ' while Iron Banner is on' : '');
       else if (/^legacy gear|exotics$/i.test(n)) t = 'Exotic Archive in the Tower';
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
