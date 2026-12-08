@@ -243,8 +243,10 @@ function manifest() {
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
+let LVWARM = 0;
 function defs() {
   if (!DEFSP) DEFSP = defsLoad().finally(() => { DEFSP = null; });
+  if (!LVWARM) { LVWARM = 1; DEFSP.then((df) => setTimeout(() => { if (typeof liveVend === 'function' && rd().tok) liveVend(df).catch(() => { LVWARM = 0; }); }, 8000)).catch(() => { LVWARM = 0; }); }
   return DEFSP;
 }
 async function defsLoad() {
@@ -3617,8 +3619,10 @@ function fdGroups(df, test) {
   }
   return Object.values(by).map((g) => {
     const d = df.d[g.h] || {}, fr = d.fi && df.p[d.fi] ? df.p[d.fi].n : '';
-    const src = d.so !== undefined && df.srcs ? df.srcs[d.so] || '' : '', gone = FD_GONE.test(src) ? 1 : 0;
-    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone };
+    const real = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
+    let src = real(d); if (!src) { const alt = g.hs.map((h) => df.d[h]).filter((q) => q && real(q)).sort((a, b) => (b.rv || 0) - (a.rv || 0))[0]; if (alt) src = real(alt); }
+    const lc = g.n.toLowerCase(), rw = ACTS && ACTS.rw, ar = rw ? g.hs.some((h) => rw[h] && rw[h].length) : false;
+    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
   });
 }
 function fdIndex(df) {
@@ -3650,6 +3654,7 @@ const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait'
 H('fd:find', async (e, v) => {
   OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
   const df = await defs(); liveVend(df).catch(() => {});
+  if (!ACTS) await actsDefs().catch(() => null);
   const w0 = q.split(/\s+/).filter(Boolean), w1 = w0.filter((w) => !/^(of|the|to|a|an|and|for)$/.test(w)), words = w1.length ? w1 : w0, X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
