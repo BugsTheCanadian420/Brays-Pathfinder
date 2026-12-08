@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.4: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.5: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2603,7 +2603,12 @@ async function plugInfo(hs) {
 async function memb() {
   if (M) return M;
   const t = rd().tok;
-  if (t && t.mid && t.m && String(t.m.bid) === String(t.mid) && t.m.membershipId) { M = t.m; return M; }
+  if (t && t.mid && t.m && String(t.m.bid) === String(t.mid) && t.m.membershipId) {
+    M = t.m;
+    // the saved copy keeps the page fast; check the Bungie name once in the background so a renamed account catches up
+    api('/User/GetMembershipsForCurrentUser/').then((ms) => { const f = (ms.destinyMemberships || []).find((x) => String(x.membershipId) === String(M.membershipId)); if (f) { nameSync(f); M.bungieGlobalDisplayName = f.bungieGlobalDisplayName || M.bungieGlobalDisplayName; M.bungieGlobalDisplayNameCode = f.bungieGlobalDisplayNameCode || M.bungieGlobalDisplayNameCode; } }).catch(() => {});
+    return M;
+  }
   const ms = await api('/User/GetMembershipsForCurrentUser/');
   M = ms.destinyMemberships.find((x) => x.membershipId === ms.primaryMembershipId) || ms.destinyMemberships[0];
   try { const c = rd(); if (c.tok) { c.tok.m = { membershipType: M.membershipType, membershipId: M.membershipId, displayName: M.displayName || '', bungieGlobalDisplayName: M.bungieGlobalDisplayName || '', bungieGlobalDisplayNameCode: M.bungieGlobalDisplayNameCode || 0, bid: c.tok.mid }; c.tok.n = c.tok.n || M.bungieGlobalDisplayName || M.displayName || ''; wr(c); } } catch (e) { /* remembered next time */ }
@@ -2825,8 +2830,8 @@ H('act:rot', async (e, v) => {
   // Completing something on one character hides its weekly challenge for that character only, so look at every character, and at Bungie's public weekly milestones too.
   const allAv = Object.keys(actD).filter(fresh).flatMap((id) => actD[id].availableActivities || []);
   const withCh = allAv.concat(av).filter((a) => a.activityHash && Array.isArray(a.challenges) && a.challenges.length).slice(0, 120);
-  let pubCh = [];
-  try { const pm = await api('/Destiny2/Milestones/'); Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
+  let pubCh = [], pmAll = null;
+  try { const pm = await api('/Destiny2/Milestones/'); pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
   withCh.push(...pubCh.slice(0, 80));
   const seenA = new Set(); const withCh2 = withCh.filter((a) => (seenA.has(a.activityHash) ? false : seenA.add(a.activityHash)));
   const feat = {}, pubSet = new Set(pubCh.map((a) => a.activityHash));
@@ -2879,23 +2884,44 @@ H('act:rot', async (e, v) => {
   try {
     // Every character counts here (not only those played since the weekly reset): Bungie works the list out when asked.
     const ad = await actsDefs(), by = {}, seenL = new Set();
-    Object.keys(actD).flatMap((id) => actD[id].availableActivities || []).forEach((a) => {
+    // Today's lost sectors can sit anywhere in what Bungie sends (the activity lists, the newer activity "interactables", the public
+    // milestones), so every number in those that is a lost sector's activity counts. Modifiers come from the activity lists.
+    const listed = Object.keys(actD).flatMap((id) => actD[id].availableActivities || []), mods = {};
+    listed.forEach((a) => { if (a.activityHash) mods[a.activityHash] = a.modifierHashes || []; });
+    const hits = new Set(); const scan = (o) => { try { JSON.stringify(o || {}).replace(/\b\d{5,10}\b/g, (m) => { if (ad.ls && ad.ls[m]) hits.add(+m); return m; }); } catch (e) { /* nothing */ } };
+    scan(actD); scan(pmAll);
+    // Bungie may not list them for apps at all: the PC app then reads today's list from d2lostsector.report (credited on the
+    // page). The website cannot (that site does not allow other sites to read it), so it keeps the link to it.
+    const lsr = {};
+    if (!hits.size && !WEB) {
+      try {
+        const html = String(await (await fetch('https://d2lostsector.report/', { headers: { 'User-Agent': 'Pathfinder (Destiny 2 companion app)' } })).text()).replace(/\\"/g, '"');
+        html.split('"href":"/sector/').slice(1).forEach((seg) => {
+          const im = /\/(\d{5,10})\/\1\.jpg/.exec(seg), ar = /"armor":\{"name":"([^"]{1,60})"/.exec(seg.slice(0, 3000));
+          if (im && ad.ls && ad.ls[im[1]]) { hits.add(+im[1]); if (ar) lsr[im[1]] = ar[1]; }
+        });
+        // the picture link sits just before each card's link, so also try the numbers anywhere in the page
+        if (!hits.size) html.replace(/\/(\d{5,10})\/\1\.jpg/g, (m, h) => { if (ad.ls && ad.ls[h]) hits.add(+h); return m; });
+      } catch (e) { /* the link card stays */ }
+    }
+    [...hits].map((h) => ({ activityHash: h, modifierHashes: mods[h] || [] })).forEach((a) => {
       const h = a.activityHash, d = ad.ls && ad.ls[h]; if (!d || seenL.has(h)) return; seenL.add(h); lsN++;
       const b = baseName(d.n.replace(/^lost sector\s*[:\-]\s*/i, '')), lvl = /\b(legend|master|expert|grandmaster|ultimatum|heroic)\b/i.exec(d.n);
       const g = (by[b.toLowerCase()] = by[b.toLowerCase()] || { n: b, img: '', dest: 0, rw: new Set(), lv: new Set(), mods: new Set(), hard: 0 });
       if (!g.img && d.img) g.img = d.img; if (!g.dest && d.dest) g.dest = d.dest;
       if (lvl) { g.hard = 1; g.lv.add(lvl[1].charAt(0).toUpperCase() + lvl[1].slice(1).toLowerCase()); (d.rw || []).forEach((x) => g.rw.add(x)); (a.modifierHashes || []).slice(0, 20).forEach((x) => g.mods.add(x)); }
+      if (lsr[h]) g.set = lsr[h] + ' armor set';
     });
-    const pick = Object.values(by).filter((g) => g.hard).slice(0, 4);
+    const pick = Object.values(by).filter((g) => g.hard).slice(0, 12);
     ls = await Promise.all(pick.map(async (g) => {
       const nm = async (tbl, h) => { try { const x = await entDef(tbl, h); return x && x.displayProperties ? { n: x.displayProperties.name || '', i: x.displayProperties.icon || '' } : null; } catch (e) { return null; } };
       const place = g.dest ? ((await nm('DestinyDestinationDefinition', g.dest)) || {}).n || '' : '';
       const rw = (await Promise.all([...g.rw].slice(0, 6).map((h) => nm('DestinyInventoryItemDefinition', h)))).filter((x) => x && x.n);
       const mods = (await Promise.all([...g.mods].slice(0, 14).map((h) => nm('DestinyActivityModifierDefinition', h)))).filter((x) => x && x.n && !/^(empty|modifier)$/i.test(x.n)).map((x) => x.n);
-      return { n: g.n, img: g.img, place, lv: [...g.lv], rw, mods: [...new Set(mods)].slice(0, 8) };
+      return { n: g.n, img: g.img, place, lv: [...g.lv], rw, set: g.set || '', mods: [...new Set(mods)].slice(0, 8) };
     }));
   } catch (e) { ls = []; }
-  return { rot: out, feat: featAll, ls, lsN };
+  return { rot: out, feat: featAll, ls, lsN, lsFrom: ls.length && Object.keys(lsr).length ? 'd2lostsector.report' : '' };
 });
 
 // Bounties and the objectives inside them.
