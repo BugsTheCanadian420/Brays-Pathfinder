@@ -401,9 +401,11 @@ ${(() => {
   // World armor sets (the reprised lost sector sets): each belongs to one destination, and that destination's lost sectors drop it.
   const W = { 'seventh seraph': 'the Cosmodrome', 'reverie dawn': 'the Dreaming City', 'wildwood': 'the European Dead Zone', 'crystocrene': 'Europa', 'dreambane': 'the Moon', 'thunderhead': 'Neomuna', 'exodus down': 'Nessus', 'first ascent': 'the Pale Heart', 'veritas': "Savathûn's Throne World" };
   const sk = Object.keys(W).find((k) => (a.set && String(a.set.n || '').toLowerCase() === k) || String(a.n || '').toLowerCase().startsWith(k));
-  return sk ? `<div class="fvfr fvget"><b>Where it drops:</b> Lost Sectors on ${esc(W[sk])}. <span class="fvhow">This is ${esc(W[sk])}'s world armor set: whichever lost sector there is featured that day drops it, and Expert or harder drops the most. Today's lost sectors are in Activity &gt; Rotations.</span></div>` : '';
+  return sk ? `<div class="fvfr fvget"><b>Where it drops:</b> ${esc(W[sk].charAt(0).toUpperCase() + W[sk].slice(1))}, from activities there and its Lost Sectors. <span class="fvhow">For Tier 5 pieces, run the featured Lost Sector there on Master. Today's lost sectors are in Activity &gt; Rotations.</span></div>` : '';
 })()}${(() => {
-  const L = (a.srcs && a.srcs.length ? a.srcs : a.src ? [a.src] : []);
+  const WS = ['seventh seraph', 'reverie dawn', 'wildwood', 'crystocrene', 'dreambane', 'thunderhead', 'exodus down', 'first ascent', 'veritas'].some((k) => (a.set && String(a.set.n || '').toLowerCase() === k) || String(a.n || '').toLowerCase().startsWith(k));
+  const L = (a.srcs && a.srcs.length ? a.srcs : a.src ? [a.src] : []).filter((x) => !(WS && /^season pass reward\.?$/i.test(String(x).trim())));
+  if (WS && !L.length) return '';
   const live = L.filter((x) => !vaulted(x)).sort((p, q) => (/raid|dungeon/i.test(q) ? 1 : 0) - (/raid|dungeon/i.test(p) ? 1 : 0)), gone = L.filter((x) => vaulted(x));
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('');
