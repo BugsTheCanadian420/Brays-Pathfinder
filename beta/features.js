@@ -1,5 +1,3 @@
-// Extra vault features: bulk select, new-items feed, postmaster warning, infusion finder, wish list maker,
-// and the Settings cards for farming / overlay / my wish list. Works on top of vault.js through window.__gtv.
 (function () {
   'use strict';
   const V = () => window.__gtv;
@@ -7,7 +5,7 @@
   if (!gt) return;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {   } };
 
   const TG = [['favorite', '★'], ['keep', '✔'], ['infuse', '⚡'], ['junk', '✖'], ['archive', '▣']];
   const st = { bulk: false, sel: new Set(), feedOpen: true, inf: null, infMode: 'target', wm: {}, msg: '', lastD: null, pmNote: {}, farm: { on: false, moved: 0, last: '' }, ovl: false, mine: null, mineMsg: '' };
@@ -80,7 +78,6 @@ body.ovl header{display:none}
   const byId = (id) => V().byId(id);
   const moveable = (x) => x && !x.ro && !x.pm && !x.e && x.id && /^\d+$/.test(x.id);
 
-  // ---------- postmaster warning ----------
   function warnHTML() {
     const D = V().D(), thr = lsGet('gt.pmwarn', 18); if (!thr || thr > 21) return '';
     let h = '';
@@ -94,7 +91,6 @@ body.ovl header{display:none}
     return h;
   }
 
-  // ---------- bulk select ----------
   function bulkHTML() {
     const n = st.sel.size;
     if (!st.bulk && !n) return st.msg ? `<div class="fxbar"><span>${esc(st.msg)}</span></div>` : '';
@@ -130,7 +126,6 @@ body.ovl header{display:none}
     }
   }
 
-  // ---------- new items feed ----------
   function feedUpdate() {
     const v = V(), D = v.D(); if (!D || st.lastD === D) return; st.lastD = D;
     const key = 'gt.seen.' + (D.name || 'x'), fkey = 'gt.feed.' + (D.name || 'x');
@@ -140,18 +135,15 @@ body.ovl header{display:none}
     if (seen) { const s = new Set(seen); const now = Date.now(); ids.forEach((id) => { if (!s.has(id)) feed.unshift({ id, at: now }); }); }
     const have = new Set(ids);
     feed = feed.filter((f) => have.has(f.id)).slice(0, 40);
-    // Remember every item ever seen (not just the last snapshot): an item that blinked out of one lagging reply and came back used to be called new.
     lsSet(key, seen ? [...new Set([...seen, ...ids])].slice(-8000) : ids); lsSet(fkey, feed);
   }
   function feedHTML() {
     const D = V().D(), fkey = 'gt.feed.' + (D.name || 'x');
     const feed = lsGet(fkey, []).map((f) => byId(f.id)).filter(Boolean);
-    return ''; // the New items strip is turned off on purpose (it only ever got dismissed)
-    // eslint-disable-next-line no-unreachable
+    return '';
     return `<div class="fxfeed"><h4 data-f="feedt">${st.feedOpen ? '&#9662;' : '&#9656;'} New items <small>${feed.length} since you last looked</small><span style="flex:1"></span><button class="g" data-f="feedx" style="padding:2px 8px;font-size:11px">Dismiss all</button></h4>${st.feedOpen ? `<div class="fxrow">${feed.map((x) => V().tile(x)).join('')}</div>` : ''}</div>`;
   }
 
-  // ---------- all of the above, drawn into #vfx ----------
   function after() {
     const box = document.getElementById('vfx'); if (!box || !V() || !V().D()) return;
     feedUpdate();
@@ -160,7 +152,6 @@ body.ovl header{display:none}
     document.querySelectorAll('[data-f=bulk]').forEach((b) => b.classList.toggle('on', st.bulk || st.sel.size > 0));
   }
 
-  // ---------- infusion finder (inside the item popup) ----------
   function infusionHTML(x) {
     const v = V(), D = v.D(), all = gear().filter((o) => o.id !== x.id && o.b === x.b && /^\d+$/.test(o.id));
     const ok = (o) => (x.fc && o.fc ? x.fc === o.fc : ((o.c === x.c) || o.c === 3 || x.c === 3));
@@ -175,7 +166,6 @@ body.ovl header{display:none}
     return `<div class="pfp"><h5>Infusion finder</h5><div class="pfb" style="margin-bottom:6px"><button class="g${fuelMode ? '' : ' on'}" data-f="infmode" data-v="target">Raise this item</button><button class="g${fuelMode ? ' on' : ''}" data-f="infmode" data-v="fuel">Use this as fuel</button></div>${rows || `<span class="mute">${fuelMode ? 'Nothing lower than this to raise.' : 'Nothing in your inventory or vault has higher power than this.'}</span>`}<p class="mute" style="margin:6px 0 0">Bungie does not let apps press the infuse button. Move the fuel next to the item, then infuse in game.</p></div>`;
   }
 
-  // ---------- wish list maker (inside the item popup) ----------
   function perkCols(x) {
     const v = V(), d = v.det(x.id); if (!d || !d.groups) return [];
     const ps = v.psel();
@@ -218,7 +208,6 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     return h + '</div>';
   }
 
-  // ---------- clicks ----------
   function onClick(e) {
     const v = V(); if (!v || !v.D()) return false;
     const vt = e.target.closest('.vt');
@@ -253,7 +242,6 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     if (a === 'wmtrash' && x) { wmAdd(x, true); return true; }
     return false;
   }
-  // text fields in the maker: remember them across redraws
   document.addEventListener('input', (e) => {
     const v = V(); if (!v || !v.sel()) return;
     const w = st.wm[v.sel()]; if (!w) return;
@@ -269,12 +257,10 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
   });
 
   window.__gtf = { isSel: (id) => st.sel.has(id), onClick, pop, after, newCount: () => { const D = V() && V().D(); return D ? lsGet('gt.feed.' + (D.name || 'x'), []).length : 0; } };
-  // The vault may already have drawn itself before this file loaded: draw again so the new panels appear.
-  setTimeout(() => { try { if (V() && V().D()) V().render(); } catch (e) { /* not loaded yet */ } }, 0);
+  setTimeout(() => { try { if (V() && V().D()) V().render(); } catch (e) {   } }, 0);
 
-  // ---------- Settings: farming, overlay, my wish list ----------
   const setEl = document.getElementById('settings');
-  async function setOverlay(on) { try { st.ovl = !!(await gt.overlay({ on })); document.body.classList.toggle('ovl', st.ovl); } catch (er) { /* ignore */ } drawFx(); }
+  async function setOverlay(on) { try { st.ovl = !!(await gt.overlay({ on })); document.body.classList.toggle('ovl', st.ovl); } catch (er) {   } drawFx(); }
   function mineRows() {
     const rolls = st.mine || {}, v = V(), pn = (v && v.pn()) || {}, D = v && v.D();
     const rows = [];
@@ -302,7 +288,6 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     if (!setEl) return;
     setEl.querySelectorAll('#gtfx, #gtfx2, #gtfx3, #gtfx4').forEach((n) => n.remove());
     const tmp = document.createElement('div'); tmp.innerHTML = fxCard();
-    // My wish list goes inside the Wish lists card
     const mine = tmp.querySelector('#gtfx2'), wlc = [...setEl.querySelectorAll('.card')].find((c) => /^Wish lists$/i.test(((c.querySelector('h2') || {}).textContent || '').trim()));
     if (mine) { if (wlc) wlc.appendChild(mine); else { const c = document.createElement('div'); c.className = 'card fxcard'; c.innerHTML = '<h2>My wish list</h2>'; c.appendChild(mine); setEl.appendChild(c); } }
     while (tmp.firstChild) setEl.appendChild(tmp.firstChild);
@@ -311,8 +296,6 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     new MutationObserver(() => { if (!setEl.querySelector('#gtfx')) { drawFx(); } }).observe(setEl, { childList: true });
     setEl.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-fs]'); if (!b) return;
-      // Checkboxes and number boxes are handled by the change handler below. Redrawing this card from the click used to rebuild the checkbox
-      // before its change was saved, so no box in Reminders (or the postmaster alert) could be switched.
       if (b.matches('input')) return;
       const a = b.dataset.fs;
       try {
@@ -321,7 +304,7 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
         else if (a === 'delroll') { await gt.wlDelRoll({ h: +b.dataset.h, i: +b.dataset.i }); st.mine = (await gt.wlMine()).rolls; V() && V().wlReload(); window.dispatchEvent(new Event('gtwl')); }
         else if (a === 'wipe') { if (!confirm('Remove every roll in My wish list?')) return; for (const h of Object.keys(st.mine || {})) { while ((st.mine[h] || []).length) { await gt.wlDelRoll({ h: +h, i: 0 }); st.mine = (await gt.wlMine()).rolls; } } V() && V().wlReload(); window.dispatchEvent(new Event('gtwl')); }
         else if (a === 'bkexp') {
-          const ls = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^gt[._]/.test(k)) ls[k] = localStorage.getItem(k); } } catch (er) { /* storage off */ }
+          const ls = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^gt[._]/.test(k)) ls[k] = localStorage.getItem(k); } } catch (er) {   }
           const r = await gt.bkExport({ ls }); st.bkMsg = r && r.ok ? 'Saved ' + r.file + '.' : '';
         }
         else if (a === 'bkimp') {
@@ -343,17 +326,16 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
       if (b.dataset.fs === 'remd') lsSet('gt.rem.d', e.target.checked);
       if (V() && V().D()) V().render();
     });
-    // Reset reminders: checked every minute; each reset is announced once (also when the app was closed at the time and opens later that day).
     const remTick = async () => {
       if (typeof lastReset !== 'function') return;
       const now = Date.now(), w = lastReset(true), d = lastReset(false), x = w + 3 * 864e5;
-      if (!lsGet('gt.rem.lx', 0)) lsSet('gt.rem.lx', now >= x ? x : x - 7 * 864e5); // Xûr's last visit, so this Friday is announced
+      if (!lsGet('gt.rem.lx', 0)) lsSet('gt.rem.lx', now >= x ? x : x - 7 * 864e5);
       const once = async (key, at, on, title, body) => {
         const last = lsGet(key, 0);
-        if (!last) { lsSet(key, at); return; } // first run: nothing to announce yet
+        if (!last) { lsSet(key, at); return; }
         if (last >= at) return;
         lsSet(key, at);
-        if (!on || now - at > 12 * 3600e3) return; // too long ago to be useful
+        if (!on || now - at > 12 * 3600e3) return;
         let b = body; if (typeof b === 'function') { try { b = await b(); } catch (er) { b = ''; } }
         gt.notify({ title, body: String(b || ' ').slice(0, 190) }).catch(() => {});
       };

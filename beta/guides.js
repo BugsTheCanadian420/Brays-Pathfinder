@@ -1,14 +1,8 @@
-/* global GD, FULL, BUILT, thumbOf, esc, openGuide:writable */
-/* Helpful tab (beta). Renders the researched guides in window.GT_GUIDES (guides-data.js):
-   hub grid with Bungie's own activity art, and each guide as a route of encounters with steps,
-   damage and wipe notes, hidden chests, loot from Bungie's collections and the community maps in app/g.
-   Older entries that have no researched guide (secret triumph tips) still open in the old renderer. */
 (function () {
   const GG = window.GT_GUIDES || [];
   if (!GG.length || !document.getElementById('guides')) return;
   const $ = (id) => document.getElementById(id);
   const E = typeof esc === 'function' ? esc : (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // Bungie paths start with '/'; the community maps in app/g are relative (g/12.webp) and load from Pathfinder itself.
   const B = (p) => (!p ? '' : /^https?:/.test(p) ? p : p[0] === '/' ? 'https://www.bungie.net' + p : /^g\/[\w.-]+$/.test(p) ? p : '');
   const norm = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const CAT = { Raid: ['Raids', '--cr'], Dungeon: ['Dungeons', '--cd'], 'Exotic mission': ['Exotic missions', '--cx'], 'Secret triumph': ['Secret triumphs', '--cs'] };
@@ -16,13 +10,11 @@
   const gd = () => { try { return Array.isArray(GD) ? GD : []; } catch (e) { return []; } };
   const full = (n) => { try { return FULL[n]; } catch (e) { return null; } };
   const built = (k) => { try { return BUILT[k]; } catch (e) { return ''; } };
-  // Old guides with no researched page (secret triumph tips, anything new in GD later).
   const extras = () => gd().filter((g) => !GG.some((x) => x.b === g[1] || norm(x.n) === norm(g[1])));
   const ART = { img: {}, loot: {}, own: null, state: 'idle' };
   let cat = 'All';
   const oldOpen = typeof openGuide === 'function' ? openGuide : null;
 
-  // Fresh copies of the list and page drop the old renderer's listeners.
   const swap = (id) => { const o = $(id); if (!o) return null; const n = o.cloneNode(false); o.replaceWith(n); return n; };
   const list = swap('glist'), page = swap('gpage');
   page.classList.add('gx-page');
@@ -36,7 +28,6 @@
   const catVar = (t) => `var(${(CAT[t] || CAT.Raid)[1]})`;
   const blurb = (g) => E([g.players ? g.players + ' players' : '', g.enc.filter((e) => e.kind === 'enc').length + ' encounters'].filter(Boolean).join(' · ')) + `<i class="gx-loc"> · ${E(g.loc.split('(')[0].trim())}</i>`;
 
-  // ---------- Hub ----------
   function cardHTML(g) {
     const a = art(g);
     return `<div class="gx-card" role="button" tabindex="0" data-g="${E(g.id)}" style="--cat:${catVar(g.type)}"><div class="gx-art${a ? '' : ' ph'}"${a ? ` style="background-image:url('${E(B(a))}')"` : ''}></div><div class="gx-ct"><b>${E(g.n)}</b><span>${blurb(g)}</span></div></div>`;
@@ -66,11 +57,6 @@
   list.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.gx-card')) { e.preventDefault(); e.target.closest('.gx-card').click(); } };
   list.onclick = (e) => { const c = e.target.closest('[data-g],[data-old]'); if (!c) return; if (c.dataset.g) show(c.dataset.g); else if (oldOpen) { oldOpen(c.dataset.old); page.classList.remove('in'); } };
 
-  // ---------- Community maps from app/g, placed with the encounter they belong to ----------
-  // Each image's place was decided by looking at it (research/mapplace.py -> g.pl). Older or unlisted images fall back to
-  // their section: overview pictures go with the loot, chest pictures with the chests, the rest at the end.
-  // Last Wish's Wall of Wishes (by /u/Tiredness) was one tall picture that was hard to read, so it is cut into one picture per
-  // wish (g/wish-01.webp ... wish-15.webp), each with its plates, where the plate is and what it does.
   const WISHES = ['Ethereal key for the treasure room', 'Chest between the 3rd and 4th encounters', '"Numbers of Power" emblem', 'Warp to Shuro Chi', 'Warp to Morgeth', 'Warp to the Vault', 'Warp to Riven', 'Plays "Hope for the Future"', 'Failsafe voice lines', 'Drifter voice lines', 'Grunt birthday party', 'Effects on fireteam heads', '"Petra\'s Run" (flawless mode)', 'Ahamkara eggs', '"This one you shall cherish."'];
   const wishHTML = (all) => `<div class="gx-sec gx-wishsec"><h3>The Wall of Wishes</h3><p class="gx-sub">Each wish shows the plate pattern to enter on the wall, where its plate is and what it does. Tap one to enlarge it. Made by /u/Tiredness.</p><div class="gx-wishes">${WISHES.map((t, i) => { const n = i + 1, cap = 'Wish ' + n + ': ' + t, u = 'g/wish-' + String(n).padStart(2, '0') + '.webp'; return `<div class="gx-shot gx-wish" role="button" tabindex="0" data-full="${E(u)}" data-cap="${E(cap)}"><img src="${E(u)}" alt="${E(cap)}" loading="lazy"><span><b>Wish ${n}</b> ${E(t)}</span></div>`; }).join('')}${all ? `<div class="gx-shot gx-wish all" role="button" tabindex="0" data-full="${E(all)}" data-cap="The whole Wall of Wishes"><img src="${E(all)}" alt="The whole Wall of Wishes" loading="lazy"><span><b>The whole wall</b> All 15 in one picture</span></div>` : ''}</div></div>`;
   function shots(g) {
@@ -82,7 +68,7 @@
         const key = i + '_' + j, u = built(g.b + '|' + key); if (!u || seen.has(u)) return;
         let to = pl[key];
         if (to === 'skip') return;
-        if (g.b === 'Last Wish' && /wishing wall/i.test(cap)) { seen.add(u); out.wish = u; return; } // shown as one picture per wish
+        if (g.b === 'Last Wish' && /wishing wall/i.test(cap)) { seen.add(u); out.wish = u; return; }
         if (to === undefined) to = /overview|loot/i.test(s.t) ? 'loot' : /chest/i.test(s.t) ? 'chest' : 'rest';
         seen.add(u);
         const x = { u, cap };
@@ -93,7 +79,6 @@
   }
   const shotHTML = (L) => (L && L.length ? `<div class="gx-shots">${L.map((x) => `<div class="gx-shot" role="button" tabindex="0" data-full="${E(x.u)}" data-cap="${E(x.cap)}"><img src="${E(x.u)}" alt="${E(x.cap)}" loading="lazy"><span>${E(x.cap)}</span></div>`).join('')}</div>` : '');
 
-  // ---------- Guide page ----------
   const ul = (L) => `<ul>${L.map((t) => `<li>${E(t)}</li>`).join('')}</ul>`;
   const lootFor = (g, encName) => {
     if (!g.loot) return null;
@@ -114,7 +99,6 @@
     h += shotHTML(S.by[i]);
     return h + '</div></article>';
   }
-  // A loot name, with its Bungie icon when the collections data has the same item.
   function chip(g, n) {
     const base = String(n).replace(/\s*\(.*\)$/, '');
     const it = (ART.loot[g.id] || []).find((x) => norm(x.n) === norm(base));
@@ -122,9 +106,6 @@
   }
   const ARMOR = new Set([3448274439, 3551918588, 14239492, 20886954, 1585787867]);
   const CLS = ['Titan', 'Hunter', 'Warlock'];
-  // ---------- Loot, tied to your inventory ----------
-  // Bungie's list for the activity, matched against your collections (collected or not) and your inventory (how many copies,
-  // best power, how many are wish list rolls). Clicking a weapon opens your best copy, or searches your inventory for it.
   let lootF = 'all';
   const V = () => window.__gtv;
   const inv = () => { try { const d = V() && V().D(); return d ? d.items || [] : []; } catch (e) { return []; } };
@@ -168,7 +149,6 @@
     if (g.lootNote) h += `<p class="gx-note">${E(g.lootNote)}</p>`;
     return h;
   }
-  // Open the best copy you own, or show it in the Inventory tab through the search box.
   function openLoot(name, ih) {
     const cp = inv().filter((o) => !o.pm && (o.h === ih || norm(o.n) === norm(name))).sort((a, b) => (b.p || 0) - (a.p || 0));
     const nb = document.querySelector('nav button[data-t=vault]'); if (nb) nb.click();
@@ -217,17 +197,15 @@
     if (s) { lb.querySelector('img').src = s.dataset.full; lb.querySelector('img').alt = s.dataset.cap; lb.querySelector('p').textContent = s.dataset.cap; lb.hidden = false; }
   };
 
-  // Old callers (Home shortcuts, Activity "guide" buttons, the featured strip) pass old guide names.
   const find = (name) => GG.find((g) => g.id === name || g.b === name || g.n === name) || GG.find((g) => norm(g.n) === norm(name) || norm(g.b) === norm(name) || g.k.some((k) => norm(k) === norm(name)));
   const newOpen = function (name) {
     const g = find(name);
     if (g) { if ($('ghub')) $('ghub').hidden = true; show(g.id); return; }
     if (oldOpen) { oldOpen(name); page.classList.remove('in'); }
   };
-  try { openGuide = newOpen; } catch (e) { /* not writable */ }
+  try { openGuide = newOpen; } catch (e) {   }
   window.openGuide = newOpen;
 
-  // ---------- Official art and loot (main process: guide:art, guide:owned) ----------
   async function loadArt() {
     if (ART.state !== 'idle' || !window.gt || !window.gt.guideArt) return;
     ART.state = 'loading';
@@ -236,7 +214,7 @@
       const r = await window.gt.guideArt(GG.map((g) => ({ n: g.id, k: g.k })));
       ART.img = (r && r.img) || {}; ART.loot = (r && r.loot) || {}; ART.state = 'done';
     } catch (e) { ART.state = 'failed'; }
-    if (window.gt.guideOwned) { try { const o = await window.gt.guideOwned(); if (Array.isArray(o) && o.length) ART.own = new Set(o); } catch (e) { /* signed out */ } }
+    if (window.gt.guideOwned) { try { const o = await window.gt.guideOwned(); if (Array.isArray(o) && o.length) ART.own = new Set(o); } catch (e) {   } }
     if (!page.hidden && cur) { const y = window.scrollY; render(cur, false); window.scrollTo(0, y); }
     else draw();
   }

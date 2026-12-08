@@ -1,21 +1,14 @@
-// Sync across devices (optional, off until you turn it on in Settings > Accounts): loadouts, tags, notes, settings,
-// tracked triumphs, Home pins, hidden tabs, saved searches and wish lists (links, pasted lists and My wish list). They are kept in your own token service
-// (Cloudflare KV), under your Bungie.net account, and only your own sign-in can read or change them.
-// Each setting carries the time it was last changed, so the newest change wins on every device. Settings (gt_settings) are
-// merged one by one: each option keeps the time it was last changed here, so changing one option on one device no longer
-// puts back every other option from that device (for example the weapon pop-up style going back to Classic).
 (() => {
   'use strict';
   const gt = window.gt; if (!gt || !gt.syncGet) return;
   const raw = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, rm: Storage.prototype.removeItem, key: Storage.prototype.key };
   const ls = {
     get: (k) => { try { return raw.get.call(localStorage, k); } catch (e) { return null; } },
-    set: (k, v) => { try { raw.set.call(localStorage, k, v); } catch (e) { /* storage full or off */ } },
-    rm: (k) => { try { raw.rm.call(localStorage, k); } catch (e) { /* storage off */ } },
+    set: (k, v) => { try { raw.set.call(localStorage, k, v); } catch (e) {   } },
+    rm: (k) => { try { raw.rm.call(localStorage, k); } catch (e) {   } },
   };
   const ns = () => ls.get('gt_acct_ns') || '';
   const ONK = () => 'gt.sync.on' + ns(), METAK = () => 'gt.sync.meta' + ns(), STK = () => 'gt.sync.st' + ns(), SKTK = () => 'gt.sync.skt' + ns();
-  // Local key <-> name in the synced document. Loadouts use one name everywhere (each device numbers its accounts its own way).
   const SHARED = ['gt_tags', 'gt_notes', 'gt_settings', 'gt_tpin', 'gt_savedq', 'gt.home.pins', 'gt.nav.hide', 'gt.tplan'];
   const toRemote = (k) => (k === 'gt_dimlo2' + ns() ? 'loadouts' : SHARED.includes(k) ? k : '');
   const toLocal = (r) => (r === 'loadouts' ? 'gt_dimlo2' + ns() : SHARED.includes(r) ? r : '');
@@ -25,7 +18,6 @@
   const status = () => { try { return JSON.parse(ls.get(STK())) || {}; } catch (e) { return {}; } };
   const setStatus = (o) => { ls.set(STK(), JSON.stringify(o)); window.dispatchEvent(new Event('gtsync')); };
   let pushT = 0, applying = false, busy = null;
-  // When each option in Settings was last changed on this device: { wview: 1795432348113, ... }
   const skt = () => { try { const o = JSON.parse(ls.get(SKTK())); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
   const parse = (s) => { try { const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -36,7 +28,6 @@
     if (n) raw.set.call(localStorage, SKTK(), JSON.stringify(kt));
   }
 
-  // Every change to a synced setting is noted (with its time) and sent a few seconds later, batched.
   function touched(k) {
     if (applying || !toRemote(k)) return;
     const m = meta(); m[toRemote(k)] = Date.now(); saveMeta(m);
@@ -59,7 +50,6 @@
   };
   async function wlUrls() { try { const o = await gt.wlGet(); return ((o && o.lists) || []).map((l) => l.url).filter((u) => typeof u === 'string' && /^https:\/\//.test(u)); } catch (e) { return []; } }
 
-  // Wish lists live in the app's own storage (not in this page's settings), so they travel as one entry with their own time.
   const wlOk = () => !!(gt.wlSyncGet && gt.wlSyncApply);
   async function wlLocal() { try { return wlOk() ? await gt.wlSyncGet() : null; } catch (e) { return null; } }
   async function localDoc() {
@@ -75,8 +65,6 @@
     const r = await gt.syncPut({ data: await localDoc(), wl: await wlUrls() }).catch((e) => { setStatus({ ...status(), err: clean(e) }); throw e; });
     setStatus({ at: (r && r.at) || Date.now(), err: '' });
   }
-  // Settings, option by option: the side that changed an option last wins it. An option neither side has a time for (not
-  // changed since this update) goes with the newer settings as a whole, as before.
   function mergeSettings(rv, lv, lt) {
     const L = parse(lv) || {}, R = parse(rv.v), lk = skt(), rk = rv.kt && typeof rv.kt === 'object' ? rv.kt : {}, out = { ...L };
     let took = 0, kept = 0;
@@ -87,10 +75,8 @@
     }
     if (took) ls.set('gt_settings', JSON.stringify(out));
     raw.set.call(localStorage, SKTK(), JSON.stringify(lk));
-    // something here is newer: send the merged settings back, marked as the newest (copies not updated yet take them whole)
     return { changed: took > 0, push: kept > 0 || lt > rv.t, t: kept ? Date.now() : Math.max(lt, rv.t) };
   }
-  // Pull: the newer side wins for each setting. Returns how many settings changed here.
   async function pull() {
     const doc = await gt.syncGet();
     const rd = (doc && doc.data) || {}, m = meta();
@@ -115,17 +101,15 @@
       const lw = await wlLocal(), lt = (lw && lw.t) || 0;
       const first = !!(lw && !lw.synced);
       if (rw.t > lt || (first && rw.v !== lw.doc)) {
-        // Until this device has taken lists from another device once, nothing here is dropped: both sides are combined and sent back.
         const merge = first;
-        try { const r = await gt.wlSyncApply({ t: rw.t, doc: rw.v, merge }); if (r && r.changed) changed++; if (merge) needPush = true; } catch (e) { /* tried again next sync */ }
+        try { const r = await gt.wlSyncApply({ t: rw.t, doc: rw.v, merge }); if (r && r.changed) changed++; if (merge) needPush = true; } catch (e) {   }
       } else if (lt > rw.t) needPush = true;
       return { changed, needPush };
     }
     if (wlOk()) { const lw = await wlLocal(); if (lw && lw.t) needPush = true; }
-    // Wish list links from a device that has not been updated yet.
     const have = await wlUrls();
     for (const u of (Array.isArray(doc && doc.wl) ? doc.wl : []).filter((x) => typeof x === 'string' && /^https:\/\//.test(x) && !have.includes(x)).slice(0, 10)) {
-      try { await gt.wlSet({ url: u }); changed++; } catch (e) { /* that list is offline right now */ }
+      try { await gt.wlSet({ url: u }); changed++; } catch (e) {   }
     }
     if (!(Array.isArray(doc && doc.wl) ? doc.wl : []).every((u) => have.includes(u)) || have.some((u) => !((doc && doc.wl) || []).includes(u))) needPush = true;
     return { changed, needPush };
@@ -142,7 +126,6 @@
     })();
     return busy;
   }
-  // Changes that arrived from another device show after one reload (once per start, so it can never loop).
   function reloadOnce() {
     let done = false; try { done = sessionStorage.getItem('gt.sync.rl') === '1'; sessionStorage.setItem('gt.sync.rl', '1'); } catch (e) { done = true; }
     if (!done) location.reload();
@@ -152,11 +135,10 @@
     status,
     async set(v) {
       ls.set(ONK(), v ? '1' : '0'); window.dispatchEvent(new Event('gtsync'));
-      if (v) { try { const r = await now(); if (r && r.changed) location.reload(); } catch (e) { /* shown in Settings */ } }
+      if (v) { try { const r = await now(); if (r && r.changed) location.reload(); } catch (e) {   } }
     },
     now: () => now({ reload: true }),
   };
-  // On start (once signed in), when you come back to the app, and every 10 minutes.
   const auto = () => { if (on() && !document.hidden) now({ reload: true }).catch(() => {}); };
   setTimeout(auto, 2500);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (on() && pushT) { push().catch(() => {}); } } else auto(); });

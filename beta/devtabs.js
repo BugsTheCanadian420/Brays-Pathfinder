@@ -1,6 +1,3 @@
-// "God rolls" (the god roll finder as its own page) and "Wish list maker" (build wish list rolls for any weapon in the game).
-// Both started as developer-only tabs behind admin-page switches; they are finished, so everyone has them now and there
-// are no switches for them any more. They can still be hidden like any tab in Settings > Appearance.
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt) return;
@@ -8,7 +5,7 @@
   const ICON = (p) => (p ? (/^https?:/.test(p) ? p : 'https://www.bungie.net' + p) : '');
   const V = () => window.__gtv;
   window.__gtDevFeatureNames = [];
-  const allowed = () => true; // like every tab, they can be switched off on the admin page (tab-godrolls, tab-wishmaker)
+  const allowed = () => true;
 
   const mk = (id, label) => {
     const s = document.createElement('section'); s.id = id; s.className = 'gdark'; vsec.parentNode.appendChild(s);
@@ -20,22 +17,16 @@
   const gr = mk('godrolls', 'God rolls'), wm = mk('wishmaker', 'Wish list maker');
 
 
-  // ---------- God rolls ----------
   const drawGr = () => {
     if (!allowed('godrolls')) { window.show('vault'); return; }
     if (window.__gtGrfInto) window.__gtGrfInto(gr.s);
-    if (!(V() && V().D && V().D())) setTimeout(() => { if (gr.s.classList.contains('on')) drawGr(); }, 800); // vault still loading
+    if (!(V() && V().D && V().D())) setTimeout(() => { if (gr.s.classList.contains('on')) drawGr(); }, 800);
   };
   gr.b.onclick = () => { if (!allowed('godrolls')) return; window.show('godrolls'); drawGr(); };
   window.addEventListener('gtwl', () => { if (gr.s.classList.contains('on')) drawGr(); });
-  // A page opened without its tab button (the app reopening on the last tab you used, after a reload) drew nothing and
-  // stayed blank: draw these two whenever they come on screen empty.
   const onShow = (s, draw) => new MutationObserver(() => { if (s.classList.contains('on') && !s.firstElementChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
   setTimeout(() => { onShow(gr.s, drawGr); onShow(wm.s, () => { loadMine().then(drawWm); drawWm(); }); if (gr.s.classList.contains('on') && !gr.s.firstElementChild) drawGr(); if (wm.s.classList.contains('on') && !wm.s.firstElementChild) { loadMine().then(drawWm); drawWm(); } }, 0);
 
-  // ---------- Wish list maker ----------
-  // Pick any weapon, pick the perks you want in each column (more than one in a column = any of them), add it as a wish list
-  // or trash roll. Rolls go into "My wish list", like the maker in a weapon's pop-up.
   const st = { q: '', res: [], busy: false, pool: null, poolErr: '', sel: {}, note: '', tags: new Set(), msg: '', mine: {} };
   let qT = 0, qN = 0;
   const TAGS = [['pve', 'PvE'], ['pvp', 'PvP'], ['mkb', 'Mouse and keyboard'], ['controller', 'Controller']];
@@ -48,7 +39,6 @@
     for (const a of cols) { const nx = []; for (const pre of out) for (const h of a) nx.push(pre.concat(h)); out = nx; if (out.length > 64) break; }
     return out;
   };
-  // Your rolls for every version of this weapon, shown once each (the same roll is saved for each version of the gun).
   function mineRows() {
     const P = st.pool; if (!P) return [];
     const pn = {}; P.cols.forEach((c) => c.opts.forEach((o) => { pn[o.h] = o.n; Object.values(o.hm || {}).forEach((x) => { pn[x] = o.n; }); }));
@@ -62,7 +52,6 @@
   }
   async function loadMine() { try { st.mine = (await gt.wlMine()).rolls || {}; } catch (e) { st.mine = {}; } }
 
-  // Stats with the picked perks (the first one picked in each column), drawn by the Finder's helper so both look the same.
   function wmStats(P) {
     if (!P || !P.stats || !window.__gtWStats) return '';
     let multi = false;
@@ -88,13 +77,12 @@
         ${st.msg ? `<div class="wmmsg${/^Could not/.test(st.msg) ? ' bad' : ''}">${esc(st.msg)}</div>` : ''}</div>
       <div class="wmmine"><div class="wmcl">Your rolls for this weapon (${mine.length})</div>${mine.map((r, i) => `<div class="wmmr"><span>${r.trash ? '&#128078;' : '&#128077;'} ${esc(r.names)}${r.note ? ` <small>${esc(r.note)}</small>` : ''}${r.tags ? ` <small>${esc(r.tags)}</small>` : ''}</span><button class="g" data-wdel="${i}" type="button">Remove</button></div>`).join('') || '<p class="mute">None yet.</p>'}</div>`;
     const resH = st.busy ? '<p class="mute">Searching…</p>' : results || (st.q.length >= 2 ? '<p class="mute">No weapons found.</p>' : '<p class="mute">Type at least 2 letters.</p>');
-    // The search box is drawn once and left alone (redrawing it dropped letters while typing); only the results and the right side change.
     const q0 = document.getElementById('wmq'), r0 = wm.s.querySelector('.wmres'), rt0 = wm.s.querySelector('.wmrt');
     if (q0 && r0 && rt0 && wm.s.contains(q0)) {
       if (document.activeElement !== q0 && q0.value !== st.q) q0.value = st.q;
       r0.innerHTML = resH;
       const nk = (P ? P.h : 0) + '|' + JSON.stringify(Object.keys(st.sel)), ae = document.activeElement, keepNote = ae && ae.id === 'wmnote';
-      if (keepNote) { const sv = ae.selectionStart; rt0.innerHTML = right; const n2 = document.getElementById('wmnote'); if (n2) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(sv, sv); } catch (e) { /* fine */ } } } else rt0.innerHTML = right;
+      if (keepNote) { const sv = ae.selectionStart; rt0.innerHTML = right; const n2 = document.getElementById('wmnote'); if (n2) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(sv, sv); } catch (e) {   } } } else rt0.innerHTML = right;
       void nk; return;
     }
     wm.s.innerHTML = `<div class="wmw2"><div class="wml"><div class="wmcl">Weapon</div><input type="search" id="wmq" placeholder="Search every weapon, for example Fatebringer or pulse rifle" value="${esc(st.q)}" autocomplete="off">
@@ -108,7 +96,7 @@
   function drawKeepFocus() {
     const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
     drawWm();
-    if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) { /* not text */ } } }
+    if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {   } } }
   }
   async function pick(h) {
     const w = st.res.find((x) => x.h === h), hs = (w && w.hs) || [h];
@@ -120,18 +108,16 @@
     const cs = combos(); if (!cs.length || cs.length > 64 || !st.pool) return;
     const tags = [...st.tags].join(',');
     try {
-      // Save the roll for every version of the weapon, with that version's own perk hashes.
       const byH = {}; st.pool.cols.forEach((c) => c.opts.forEach((o) => { byH[o.h] = o; }));
       const rolls = [];
       for (const vh of (st.pool.hs || [st.pool.h])) {
         for (const combo of cs) {
           const perks = combo.map((x) => { const o = byH[x]; return o && o.hm ? o.hm[vh] : (vh === st.pool.h ? x : 0); });
-          if (perks.some((x) => !x)) continue; // that version cannot roll one of these perks
+          if (perks.some((x) => !x)) continue;
           rolls.push({ h: vh, perks, note: st.note, tags, trash: !!trash, name: st.pool.n });
         }
       }
       if (!rolls.length) throw new Error('none of the versions of this weapon can roll those perks together.');
-      // All in one save: one at a time rewrote every wish list each time and could crash the page on a phone.
       if (gt.wlAddRolls) await gt.wlAddRolls({ rolls }); else for (const r of rolls) await gt.wlAddRoll(r);
       st.msg = `Added ${cs.length} ${trash ? 'trash' : 'wish list'} roll${cs.length === 1 ? '' : 's'} to My wish list.`;
       if (V() && V().wlReload) V().wlReload(); window.dispatchEvent(new Event('gtwl'));
@@ -150,7 +136,6 @@
     const c = e.target.closest('[data-wclr]'); if (c) { delete st.sel[+c.dataset.wclr]; drawWm(); return true; }
     const a = e.target.closest('[data-wadd]'); if (a) { add(a.dataset.wadd === '1'); return true; }
     const d = e.target.closest('[data-wdel]'); if (d && st.pool) { const row = mineRows()[+d.dataset.wdel]; if (!row) return true;
-      // Remove the copy saved for each version, highest index first so the others do not shift.
       row.at.slice().sort((a, b) => b[1] - a[1]).reduce((pr, [vh, i]) => pr.then(() => gt.wlDelRoll({ h: vh, i })), Promise.resolve()).then(async () => { if (V() && V().wlReload) V().wlReload(); window.dispatchEvent(new Event('gtwl')); await loadMine(); drawWm(); }).catch(() => {}); return true; }
     return false;
   };

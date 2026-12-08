@@ -1,21 +1,16 @@
-/* Pathfinder website: "install the app".
-   - Phones: a banner offering to add Pathfinder to the home screen, so it opens full-screen like an app. Android gets a real
-     Install button when the browser allows it; iPhone and iPad get the two taps to make (Safari has no install button).
-   - Windows PCs: a "Get the app" button in the top bar that downloads the newest PC app (d2pathfinder.com/download).
-   Neither shows inside the installed app, and both can be dismissed. */
 (function () {
   'use strict';
-  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } } };
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {   } } };
   const UA = navigator.userAgent || '';
   const standalone = () => (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
-  const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // iPadOS says it is a Mac
+  const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/.test(UA);
-  const inApp = /FBAN|FBAV|Instagram|Discord|Line\/|Snapchat|Twitter|TikTok|GSA\//.test(UA); // in-app browsers cannot install
+  const inApp = /FBAN|FBAV|Instagram|Discord|Line\/|Snapchat|Twitter|TikTok|GSA\//.test(UA);
   const phone = () => isIOS || isAndroid || (window.matchMedia && matchMedia('(pointer: coarse)').matches && innerWidth < 900);
   const isWin = /Windows NT/.test(UA) || (navigator.userAgentData && navigator.userAgentData.platform === 'Windows');
   const DL = window.__GT_DL__ || '';
   const DAY = 86400000;
-  let deferred = null; // Android/Chrome's install prompt, kept until the button is tapped
+  let deferred = null;
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; const b = document.getElementById('gtinstb'); if (b) draw(b); });
   window.addEventListener('appinstalled', () => { ls.set('gt_inst_done', '1'); const b = document.getElementById('gtinstb'); if (b) b.remove(); });
@@ -33,7 +28,6 @@
     + '#gtdlp button.hide{background:transparent;border:0;color:#9aa0a8;font-size:12px;padding:0;cursor:pointer;text-decoration:underline}';
   document.head.appendChild(css);
 
-  // ---------- phones ----------
   const SHARE = '<svg class="sh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   function howText() {
     if (inApp) return 'Open this page in ' + (isIOS ? 'Safari' : 'Chrome') + ' first, then add it to your home screen.';
@@ -47,8 +41,8 @@
   }
   function banner(force) {
     if (document.getElementById('gtinstb') || standalone() || !phone() || (!force && ls.get('gt_inst_done'))) return;
-    const hid = +ls.get('gt_inst_hide') || 0; if (!force && hid && Date.now() - hid < 21 * DAY) return; // "not now" lasts three weeks
-    if (document.querySelector('#gtnews, #junkm, #vsheet .dp, #loimg, #dlmod')) { setTimeout(banner, 8000); return; } // never on top of something open
+    const hid = +ls.get('gt_inst_hide') || 0; if (!force && hid && Date.now() - hid < 21 * DAY) return;
+    if (document.querySelector('#gtnews, #junkm, #vsheet .dp, #loimg, #dlmod')) { setTimeout(banner, 8000); return; }
     const b = document.createElement('div'); b.id = 'gtinstb'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Install Pathfinder');
     draw(b);
     b.addEventListener('click', async (e) => {
@@ -56,14 +50,13 @@
       if (t.dataset.in === 'x') { ls.set('gt_inst_hide', String(Date.now())); b.remove(); return; }
       if (t.dataset.in === 'go' && deferred) {
         const p = deferred; deferred = null;
-        try { p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') { ls.set('gt_inst_done', '1'); b.remove(); return; } } catch (er) { /* the browser said no */ }
+        try { p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') { ls.set('gt_inst_done', '1'); b.remove(); return; } } catch (er) {   }
         draw(b);
       }
     });
     document.body.appendChild(b);
   }
 
-  // ---------- Windows PCs ----------
   const DLI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
   let info = null;
   const mb = (n) => (n ? Math.round(n / 1048576) + ' MB' : '');
@@ -93,15 +86,10 @@
     b.innerHTML = DLI + '<span>Get the app</span>';
     b.addEventListener('click', () => pop(b));
     hd.appendChild(b);
-    window.dispatchEvent(new Event('resize')); // the top bar re-fits its tabs around the new button
+    window.dispatchEvent(new Event('resize'));
   }
 
-  // ---------- beta copy of the site (<site>/beta/) ----------
-  // On the beta: a small "Beta" button in the top bar that explains it and leads back. On the regular site: note whether a
-  // beta is published right now, so Settings > About & help can offer it.
   function betaChip() {
-    // A "Beta" switch that always sits in the top bar: on (gold) on the beta, off on the regular site once a beta is published.
-    // Clicking it explains where you are and switches between the two. Same sign-in and settings on both.
     if (document.getElementById('gtbeta')) return;
     const on = !!window.__GT_BETA__, info = window.__gtbetaInfo;
     if (!on && !info) return;
@@ -138,7 +126,6 @@
   if (window.__GT_BETA__) fetch('beta.json', { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).then((j) => { if (j && j.v) window.__GT_BETA_V__ = j.v; }).catch(() => {});
   else fetch('beta/beta.json', { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).then((j) => { if (j && j.v) { window.__gtbetaInfo = j; betaChip(); } }).catch(() => {});
 
-  // "Get the app" lives in the account menu (top right) now: the PC download on Windows, the add-to-home-screen steps on phones.
   window.__gtGetApp = {
     can: () => !standalone() && ((phone() && !ls.get('gt_inst_done')) || (!!DL && isWin && !phone())),
     label: () => (phone() ? 'Install the app' : 'Get the PC app'),

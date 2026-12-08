@@ -1,7 +1,3 @@
-// Builds tab: the community build gallery. Players share a loadout from the Loadouts tab (Share > Share to Builds); here
-// everyone can browse them by class, subclass and what they are good for, sort by popular, newest, most liked or most
-// imported, like or dislike (with a Pathfinder account), and import a build into their own loadouts. Popular = likes -
-// dislikes + imports / 2, counted by the token service (/builds/*, see token-service/worker.js).
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt || !window.gt.bdList) return;
@@ -11,7 +7,7 @@
   const clean = (e) => String((e && e.message) || e || 'unknown error').replace(/^Error invoking remote method '[^']+':\s*(Error:\s*)?/, '').slice(0, 220);
   const CL = ['Titan', 'Hunter', 'Warlock'];
   const ELS = [['solar', 'Solar', '#ff9a3c'], ['arc', 'Arc', '#7bd0ff'], ['void', 'Void', '#b98cff'], ['stasis', 'Stasis', '#6fa8ff'], ['strand', 'Strand', '#4ee08c'], ['prismatic', 'Prismatic', '#f08cd8']];
-  const SUBN = { // what each element's subclass is called for each class
+  const SUBN = {
     0: { solar: 'Sunbreaker', arc: 'Striker', void: 'Sentinel', stasis: 'Behemoth', strand: 'Berserker', prismatic: 'Prismatic' },
     1: { solar: 'Gunslinger', arc: 'Arcstrider', void: 'Nightstalker', stasis: 'Revenant', strand: 'Threadrunner', prismatic: 'Prismatic' },
     2: { solar: 'Dawnblade', arc: 'Stormcaller', void: 'Voidwalker', stasis: 'Shadebinder', strand: 'Broodweaver', prismatic: 'Prismatic' },
@@ -249,8 +245,6 @@ ${st.more ? `<button type="button" class="bdmore" data-more="1"${st.busy ? ' dis
     } catch (er) { const m = clean(er); if (OPEN) { OPEN.msg = m; drawOpen(); } else { st.err = m; draw(); } }
   }
 
-  // ---- one build, opened from the list as a pop-up: the loadout picture big, and under it how to play it (when written) and
-  // strengths and weaknesses (when picked). Clicking outside it, the X, Escape or the browser's Back goes back to the list.
   const BDS = {
     STR: { abil: 'Strong abilities', melee: 'Infinite melee', gren: 'Grenade spam', super: 'Fast super', surv: 'Strong survivability', heal: 'Lots of healing', add: 'Strong ad-clear', boss: 'Strong boss damage', champ: 'Handles champions', close: 'Strong up close', long: 'Strong at range', buff: 'Constant buffs', team: 'Supports the team', easy: 'Easy to play' },
     WEAK: { boss: 'Weak vs bosses', long: 'Weak at range', close: 'Weak up close', add: 'Slow ad-clear', surv: 'Squishy', champ: 'Struggles with champions', hard: 'Hard to play', ammo: 'Ammo hungry', team: 'Needs a team', setup: 'Slow to set up' },
@@ -259,19 +253,16 @@ ${st.more ? `<button type="button" class="bdmore" data-more="1"${st.busy ? ' dis
   };
   window.__gtBD = BDS;
   let OPEN = null, pushed = false;
-  const ss = (v) => { try { if (v) sessionStorage.setItem('gt_bdopen', v); else sessionStorage.removeItem('gt_bdopen'); } catch (e) { /* not remembered */ } };
+  const ss = (v) => { try { if (v) sessionStorage.setItem('gt_bdopen', v); else sessionStorage.removeItem('gt_bdopen'); } catch (e) {   } };
   function closeOpen(fromBack) {
     if (!OPEN) return; OPEN = null; ss('');
     ['bdv', 'bdlb'].forEach((id) => { const n = document.getElementById(id); if (n) n.remove(); });
     document.documentElement.classList.remove('bdv-open');
-    if (pushed && !fromBack) { pushed = false; try { history.back(); } catch (e) { /* no history */ } }
+    if (pushed && !fromBack) { pushed = false; try { history.back(); } catch (e) {   } }
     pushed = false;
   }
   window.addEventListener('popstate', () => { if (OPEN) closeOpen(true); });
   const tile = (q, sz) => { const u = img(q && q.i); return `<span class="bdti" style="width:${sz}px;height:${sz}px${q && q.x ? ';border-color:#ceae33;background:linear-gradient(180deg,rgba(206,174,51,.9),#14161b)' : ''}" title="${esc((q && q.n) || '')}">${u ? `<img src="${esc(u)}" alt="${esc((q && q.n) || '')}" loading="lazy">` : ''}</span>`; };
-  // Build pictures made before the stats went into the game's order (Weapons, Health, Class, Grenade, Super, Melee):
-  // read each row back off the picture and draw the panel again as Health, Melee, Grenade, Super, Class, Weapons.
-  // Returns a new picture, or '' when the picture is already in the game's order or cannot be read with confidence.
   async function restatPic(src) {
     const im = new Image(); im.src = src; await im.decode();
     if (im.width !== 1200) return '';
@@ -279,19 +270,16 @@ ${st.more ? `<button type="button" class="bdmore" data-more="1"${st.busy ? ' dis
     const SX = 672, BX = 780, BW = 316, VX = 1108, Y0 = 74, STACK = '"Open Sans","Segoe UI",Arial', FAM = [STACK, '"Segoe UI"', 'Arial', 'Tahoma'];
     const NAMES = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'], COLS = ['#9aa0a8', '#6fbf73', '#e0b64a', '#e8a53a', '#c77dff', '#5d9ce0'], GO = [1, 5, 3, 4, 2, 0];
     const RW = 100, RH = 26, tc = document.createElement('canvas'); tc.width = RW; tc.height = RH; const t2 = tc.getContext('2d', { willReadFrequently: true });
-    // the text on the picture as 0..1 ink, against the panel behind it
     const ink = (x, y, top) => { const d = g.getImageData(x, y, RW, RH).data, n = RW * RH, L = new Float32Array(n);
       for (let i = 0; i < n; i++) L[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
       const s = [...L].sort((a, b) => a - b)[Math.floor(n * 0.5)]; for (let i = 0; i < n; i++) L[i] = Math.max(0, Math.min(1, (L[i] - s) / (top - s))); return L; };
     const rend = (t, fam, sz, w, base) => { t2.clearRect(0, 0, RW, RH); t2.font = `${w} ${sz}px ${fam},sans-serif`; t2.fillStyle = '#fff'; t2.fillText(t, 0, base); const d = t2.getImageData(0, 0, RW, RH).data, o = new Float32Array(RW * RH); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 3] / 255; return o; };
     const err = (a, b) => { let e = 0, s = 0; for (let i = 0; i < a.length; i++) { e += (a[i] - b[i]) ** 2; s += a[i] + b[i]; } return s ? e / s : 1; };
     const fit = (L, t, sz, w, base) => Math.min(...FAM.map((f) => err(L, rend(t, f, sz, w, base))));
-    // which order is the picture in? its first row says Weapons (the old order) or Health (the game's)
     const lab0 = ink(SX, Y0, 231); if (!(fit(lab0, 'Weapons', 17, 600, 18) < Math.min(0.3, fit(lab0, 'Health', 17, 600, 18) * 0.8))) return '';
     const vals = [];
     for (let r = 0; r < 6; r++) {
       const y1 = Y0 + r * 50; if (fit(ink(SX, y1, 231), NAMES[r], 17, 600, 18) > 0.3) return '';
-      // the bar's length gives the stat to within a point or two (an empty bar: 0 or below); the number next to it settles it
       const bar = g.getImageData(BX, y1 + 12, BW, 1).data; let end = 0;
       for (let x = 0; x < BW; x++) { const R = bar[x * 4], G = bar[x * 4 + 1], B = bar[x * 4 + 2]; if (Math.max(R, G, B) > 75) end = x + 1; }
       const vb = end * 200 / BW, vi = ink(VX, y1 + 1, 255), sc = [];
@@ -299,7 +287,6 @@ ${st.more ? `<button type="button" class="bdmore" data-more="1"${st.busy ? ' dis
       sc.sort((a, b) => a[1] - b[1]); if (!sc.length || sc[0][1] > 0.15 || (sc[1] && sc[0][1] > sc[1][1] * 0.92)) return '';
       vals.push(sc[0][0]);
     }
-    // cover each row with the empty panel just under it, then draw the rows in the game's order
     for (let r = 0; r < 6; r++) { const y1 = Y0 + r * 50; g.putImageData(g.getImageData(SX - 4, y1 + 25, 1200 - 32 - 16 - SX + 8, 25), SX - 4, y1); }
     const rr = (x, y, w, h, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else g.rect(x, y, w, h); };
     const txt = (t, x, y, sz, col, w) => { g.font = `${w} ${sz}px ${STACK}`; g.fillStyle = col; g.fillText(t, x, y); };
@@ -336,10 +323,9 @@ ${st.more ? `<button type="button" class="bdmore" data-more="1"${st.busy ? ' dis
 ${canAdd ? `<div class="bdaddpic"><span>This build has no picture yet. Make one from your gear.</span><button type="button" class="b" data-bpic="1"${x.picBusy ? ' disabled' : ''}>${x.picBusy ? 'Making it…' : 'Add picture'}</button></div>` : ''}
 ${edit}<div class="bdvb">${pic}${notes}${swb}</div></div>`;
   }
-  // whoever shared a build, a founder or the owner gets a one-click fix for a picture still in the old stat order
   async function checkStats(o) {
     if (!o || !o.img || !(o.mine || o.mod === 2) || o.fixChecked) return; o.fixChecked = true;
-    try { const r = await restatPic(o.img); if (r && r.img && OPEN === o) { o.fix = r; drawOpen(); } } catch (e) { /* leave the picture as it is */ }
+    try { const r = await restatPic(o.img); if (r && r.img && OPEN === o) { o.fix = r; drawOpen(); } } catch (e) {   }
   }
   function drawOpen() {
     if (!OPEN) return; let m = document.getElementById('bdv');
@@ -352,7 +338,7 @@ ${edit}<div class="bdvb">${pic}${notes}${swb}</div></div>`;
   async function open(id) {
     const x = byId(id) || { id, title: 'Build', cls: 3, el: '', sub: '', tags: [], sum: {}, at: Date.now(), likes: 0, dislikes: 0, uses: 0, by: '' };
     OPEN = { ...x, notes: '', full: false, msg: '' }; ss(id);
-    if (!pushed) { try { history.pushState({ bdv: id }, ''); pushed = true; } catch (e) { /* Back just leaves the page */ } }
+    if (!pushed) { try { history.pushState({ bdv: id }, ''); pushed = true; } catch (e) {   } }
     drawOpen();
     try { const full = await gt.bdGet({ id }); if (OPEN && OPEN.id === id) { Object.assign(OPEN, full, { full: true }); drawOpen(); checkStats(OPEN); } }
     catch (er) { if (OPEN && OPEN.id === id) { OPEN.msg = clean(er); OPEN.full = true; drawOpen(); } }
@@ -409,7 +395,6 @@ ${edit}<div class="bdvb">${pic}${notes}${swb}</div></div>`;
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const lb = document.getElementById('bdlb'); if (lb) { lb.remove(); return; } if (OPEN && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) closeOpen(); });
   new MutationObserver(() => { if (OPEN && document.documentElement.dataset.gsec !== 'builds') closeOpen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
 
-  // ---- the tab's own controls ----
   s.addEventListener('click', (e) => {
     if (e.target.closest('[data-create]')) { if (window.__gtlo && window.__gtlo.createBuild) window.__gtlo.createBuild(); else { st.err = 'Open the Loadouts tab once, then try again.'; draw(); } return; }
     const c = e.target.closest('[data-cls]'); if (c) { st.cls = c.dataset.cls === '' ? '' : +c.dataset.cls; load(); return; }
@@ -426,8 +411,7 @@ ${edit}<div class="bdvb">${pic}${notes}${swb}</div></div>`;
   let qt = 0; s.addEventListener('input', (e) => { if (e.target.id === 'bdq') { st.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => load(), 300); } });
 
   window.__gtBuilds = { refresh: () => { if (st.loaded) load(); } };
-  // A refresh while a build was open opens it again.
-  { let id0 = ''; try { id0 = window.__gtReload ? sessionStorage.getItem('gt_bdopen') || '' : ''; if (!window.__gtReload) sessionStorage.removeItem('gt_bdopen'); } catch (e) { /* none */ } if (/^[A-Za-z0-9]{8,12}$/.test(id0)) setTimeout(() => open(id0), 0); }
+  { let id0 = ''; try { id0 = window.__gtReload ? sessionStorage.getItem('gt_bdopen') || '' : ''; if (!window.__gtReload) sessionStorage.removeItem('gt_bdopen'); } catch (e) {   } if (/^[A-Za-z0-9]{8,12}$/.test(id0)) setTimeout(() => open(id0), 0); }
   new MutationObserver(() => { if (s.classList.contains('on') && !st.loaded && !st.busy) load(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
   if (s.classList.contains('on')) load(); else draw();
 })();

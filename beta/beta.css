@@ -1,14 +1,4 @@
-/* =====================================================================================================
-   BETA — "Night shift": Pathfinder's own look (Settings > Interface style > Beta, and Settings > Theme > Beta).
-   Clean and quiet, built to feel nothing like DIM's flat grey grid:
-     - one deep blue-black canvas lit by two soft pools of light, no textures or patterns;
-     - tabs are quiet text; the tab you are on is a bright pill;
-     - everything else sits on soft, rounded, slightly lifted surfaces with a hairline edge;
-     - Manrope lettering in sentence case, tabular numbers;
-     - the accent colour (Settings > Accent colour) is used sparingly: the primary button, focus rings, the
-       ring around a hovered item, and the equipped perk.
-   Interface style rules start with  :root[data-ui="beta"]   Theme rules start with  :root[data-gt="beta"]
-   ===================================================================================================== */
+
 
 :root[data-ui="beta"]{
   --b-font:'Manrope','Segoe UI Variable Text','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
@@ -40,8 +30,6 @@
 :root[data-ui="beta"] #gtmp .gi b{font-family:var(--b-font);letter-spacing:0}
 :root[data-ui="beta"] ::selection{background:color-mix(in srgb,var(--b-acc) 40%,transparent)}
 :root[data-ui="beta"] *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
-
-/* ---------- top bar: glass strip with one floating segmented control ---------- */
 :root[data-ui="beta"] header.gtbar{background:rgba(7,9,13,.66)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4)!important;backdrop-filter:blur(22px) saturate(1.4)!important;border-bottom:1px solid var(--b-line)!important;box-shadow:none!important;height:56px!important}
 :root[data-ui="beta"] header.gtbar nav#nav button{font-family:var(--b-font)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:13.5px!important;color:var(--b-mute)!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;height:32px!important;min-height:0!important;line-height:1!important;padding:0 14px!important;margin:0!important;align-self:center!important;transition:color .15s,background-color .2s}
 :root[data-ui="beta"] header.gtbar nav#nav button:hover{color:var(--b-text)!important;background:var(--b-s1)!important}
@@ -53,8 +41,6 @@
 :root[data-ui="beta"] #gtsrch .vbar input:focus{border-color:color-mix(in srgb,var(--b-acc) 60%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--b-acc) 18%,transparent)!important}
 :root[data-ui="beta"] #gtsrch .vbar .vtg,:root[data-ui="beta"] #gtsrch .vbar button.g{border-radius:var(--b-r2)!important;background:var(--b-s1)!important;border:1px solid var(--b-line)!important}
 :root[data-ui="beta"] #gtdl{border-radius:999px!important;font-family:var(--b-font)!important}
-
-/* ---------- headings: plain and confident, no ornaments ---------- */
 :root[data-ui="beta"] .dsec,:root[data-ui="beta"] #activity h3.sec,:root[data-ui="beta"] #home .hm-sec,:root[data-ui="beta"] #hub .hsec h4{display:flex!important;align-items:baseline;gap:8px;font-family:var(--b-font)!important;font-size:15px!important;font-weight:700!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--b-text)!important;background:none!important;padding-left:0!important}
 :root[data-ui="beta"] .dsec::before,:root[data-ui="beta"] #activity h3.sec::before,:root[data-ui="beta"] #home .hm-sec::before,:root[data-ui="beta"] #hub .hsec h4::before,:root[data-ui="beta"] .card h2::before{display:none!important;content:none!important}
 :root[data-ui="beta"] .dsec::after,:root[data-ui="beta"] #activity h3.sec::after,:root[data-ui="beta"] #home .hm-sec::after{content:''!important;display:block!important;flex:1;height:1px!important;align-self:center;background:var(--b-line)!important;border:0!important}
@@ -65,8 +51,6 @@
 :root[data-ui="beta"] #home .hm-h,:root[data-ui="beta"] .thh,:root[data-ui="beta"] #home .hm-c .go,:root[data-ui="beta"] #home .hm-row .r{font-family:var(--b-font)!important;text-transform:none!important;letter-spacing:0!important}
 :root[data-ui="beta"] #home .hm-h{font-weight:700!important;color:var(--b-text)!important}
 :root[data-ui="beta"] .thh{font-weight:600!important;color:var(--b-mute)!important}
-
-/* ---------- surfaces ---------- */
 :root[data-ui="beta"] .card,:root[data-ui="beta"] section.gdark .card,:root[data-ui="beta"] #home .hm-c,:root[data-ui="beta"] #check .gl,:root[data-ui="beta"] #wish .gl,:root[data-ui="beta"] #activity .acard,:root[data-ui="beta"] #hub .hcard,:root[data-ui="beta"] #hub .hhero{
   border-radius:var(--b-r1)!important;border:1px solid var(--b-line)!important;box-shadow:var(--b-lift)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root[data-ui="beta"] .card,:root[data-ui="beta"] section.gdark .card,:root[data-ui="beta"] #home .hm-c,:root[data-ui="beta"] #check .gl,:root[data-ui="beta"] #wish .gl,:root[data-ui="beta"] #organizer .card,:root[data-ui="beta"] #optimizer .card,:root[data-ui="beta"] #clan .clcard{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),rgba(13,17,23,.7)!important}
@@ -79,8 +63,6 @@
 :root[data-ui="beta"] #hub .hhero small{display:none}
 :root[data-ui="beta"] #hub .hcard .go{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:13.5px!important;font-family:var(--b-font)!important}
 :root[data-ui="beta"] #settings .card{background:rgba(13,17,23,.92)!important}
-
-/* ---------- controls ---------- */
 :root[data-ui="beta"] section.gdark button,:root[data-ui="beta"] #vault button.g,:root[data-ui="beta"] #vault button.b,:root[data-ui="beta"] button.g,:root[data-ui="beta"] button.b{
   border-radius:var(--b-r2)!important;border:1px solid var(--b-line)!important;background:var(--b-s1)!important;color:var(--b-text)!important;font-family:var(--b-font)!important;font-weight:600;font-size:13.5px;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;transition:background-color .15s,border-color .15s,color .15s}
 :root[data-ui="beta"] section.gdark button:hover,:root[data-ui="beta"] button.g:hover,:root[data-ui="beta"] #vault button.g:hover{background:var(--b-s2)!important;border-color:var(--b-line2)!important}
@@ -91,8 +73,6 @@
 :root[data-ui="beta"] section.gdark input:focus,:root[data-ui="beta"] section.gdark select:focus,:root[data-ui="beta"] section.gdark textarea:focus{border-color:color-mix(in srgb,var(--b-acc) 60%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--b-acc) 18%,transparent)!important;outline:0!important}
 :root[data-ui="beta"] input[type=range],:root[data-ui="beta"] input[type=checkbox]{accent-color:var(--b-acc)}
 :root[data-ui="beta"] :focus-visible{outline:2px solid var(--b-acc)!important;outline-offset:2px}
-
-/* ---------- inventory ---------- */
 :root[data-ui="beta"] .vt{border-radius:var(--b-r3)!important;overflow:hidden;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)!important;transition:box-shadow .12s,transform .12s}
 :root[data-ui="beta"] .vt>img:first-child{border-radius:0!important}
 :root[data-ui="beta"] .vt:hover{outline:0!important;box-shadow:0 0 0 2px var(--b-acc),0 10px 22px -10px rgba(0,0,0,.9)!important}
@@ -102,8 +82,6 @@
 :root[data-ui="beta"] .chm{border-radius:var(--b-r2)!important}
 :root[data-ui="beta"] .chnm b{font-family:var(--b-font)!important;font-weight:800!important;letter-spacing:-.01em!important;text-transform:none!important}
 :root[data-ui="beta"] .chp{font-family:var(--b-font)!important;font-weight:700!important;letter-spacing:-.01em!important;font-variant-numeric:tabular-nums}
-
-/* ---------- item pop-up and floating sheets: two lifted glass cards ---------- */
 :root[data-ui="beta"] .dpm,:root[data-ui="beta"] .dps,:root[data-ui="beta"] #junkm .jk,:root[data-ui="beta"] .gtdrop,:root[data-ui="beta"] #vnote,:root[data-ui="beta"] #gtctx,:root[data-ui="beta"] #dlpp{
   border-radius:var(--b-r1)!important;background:rgba(14,18,25,.9)!important;border:1px solid var(--b-line2)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3)!important;backdrop-filter:blur(24px) saturate(1.3)!important;box-shadow:0 30px 70px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)!important}
 :root[data-ui="beta"] .dpm{overflow:hidden auto}
@@ -124,8 +102,6 @@
 :root[data-ui="beta"] .dpc.sel{box-shadow:0 0 0 2px #fff!important}
 :root[data-ui="beta"] .dpkv,:root[data-ui="beta"] .dpbt,:root[data-ui="beta"] .dpp{border-color:var(--b-line)!important}
 :root[data-ui="beta"] .gtdrop{border-left:3px solid var(--dc)!important}
-
-/* ---------- phones ---------- */
 :root[data-ui="beta"] #gtw-tabs{background:rgba(7,9,13,.78)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4)!important;backdrop-filter:blur(22px) saturate(1.4)!important;border-top:1px solid var(--b-line)!important}
 :root[data-ui="beta"] #gtw-tabs button{position:relative;font-family:var(--b-font)!important;font-size:11.5px!important;font-weight:600!important;letter-spacing:0!important;color:var(--b-mute)!important;box-shadow:none!important}
 :root[data-ui="beta"] #gtw-tabs button.on{color:var(--b-text)!important}
@@ -136,30 +112,18 @@
 @media (max-width:760px){
   :root[data-ui="beta"] header.gtbar{height:52px!important}
   }
-
-/* ---------- Helpful tab: match the surfaces ---------- */
 :root[data-ui="beta"] #guides{--gx-r:14px}
 :root[data-ui="beta"] #guides .gx-wp>.gx-in,:root[data-ui="beta"] #guides .gx-basics li,:root[data-ui="beta"] #guides .gx-list li,:root[data-ui="beta"] #guides .gx-item{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),rgba(13,17,23,.7);border-color:var(--b-line)}
 :root[data-ui="beta"] #guides .gx-seg button.on{background:var(--b-text);color:#0a0d12;border-color:transparent}
-
-/* ---------- settings picker preview for this style ---------- */
 .uic.u-beta i{position:relative;overflow:hidden;border-radius:9px;background:radial-gradient(120% 90% at 50% -30%,rgba(122,184,232,.45),transparent 60%),#06080c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .uic.u-beta i::before{content:'';position:absolute;left:14%;right:14%;top:9px;height:14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .uic.u-beta i::after{content:'';position:absolute;left:calc(14% + 3px);top:12px;width:26px;height:8px;border-radius:999px;background:#eef1f6}
-
-/* ---------- settings picker previews for Bray (the founder) and Manta (the dev and tester) ---------- */
 .uic.u-bray i{position:relative;overflow:hidden;border-radius:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 44'%3E%3Cpath d='M10 32 L13 11 L25 23 L35 5 L45 23 L57 11 L60 32 Z' fill='%23f2c14e'/%3E%3Crect x='10' y='35' width='50' height='5' rx='1.5' fill='%23f2c14e'/%3E%3Ccircle cx='35' cy='22' r='3' fill='%237a4a10'/%3E%3Ccircle cx='13' cy='10' r='2.6' fill='%23ffe08a'/%3E%3Ccircle cx='35' cy='4' r='2.6' fill='%23ffe08a'/%3E%3Ccircle cx='57' cy='10' r='2.6' fill='%23ffe08a'/%3E%3C/svg%3E") center/auto 64% no-repeat,radial-gradient(90% 120% at 50% 110%,rgba(242,193,78,.42),transparent 62%),linear-gradient(180deg,#1a1408,#0b0904);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35)}
 .uic.u-manta i{position:relative;overflow:hidden;border-radius:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 52'%3E%3Cpath d='M50 13 C57 13 63 16 69 20 C79 24 89 24 98 21 C90 30 78 34 66 34 C60 34 56 37 52 42 L50 51 L48 42 C44 37 40 34 34 34 C22 34 10 30 2 21 C11 24 21 24 31 20 C37 16 43 13 50 13 Z' fill='%233fe0cf'/%3E%3Cpath d='M45 14 C43 9 44 6 46 5 C47 8 47 11 48 13 Z M55 14 C57 9 56 6 54 5 C53 8 53 11 52 13 Z' fill='%233fe0cf'/%3E%3Ccircle cx='46' cy='18' r='1.2' fill='%230a2a30'/%3E%3Ccircle cx='54' cy='18' r='1.2' fill='%230a2a30'/%3E%3C/svg%3E") 50% 55%/auto 70% no-repeat,repeating-linear-gradient(0deg,rgba(63,224,207,.07) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,rgba(63,224,207,.07) 0 1px,transparent 1px 8px),radial-gradient(100% 120% at 50% -20%,rgba(40,140,170,.5),transparent 65%),#04141a;box-shadow:inset 0 0 0 1px rgba(63,224,207,.3)}
-
-/* ---------- BETA THEME (base colours; picture-free) ---------- */
 :root[data-gt="beta"]{--g-bg:#06080c;--g-panel:rgba(16,20,27,.78);--g-col:transparent;--g-line:rgba(255,255,255,.075);--g-deep:rgba(0,0,0,.4);--g-btn:rgba(255,255,255,.045);--g-solid:#0f1319}
-
-/* ---------- BRAY: the founder's style. Beta's layout with Shantell Sans lettering everywhere ---------- */
 :root[data-uin="bray"]{--b-font:'Shantell Sans','Manrope','Segoe UI',system-ui,sans-serif}
 :root[data-uin="bray"] body,:root[data-uin="bray"] button,:root[data-uin="bray"] input,:root[data-uin="bray"] select,:root[data-uin="bray"] textarea{font-family:var(--b-font)!important}
 .uic.u-bray b{font-family:'Shantell Sans','Manrope',system-ui,sans-serif;font-weight:700}
-
-/* ---------- MANTA: the dev and tester's style. Exile on the main tabs (Home, Inventory, Loadouts...), Blinker for everything else ---------- */
 :root[data-uin="manta"]{--b-font:'Blinker','Manrope','Segoe UI',system-ui,sans-serif}
 :root[data-uin="manta"] body,:root[data-uin="manta"] button,:root[data-uin="manta"] input,:root[data-uin="manta"] select,:root[data-uin="manta"] textarea{font-family:var(--b-font)!important}
 :root[data-uin="manta"] header.gtbar nav#nav button[data-t]:not(.gtset),:root[data-uin="manta"] header.gtbar nav#nav #gtmore,:root[data-uin="manta"] #gtw-tabs button,:root[data-uin="manta"] #gtw-tabs [data-t]{font-family:'Exile','Blinker',system-ui,sans-serif!important;font-weight:400!important;letter-spacing:.02em!important}

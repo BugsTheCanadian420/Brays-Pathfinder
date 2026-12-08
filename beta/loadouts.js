@@ -1,16 +1,9 @@
-// Loadouts tab, laid out and behaving like DIM's Loadouts page:
-//  - sidebar with your characters, sort, Create / Import / Optimizer, and a filter + name list
-//  - IN-GAME LOADOUTS grid (click one for Equip, Prepare Equip, Edit Identifiers, Save as Loadout, Share, Clear)
-//  - LOADOUTS: an "Equipped" card, then your saved loadouts (Apply, Edit, Edit Copy, Share, delete)
-//  - a bottom-sheet editor with undo/redo, fill-in, randomize, notes with #hashtags and artifact perks
-// Saved loadouts live in this app only (localStorage "gt_dimlo2"). Share codes start with GTL1:.
 (() => {
   'use strict';
   const V = window.__gtv, sec = document.getElementById('loadouts'), gt = window.gt;
   window.__gtl = { render() {}, reset() {} };
   if (!V || !sec || !gt) return;
   const esc = V.esc, g = (id) => document.getElementById(id), CL = V.CL();
-  // Each Bungie account has its own saved loadouts (the first account keeps the original list).
   const KEY = () => { let ns = ''; try { ns = localStorage.getItem('gt_acct_ns') || ''; } catch (e) { ns = ''; } return 'gt_dimlo2' + ns; };
   const KIN = 1498876634, ENE = 2465295065, PWR = 953998645, HEL = 3448274439, GAU = 3551918588, CHE = 14239492, LEG = 20886954, CLS = 1585787867;
   const GHO = 4023194814, SPA = 2025709351, SHP = 284967655, SUB = 3284755031;
@@ -20,7 +13,6 @@
   const BN = { [SUB]: 'Subclass', [KIN]: 'Kinetic', [ENE]: 'Energy', [PWR]: 'Power', [HEL]: 'Helmet', [GAU]: 'Gauntlets', [CHE]: 'Chest', [LEG]: 'Legs', [CLS]: 'Class item', [GHO]: 'Ghost', [SPA]: 'Sparrow', [SHP]: 'Ship' };
   const SECS = [['Subclass', [SUB]], ['Weapons', WB], ['Armor', AB], ['General', GB]];
 
-  // ---------------- data ----------------
   const int = (v, d) => (Number.isFinite(+v) ? Math.trunc(+v) : (d || 0));
   const sid = (v) => (/^\d{1,20}$/.test(String(v)) ? String(v) : '');
   const rawIcon = (p) => (typeof p === 'string' && /^\/[\w./%-]{1,240}$/.test(p) ? p : '');
@@ -34,7 +26,6 @@
         id: sid(q.id), h: int(q.h), b: int(q.b), n: String(q.n || '').slice(0, 80), i: rawIcon(q.i), e: q.e === 0 ? 0 : 1,
         m: (Array.isArray(q.m) ? q.m : []).slice(0, 40).map((p) => (Array.isArray(p) && int(p[1]) > 0 ? [int(p[0]), int(p[1]), rawIcon(p[2]), String(p[3] || '').slice(0, 60)] : null)).filter(Boolean),
         cs: (Array.isArray(q.cs) ? q.cs : []).slice(0, 6).map((p) => (Array.isArray(p) && int(p[1]) > 0 ? [int(p[0]), int(p[1]), rawIcon(p[2]), String(p[3] || '').slice(0, 60)] : null)).filter(Boolean),
-        // weapon perks picked for a build ([hash, name, icon]): shown on the build's page and picture, never put on your weapon
         wp: (Array.isArray(q.wp) ? q.wp : []).slice(0, 8).map((p) => (Array.isArray(p) && int(p[0]) > 0 ? [int(p[0]), String(p[1] || '').slice(0, 60), rawIcon(p[2])] : null)).filter(Boolean),
       };
     }).filter(Boolean);
@@ -50,7 +41,7 @@
   }
   let LS = null;
   const all = () => { if (!LS) { try { const a = JSON.parse(localStorage.getItem(KEY())); LS = Array.isArray(a) ? a.map(norm).filter(Boolean) : []; } catch (e) { LS = []; } } return LS; };
-  const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(all())); } catch (e) { /* storage unavailable */ } };
+  const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(all())); } catch (e) {   } };
   const b64e = (s) => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i++) o += String.fromCharCode(u[i]); return btoa(o); };
   const b64d = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new TextDecoder().decode(u); };
   const codeOf = (l) => 'GTL1:' + b64e(JSON.stringify({ v: 1, n: l.n, c: l.c, o: l.o, a: l.a, ai: l.ai, fm: l.fm, mv: l.mv, ...(l.sa ? { sa: 1 } : {}), it: l.it.map((q) => ({ h: q.h, b: q.b, n: q.n, i: q.i, e: q.e, m: q.m, ...(q.wp && q.wp.length ? { wp: q.wp } : {}) })) }));
@@ -62,16 +53,12 @@
     return l;
   }
 
-  // Share links: https://d2pathfinder.com/<code>/<name> (or the GitHub address of the website).
-  // Share links: d2pathfinder.com, the old GitHub Pages address, or whatever address this copy of the site runs on (previews).
   const HERE = (() => { try { return /^https?:$/.test(location.protocol) ? location.host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : ''; } catch (e) { return ''; } })();
   const LINKRE = new RegExp('(?:d2pathfinder\\.com|bugsthecanadian420\\.github\\.io\\/Brays-Pathfinder' + (HERE ? '|' + HERE : '') + ')(?:\\/beta)?\\/([A-Za-z0-9]{5,12})(?=[/?#\\s]|$)', 'i');
-  const linkCode = (t) => { const m = LINKRE.exec(String(t || '')); return m && !/^(status|privacy|download|beta|index|terms)$/i.test(m[1]) ? m[1] : ''; }; // site pages are not share codes
-  // A picture made with Pathfinder has its loadout code inside the file.
-  // A picture on the clipboard, for the Paste button: the app reads it natively, a browser asks for permission.
+  const linkCode = (t) => { const m = LINKRE.exec(String(t || '')); return m && !/^(status|privacy|download|beta|index|terms)$/i.test(m[1]) ? m[1] : ''; };
   async function clipPic() {
-    try { const b = gt.readClipboardImage && (await gt.readClipboardImage()); if (b) return new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'image/png' }); } catch (e) { /* the browser way below */ }
-    try { if (navigator.clipboard && navigator.clipboard.read) for (const it of await navigator.clipboard.read()) { const ty = it.types.find((x) => /^image\//.test(x)); if (ty) return await it.getType(ty); } } catch (e) { /* refused or nothing there */ }
+    try { const b = gt.readClipboardImage && (await gt.readClipboardImage()); if (b) return new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'image/png' }); } catch (e) {   }
+    try { if (navigator.clipboard && navigator.clipboard.read) for (const it of await navigator.clipboard.read()) { const ty = it.types.find((x) => /^image\//.test(x)); if (ty) return await it.getType(ty); } } catch (e) {   }
     return null;
   }
   async function impPic(file, pasted) {
@@ -96,16 +83,10 @@
     FILT = ''; render();
     const miss = missOf(l).length; toast('Imported ' + (l.n || 'loadout') + (miss ? ' (' + miss + ' item' + (miss > 1 ? 's' : '') + ' not in your inventory)' : ''));
   }
-  // Someone opened a share link on the website: show the loadout (no sign-in needed to look), with a button to add it.
-  // A phone's browser (a scanned QR code opens there) rather than the home-screen app, which keeps its own loadouts on iPhones.
   const homeTip = () => { try { return !!(mod && mod.code) && document.documentElement.classList.contains('gtweb') && matchMedia('(pointer:coarse)').matches && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone; } catch (e) { return false; } };
-  // The Builds tab opens a build here: the same pop-up as a share link, with "Add to my loadouts".
   window.__gtlo = Object.assign(window.__gtlo || {}, {
-    // the Builds tab asks for a picture of a build its owner shared before builds had pictures
     async buildPic(code, title) { const l = decode(code); if (title) l.n = String(title).slice(0, 80); return buildPic(l); },
-    // Builds tab > Create build: the loadout editor in build mode (any item, Share to Builds at the bottom).
-    createBuild() { let c = 3; try { const e0 = CH && V.ent(CH); if (e0 && e0.cls !== undefined) c = e0.cls; } catch (e) { /* any class */ } openEd(norm({ id: newId(), n: '', c, o: '', it: [], a: [], mv: 0 }), true, { build: true }); },
-    // Loadout Optimizer > Save as loadout: the loadout editor with the set's armor and the mods it needs
+    createBuild() { let c = 3; try { const e0 = CH && V.ent(CH); if (e0 && e0.cls !== undefined) c = e0.cls; } catch (e) {   } openEd(norm({ id: newId(), n: '', c, o: '', it: [], a: [], mv: 0 }), true, { build: true }); },
     fromOptimizer(o) {
       const its = (o.items || []).map(({ x, m }) => Object.assign(entOf(x), { m: (m || []).map((p) => [p[0], p[1], p[2] || '', p[3] || '']) }));
       openEd(norm({ id: newId(), n: 'Optimizer set', c: o.c >= 0 && o.c <= 2 ? o.c : 3, o: String(o.o || ''), it: its, mv: 0, a: [], t: Date.now(), k: Date.now() }), true);
@@ -121,29 +102,25 @@
   }
   (async () => {
     let sp; try { sp = new URLSearchParams(location.search); } catch (e) { return; }
-    // Kept for this tab, so signing in (which leaves the page and comes back) does not lose the link you opened.
     let code = sp.get('s'); if (!code) { try { code = sessionStorage.getItem('gt.share') || ''; } catch (e) { code = ''; } }
     if (!code || !/^[A-Za-z0-9]{5,12}$/.test(code) || !gt.loShareGet) return;
-    try { sessionStorage.setItem('gt.share', code); } catch (e) { /* storage off */ }
-    try { sp.delete('s'); sp.delete('n'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } catch (e) { /* keep the address */ }
+    try { sessionStorage.setItem('gt.share', code); } catch (e) {   }
+    try { sp.delete('s'); sp.delete('n'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } catch (e) {   }
     try {
       const r = await gt.loShareGet({ code }); const l = decode(r.c); if (!l.n && r.n) l.n = r.n;
       mod = { t: 'shin', l, code }; drawMod();
-      // the Add button switches on as soon as your vault has loaded
       const tick = setInterval(() => { if (!mod || mod.t !== 'shin') { clearInterval(tick); return; } if (D0()) { clearInterval(tick); drawMod(); } }, 1000);
     } catch (er) { toast('Could not open that share link: ' + V.clean(er), { bad: 1 }); }
   })();
 
-  // ---------------- state ----------------
   let CH = null, FILT = '', ed = null, mod = null, tT = 0;
-  let SORT = 'time'; try { SORT = localStorage.getItem('gt_dlsort') === 'name' ? 'name' : 'time'; } catch (e) { /* default */ }
+  let SORT = 'time'; try { SORT = localStorage.getItem('gt_dlsort') === 'name' ? 'name' : 'time'; } catch (e) {   }
   let AR, ARCH = null, ARLOAD = false, ARERR = '', AP = null, apq = '', ARMSG = '', LD = null, PLC = {};
   const D0 = () => V.D();
   const items = () => { const D = D0(); return D ? D.items.concat(D.gen || []) : []; };
   const eqOf = (cid) => items().filter((x) => x.loc === cid && x.e && !x.pm && ALLB.includes(x.b)).sort((a, b) => ALLB.indexOf(a.b) - ALLB.indexOf(b.b));
   const isEx = (x) => x.r === 'Exotic';
 
-  // ---------------- finding the live items for a loadout ----------------
   function resolve(l) {
     const all1 = items(), byid = new Map(all1.map((x) => [x.id, x])), used = new Set(), out = [];
     l.it.forEach((en) => { const x = en.id && byid.get(en.id); if (x && !x.pm) { used.add(x.id); out.push({ en, x }); } else out.push({ en, x: null }); });
@@ -156,11 +133,9 @@
     return out;
   }
   const missOf = (l) => resolve(l).filter((r) => !r.x);
-  // The character a loadout is for: the one on screen if it is the right class, otherwise the first of that class.
   const fillChar = (d) => { const cs = V.chars(), cur = V.ent(CH); if (d.c === 3 || (cur && cur.cls === d.c)) return CH; const o = cs.find((q) => q.cls === d.c); return o ? o.id : CH; };
   const catLabel = (c) => (/super/i.test(c) ? 'Super' : /class/i.test(c) ? 'Class ability' : /movement|jump/i.test(c) ? 'Jump' : /melee/i.test(c) ? 'Melee' : /grenade/i.test(c) ? 'Grenade' : /aspect/i.test(c) ? 'Aspect' : /fragment/i.test(c) ? 'Fragment' : 'Ability');
 
-  // ---------------- toast ----------------
   function toast(msg, o) {
     o = o || {};
     if (o.bad && window.__gtLog) window.__gtLog(msg, 'loadouts');
@@ -171,28 +146,24 @@
     el.style.display = 'block'; clearTimeout(tT);
     if (!o.sticky) tT = setTimeout(() => { el.style.display = 'none'; }, o.bad || o.undo ? 10000 : 5000);
   }
-  // Puts back what the character wore before the last loadout.
   async function undoLo(cid) {
     toast('Putting your gear back…', { sticky: 1 });
     try {
       const r = await gt.loUndo({ char: cid });
-      try { await V.sync(); } catch (e) { /* the next refresh shows it */ }
+      try { await V.sync(); } catch (e) {   }
       const w = ((r && r.failed) || []).map((f) => (f.n || 'An item') + ': ' + V.clean(f.why));
       toast(w.length ? 'Undone, with problems' : 'Back to what you had on', { lines: w.slice(0, 5), bad: w.length > 0 });
     } catch (e) { toast('Could not undo: ' + V.clean(e), { bad: 1 }); }
   }
 
-  // ---------------- artifact (the seasonal mod picker) ----------------
   const ARC = {}, ARD = {}, PL = {};
   let ARL = null;
-  // The list of artifact items each character owns, and the perk slots of one item, are fetched once and kept.
   async function artList(force) { if (!force && ARL) return ARL; const r = await gt.artGet({ all: 1 }); ARL = (r && r.by) || {}; return ARL; }
   async function artDetail(it, ch, force) {
     if (!force && ARD[it.id]) return ARD[it.id];
     const r = await gt.artItem({ id: it.id, h: it.h, ch }); ARD[it.id] = r; Object.assign(PL, r.plugs || {}); return r;
   }
   const artItemsOf = (ch) => ((ARL && ARL[ch]) || {}).items || [];
-  // The artifact equipped on a character: its perks are what the Loadouts tab shows for that character.
   async function artLoad(force, ch) {
     const want = ch || CH || '';
     if (force) { ARL = null; Object.keys(ARC).forEach((k) => delete ARC[k]); Object.keys(ARD).forEach((k) => delete ARD[k]); }
@@ -205,16 +176,13 @@
       ARC[want] = eq ? { v: await artDetail(eq, want, false), e: '' } : { v: { none: 1 }, e: '' };
     } catch (e) { ARC[want] = { v: null, e: V.clean(e) }; }
     ARLOAD = false; AR = ARC[want].v; ARERR = ARC[want].e; ARCH = want; render(); drawEd(); renderAP();
-    // Quietly get the other characters ready too, so switching characters is instant.
     (async () => { for (const c of V.chars()) { if (ARC[c.id]) continue; try { const its = artItemsOf(c.id), q = its.find((x) => x.eq) || its[0]; ARC[c.id] = q ? { v: await artDetail(q, c.id, false), e: '' } : { v: { none: 1 }, e: '' }; } catch (e) { ARC[c.id] = { v: null, e: V.clean(e) }; } } })();
   }
-  // A character's equipped artifact, waiting for any read already under way instead of giving up (sharing used to draw the
-  // picture without the artifact the first time, then with it the second time, once the read had finished).
   async function artFor(cid) {
     const nap = () => new Promise((ok) => setTimeout(ok, 150));
-    for (let i = 0; i < 120 && !ARC[cid] && ARLOAD; i++) await nap(); // another read is under way
+    for (let i = 0; i < 120 && !ARC[cid] && ARLOAD; i++) await nap();
     if (!ARC[cid] && !ARLOAD) await artLoad(false, cid);
-    for (let i = 0; i < 120 && !ARC[cid]; i++) { await nap(); if (!ARLOAD && i === 40 && !ARC[cid]) await artLoad(false, cid); } // the quiet read of the other characters may be filling it in
+    for (let i = 0; i < 120 && !ARC[cid]; i++) { await nap(); if (!ARLOAD && i === 40 && !ARC[cid]) await artLoad(false, cid); }
     const a = ARC[cid] && ARC[cid].v;
     return a && !a.none && a.item && a.socks && a.socks.length ? a : null;
   }
@@ -228,7 +196,6 @@
   const artOk = () => AR && !AR.none && AR.socks && AR.socks.length;
   const permk = (h) => { const p = plugOf(h) || {}; return [h, String(p.n || '').slice(0, 60), rawIcon(p.i)]; };
   const itemOf = (it) => ({ h: it.h, n: it.n || '', i: rawIcon(it.i) });
-  // DIM style: "Customize artifact" lists your artifacts, pick one, then pick its perks.
   async function artEd(a) {
     if (a === 'artcur') {
       if (!artOk()) { ed.msg = 'Reading your artifact from Bungie…'; drawEd(); await artLoad(true); }
@@ -283,9 +250,6 @@
     }
   }
 
-  // ---------------- mods and subclass settings, read from and written to the game ----------------
-  // Subclass setups in the game's order: super, class ability, jump, melee, grenade, aspects, fragments. New captures are sorted by
-  // what each socket is; older saved ones are in Bungie's socket order, where the super is socket 2, so it is moved to the front.
   const SUBRK = [[/super/i, 0], [/class_abilit|classabilit/i, 1], [/movement|jump/i, 2], [/melee/i, 3], [/grenade/i, 4], [/aspect/i, 5], [/fragment/i, 6]];
   const subRank = (c) => { for (const [re, n] of SUBRK) if (re.test(c || '')) return n; return 7; };
   function subOrd(m) {
@@ -307,7 +271,6 @@
     if (x.b === SUB) out.sort((p, q) => p[4] - q[4] || p[0] - q[0]);
     return out.map((p) => p.slice(0, 4));
   }
-  // Ornaments and shaders on a weapon or armor piece, saved with the loadout when you ask for its look.
   async function capCos(x) {
     if (!x || !(WB.includes(x.b) || AB.includes(x.b)) || !/^\d+$/.test(String(x.id))) return [];
     let d; try { d = await gt.itemDetail({ id: x.id, h: x.h }); } catch (e) { return null; }
@@ -316,8 +279,6 @@
   async function putPlugs(en, x, cid, warns, cos) {
     if (!en.m || !en.m.length) return 0;
     const cur = cos ? await capCos(x) : await capture(x), have = new Map((cur || []).map((p) => [p[0], p[1]]));
-    // Like DIM: a plug that already sits in ANOTHER socket (a fragment, an aspect, a mod) cannot be inserted twice, so sockets that
-    // hold a plug wanted elsewhere are changed first, and a plug already in a socket nobody else wants counts as done.
     let ops = en.m.filter((p) => have.get(p[0]) !== p[1]), n = 0;
     const target = new Set(en.m.map((p) => p[0]));
     for (let pass = 0; pass < 3 && ops.length; pass++) {
@@ -333,7 +294,6 @@
     return n;
   }
 
-  // Armor mods that came from a DIM link are just a list. Put each one in a free socket of the right kind on the armor you have equipped.
   async function placeMods(pieces, mods, cid, warns, keep) {
     const slots = [];
     for (const x of pieces) {
@@ -354,7 +314,6 @@
     return n;
   }
 
-  // ---------------- applying a loadout ----------------
   async function applyL(l, cid) {
     const c = V.ent(cid); if (!c) return;
     if (l.c < 3 && c.cls !== l.c) { toast('"' + (l.n || 'This loadout') + '" is a ' + CL[l.c] + ' loadout.', { bad: 1 }); return; }
@@ -363,8 +322,6 @@
     if (!live.length) { toast('None of the items in this loadout could be found.', { bad: 1 }); return; }
     const eq = live.filter((q) => q.en.e !== 0).slice(0, 20), carry = live.filter((q) => q.en.e === 0);
     const keep = new Set(live.map((q) => q.x.id));
-    // Gear that is equipped on another character cannot be moved, so a stand-in gets equipped there first (a non-exotic from that
-    // character if possible, otherwise from the vault).
     const swaps = [], taken = new Set(keep);
     eq.concat(carry).forEach(({ x }) => {
       if (!x.e || x.loc === cid || x.loc === 'vault') return;
@@ -417,24 +374,21 @@
   }
 
 
-  // ---------------- loadout as a picture (to post on Discord and so on) ----------------
   const IMSTL = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'], IMSTC = ['#9aa0a8', '#6fbf73', '#e0b64a', '#e8a53a', '#c77dff', '#5d9ce0'];
   const IMRC = { Exotic: '#ceae33', Legendary: '#522f65', Rare: '#5076a3', Uncommon: '#366f42', Common: '#c3bcb4' };
-  // Title and one-line summary for a share link's preview card: class and subclass, the weapons, and the exotic armor.
   function shareMeta(l) {
     try {
       const res = resolve(l), by = (b) => res.find((r) => r.en.b === b) || null, nm = (r) => (r ? String((r.x || r.en).n || '') : '');
       const sub = nm(by(SUB)), cls = l.c < 3 ? CL[l.c] : '';
       const weps = WB.map(by).map(nm).filter(Boolean);
       const exo = AB.map(by).filter((r) => r && r.x && r.x.r === 'Exotic').map(nm).filter(Boolean);
-      const subHas = !!(sub && cls && sub.toLowerCase().includes(cls.toLowerCase())); // "Prismatic Titan" already says Titan
+      const subHas = !!(sub && cls && sub.toLowerCase().includes(cls.toLowerCase()));
       const head = subHas ? sub : [cls, sub].filter(Boolean).join(' · ');
       const d = [head, [weps.join(', '), exo.length ? 'Exotic: ' + exo.join(', ') : ''].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
       const n = String(l.n || 'Loadout'), t = /^equipped$/i.test(n.trim()) && cls ? 'Equipped ' + (subHas ? sub : cls + (sub ? ' (' + sub + ')' : '')) : n;
       return { t: t.slice(0, 100), d: d.slice(0, 300) };
     } catch (e) { return { t: String(l.n || 'Loadout').slice(0, 100), d: '' }; }
   }
-  // Draws the preview picture for a share link and sends it (a smaller JPEG). Never in the way: failures are ignored.
   async function sharePreview(l, code) {
     if (!gt.loShareImg) return false;
     const cv = await drawPic(l);
@@ -445,19 +399,10 @@
     await gt.loShareImg({ code, d });
     return true;
   }
-  // A Pathfinder picture carries its loadout: the code inside the PNG file (read back by Import), and a short link printed at the
-  // bottom (for screenshots and pictures an app re-saved, which drops the hidden part).
   const PNGK = 'Pathfinder-Loadout';
-  // Pictures made before the QR code had a small black-and-white code block at the bottom-right carrying the share link's code
-  // (still read, so those pictures keep importing). Unlike the hidden part,
-  // it survives Discord, phones and apps that re-save, shrink or convert the picture (JPEG, WebP), so a picture pasted from the
-  // clipboard still imports. Layout (on the 1200 px wide picture): 12 px squares, a black frame of 22 x 6 squares around 20 x 4
-  // data squares, on a white card whose right edge is 32 px and bottom 12 px from the picture's edges. 80 data bits: a fixed
-  // start byte, the code length, up to 10 characters (6 bits each, 0-9 A-Z a-z; share codes are 7) and a check byte.
   const QB = { W: 1200, m: 12, cols: 22, rows: 6, pad: 10, right: 32, bottom: 12 };
   const QA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   const crc8 = (a) => { let c = 0; for (const v of a) { c ^= v; for (let k = 0; k < 8; k++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff; } return c; };
-  // Reads the block back from a picture of any size (the same layout, scaled), trying small shifts in case the copy moved a pixel or two.
   async function qRead(file) {
     let bmp; try { bmp = await createImageBitmap(file); } catch (e) { return ''; }
     const w = bmp.width, h = bmp.height, sc = w / QB.W; if (w < 300) return '';
@@ -471,7 +416,6 @@
     const step = Math.max(0.5, sc);
     for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
       const ox = bx + QB.pad * sc + dx * step, oy = by + QB.pad * sc + dy * step, ctr = (c, r) => [ox + (c + 0.5) * m, oy + (r + 0.5) * m];
-      // the frame must be dark and the white card around it light
       let fk = 0, fn = 0; for (let c = 0; c < QB.cols; c++) for (const r of [0, QB.rows - 1]) { fk += lum(...ctr(c, r)); fn++; } for (let r = 1; r < QB.rows - 1; r++) for (const c of [0, QB.cols - 1]) { fk += lum(...ctr(c, r)); fn++; }
       const black = fk / fn, white = (lum(ox - QB.pad * sc * 0.5, oy - QB.pad * sc * 0.5) + lum(ox + QB.cols * m + QB.pad * sc * 0.5, oy + QB.rows * m + QB.pad * sc * 0.5) + lum(ox + QB.cols * m * 0.5, oy - QB.pad * sc * 0.5)) / 3;
       if (white - black < 60) continue;
@@ -486,11 +430,7 @@
     }
     return '';
   }
-  // ---------------- QR code ----------------
-  // New pictures carry a real QR code of the share link, so a phone camera opens the loadout on the website, and Pathfinder
-  // reads the same code back when the picture is pasted or picked (it sits at a fixed place: the bottom-right corner).
-  // Byte mode, error correction level M, versions 1 to 6. The older black-and-white block above is still read for old pictures.
-  const QP = { W: 1200, m: 6, q: 3, right: 32, bottom: 16 }; // on the 1200 px picture: 6 px squares, a 3-square white border
+  const QP = { W: 1200, m: 6, q: 3, right: 32, bottom: 16 };
   const QR = (() => {
     const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
     for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
@@ -501,15 +441,14 @@
     const rawBits = (v) => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; } return r; };
     const total = (v) => Math.floor(rawBits(v) / 8), cap = (v) => total(v) - ECC[v] * BLK[v];
     const lens = (v) => { const nb = BLK[v], t = total(v), sh = Math.floor(t / nb), ns = nb - (t % nb); return [...Array(nb)].map((_, i) => sh - ECC[v] + (i < ns ? 0 : 1)); };
-    // where the two copies of the 15 format bits go (bit i at [x, y])
     const fmtPos = (n) => {
       const a = []; for (let i = 0; i < 6; i++) a.push([8, i]); a.push([8, 7], [8, 8], [7, 8]); for (let i = 9; i < 15; i++) a.push([14 - i, 8]);
       const b = []; for (let i = 0; i < 8; i++) b.push([n - 1 - i, 8]); for (let i = 8; i < 15; i++) b.push([8, n - 15 + i]);
       return [a, b];
     };
-    const fmtBits = (k) => { const d = k; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10) | r) ^ 0x5412; }; // level M = 00
+    const fmtBits = (k) => { const d = k; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10) | r) ^ 0x5412; };
     const maskAt = (k, x, y) => [(x + y) % 2, y % 2, x % 3, (x + y) % 3, (Math.floor(x / 3) + Math.floor(y / 2)) % 2, ((x * y) % 2) + ((x * y) % 3), (((x * y) % 2) + ((x * y) % 3)) % 2, (((x + y) % 2) + ((x * y) % 3)) % 2][k] === 0;
-    function base(v) { // the fixed patterns, and which squares belong to them
+    function base(v) {
       const n = size(v), m = [...Array(n)].map(() => new Array(n).fill(false)), f = [...Array(n)].map(() => new Array(n).fill(false));
       const set = (x, y, d) => { m[y][x] = d; f[y][x] = true; };
       for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
@@ -521,7 +460,7 @@
       set(8, n - 8, true);
       return { m, f, n };
     }
-    function order(f, n) { // the zigzag the data squares are filled in
+    function order(f, n) {
       const out = [];
       for (let right = n - 1; right >= 1; right -= 2) {
         if (right === 6) right = 5;
@@ -578,7 +517,6 @@
       }
       return best;
     }
-    // Reed-Solomon: fix up to half as many wrong bytes as there are check bytes (Berlekamp-Massey, then solve for the values)
     function rsFix(msg, ns) {
       const n = msg.length, syn = (a) => { const S = []; for (let j = 0; j < ns; j++) { let y = 0; for (const c of a) y = mul(y, EXP[j]) ^ c; S.push(y); } return S; };
       const S = syn(msg); if (S.every((s) => !s)) return msg;
@@ -604,7 +542,7 @@
       const out = msg.slice(); pos.forEach((p, k) => { out[p] ^= A[k][L]; });
       return syn(out).every((s) => !s) ? out : null;
     }
-    function decode(mat) { // a square of true (dark) / false (light) read from a picture: the text, or ''
+    function decode(mat) {
       const n = mat.length, v = (n - 17) / 4; if (!(v >= 1 && v <= 6 && v % 1 === 0)) return '';
       let mask = -1, bd = 99;
       for (let k = 0; k < 8; k++) { const fb = fmtBits(k); for (const p of fmtPos(n)) { let d = 0; p.forEach(([x, y], i) => { if (!!mat[y][x] !== (((fb >>> i) & 1) === 1)) d++; }); if (d < bd) { bd = d; mask = k; } } }
@@ -623,7 +561,6 @@
     }
     return { encode, decode, base, size };
   })();
-  // Reads the QR code back from a picture of any size (the same layout, scaled), trying each code size and small shifts.
   async function qrRead(file) {
     let bmp; try { bmp = await createImageBitmap(file); } catch (e) { return ''; }
     const w = bmp.width, h = bmp.height, sc = w / QP.W; if (w < 300) return '';
@@ -654,9 +591,8 @@
   let CRCT = null;
   const crc32 = (u8) => { if (!CRCT) { CRCT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRCT[n] = c >>> 0; } } let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRCT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
   function pngAddText(u8, key, text) {
-    const body = new TextEncoder().encode(key + '\0' + text), td = new Uint8Array(4 + body.length); td.set([116, 69, 88, 116]); td.set(body, 4); // "tEXt"
+    const body = new TextEncoder().encode(key + '\0' + text), td = new Uint8Array(4 + body.length); td.set([116, 69, 88, 116]); td.set(body, 4);
     const ch = new Uint8Array(12 + body.length), dv = new DataView(ch.buffer); dv.setUint32(0, body.length); ch.set(td, 4); dv.setUint32(8 + body.length, crc32(td));
-    // goes in just before the IEND chunk (the last 12 bytes)
     const at = u8.length - 12, out = new Uint8Array(u8.length + ch.length); out.set(u8.subarray(0, at)); out.set(ch, at); out.set(u8.subarray(at), at + ch.length); return out;
   }
   function pngText(u8, key) {
@@ -676,19 +612,16 @@
       if (gt.loShare && l.it && l.it.length) {
         const meta = shareMeta(l);
         const r = await Promise.race([gt.loShare({ c: codeOf(l), n: l.n || 'Loadout', t: meta.t, d: meta.d }), new Promise((ok) => setTimeout(() => ok(null), 6000))]);
-        if (r && r.url) link = String(r.url).replace(/^https?:\/\//, '').replace(/\/[^/]*$/, ''); // d2pathfinder.com/AbC123
+        if (r && r.url) link = String(r.url).replace(/^https?:\/\//, '').replace(/\/[^/]*$/, '');
       }
-    } catch (e) { /* not signed in or offline: the picture still has the loadout hidden inside */ }
+    } catch (e) {   }
     const cv = await drawPic(l, link);
     showPic(l, cv, codeOf(l));
   }
-  // opt.build: the Builds tab version, more compact: no header (the Builds tab shows the name, class and subclass) and no
-  // per-piece stat rows (the totals stay).
   async function drawPic(l, link, opt) {
     const cp = !!(opt && opt.build);
     const res = resolve(l), by = (b) => res.find((r) => r.en.b === b) || null, c = l.c < 3 ? CL[l.c] : 'Any class';
     const sub = by(SUB), weps = WB.map(by), arms = AB.map(by);
-    // Mods by where they go: each armor piece's own mods, plus loadout mods that name a piece; the rest go in "Any piece".
     const mk = (p) => (p && p[2] ? { i: p[2], n: p[1] || '' } : null);
     const modsBy = AB.map((b) => [...l.it.filter((q) => q.b === b).flatMap((q) => (q.m || []).map(mk)), ...(l.fm || []).filter((p) => +p[4] === b).map(mk)].filter(Boolean).slice(0, 12));
     const anyMods = (l.fm || []).filter((p) => !p[4] || !AB.includes(+p[4])).map(mk).filter(Boolean).slice(0, 12);
@@ -696,11 +629,8 @@
     const subPl = subOrd(subM).map(mk).filter(Boolean).slice(0, 16);
     const ic = (r) => (r && (r.x ? rawIcon(r.x.i) : r.en.i)) || '';
     const artPk = (l.a || []).map((p) => p[2]).filter(Boolean).slice(0, 14), artIc = (l.ai && l.ai.i) || '', hasArt = !!(artIc || artPk.length);
-    // Details, looked up in parallel (the picture is still drawn if one fails): each weapon's equipped perks, and each armor
-    // piece's archetype and set, for the set bonuses you have on.
     const X = window.__gtx, det = (x) => (x && X && X.detail ? Promise.race([X.detail(x), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]).catch(() => null) : Promise.resolve(null));
     const [WD, ADd] = await Promise.all([Promise.all(weps.map((r) => det(r && r.x))), Promise.all(arms.map((r) => det(r && r.x)))]);
-    // Armor 3.0: an archetype's primary and secondary stats are fixed, so when Bungie does not name it, the piece's two biggest stats do.
     const ARCH = [['Gunner', 0, 3], ['Bulwark', 1, 2], ['Specialist', 2, 0], ['Grenadier', 3, 4], ['Paragon', 4, 5], ['Brawler', 5, 1]];
     const archOf = (x) => { if (!x || !x.st || x.r === 'Exotic') return ''; const o = x.st.map((v, i) => [v || 0, i]).sort((p, q) => q[0] - p[0]); if (!o[1] || !o[1][0]) return ''; const f = ARCH.find((a) => a[1] === o[0][1] && a[2] === o[1][1]); return f ? f[0] : ''; };
     const AD = ADd.map((d, i) => ({ a: (d && d.arche && d.arche.n) || archOf(arms[i] && arms[i].x), s: (d && d.set && d.set.n) || '', set: (d && d.set) || null, f: (d && d.frame && d.frame.n) || '' }));
@@ -708,24 +638,21 @@
       const en = weps[wi] && weps[wi].en, pk = en && en.wp && en.wp.length ? en.wp.map((p) => ({ h: p[0], i: p[2], n: p[1] })) : null;
       if (!d) return pk ? pk.slice(0, 7) : [];
       const out = []; if (d.frame && d.frame.i) out.push({ i: d.frame.i, n: d.frame.n, d: d.frame.d || '', fr: 1 });
-      if (pk) return out.concat(pk).slice(0, 7); // the build's page: perks picked for a build win over the ones on your own copy
+      if (pk) return out.concat(pk).slice(0, 7);
       (d.groups || []).filter((gr) => gr.label === 'Perks').forEach((gr) => gr.cols.forEach((col) => { const on = col.find((p) => p.on); if (on && on.i && !/tracker|memento|shader/i.test(on.c || '')) out.push({ h: on.h, i: on.i, n: on.n, d: on.d || '' }); }));
       return out.slice(0, 7);
     });
-    // The picture draws each weapon's own perks, as it always has; perks picked for a build only go on the build's page.
     const WPD = WD.map((d) => {
       if (!d) return [];
       const out = []; if (d.frame && d.frame.i) out.push({ i: d.frame.i, n: d.frame.n });
       (d.groups || []).filter((gr) => gr.label === 'Perks').forEach((gr) => gr.cols.forEach((col) => { const on = col.find((p) => p.on); if (on && on.i && !/tracker|memento|shader/i.test(on.c || '')) out.push({ i: on.i, n: on.n }); }));
       return out.slice(0, 7);
     });
-    // Set bonuses that are on: a set's 2- and 4-piece perks, once you wear that many pieces of it.
     const sets = {}; AD.forEach((a) => { if (a.set && a.set.n) { const k = a.set.n; (sets[k] = sets[k] || { set: a.set, n: 0 }).n++; } });
     const SB = []; Object.values(sets).forEach((o) => (o.set.perks || []).forEach((p) => { if (o.n >= (p.rc || 99)) SB.push({ n: p.n, i: p.i, rc: p.rc, s: o.set.n, d: p.d || '' }); }));
     const paths = [ic(sub), ...weps.map(ic), ...arms.map(ic), ...modsBy.flat().map((m) => m.i), ...anyMods.map((m) => m.i), ...subPl.map((m) => m.i), artIc, ...artPk, ...WP.flat().map((p) => p.i), ...WPD.flat().map((p) => p.i), ...SB.map((p) => p.i)].filter(Boolean);
-    let D = {}; try { D = await gt.imgFetch({ p: [...new Set(paths)] }); } catch (e) { /* drawn without icons */ }
+    let D = {}; try { D = await gt.imgFetch({ p: [...new Set(paths)] }); } catch (e) {   }
     const imgs = {}; await Promise.all(Object.entries(D).map(([k, v]) => new Promise((ok) => { const im = new Image(); im.onload = () => { imgs[k] = im; ok(); }; im.onerror = ok; im.src = v; })));
-    // Each piece's six stats, in the game's order (Health, Melee, Grenade, Super, Class, Weapons), with the tuning (+5 / -5) if it has one.
     const SHX = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218], GORD = [1, 5, 3, 4, 2, 0];
     const pst = arms.map((r, i) => {
       if (!r || !r.x || !r.x.st) return [];
@@ -733,12 +660,9 @@
       return GORD.map((k) => { const q = ds.find((z) => z.h === SHX[k]); return q ? [q.v, k, q.tn || 0] : [r.x.st[k] || 0, k, 0]; });
     });
     const st = [0, 0, 0, 0, 0, 0]; let hasSt = false; pst.forEach((rows) => rows.forEach(([v, k]) => { hasSt = true; st[k] += v || 0; }));
-    // Layout first (the picture grows to fit the sections it has), then draw.
     const W = 1200, M = 32, IW = W - M * 2, GAP = 16;
-    // Subclass icons fill the width of their box: one row when they fit at a good size, two otherwise.
     const subRows = subPl.length > 14 ? 2 : 1, subPer = Math.max(1, Math.ceil(subPl.length / subRows)), SUBGAP = 10;
     const SUBSZ = Math.max(44, Math.min(88, Math.floor((IW - 32 - (subPer - 1) * SUBGAP) / subPer))), SUBSTEP = SUBSZ + SUBGAP;
-    // armor cards: five across, each with its archetype, tier, set, its own stats and its mods
     const CG = 12, CW = Math.floor((IW - 32 - 4 * CG) / 5), MSZ = 44, MSTEP = 50, mPer = Math.max(1, Math.floor((CW - 20 + (MSTEP - MSZ)) / MSTEP));
     const stRows = cp ? 0 : Math.max(0, ...pst.map((q) => q.length)), mRows = Math.max(0, ...modsBy.map((m) => Math.ceil(m.length / mPer)));
     const CH2 = 12 + 88 + 30 + stRows * 22 + (stRows ? 8 : 0) + (mRows ? 8 + mRows * MSTEP : 0) + 8;
@@ -750,11 +674,8 @@
     if (subPl.length) { L.sub = y; y += 50 + subRows * SUBSTEP + 8 + GAP; }
     if (anyRows) { L.mods = y; y += 52 + anyRows * MSTEP + 8 + GAP; }
     if (hasArt || SB.length || l.sa) { L.art = y; y += 140 + GAP; }
-    // with a share link, a QR code of it takes the bottom-right corner (phones scan it, and Pathfinder reads it back)
     const qm = link && W === QP.W ? QR.encode('https://' + link) : null, qS = qm ? (qm.length + 2 * QP.q) * QP.m : 0;
     const H = y + (qm ? qS + QP.bottom + 18 : link ? 112 : 24), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
-    // Background: dark base, a glow in the class colour, a faded subclass emblem, a fine pattern and a vignette.
-    // Colours from the subclass (its element), falling back to the class.
     const ELC = { solar: ['#f5862e', '#a3420f'], arc: ['#6fd3ff', '#1d6a96'], void: ['#b07bff', '#4a2a8a'], stasis: ['#7ab0ff', '#26447e'], strand: ['#4fd88a', '#1b6b45'], prismatic: ['#ff7fd0', '#6a3bd1'] };
     const SUBEL = { gunslinger: 'solar', sunbreaker: 'solar', dawnblade: 'solar', arcstrider: 'arc', striker: 'arc', stormcaller: 'arc', nightstalker: 'void', sentinel: 'void', voidwalker: 'void', revenant: 'stasis', behemoth: 'stasis', shadebinder: 'stasis', threadrunner: 'strand', berserker: 'strand', broodweaver: 'strand' };
     const subN = String((sub && (sub.x || sub.en).n) || '').toLowerCase(), elk = (subN.match(/prismatic|solar|arc|void|stasis|strand/) || [])[0] || SUBEL[subN.trim()] || '';
@@ -773,7 +694,6 @@
     const label = (t, x, y1) => txt(t, x, y1, 14, '#8b8f97', 700);
     const box = (r, x, y1, sz) => {
       const rc = r && r.x ? IMRC[r.x.r] || '#3a3d43' : '#3a3d43';
-      // The rarity colour goes behind the picture, so an item whose icon has a see-through or dark background (ornaments, for example) still looks like the others.
       const fg = g2.createLinearGradient(x, y1, x, y1 + sz); fg.addColorStop(0, rc); fg.addColorStop(1, '#14161b');
       g2.save(); rr(x, y1, sz, sz, 7); g2.clip(); g2.fillStyle = '#14161b'; g2.fillRect(x, y1, sz, sz); g2.globalAlpha = .9; g2.fillStyle = fg; g2.fillRect(x, y1, sz, sz); g2.globalAlpha = 1;
       const im = imgs[ic(r)]; if (im) g2.drawImage(im, x, y1, sz, sz); g2.restore();
@@ -782,19 +702,16 @@
     const tileIc = (src, x, y1, sz, round, tint) => {
       const rad = round ? sz / 2 : 7;
       rr(x, y1, sz, sz, rad); g2.fillStyle = '#14161b'; g2.fill();
-      // Subclass tiles: an element-coloured backing, so icons drawn on a see-through background (the Super) match the others.
       if (tint) { const gr = g2.createLinearGradient(x, y1, x, y1 + sz); gr.addColorStop(0, tint + '33'); gr.addColorStop(1, tint + 'aa'); rr(x, y1, sz, sz, rad); g2.fillStyle = gr; g2.fill(); }
       const im = imgs[src]; if (im) { g2.save(); rr(x, y1, sz, sz, rad); g2.clip(); g2.drawImage(im, x, y1, sz, sz); g2.restore(); }
       rr(x + .5, y1 + .5, sz - 1, sz - 1, rad); g2.strokeStyle = 'rgba(255,255,255,.22)'; g2.lineWidth = 1.5; g2.stroke();
     };
-    // header
     if (!cp) {
       txt(l.n || 'Loadout', 48, 78, 46, '#ffffff', 700, 900);
       txt(c.toUpperCase() + (sub && (sub.x || sub.en).n ? '  ·  ' + (sub.x || sub.en).n : ''), 50, 112, 18, '#9aa0a8', 600, 900);
       if (sub && imgs[ic(sub)]) g2.drawImage(imgs[ic(sub)], W - 150, 30, 110, 110);
       g2.fillStyle = '#2b2e33'; g2.fillRect(48, 172, W - 96, 1);
     }
-    // weapons, with the perks in them right now (their frame first)
     const WPW = 640; panel(M, L.top, WPW - M, TOPH); panel(WPW + GAP, L.top, W - M - WPW - GAP, TOPH);
     label('WEAPONS', 48, L.top + 26);
     weps.forEach((r, i) => {
@@ -803,22 +720,19 @@
       txt(r && r.x ? (r.x.t || '') + (r.x.p ? '  ·  ' + r.x.p : '') : '', 166, y1 + 48, 14, '#9aa0a8', 400, WPW - 200);
       (WPD[i] || []).forEach((p, k) => tileIc(p.i, 166 + k * 54, y1 + 56, 46, true));
     });
-    // total stats, with every piece's share
     const sx = WPW + GAP + 16, sw = W - M - 16 - sx;
     label('STATS', sx, L.top + 26);
     if (hasSt) {
       const tot = st.reduce((a, b) => a + b, 0), bx = sx + 108, bw = sw - 108 - 56;
-      // in the game's order (Health, Melee, Grenade, Super, Class, Weapons); a stat below 0 (tuning took 5 from it) shows in red, like the game
       GORD.forEach((i, row) => {
         const v = st[i], y1 = L.top + 48 + row * 50; txt(IMSTL[i], sx, y1 + 18, 17, '#e6e7ea', 600);
         rr(bx, y1 + 3, bw, 18, 4); g2.fillStyle = '#23262b'; g2.fill();
         const fw = Math.max(0, Math.min(bw, Math.abs(v) / 200 * bw)); if (fw > 0) { rr(bx, y1 + 3, fw, 18, 4); g2.fillStyle = v < 0 ? '#c0392b' : IMSTC[i]; g2.fill(); }
-        for (let t = 1; t < 10; t++) { g2.fillStyle = 'rgba(0,0,0,.35)'; g2.fillRect(bx + bw * t / 10, y1 + 3, 1, 18); } // tens, like the game
+        for (let t = 1; t < 10; t++) { g2.fillStyle = 'rgba(0,0,0,.35)'; g2.fillRect(bx + bw * t / 10, y1 + 3, 1, 18); }
         txt(String(v), bx + bw + 12, y1 + 19, 19, v < 0 ? '#ff8a7a' : '#fff', 700);
       });
       txt('Total ' + tot, sx, L.top + 384, 18, '#e0b64a', 700);
     } else txt('Stats show for your own armor.', sx, L.top + 70, 15, '#8b8f97', 400);
-    // armor: one card per piece
     if (L.arm) {
       panel(M, L.arm, IW, 44 + CH2 + 14);
       label('ARMOR', 48, L.arm + 26);
@@ -830,26 +744,21 @@
         const tx = ix + 98, tw = CW - 108, ex = !!(r && r.x && r.x.r === 'Exotic');
         txt(SLOTN[i].toUpperCase(), tx, iy + 14, 11.5, '#8b8f97', 700, tw);
         if (!r) { txt('Empty', tx, iy + 40, 16, '#555', 600, tw); return; }
-        // archetype (Paragon, Brawler…) as a tag; an exotic says Exotic
         const tag = AD[i].a || (ex ? 'Exotic' : '');
         if (tag) { font(13.5, 700); const tw2 = Math.min(tw, g2.measureText(tag).width + 18); rr(tx, iy + 24, tw2, 24, 12); g2.fillStyle = ex ? 'rgba(206,174,51,.22)' : 'rgba(255,255,255,.12)'; g2.fill(); txt(tag, tx + 9, iy + 41, 13.5, ex ? '#f0d58a' : '#fff', 700, tw - 18); }
         const tier = r.x && r.x.gt ? +r.x.gt : 0;
         if (tier) { for (let k = 0; k < 5; k++) { g2.save(); g2.translate(tx + 6 + k * 14, iy + 66); g2.rotate(Math.PI / 4); g2.fillStyle = k < tier ? '#e0b64a' : 'rgba(255,255,255,.15)'; g2.fillRect(-4.5, -4.5, 9, 9); g2.restore(); } txt('T' + tier, tx + 76, iy + 71, 12.5, '#c9b06a', 700, tw - 76); }
-        // under the picture, the full width: its set, or for an exotic its own name (not its perk, which read like the item's name)
         txt(ex ? (r.x.n || (r.en && r.en.n) || '') : (AD[i].s || (r.x || r.en).n || ''), ix, iy + 88 + 20, 14, ex ? '#ceae33' : '#e6e7ea', 600, CW - 20);
-        // this piece's stats, biggest first
         let yy = iy + 88 + 30;
         if (!cp) pst[i].forEach(([v, k, tn]) => {
           const zero = !v;
           txt(IMSTL[k], ix, yy + 13, 13, tn < 0 ? '#e88a7e' : zero ? '#7c818a' : '#cfd2d8', 600, 64);
-          // tuning: which stat got +5 and which gave 5 away
           if (tn) { font(10.5, 800); const tt = (tn > 0 ? '+' : '−') + Math.abs(tn), tw3 = g2.measureText(tt).width + 8; rr(ix + 64, yy + 2, tw3, 14, 7); g2.fillStyle = tn > 0 ? 'rgba(90,200,250,.22)' : 'rgba(224,90,74,.25)'; g2.fill(); txt(tt, ix + 68, yy + 13, 10.5, tn > 0 ? '#8fdcff' : '#ff9b8f', 800); }
           const bx = ix + 92, bw = CW - 20 - 92 - 30; rr(bx, yy + 3, bw, 11, 3); g2.fillStyle = '#23262b'; g2.fill();
           const fw = Math.max(0, Math.min(bw, v / 45 * bw)); if (fw > 0) { rr(bx, yy + 3, fw, 11, 3); g2.fillStyle = IMSTC[k]; g2.fill(); }
           if (tn < 0) { const nw = Math.min(bw - fw, -tn / 45 * bw); g2.fillStyle = '#c0392b'; g2.fillRect(bx + fw, yy + 3, nw, 11); }
           txt(String(v), bx + bw + 6, yy + 13, 13.5, v < 0 ? '#ff8a7a' : zero ? '#7c818a' : '#fff', 700); yy += 22;
         });
-        // and its mods
         if (mRows) {
           const y2 = iy + 88 + 30 + stRows * 22 + (stRows ? 8 : 0);
           g2.fillStyle = 'rgba(255,255,255,.07)'; g2.fillRect(ix, y2 - 4, CW - 20, 1);
@@ -857,21 +766,18 @@
         }
       });
     }
-    // mods that go on any piece
     if (L.mods) {
       panel(M, L.mods, IW, 52 + anyRows * MSTEP + 8);
       label('OTHER MODS', 48, L.mods + 26);
       const per = Math.floor((IW - 32) / MSTEP);
       anyMods.forEach((m, k) => tileIc(m.i, 48 + (k % per) * MSTEP, L.mods + 40 + Math.floor(k / per) * MSTEP, MSZ, false));
     }
-    // subclass: super, abilities, aspects and fragments
     if (L.sub) {
       panel(M, L.sub, IW, 50 + subRows * SUBSTEP + 8);
       label('SUBCLASS' + (sub && (sub.x || sub.en).n ? '  ·  ' + String((sub.x || sub.en).n).toUpperCase() : ''), 48, L.sub + 26);
       const rowW = (k) => k * SUBSZ + (k - 1) * SUBGAP;
       subPl.forEach((m, i) => { const row = Math.floor(i / subPer), inRow = Math.min(subPer, subPl.length - row * subPer), x0 = M + (IW - rowW(inRow)) / 2; tileIc(m.i, x0 + (i % subPer) * SUBSTEP, L.sub + 40 + row * SUBSTEP, SUBSZ, false, /^#[0-9a-f]{6}$/i.test(ACC[1]) ? ACC[1] : ''); });
     }
-    // artifact
     if (L.art) {
       const y0 = L.art, hasSB = SB.length > 0 || !!l.sa, sbX = hasSB ? 832 : W - M; panel(M, y0, IW, 140);
       if (hasArt) {
@@ -880,14 +786,12 @@
         if (artIc && imgs[artIc]) { rr(48, y0 + 40, AS, AS, 10); g2.fillStyle = '#1a1c22'; g2.fill(); g2.drawImage(imgs[artIc], 48, y0 + 40, AS, AS); rr(49, y0 + 41, AS - 2, AS - 2, 10); g2.strokeStyle = '#ceae33'; g2.lineWidth = 2.5; g2.stroke(); }
         txt((l.ai && l.ai.n) || 'Artifact', 148, y0 + 74, 21, '#ffffff', 600, 200);
         txt(artPk.length ? artPk.length + ' perks selected' : '', 148, y0 + 98, 14, '#9aa0a8', 400);
-        // the perks sit right after the name, leaving room for the set bonus on the right
         const pk0 = 360, room = sbX - 24 - pk0, step = Math.min(64, Math.max(40, Math.floor(room / Math.max(1, artPk.length)))), psz = Math.min(56, step - 6);
         artPk.forEach((p, i) => tileIc(p, pk0 + i * step, y0 + 40 + (84 - psz) / 2, psz, true));
       }
       if (hasSB) {
         if (hasArt) { g2.fillStyle = 'rgba(255,255,255,.08)'; g2.fillRect(sbX - 14, y0 + 18, 1, 104); }
         label('ARMOR SET BONUS', sbX, y0 + 26);
-        // "Any": the build does not depend on a set, so any armor set works
         if (l.sa) { txt('Any set', sbX, y0 + 66, 20, '#ffffff', 600, W - M - sbX - 16); txt('Wear whichever armor set you like.', sbX, y0 + 92, 13.5, '#9aa0a8', 400, W - M - sbX - 16); txt('The set bonus does not matter here.', sbX, y0 + 112, 13.5, '#9aa0a8', 400, W - M - sbX - 16); }
         else SB.slice(0, 2).forEach((p, k) => {
           const yy = y0 + 42 + k * 46; tileIc(p.i, sbX, yy, 38, true);
@@ -910,9 +814,8 @@
       txt('Made with Pathfinder', mx, H - 10, 14, '#6a6f77', 600);
       if (link) txt('Import this loadout in Pathfinder: ' + link, M + 16, H - 10, 14, '#8b8f97', 600, mx - 24 - (M + 16));
     }
-    // What the Builds page shows, worked out here once: the same things the picture draws, with names.
-    const nmM = (p) => (p && p[2] ? { h: +p[1] || 0, i: p[2], n: String(p[3] || '') } : null); // armor and subclass plugs: [socket, hash, icon, name]
-    const nmF = (p) => (p && p[2] ? { h: +p[0] || 0, i: p[2], n: String(p[1] || '') } : null); // loadout mods: [hash, name, icon, ..., bucket]
+    const nmM = (p) => (p && p[2] ? { h: +p[1] || 0, i: p[2], n: String(p[3] || '') } : null);
+    const nmF = (p) => (p && p[2] ? { h: +p[0] || 0, i: p[2], n: String(p[1] || '') } : null);
     const SLN = ['Helmet', 'Arms', 'Chest', 'Legs', 'Class item'];
     cv.info = {
       v: 2,
@@ -928,14 +831,12 @@
     };
     return cv;
   }
-  // The Builds picture: the compact loadout picture (with the QR code of a share link when one can be made), as a WebP small
-  // enough to keep with the build. Empty when it cannot be made; the build is still shared.
   async function buildPic(l) {
     try {
       let link = '';
       try {
         if (gt.loShare && l.it && l.it.length) { const meta = shareMeta(l); const r = await Promise.race([gt.loShare({ c: codeOf(l), n: l.n || 'Loadout', t: meta.t, d: meta.d }), new Promise((ok) => setTimeout(() => ok(null), 6000))]); if (r && r.url) link = String(r.url).replace(/^https?:\/\//, '').replace(/\/[^/]*$/, ''); }
-      } catch (e) { /* no link: no QR code */ }
+      } catch (e) {   }
       let cv = await drawPic(l, link, { build: true });
       const info = cv.info || null;
       if (info && gt.bdDefs) {
@@ -950,10 +851,9 @@
           });
           info.sp.forEach((q) => { const x = D2.plugs[q.h]; if (x) { q.k = subRank(x.c); if (!q.n) q.n = x.n; if (x.d) q.d = x.d; } });
           plugsOf.forEach((q) => { const x = D2.plugs[q.h]; if (x) { if (!q.n) q.n = x.n; if (!q.d && x.d) q.d = x.d; } });
-          // set bonuses for armor you do not own (worked out from the sets of the pieces in the build)
           const cnt = {}; info.a.forEach((q) => { if (q.set) cnt[q.set] = (cnt[q.set] || 0) + 1; });
           info.a.forEach((q) => { (q.setp || []).forEach((p) => { if (cnt[q.set] >= (p.rc || 99) && !info.sb.some((b) => b.n === p.n)) info.sb.push({ n: p.n, i: p.i, rc: p.rc, s: q.set, d: p.d || '' }); }); delete q.setp; });
-        } catch (e) { /* the page shows what it has */ }
+        } catch (e) {   }
       }
       let img = '';
       for (let k = 0; k < 4 && !img; k++) {
@@ -961,16 +861,15 @@
         if (!img) { const c2 = document.createElement('canvas'); c2.width = Math.round(cv.width * .8); c2.height = Math.round(cv.height * .8); c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height); cv = c2; }
       }
       return { img, info };
-    } catch (e) { /* shared without a picture */ }
+    } catch (e) {   }
     return { img: '', info: null };
   }
   function showPic(l, cv, code) {
     let data = cv.toDataURL('image/png');
-    // The picture as a file, made now: phones only allow copying and sharing straight from a tap, with nothing awaited first.
     const bin = atob(data.split(',')[1] || ''); let u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    if (code) { try { u8 = pngAddText(u8, PNGK, code); data = 'data:image/png;base64,' + u8b64(u8); } catch (e) { /* the plain picture still works */ } }
+    if (code) { try { u8 = pngAddText(u8, PNGK, code); data = 'data:image/png;base64,' + u8b64(u8); } catch (e) {   } }
     const blob = new Blob([u8], { type: 'image/png' }), fname = (String(l.n || 'loadout').replace(/[^\w \-]+/g, '').trim().slice(0, 60) || 'loadout') + '.png';
-    let file = null; try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) { /* no File constructor */ }
+    let file = null; try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) {   }
     const canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
     const isWeb = document.documentElement.classList.contains('gtweb');
     let m = g('loimg'); if (m) m.remove();
@@ -982,8 +881,6 @@
       const k = b.dataset.li;
       if (k === 'share') { navigator.share({ files: [file], title: l.n || 'Loadout' }).then(() => say('Shared.'), (er) => { if (!er || er.name !== 'AbortError') say('Could not share: ' + V.clean(er)); }); return; }
       if (k === 'copy') {
-        // Copied straight from the click with the browser clipboard (on the website and in the PC app alike: it writes a real
-        // picture Discord can paste). If that is refused, the PC app tries its own clipboard, which checks that it worked.
         const okMsg = () => say('Copied. Paste it into Discord or anywhere else.');
         const viaApp = () => (isWeb || !gt.imgCopy ? Promise.reject(new Error('no')) : gt.imgCopy({ d: data }));
         const fail = () => say(isWeb ? 'This browser would not copy it. Hold your finger on the picture and choose Copy, or use Download.' : 'Could not copy the picture. Use Save as PNG and drag the file into Discord instead.');
@@ -996,7 +893,6 @@
     document.body.appendChild(m);
   }
 
-  // ---------------- building loadouts ----------------
   const entOf = (x) => ({ id: x.id, h: x.h, b: x.b, n: String(x.n || '').slice(0, 80), i: rawIcon(x.i), e: 1, m: [] });
   async function addMods(d, ens) {
     const D = D0(); if (!D) return;
@@ -1007,15 +903,12 @@
       else if (m) en.m = m;
     }
   }
-  // Equipped, complete: like Save loadout, the armor mods, the subclass setup and the artifact with its perks are read from the game.
   async function fullFromChar(cid, name) {
     const d = fromChar(cid, name);
     await Promise.all(d.it.filter((q) => AB.includes(q.b) || q.b === SUB).map(async (en) => { const x = items().find((o) => o.id === en.id); const m = await capture(x); if (m) en.m = m; }));
-    try { withArt(d, await artFor(cid)); } catch (e) { /* shared without the artifact */ }
+    try { withArt(d, await artFor(cid)); } catch (e) {   }
     return d;
   }
-  // Fragments in slots the aspects do not open ("ghosts", greyed out in game) were saved by older versions. When the subclass is
-  // in your inventory with the same aspects, its greyed-out slots are known, and fragments in them are dropped.
   async function ghostFree(en) {
     if (!en || en.b !== SUB || !en.m || !en.m.length) return null;
     const X = window.__gtx, x = items().find((o) => o.id === en.id) || items().find((o) => o.h === en.h && o.b === SUB);
@@ -1023,7 +916,7 @@
     let d; try { d = await X.detail(x); } catch (e) { return null; }
     if (!d || !Array.isArray(d.dis) || !d.dis.length) return null;
     const asp = []; ((d.groups || [])).forEach((gr) => (gr.cols || []).forEach((col) => { const on = col.find((p) => p.on); if (on && /aspect/i.test(on.c || '')) asp.push([int(on.si), int(on.h)]); }));
-    if (!asp.length || !asp.every(([si, h]) => en.m.some((p) => p[0] === si && p[1] === h))) return null; // other aspects: other slots open
+    if (!asp.length || !asp.every(([si, h]) => en.m.some((p) => p[0] === si && p[1] === h))) return null;
     const dis = new Set(d.dis), keep = en.m.filter((p) => !dis.has(p[0]));
     return keep.length < en.m.length ? keep : null;
   }
@@ -1044,7 +937,6 @@
   };
   const usedExotics = (d) => { const res = resolve(d); return [res.filter((q) => q.x && WB.includes(q.x.b) && isEx(q.x)).length, res.filter((q) => q.x && AB.includes(q.x.b) && isEx(q.x)).length]; };
 
-  // ---------------- editor (bottom sheet) ----------------
   function openEd(l, isNew, opt) {
     const bld = !!(opt && opt.build);
     ed = { id: isNew ? null : l.id, d: clone(l), hist: [], fut: [], pick: null, pq: '', msg: '', build: bld, src: bld ? 'any' : 'mine', anyRes: null, anyKey: '', anySeq: 0 };
@@ -1061,7 +953,6 @@
     const mi = en && AB.includes(b) && en.m.length ? `<div class="dl-pm">${plugIcons(en.m)}</div>` : '';
     return `<div class="dl-slot">${b === SUB ? '' : `<div class="dl-sn">${esc(BN[b])}</div>`}${body}${mi}${en ? `<div class="dl-sf"><button class="g${en.e === 0 ? '' : ' on'}" data-ed="eqt" data-b="${b}" title="${en.e === 0 ? 'Only moved to the character, not equipped' : 'Equipped when applied'}">${en.e === 0 ? 'Carry' : 'Equip'}</button><button class="g" data-ed="rm" data-b="${b}" title="Remove from loadout">&#10005;</button></div>` : ''}</div>`;
   };
-  // Any item: every Legendary and Exotic in the game for the slot (armor for the loadout's class), for builds you do not own yet.
   const anyOK = (b) => WB.includes(b) || AB.includes(b);
   let anyT = 0;
   function anyLoad() {
@@ -1179,7 +1070,6 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     ed.pick = null; drawEd();
   }
   function closeEd() { ed = null; AP = null; drawEd(); renderAP(); }
-  // Perks for a weapon in a build: every column the weapon can roll (from the item data), one pick per column.
   function wperkHTML() {
     const w = ed.wpk, en = ed.d.it.find((q) => q.b === w.b); if (!en) return '';
     const on = new Set((en.wp || []).map((p) => p[0]));
@@ -1203,7 +1093,6 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     else { d.id = newId(); d.k = Date.now(); a.push(norm(d)); }
     save(); const nm = d.n; closeEd(); render(); toast('Saved ' + nm);
   }
-  // Share: a picture (easiest to post anywhere) or a code the other person imports.
   function share(l) { mod = { t: 'shmenu', l }; drawMod(); }
   async function shareCode(l, send) {
     const c = codeOf(l);
@@ -1269,9 +1158,6 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     else if (a === 'del') { if (ed.id && confirm('Delete "' + (ed.d.n || 'this loadout') + '"?')) { const id = ed.id; LS = all().filter((q) => q.id !== id); save(); closeEd(); render(); toast('Loadout deleted'); } }
   }
 
-  // ---------------- choosing armor mods in the editor ----------------
-  // Each armor piece shows its mod sockets. A socket with a saved mod shows that mod; the others are faded and keep whatever is in
-  // them in the game. Click a socket to pick a mod for it (every mod that fits, from the game's own list for that socket).
   const SLOTC = {}, MOPC = {};
   const xOf = (d, en) => items().find((o) => o.id === en.id) || (resolve(d).find((q) => q.en === en) || {}).x;
   function loadSlots(d) {
@@ -1336,9 +1222,6 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
 <div class="dl-bt"><button class="g" data-md="mpkeep">Leave it as it is in the game</button><span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
   }
 
-  // ---------------- "Select mods": pick mods from a list, Pathfinder places them ----------------
-  // Like DIM: the loadout keeps a list of mods (d.fm, [hash, name, icon, category, bucket]); when it is applied, each goes into a
-  // free socket of its kind. Sockets set one by one in the Mods panel are kept as they are and not counted as free.
   const CATN = { 'enhancements.v2_head': 'Helmet', 'enhancements.v2_arms': 'Arms', 'enhancements.v2_chest': 'Chest', 'enhancements.v2_legs': 'Legs', 'enhancements.v2_class_item': 'Class item', 'enhancements.v2_general': 'General (any piece)', 'enhancements.artifice': 'Artifice' };
   const isMod = (p) => /enhancement/i.test(String(p[3] || ''));
   async function openModSel() {
@@ -1418,7 +1301,6 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
     const sc = g('dlmsl') ? g('dlmsl').scrollTop : 0; drawMod(); if (g('dlmsl')) g('dlmsl').scrollTop = sc;
   }
 
-  // ---------------- subclass customiser ----------------
   const SUBC = {};
   async function openSub() {
     const en = ed && ed.d.it.find((q) => q.b === SUB); if (!en) return;
@@ -1434,7 +1316,6 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
     let socks = mod.data.sockets;
     if (have.size) socks = socks.filter((q) => have.has(q.si));
     const cnt = {}, rows = socks.map((q) => {
-      // Prismatic adds two one-option sockets: Transcendence and the transcendent grenade (after the normal grenade row).
       const cat = String(q.opts[0][4] || ''); let lab = catLabel(cat);
       if (/transcend/i.test(cat)) lab = /grenade/i.test(cat) ? 'Transcendent grenade' : 'Transcendence';
       else if (lab === 'Grenade' && cnt.Grenade && q.opts.length === 1) lab = 'Transcendent grenade';
@@ -1445,12 +1326,10 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
     return `<div class="dl-mc dl-sub"><h3>Customize subclass</h3><p class="mute">Click an option to use it. These are written to the subclass when the loadout is applied.${have.size ? '' : ' Nothing was saved from the game, so every socket is shown.'}</p>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-sw">${rows || '<span class="mute">No options found.</span>'}</div><div class="dl-bt"><button class="g" data-md="subcur">Use current from game</button><span class="dl-sp"></span><button class="b" data-md="x">Done</button></div></div>`;
   }
 
-  // ---------------- modals: import, in-game loadout menu, identifiers ----------------
   function drawMod() {
     let box = g('dlmod');
     if (!mod) { if (box) box.remove(); return; }
     if (!box) { box = document.createElement('div'); box.id = 'dlmod'; document.body.appendChild(box); box.onclick = modClick; box.onchange = modChange;
-      // Import: a Pathfinder picture can be dropped on the window, or pasted
       box.addEventListener('dragover', (e) => { if (mod && mod.t === 'imp') { e.preventDefault(); box.classList.add('dl-drop'); } });
       box.addEventListener('dragleave', () => box.classList.remove('dl-drop'));
       box.addEventListener('drop', (e) => { box.classList.remove('dl-drop'); if (mod && mod.t === 'imp' && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) { e.preventDefault(); impPic(e.dataTransfer.files[0]); } });
@@ -1551,7 +1430,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       }
       return;
     }
-    if (e.target.id === 'dlmod') { if (mod.t === 'shin') { try { sessionStorage.removeItem('gt.share'); } catch (er) { /* storage off */ } } mod = null; drawMod(); return; }
+    if (e.target.id === 'dlmod') { if (mod.t === 'shin') { try { sessionStorage.removeItem('gt.share'); } catch (er) {   } } mod = null; drawMod(); return; }
     const sw = e.target.closest('[data-sw]'), ic = e.target.closest('[data-ic]');
     if ((sw || ic) && mod.t === 'ident') { if (sw) mod.ch = +sw.dataset.sw; else mod.ih = +ic.dataset.ic; const nm = g('dlnm'), sl = g('dlslot'); if (nm) mod.nh = +nm.value; if (sl) mod.i = +sl.value; drawMod(); return; }
     const b = e.target.closest('[data-md]'); if (!b) return;
@@ -1563,23 +1442,21 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       mut((d) => { const en = d.it.find((q) => q.b === bk); if (!en) return; en.m = (en.m || []).filter((p) => p[0] !== si); if (o) { en.m.push([si, o.h, rawIcon(o.i), String(o.n || '').slice(0, 60)]); en.m.sort((p, q) => p[0] - q[0]); } });
       mod = null; drawMod(); return;
     }
-    // Sharing Equipped: wait until its mods, subclass and artifact have been read.
     if (mod && mod.t === 'shmenu' && mod.wait && ['shlink', 'shpic', 'shcode', 'shsend', 'shbuild'].includes(a)) {
       const w = mod.wait, m0 = mod; m0.msg = 'Reading your mods, subclass and artifact…'; drawMod(); await w;
       if (mod !== m0) return; m0.msg = '';
     }
-    if (a === 'x') { if (mod.t === 'shin') { try { sessionStorage.removeItem('gt.share'); } catch (er) { /* storage off */ } } mod = null; drawMod(); return; }
+    if (a === 'x') { if (mod.t === 'shin') { try { sessionStorage.removeItem('gt.share'); } catch (er) {   } } mod = null; drawMod(); return; }
     if (mod.t === 'shmenu' && a === 'shlink') {
       const l = mod.l; mod.msg = 'Making the link…'; drawMod();
       try {
         const meta = shareMeta(l);
         const r = await gt.loShare({ c: codeOf(l), n: l.n || 'Loadout', t: meta.t, d: meta.d });
-        // The preview picture is sent before the link is shown (up to 8 seconds), so the card is ready when it is pasted.
         if (mod && mod.t === 'shmenu') { mod.msg = 'Making the preview picture…'; drawMod(); }
         const pv = sharePreview(l, r.code).catch(() => false);
         await Promise.race([pv, new Promise((ok) => setTimeout(ok, 8000))]);
         mod = { t: 'shlink', url: r.url, copied: false }; drawMod();
-        try { await gt.writeClipboard(r.url); if (!document.documentElement.classList.contains('gtweb')) { mod.copied = true; drawMod(); } } catch (er) { /* the Copy button is there */ }
+        try { await gt.writeClipboard(r.url); if (!document.documentElement.classList.contains('gtweb')) { mod.copied = true; drawMod(); } } catch (er) {   }
       } catch (er) { if (mod && mod.t === 'shmenu') { mod.msg = V.clean(er); drawMod(); } }
       return;
     }
@@ -1600,8 +1477,8 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       catch (er) { prompt('Copy this link:', url); }
       return;
     }
-    if (mod.t === 'shin' && a === 'shadd' && mod.bid && gt.bdUse) gt.bdUse({ id: mod.bid }).catch(() => {}); // a Builds import counts towards its popularity
-    if (mod.t === 'shin' && a === 'shadd') { const l = mod.l; if (!D0()) return; try { sessionStorage.removeItem('gt.share'); } catch (er) { /* storage off */ } mod = null; drawMod(); importLo(l); window.show && window.show('loadouts'); return; }
+    if (mod.t === 'shin' && a === 'shadd' && mod.bid && gt.bdUse) gt.bdUse({ id: mod.bid }).catch(() => {});
+    if (mod.t === 'shin' && a === 'shadd') { const l = mod.l; if (!D0()) return; try { sessionStorage.removeItem('gt.share'); } catch (er) {   } mod = null; drawMod(); importLo(l); window.show && window.show('loadouts'); return; }
     if (mod.t === 'shmenu' && a === 'shbuild') {
       const l = mod.l; mod = { t: 'bdpub', l, title: /^equipped$/i.test(String(l.n || '').trim()) ? '' : String(l.n || '').slice(0, 60), notes: String(l.o || '').slice(0, 1200), tags: [], str: [], weak: [], prio: [], cls: l.c < 3 ? l.c : '', msg: '' }; drawMod();
       if (gt.pfaStatus) gt.pfaStatus().then((st) => { if (mod && mod.t === 'bdpub') { mod.signed = !!(st && st.on); if (!mod.signed) drawMod(); } }, () => {});
@@ -1639,7 +1516,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     }
     if (a === 'pickpic') { const f = g('dlimpf'); if (f) f.click(); return; }
     if (a === 'paste') {
-      let t = ''; try { t = ((await gt.readClipboard()) || '').trim(); } catch (er) { /* try for a picture */ }
+      let t = ''; try { t = ((await gt.readClipboard()) || '').trim(); } catch (er) {   }
       if (!t) { const pic = await clipPic(); if (pic) { mod.text = ''; mod.msg = ''; impPic(pic, true); return; } }
       mod.text = t || mod.text || ''; mod.msg = t ? '' : 'The clipboard is empty. Copy a share link, a loadout code or a Pathfinder loadout picture first.'; drawMod(); return;
     }
@@ -1662,9 +1539,6 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     const L = mod.t === 'igp' || mod.t === 'ident' ? ((D.lo && D.lo[mod.c]) || []).find((q) => q.i === mod.i) : null, c = mod.c, i = mod.i;
     if (a === 'igeq') {
       const its = L.items.map((id) => items().find((x) => x.id === id)).filter(Boolean); mod = null; drawMod();
-      // Bungie's own "equip loadout" leaves weapons behind when they are in the vault or on another character, so the gear is
-      // first brought over and equipped the same way as an app loadout (stand-ins, room, exotic rules), then the in-game loadout is
-      // equipped on top of it for its subclass, mods and cosmetics.
       const gear = its.filter((x) => !x.pm && !x.ro && /^\d+$/.test(String(x.id))), snaps = gear.map((x) => V.slim(x)), warns = [];
       toast('Equipping ' + (L.n || 'loadout ' + (i + 1)) + '...', { sticky: 1, icons: its.map((x) => x.i) });
       let okEq = false, err = '', canUndo = false;
@@ -1698,7 +1572,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       const m0 = { t: 'shmenu', l: d };
       m0.wait = Promise.all([
         ...d.it.filter((q) => AB.includes(q.b) || q.b === SUB).map(async (en) => { const x = items().find((o) => o.id === en.id); const m = await capture(x); if (m) en.m = m; }),
-        artFor(c).then((ar) => withArt(d, ar)), // in-game loadouts do not keep artifact perks, so the character's current artifact comes along
+        artFor(c).then((ar) => withArt(d, ar)),
       ]).then(() => { m0.wait = null; }, () => { m0.wait = null; });
       mod = m0; drawMod(); return;
     }
@@ -1716,7 +1590,6 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     }
   }
 
-  // ---------------- the page ----------------
   const hashes = (l) => ((l.n + ' ' + l.o).match(/(?:^|\s)#[A-Za-z][\w-]*/g) || []).map((s) => s.trim().toLowerCase());
   const noteHTML = (t) => esc(t).replace(/(^|\s)(#[A-Za-z][\w-]*)/g, (m, a, b) => `${a}<a class="dl-tag" data-tag="${b}">${b}</a>`);
   const shown = (cls) => {
@@ -1732,7 +1605,6 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
   };
   const tileOf = (r) => (r.x ? V.tile(r.x).replace(/ fade(?=[" ])/, '') : `<div class="vt dl-miss" title="Missing: ${esc(r.en.n || 'item')}">${r.en.i ? `<img src="${esc(V.icon(r.en.i))}" alt="">` : '?'}</div>`);
   const plugIcons = (m, big) => m.map((p) => `<span class="ap ${big ? 'md' : 'sm'}" data-ph="${int(p[1])}" title="${esc(p[3])}">${p[2] ? `<img src="${esc(V.icon(p[2]))}" alt="">` : ''}</span>`).join('');
-  // Clicking a subclass ability, aspect, fragment, mod or artifact perk on a loadout shows what it does (like DIM).
   const PINFO = {};
   async function plugPop(el) {
     let m = g('dlpp'); if (m) { const same = m.dataset.ph === el.dataset.ph; m.remove(); if (same) return; }
@@ -1777,7 +1649,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
   function render() {
     const D = D0();
     if (!D) { sec.innerHTML = '<div class="card"><p class="mute">Connect and load your vault first (Inventory tab), then your loadouts appear here.</p></div>'; return; }
-    if (!ghostRun) setTimeout(fixGhosts, 1500); // once per session, in the background
+    if (!ghostRun) setTimeout(fixGhosts, 1500);
     const chars = V.chars();
     if (!CH || !V.ent(CH)) CH = chars[0].id;
     if (ARCH !== CH) artSel(); else if (AR === undefined) artLoad();
@@ -1804,7 +1676,6 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
     if (keep) { const i = g('dlf'); if (i) { i.focus(); i.setSelectionRange(keep[0], keep[1]); } }
     eqLive(CH);
   }
-  // Subclass abilities and armor mods of what this character has equipped right now.
   const EQC = {};
   window.addEventListener('gtsub', () => { Object.keys(EQC).forEach((k) => delete EQC[k]); if (sec.classList.contains('on')) setTimeout(() => eqLive(CH), 400); });
   async function eqLive(cid) {
@@ -1822,10 +1693,8 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
   }
   sec.onclick = (e) => {
     const D = D0(); if (!D) return;
-    // on a loadout card (or Equipped): items open their pop-up, abilities, mods and artifact perks show what they do
     if (e.target.closest('.dl-card') && !e.target.closest('[data-dl]')) {
       const ap = e.target.closest('.ap[data-ph]');
-      // Equipped card: a subclass icon opens the subclass pop-up on that socket, where a click equips another option (like DIM)
       if (ap && ap.closest('.dl-subrow') && window.__gtx && window.__gtx.openHere) { const sb = eqOf(CH).find((x) => x.b === SUB); if (sb) { window.__gtx.openHere(sb.id, ap, int(ap.dataset.ph)); return; } }
       if (ap) { plugPop(ap); return; }
       const vt = e.target.closest('.vt[data-id]'); if (vt && window.__gtx && window.__gtx.openHere) { window.__gtx.openHere(vt.dataset.id, vt); return; }
@@ -1839,7 +1708,7 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
     else if (a === 'imp') { mod = { t: 'imp', text: '', msg: '' }; drawMod(); const i = g('dlimp'); if (i) i.focus(); }
     else if (a === 'opt') { const ob = document.querySelector('nav button[data-t=optimizer]'); if (ob) ob.click(); else toast('The optimizer is not available.', { bad: 1 }); }
     else if (a === 'ig') { mod = { t: 'igp', c: CH, i: +b.dataset.i }; drawMod(); }
-    else if (a === 'saveeq') { const d = fromChar(CH, ''); openEd(d, true); addMods(ed.d, ed.d.it.filter((q) => AB.includes(q.b) || q.b === SUB)); artEd('artcur'); } // like DIM: the equipped artifact and its perks come along
+    else if (a === 'saveeq') { const d = fromChar(CH, ''); openEd(d, true); addMods(ed.d, ed.d.it.filter((q) => AB.includes(q.b) || q.b === SUB)); artEd('artcur'); }
     else if (a === 'shareeq') { const m0 = { t: 'shmenu', l: fromChar(CH, 'Equipped') }; m0.wait = fullFromChar(CH, 'Equipped').then((d) => { m0.l = d; m0.wait = null; }, () => { m0.wait = null; }); mod = m0; drawMod(); }
     else if (a === 'igsave') {
       const D2 = D0(), slots = (D2.lo && D2.lo[CH]) || [], free = slots.find((q) => !q.items.length) || slots[0];
@@ -1857,7 +1726,7 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
     else if (a === 'rmmiss') { shown(c.cls).forEach((q) => { const miss = new Set(missOf(q).map((r) => r.en)); if (miss.size) { q.it = q.it.filter((en) => !miss.has(en)); q.t = Date.now(); } }); save(); render(); toast('Removed missing items'); }
   };
   sec.oninput = (e) => { if (e.target.id === 'dlf') { FILT = e.target.value; drawLists(); } };
-  sec.onchange = (e) => { if (e.target.id === 'dlsort') { SORT = e.target.value === 'name' ? 'name' : 'time'; try { localStorage.setItem('gt_dlsort', SORT); } catch (er) { /* default */ } render(); } };
+  sec.onchange = (e) => { if (e.target.id === 'dlsort') { SORT = e.target.value === 'name' ? 'name' : 'time'; try { localStorage.setItem('gt_dlsort', SORT); } catch (er) {   } render(); } };
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (g('apm')) { AP = null; renderAP(); return; }
@@ -1866,7 +1735,6 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
   });
   new MutationObserver(() => { if (sec.classList.contains('on')) render(); }).observe(sec, { attributes: true, attributeFilter: ['class'] });
 
-  // ---------------- styles ----------------
   const st = document.createElement('style');
   st.textContent = `
 #loadouts{--t:var(--gt-t,44px);zoom:var(--gt-z,1)}
@@ -1985,9 +1853,7 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
 
   window.__gtl = {
     render, reset() { AR = undefined; ARCH = null; Object.keys(ARC).forEach((k) => delete ARC[k]); LD = null; render(); },
-    // for tests and for other tabs
     _all: all, _codeOf: codeOf, _decode: decode, _resolve: resolve,
-    // for the Home page: a loadout's name and icons, and Apply / Open from there
     get: (id) => { const l = all().find((q) => q.id === id); if (!l) return null; const res = resolve(l); return { n: l.n, cls: l.c < 3 ? CL[l.c] : 'Any class', icons: res.map((r) => V.icon(r.x ? rawIcon(r.x.i) : r.en.i)).filter(Boolean) }; },
     apply: (id) => { const l = all().find((q) => q.id === id); if (l) applyL(l, fillChar(l)); },
     go: (id) => { show('loadouts'); render(); setTimeout(() => { const el = g('dlc-' + id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); } }, 60); },
