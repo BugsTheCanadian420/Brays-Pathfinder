@@ -3615,6 +3615,7 @@ const fdBetter = (df, a, b) => {
   return (a.pp || []).length > (b.pp || []).length;
 };
 const FD_GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
+async function fdAddVs(df, list) { const lv = (await lvQuick(df).catch(() => null)) || {}; for (const w of list) w.vs = lv[String(w.n || '').toLowerCase()] || []; return list; }
 function fdGroups(df, test) {
   const by = {};
   for (const k in df.d) {
@@ -3691,6 +3692,7 @@ H('fd:find', async (e, v) => {
     if (orn.length >= 60) break;
   }
   orn.sort((a, b) => a.st - b.st || a.n.localeCompare(b.n));
+  await fdAddVs(df, weapons);
   return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
 const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
@@ -3776,6 +3778,7 @@ H('fd:perk', async (e, v) => {
     const all = allG[g.n + '|' + g.t + '|' + g.r] || g;
     return { ...g, col: where(g.h), newest: all.h === g.h ? 1 : 0 };
   }).sort((a, b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+  await fdAddVs(df, weapons);
   if (fp) return { n: fp.n, i: fp.i || (p && p.i) || '', d: fp.d || (p && p.d) || '', kind: fp.frame ? 'Frame' : 'Intrinsic', weapons };
   return { n: p.n, i: p.i, d: p.d, kind: fdKind(p.c), weapons };
 });
