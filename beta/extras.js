@@ -1337,13 +1337,16 @@ html:has(#exom){overflow:hidden}
     catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
     st.busy = 0; draw();
   }
+  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark/i;
   function openItem(k) {
     const c = st.D && st.D.col[k]; if (!c) return;
     const got = st.S.st[k] === 1;
+    // Weapons and armor open the Finder view: every perk it can roll, its stats, set bonuses and where it drops today.
+    if (c.t && GEAR.test(c.t) && window.__gtFinderOpen) { window.__gtFinderOpen(c.n); return; }
     let m = document.getElementById('clm');
     if (!m) { m = document.createElement('div'); m.id = 'clm'; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.x')) { m.remove(); return; } const f = e.target.closest('[data-cfo]'); if (f) { const n = f.dataset.cfo; m.remove(); const nb = nav.querySelector('button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { if (window.__gtFinderOpen) window.__gtFinderOpen(n); }, 120); } }); }
     const finder = window.__gtFinderOpen && /weapon|armor|helmet|gauntlet|chest|leg|cloak|bond|mark|exotic|rifle|cannon|bow|sword|launcher|shotgun|pistol|machine|glaive/i.test(c.s + ' ' + c.n) ? `<p><button type="button" class="b" data-cfo="${esc(c.n)}">Open in Finder</button></p>` : '';
-    m.innerHTML = `<div class="clp" role="dialog" aria-label="${esc(c.n)}"><button type="button" class="x" aria-label="Close">&times;</button><div class="clph">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="">` : ''}<div><h3>${esc(c.n)}</h3><small class="${got ? 'ok' : 'no'}">${got ? '✓ Collected' : 'Not collected yet'}</small></div></div><p><b>Where it comes from:</b> ${esc(c.s || 'Bungie does not say.')}</p>${(() => { const l = window.__gtEnc ? window.__gtEnc(c.n, c.t, c.s) : []; return l.length ? `<p><b>Drops from:</b> ${l.map(esc).join('; ')}</p>` : ''; })()}${finder}</div>`;
+    m.innerHTML = `<div class="clp" role="dialog" aria-label="${esc(c.n)}"><button type="button" class="x" aria-label="Close">&times;</button><div class="clph">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="">` : ''}<div><h3>${esc(c.n)}</h3><small class="${got ? 'ok' : 'no'}">${got ? '✓ Collected' : 'Not collected yet'}</small></div></div><p><b>Where it comes from:</b> ${esc(c.s || 'Bungie does not say.')}</p>${(() => { const vp = window.__gtVaulted ? window.__gtVaulted(c.s) : ''; return vp ? `<p class="no">${esc(vp.charAt(0).toUpperCase() + vp.slice(1))} is no longer in the game, so this can't be earned right now${got ? '' : ' unless Bungie brings it back'}.</p>` : ''; })()}${(() => { const l = window.__gtEnc ? window.__gtEnc(c.n, c.t, c.s) : []; return l.length ? `<p><b>Drops from:</b> ${l.map(esc).join('; ')}</p>` : ''; })()}${finder}</div>`;
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('clm')) { document.getElementById('clm').remove(); } });
   let qT = 0;

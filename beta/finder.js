@@ -55,6 +55,11 @@
   const tidySrc = (t) => t.replace(/\s+/g, ' ').replace(/"([^"]+)"\s+Raid\b/g, '"$1" raid').replace(/"([^"]+)"\s+Dungeon\b/g, '"$1" dungeon').replace(/^(Complete|Completing) /i, '').replace(/[.\s]+$/, '');
   // When Bungie gives no source, the origin trait often tells where a weapon drops (these are the ones known for sure).
   const ORIGIN = [[/vanguard/i, 'Vanguard Ops (strikes)'], [/^skulking wolf$/i, 'Iron Banner'], [/^alacrity$/i, 'Trials of Osiris'], [/^nadir focus$/i, 'Gambit'], [/crucible/i, 'Crucible']];
+  // Places and activities Bungie has taken out of the game (Destiny Content Vault and the end of old seasons): anything whose only
+  // source is one of these no longer drops. Shared with Collections (window.__gtVaulted).
+  const VAULTED = [[/tangled shore/i, 'the Tangled Shore'], [/\bon mars\b|braytech futurescape|escalation protocol/i, 'Mars'], [/\bon io\b/i, 'Io'], [/\bon titan\b|new pacific arcology/i, 'Titan'], [/\bon mercury\b|infinite forest/i, 'Mercury'], [/leviathan|eater of worlds|spire of stars/i, 'the Leviathan raids'], [/scourge of the past/i, 'Scourge of the Past'], [/crown of sorrow/i, 'Crown of Sorrow'], [/menagerie/i, 'the Menagerie'], [/black armory|\bforges?\b/i, 'the Black Armory forges'], [/\breckoning\b/i, 'the Reckoning'], [/gambit prime/i, 'Gambit Prime'], [/sundial/i, 'the Sundial'], [/vex offensive/i, 'the Vex Offensive'], [/blind well/i, 'the Blind Well'], [/altars? of sorrow/i, 'Altars of Sorrow']];
+  const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
+  window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
   const isOld = (d) => !!(d.versions && d.versions.length > 1 && d.versions[0].h !== d.h);
   // Old seasonal weapons and where their red borders come from now. Each season's exotic mission in Pinnacle Ops has a Classic
@@ -92,6 +97,7 @@
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
+    { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
       return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.` } : null;
