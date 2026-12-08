@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.5: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.6: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -2890,18 +2890,13 @@ H('act:rot', async (e, v) => {
     listed.forEach((a) => { if (a.activityHash) mods[a.activityHash] = a.modifierHashes || []; });
     const hits = new Set(); const scan = (o) => { try { JSON.stringify(o || {}).replace(/\b\d{5,10}\b/g, (m) => { if (ad.ls && ad.ls[m]) hits.add(+m); return m; }); } catch (e) { /* nothing */ } };
     scan(actD); scan(pmAll);
-    // Bungie may not list them for apps at all: the PC app then reads today's list from d2lostsector.report (credited on the
-    // page). The website cannot (that site does not allow other sites to read it), so it keeps the link to it.
+    // Bungie does not list them for apps, so today's list comes from d2lostsector.report through our token service (it reads the
+    // page every 20 minutes; the website could not read that site itself). Credited on the page.
     const lsr = {};
-    if (!hits.size && !WEB) {
+    if (!hits.size && preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl)) {
       try {
-        const html = String(await (await fetch('https://d2lostsector.report/', { headers: { 'User-Agent': 'Pathfinder (Destiny 2 companion app)' } })).text()).replace(/\\"/g, '"');
-        html.split('"href":"/sector/').slice(1).forEach((seg) => {
-          const im = /\/(\d{5,10})\/\1\.jpg/.exec(seg), ar = /"armor":\{"name":"([^"]{1,60})"/.exec(seg.slice(0, 3000));
-          if (im && ad.ls && ad.ls[im[1]]) { hits.add(+im[1]); if (ar) lsr[im[1]] = ar[1]; }
-        });
-        // the picture link sits just before each card's link, so also try the numbers anywhere in the page
-        if (!hits.size) html.replace(/\/(\d{5,10})\/\1\.jpg/g, (m, h) => { if (ad.ls && ad.ls[h]) hits.add(+h); return m; });
+        const j = await (await fetch(preset.tokenUrl.replace(/\/+$/, '') + '/lostsectors', { headers: { Accept: 'application/json' } })).json();
+        (Array.isArray(j && j.list) ? j.list : []).slice(0, 20).forEach((x) => { const h = String(+x.h || ''); if (ad.ls && ad.ls[h]) { hits.add(+h); if (x.set) lsr[h] = String(x.set).slice(0, 60); } });
       } catch (e) { /* the link card stays */ }
     }
     [...hits].map((h) => ({ activityHash: h, modifierHashes: mods[h] || [] })).forEach((a) => {
