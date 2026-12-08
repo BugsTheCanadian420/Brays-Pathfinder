@@ -61,6 +61,7 @@
 }
 #activity .acard.ok{border-color:#2f6b3a}
 #activity .acard .gdl{margin-top:auto;padding-top:6px;color:var(--g-accent,#7ab8e8);font-size:11.5px;letter-spacing:.04em;opacity:.85}#activity .acard.clk:hover .gdl{opacity:1}
+#activity .lsrw{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#activity .lsrw span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:6px;background:rgba(0,0,0,.35);font-size:12.5px}#activity .lsrw img{width:22px;height:22px;border-radius:3px}#activity .lsmod{position:relative;margin-top:6px}
 #activity .acard.clk{cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}#activity .acard.clk:hover{border-color:var(--g-accent,#7ab8e8);box-shadow:0 0 0 1px var(--g-accent-soft,rgba(122,184,232,.2)),0 8px 22px rgba(0,0,0,.35);transform:translateY(-1px)}#activity .acard.clk:hover .abgi{opacity:.42}
 #activity .cdhd{margin:2px 0 10px}
 #activity .cdban{position:relative;overflow:hidden;border:1px solid var(--g-line,#2b2e33);border-radius:4px;min-height:clamp(110px,14vw,190px);display:flex;align-items:flex-end;background:#0d0f12;margin-bottom:12px}
@@ -255,7 +256,9 @@
   RENDER.rot = async (force) => {
     const r = await fetchCached('rot' + st.char, () => gt().actRot(charArg()), force);
     const part = (k, title) => { const l = (r.feat || []).filter((x) => x.k === k); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid fit">${l.map((x) => `<div class="acard bg plan clk" data-ak="${k.toLowerCase()}" data-gd="${esc(x.n)}" title="Open the ${esc(x.n)} guide in Guides">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${k === 'Pantheon' ? 'Featured ' + esc(x.s || 'Pantheon') : 'Weekly ' + k.toLowerCase() + ' challenge'}</div><div class="sub">Ends in ${esc(resetIn())}</div><div class="sub gdl">Open the guide &rsaquo;</div></div>`).join('')}</div>` : ''; };
-    const feat = rsCards() + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week');
+    // Today's featured lost sectors (they change at the daily reset): place, difficulty, what they drop and their modifiers.
+    const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today</h3><div class="agrid fit">${r.ls.map((x) => `<div class="acard bg plan clk" data-ak="ls" data-gd="${esc(x.n)}" title="Search Guides for ${esc(x.n)}">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(w.n)}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>` : '';
+    const feat = rsCards() + lsH + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week');
     return feat || msg('No featured raids or dungeons found yet. Try Refresh in a moment.');
   };
 

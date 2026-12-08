@@ -62,6 +62,13 @@
   }
   async function loadMine() { try { st.mine = (await gt.wlMine()).rolls || {}; } catch (e) { st.mine = {}; } }
 
+  // Stats with the picked perks (the first one picked in each column), drawn by the Finder's helper so both look the same.
+  function wmStats(P) {
+    if (!P || !P.stats || !window.__gtWStats) return '';
+    let multi = false;
+    const adds = P.cols.map((c, ci) => { const set = st.sel[ci]; if (!set || !set.size) return null; if (set.size > 1) multi = true; const h = [...set][0], o = c.opts.find((x) => x.h === h); return o && o.s; });
+    return window.__gtWStats(P.stats, adds, multi ? 'Uses the first perk you picked in each column.' : adds.some(Boolean) ? 'No masterwork or mods.' : 'Pick perks to see how they change the stats.');
+  }
   function drawWm() {
     if (!allowed('wishmaker')) { window.show('vault'); return; }
     const own = owned(), P = st.pool;
@@ -73,6 +80,7 @@
       <div class="wmh">${P.i ? `<img src="${esc(ICON(P.i))}" alt="">` : ''}<div><b>${esc(P.n)}</b><small>${esc(P.t)}${ownN(P) ? ` &middot; you own ${ownN(P)}` : ''}</small></div></div>
       <p class="mute">Pick the perks that make this roll. Pick more than one in a column to accept any of them; leave a column empty if it does not matter.</p>
       <div class="wmcols" style="--wmn:${P.cols.length}">${P.cols.map((c, ci) => `<div class="wmcol"><div class="wmcl">${esc(c.label)}${(st.sel[ci] && st.sel[ci].size) ? ` <button class="wmclr" data-wclr="${ci}" type="button">Clear</button>` : ''}</div>${c.opts.map((o) => `<div class="wmp${st.sel[ci] && st.sel[ci].has(o.h) ? ' on' : ''}" data-wc="${ci}" data-wp="${o.h}" role="checkbox" aria-checked="${!!(st.sel[ci] && st.sel[ci].has(o.h))}" tabindex="0" title="${esc(o.d)}">${o.i ? `<img src="${esc(ICON(o.i))}" alt="">` : ''}<span>${esc(o.n)}</span></div>`).join('')}</div>`).join('') || '<p class="mute">This weapon has no random perks to pick.</p>'}</div>
+      ${wmStats(P)}
       <div class="wmf"><input type="text" id="wmnote" maxlength="200" placeholder="Note (optional), e.g. PvE add clear" value="${esc(st.note)}">
         <div class="wmt">${TAGS.map(([k, l]) => `<label><input type="checkbox" data-wt="${k}"${st.tags.has(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
         <div class="wmb"><button class="b" data-wadd="0" type="button"${n ? '' : ' disabled'}>&#128077; Add as wish list roll</button><button class="g" data-wadd="1" type="button"${n ? '' : ' disabled'}>&#128078; Add as trash roll</button>
