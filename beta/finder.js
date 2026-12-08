@@ -77,7 +77,7 @@
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
       else if (/weekly: vanguard arms/i.test(n)) t = 'Zavala\'s weekly Vanguard Arms reward';
       else if (/^banshee-44/i.test(n)) t = 'Banshee-44 sells it (his stock changes daily)';
-      else t = n.replace(/\s*·\s*/g, ', ');
+      else t = 'Get it from ' + n.replace(/\s*·\s*/g, ', ');
       if (!out.includes(t)) out.push(t);
     }
     return out;
@@ -110,7 +110,7 @@
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
-    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It came from ${staleTxt(raw)}, which isn't in the game anymore.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
+    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It came from ${staleTxt(raw)}, which Bungie removed.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
@@ -425,7 +425,7 @@ ${(() => {
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('') + vline;
   if (vv.length) return `<div class="fvfr fvget"><b>How to get:</b> ${vv.map(esc).join('; ')}.</div>`;
-  if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}, which isn't in the game anymore.</span></div>`;
+  if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}, which Bungie removed.</span></div>`;
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
   if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;
   return '<div class="fvfr fvget"><b>How to get:</b> Bungie does not say where this drops. It may be from an event, a past season or a reissue.</div>';
