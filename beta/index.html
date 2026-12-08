@@ -8,8 +8,8 @@
 <style id="gtpre">html:not(.gtready) body>*{visibility:hidden!important}html:not(.gtready),html:not(.gtready) body{background:#0b0d12!important}html:not(.gtready) body::before,html:not(.gtready) body::after{opacity:0!important}</style>
 <script>setTimeout(function(){document.documentElement.classList.add('gtready')},4000);</script>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Open+Sans:wght@400;600;700&family=Barlow:wght@300;400;500;600&family=Manrope:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700;800&family=Shantell+Sans:wght@400;500;600;700;800&family=Exile&family=Blinker:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="beta.css?v=0.3.63-beta.4">
-<link rel="stylesheet" href="guides.css?v=0.3.63-beta.4">
+<link rel="stylesheet" href="beta.css?v=0.3.63-beta.5">
+<link rel="stylesheet" href="guides.css?v=0.3.63-beta.5">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#eef0f3;--panel:#fff;--line:#d3d8e0;--text:#1b2230;--mute:#667085;--gold:#9a7416;--arc:#1b6aa5;--ok:#2e7d4f;--inp:#f5f7fa}
@@ -146,19 +146,19 @@ main{position:relative;z-index:2}
 <meta property="og:title" content="D2 Pathfinder Beta · try new features first">
 <meta property="og:description" content="The next version of D2 Pathfinder, early. New features land here first. Same free account and settings; switch back any time.">
 <meta property="og:url" content="https://d2pathfinder.com/beta/">
-<meta property="og:image" content="https://d2pathfinder.com/beta/og-image.png?v=0.3.63-beta.4">
+<meta property="og:image" content="https://d2pathfinder.com/beta/og-image.png?v=0.3.63-beta.5">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="D2 Pathfinder Beta: new features first">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://d2pathfinder.com/beta/og-image.png?v=0.3.63-beta.4">
+<meta name="twitter:image" content="https://d2pathfinder.com/beta/og-image.png?v=0.3.63-beta.5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="web.css?v=0.3.63-beta.4">
-<script>window.__GT_VER__="0.3.63-beta.4";window.__GT_BETA__=1;</script>
-<script src="shims.js?v=0.3.63-beta.4"></script><script src="pako.min.js?v=0.3.63-beta.4"></script><script src="preload-web.js?v=0.3.63-beta.4"></script><script src="main-web.js?v=0.3.63-beta.4"></script>
+<link rel="stylesheet" href="web.css?v=0.3.63-beta.5">
+<script>window.__GT_VER__="0.3.63-beta.5";window.__GT_BETA__=1;</script>
+<script src="shims.js?v=0.3.63-beta.5"></script><script src="pako.min.js?v=0.3.63-beta.5"></script><script src="preload-web.js?v=0.3.63-beta.5"></script><script src="main-web.js?v=0.3.63-beta.5"></script>
 <script>window.__GT_WEB__.start();document.documentElement.classList.add('gtweb');</script>
-<script src="mobile.js?v=0.3.63-beta.4" defer></script>
+<script src="mobile.js?v=0.3.63-beta.5" defer></script>
 <script>window.__GT_DL__="/download";</script>
-<script src="install.js?v=0.3.63-beta.4" defer></script>
+<script src="install.js?v=0.3.63-beta.5" defer></script>
 </head><body>
 
 <script>(function(){try{var q=location.search+location.hash;if(/[?&#](code|s|state|error)=/.test(q)||localStorage.getItem('gt_settings')||localStorage.getItem('gt_seenapp'))document.documentElement.classList.add('pfl-off');}catch(e){document.documentElement.classList.add('pfl-off');}})();</script>
@@ -187,7 +187,7 @@ html.pfl-off #pfl{display:none!important}
 #pfl .strip i.x{border-color:var(--ex)}
 #pfl .strip img{display:block;width:100%;height:100%;object-fit:cover}
 #pfl .strip i.g::after{content:"";position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#4cd387;box-shadow:0 0 0 2px #0e1014}
-#pfl .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end;padding:34px 0 64px}
+#pfl .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end;padding:40px 0 36px}
 #pfl h1{margin:0;color:var(--head);font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:800;max-width:15ch}
 #pfl .hero p{margin:0 0 20px;color:#c3c8cf;font-size:17px;max-width:38ch}
 #pfl .cta{display:flex;gap:10px;flex-wrap:wrap}
@@ -211,15 +211,18 @@ html.pfl-off #pfl{display:none!important}
 #pfl .ab .btn.dc{background:#5865f2!important;color:#fff!important;margin-top:6px}#pfl .ab .btn.dc:hover{background:#4752c4!important;text-decoration:none}
 #pfl .ft{border-top:1px solid var(--rule);padding:24px 0 40px;color:var(--mute);font-size:13.5px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 #pfl .ft .nv{display:flex;gap:16px;margin-left:auto}#pfl .ft a{color:var(--mute)}#pfl .ft a:hover{color:var(--head)}
-@media (max-width:860px){#pfl .hero{grid-template-columns:1fr;gap:18px;padding:26px 0 48px}#pfl .strip{grid-template-columns:repeat(8,minmax(0,1fr))}#pfl .strip i:nth-child(n+17){display:none}}
+@media (max-width:860px){#pfl .hero{grid-template-columns:1fr;gap:18px;padding:26px 0 30px}#pfl .strip{grid-template-columns:repeat(8,minmax(0,1fr))}#pfl .strip i:nth-child(n+17){display:none}}
 @media (max-width:600px){#pfl .top .nv a.hide-sm{display:none}#pfl .strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#pfl .strip i:nth-child(n+13){display:none}#pfl dl{grid-template-columns:1fr}#pfl dt{border-bottom:0;padding-bottom:0}#pfl dd{padding-top:2px}#pfl .btn:not(.sm){width:100%}#pfl .sec{padding:44px 0}#pfl .ft .nv{margin-left:0}}
+#pfl .shot{margin:0 0 64px}
+#pfl .shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#14161b}
+#pfl .shot figcaption{margin-top:8px;color:var(--mute);font-size:13.5px}
+@media (max-width:600px){#pfl .shot img{height:260px;object-fit:cover;object-position:left top}#pfl .shot{margin-bottom:44px}}
 </style>
 <div class="w">
   <div class="top">
     <a class="brand" href="./" data-pfl-open><img src="logo-s.png" alt="">D2 Pathfinder</a>
     <div class="nv"><a class="hide-sm" href="#pfl-features">What's in it</a><a class="hide-sm" href="#pfl-faq">FAQ</a><a class="hide-sm" href="status">Status</a><button class="btn go sm" type="button" data-pfl-open>Open Pathfinder</button></div>
   </div>
-  <div class="strip" aria-hidden="true"><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/e0cb44f52f7dc68c0f12ebb66692c40d.jpg" alt="" decoding="async"></i><i class="x g"><img src="https://www.bungie.net/common/destiny2_content/icons/cdfbfd3f098329a367294f191070f8c4.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/f5548ad1862120aa9f9c96da4d444689.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/a1b6a5f3e52878610397249986300b23.jpg" alt="" decoding="async"></i><i class="l g"><img src="https://www.bungie.net/common/destiny2_content/icons/38b89e4fd05f348f448eaca1320a807c.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/b62083eed6a4708e581fc9a061bcc8e9.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/a180748fde0e20e450b841663c388833.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/a10719f1f2180e473ea9a0957e3b9fe4.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/0819f6c7aa9ab0f5b082eee2a24bfb0d.jpg" alt="" decoding="async"></i><i class="l g"><img src="https://www.bungie.net/common/destiny2_content/icons/d526de3389b40131261567496816368e.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/e47c31826843f6fd0aa863eac6fd093e.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/7741689cbc1102aa9fc742b33a106f19.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/3e4fc5bcc1dea42508124e11572367d2.jpg" alt="" decoding="async"></i><i class="l g"><img src="https://www.bungie.net/common/destiny2_content/icons/e905d8c17ef5ead5c6f9cd107b4b6f09.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/f24e3336a1142847d6bf47b56b492eea.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/352833d18ac3305cae2b0e026de06554.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/ce45921edb8e35a249f2c6f5b3abaab5.jpg" alt="" decoding="async"></i><i class="l g"><img src="https://www.bungie.net/common/destiny2_content/icons/d936e6dd748647d394afd71110f48b21.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/0b7fa10956ee9f16899ce1838c3c0e31.jpg" alt="" decoding="async"></i><i class="l"><img src="https://www.bungie.net/common/destiny2_content/icons/dbf23a6cf171320a771a17f9b5191b43.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/8763caf9bfb147a41f3e34ec7eaf876b.jpg" alt="" decoding="async"></i><i class="l g"><img src="https://www.bungie.net/common/destiny2_content/icons/07619f9f7115a2295c080f08179deb98.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/fcae8edcd35227d35fca0a108d831840.jpg" alt="" decoding="async"></i><i class="x"><img src="https://www.bungie.net/common/destiny2_content/icons/d9fdb6774ff70cccd4161c13885d1258.jpg" alt="" decoding="async"></i></div>
   <div class="hero">
     <h1>Your Destiny 2 vault, loadouts and god rolls in one app</h1>
     <div>
@@ -227,6 +230,7 @@ html.pfl-off #pfl{display:none!important}
       <div class="cta"><button class="btn go" type="button" data-pfl-open>Open Pathfinder</button><a class="btn alt" href="/download">Get the PC app</a></div>
     </div>
   </div>
+  <figure class="shot"><img src="landing-shot.jpg" alt="The Inventory tab: three characters and the vault, every item shown with its in-game icon" width="1554" height="606" decoding="async"><figcaption>The Inventory tab, on the website.</figcaption></figure>
 </div>
 <div class="sec" id="pfl-features"><div class="w">
   <h2>What's in it</h2>
@@ -516,7 +520,7 @@ function rerender(){const y=window.scrollY;openGuide($('gpage').dataset.cur);win
 $('gchips').onclick=e=>{if(e.target.dataset.c){gcat=e.target.dataset.c;drawG()}};$('gsearch').oninput=drawG;drawG();
 {const t=ST.get('tab','vault');window.__gtLastTab=t;try{const n=performance.getEntriesByType('navigation')[0];window.__gtReload=!!(n&&n.type==='reload');}catch(e){window.__gtReload=false;}}  
 </script>
-<script src="sync.js?v=0.3.63-beta.4"></script><script src="vault.js?v=0.3.63-beta.4"></script><script src="features.js?v=0.3.63-beta.4"></script><script src="news.js?v=0.3.63-beta.4"></script><script src="stream.js?v=0.3.63-beta.4"></script><script src="extras.js?v=0.3.63-beta.4"></script><script src="activity.js?v=0.3.63-beta.4"></script><script src="clan.js?v=0.3.63-beta.4"></script><script src="finder.js?v=0.3.63-beta.4"></script><script src="notes.js?v=0.3.63-beta.4"></script><script src="targets.js?v=0.3.63-beta.4"></script><script src="loadouts.js?v=0.3.63-beta.4"></script><script src="builds.js?v=0.3.63-beta.4"></script>
-<script src="home.js?v=0.3.63-beta.4"></script>
-<script src="devtabs.js?v=0.3.63-beta.4"></script><script src="layout.js?v=0.3.63-beta.4"></script><script src="lists.js?v=0.3.63-beta.4"></script><script src="polish.js?v=0.3.63-beta.4"></script>
-<script src="guides-data.js?v=0.3.63-beta.4"></script><script src="guides.js?v=0.3.63-beta.4"></script></body></html>
+<script src="sync.js?v=0.3.63-beta.5"></script><script src="vault.js?v=0.3.63-beta.5"></script><script src="features.js?v=0.3.63-beta.5"></script><script src="news.js?v=0.3.63-beta.5"></script><script src="stream.js?v=0.3.63-beta.5"></script><script src="extras.js?v=0.3.63-beta.5"></script><script src="activity.js?v=0.3.63-beta.5"></script><script src="clan.js?v=0.3.63-beta.5"></script><script src="finder.js?v=0.3.63-beta.5"></script><script src="notes.js?v=0.3.63-beta.5"></script><script src="targets.js?v=0.3.63-beta.5"></script><script src="loadouts.js?v=0.3.63-beta.5"></script><script src="builds.js?v=0.3.63-beta.5"></script>
+<script src="home.js?v=0.3.63-beta.5"></script>
+<script src="devtabs.js?v=0.3.63-beta.5"></script><script src="layout.js?v=0.3.63-beta.5"></script><script src="lists.js?v=0.3.63-beta.5"></script><script src="polish.js?v=0.3.63-beta.5"></script>
+<script src="guides-data.js?v=0.3.63-beta.5"></script><script src="guides.js?v=0.3.63-beta.5"></script></body></html>
