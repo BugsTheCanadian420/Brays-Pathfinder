@@ -49,7 +49,7 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
-  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$/i;
+  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine/i;
   window.__gtStale = (t) => STALE.test(String(t || ''));
   function staleTxt(raw) {
     const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
@@ -59,6 +59,8 @@
     if ((m = /rank-up packages (?:on|in|from) (?:the )?([^.]+)/i.exec(t))) return 'the old ' + m[1].replace(/'s$/, '') + ' rank-ups';
     if (/black armory/i.test(t)) return 'the Black Armory forges';
     if (/into the light/i.test(t)) return 'the Into the Light event in 2024';
+    if (/episode:?\s*(heresy|revenant)/i.test(t)) return 'Episode ' + (/heresy/i.test(t) ? 'Heresy' : 'Revenant') + ', whose activities left with The Edge of Fate';
+    if (/rite of the nine/i.test(t)) return 'Rite of the Nine, a one-time event';
     if (/pre-?order|limited edition|deluxe edition/i.test(t)) return 'a pre-order or special edition bonus, so it can\'t be earned in the game';
     if (/adventure "/i.test(t)) return 'an old Adventure reward (' + t.replace(/^adventure /i, '').replace(/\.$/, '') + ')';
     if (/contact public event/i.test(t)) return 'the Contact public event on Io';
@@ -74,7 +76,8 @@
       let t = '';
       if (/attunement/i.test(n)) continue;
       const f = /^([a-z ]+):\s*(weapons|armor) focusing/i.exec(n);
-      if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it this week';
+      if (/rotating stock/i.test(n)) t = 'Xûr can sell it: it is in his rotating stock, so check what he has each weekend';
+      else if (/strange (gear )?offers|^x[uû]r/i.test(n)) t = 'Xûr is selling it this week';
       else if (f) t = `Focus it with ${VWHO[f[1].toLowerCase()] || f[1]}` + (/iron banner/i.test(f[1]) ? ' while Iron Banner is on' : '');
       else if (/^legacy gear|exotics$/i.test(n)) t = 'Exotic Archive in the Tower';
       else if (/focused decoding/i.test(n)) t = 'Master Rahool in the Tower (Focused Decoding)';
@@ -101,6 +104,31 @@
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
+  const CUR = {
+    'The Desert Perpetual': ['raid', 'Antedate, Lance Ephemeral, Intercalary, Finite Maybe, The When and Where, Opaque Hourglass, Cusp Sempiternal, Starscape Null, The Ever-Present, Whirling Ovation'],
+    "Salvation's Edge": ['raid', 'Nullify, Non-Denouement, Imminence, Summum Bonum, Forthcoming Deviance, Critical Anomaly, Euphony'],
+    "Crota's End": ['raid', 'Song of Ir Yût, Fang of Ir Yût, Abyss Defiant, Swordbreaker, Oversoul Edict, Word of Crota, Necrochasm'],
+    'Root of Nightmares': ['raid', "Briar's Contempt, Koraxis's Distress, Nessa's Oblation, Mykel's Reverence, Rufus's Fury, Acasia's Dejection, Conditional Finality"],
+    "King's Fall": ['raid', "Doom of Chelchis, Qullim's Terminus, Smite of Merain, Defiance of Yasmin, Midha's Reckoning, Zaouli's Bane, Touch of Malice"],
+    'Vow of the Disciple': ['raid', "Submission, Deliverance, Cataclysmic, Insidious, Forbearance, Lubrae's Ruin, Collective Obligation"],
+    'Vault of Glass': ['raid', "Vision of Confluence, Found Verdict, Corrective Measure, Praedyth's Revenge, Fatebringer, Hezen Vengeance, Vex Mythoclast"],
+    'Deep Stone Crypt': ['raid', 'Trustee, Succession, Heritage, Posterity, Bequest, Commemoration, Eyes of Tomorrow'],
+    'Garden of Salvation': ['raid', "Zealot's Reward, Accrued Redemption, Prophet of Doom, Reckless Oracle, Ancient Gospel, Sacred Provenance, Omniscient Eye, Divinity"],
+    'Last Wish': ['raid', 'Age-Old Bond, Apex Predator, Chattering Bone, Nation of Beasts, Techeun Force, The Supremacy, Transfiguration, Tyranny of Heaven, One Thousand Voices'],
+    'Equilibrium': ['dungeon', 'Zealous Ideal, Voltaic Shade, Bitter End, Conspiracy Honed, Heirloom, High Tyrant, Sullen Claw'],
+    'Sundered Doctrine': ['dungeon', "Unworthy, Unloved, Unsworn, Unvoiced, Finality's Auger"],
+    "Vesper's Host": ['dungeon', 'VS Chill Inhibitor, VS Gravitic Arrest, VS Velocity Baton, VS Pyroelectric Propellant, Ice Breaker'],
+    "Warlord's Ruin": ['dungeon', "Vengeful Whisper, Dragoncult Sickle, Indebted Kindness, Naeem's Lance, Buried Bloodline"],
+    'Ghosts of the Deep': ['dungeon', 'No Survivors, New Pacific Epitaph, Cold Comfort, Greasy Luck, The Navigator'],
+    'Spire of the Watcher': ['dungeon', 'Terminus Horizon, Long Arm, Seventh Seraph Carbine, Seventh Seraph Officer Revolver, Liminal Vigil, Wilderflight, Hierarchy of Needs'],
+    'Duality': ['dungeon', 'Lingering Dread, The Epicurean, Stormchaser, Unforgiven, New Purpose, Fixed Odds, Heartshadow'],
+    'Grasp of Avarice': ['dungeon', 'Matador 64, Hero of Ages, Eyasluna, 1000 Yard Stare, Gjallarhorn'],
+    'Prophecy': ['dungeon', 'Relentless, Prosecutor, A Sudden Death, Adjudicator, Judgment, Darkest Before'],
+    'Pit of Heresy': ['dungeon', 'Adamantite, Refusal of the Call, Psychopomp, Eyes Unveiled, Xenophage'],
+    'The Shattered Throne': ['dungeon', 'Fractethyst, Canis Major, Chrysura Melo, Vulpecula, Wish-Ender'],
+  };
+  const CURW = {}; for (const [a, [t, l]] of Object.entries(CUR)) l.split(', ').forEach((w) => { CURW[w.toLowerCase().replace(/[’]/g, "'")] = { a, t }; });
+  const curOf = (name) => CURW[String(name || '').toLowerCase().replace(/\s*\((adept|timelost|harrowed)\)\s*$/, '').replace(/[’]/g, "'").trim()] || null;
   const normN = (x) => String(x || '').toLowerCase().replace(/\s*\((adept|timelost|harrowed)\)\s*$/, '').replace(/[’]/g, "'").trim();
   let GLOOT = null;
   function curLoot(raw) {
@@ -110,13 +138,17 @@
       (g.lootAll || []).forEach(add); (g.enc || []).forEach((e) => (e.loot || []).forEach(add));
       return { n: g.n, keys: [g.n, ...(g.k || [])].map((x) => String(x).toLowerCase()), L, show };
     }).filter((g) => g.L.size >= 5);
-    const r = String(raw).toLowerCase(); return GLOOT.find((g) => g.keys.some((k) => r.includes(k))) || null;
+    const r = String(raw).toLowerCase();
+    const ca = Object.keys(CUR).find((a) => r.includes(a.toLowerCase().replace(/^the /, '')));
+    if (ca) { const show = new Set(CUR[ca][1].split(', ')); return { n: ca, L: new Set([...show].map((x) => normN(x))), show }; }
+    return GLOOT.find((g) => g.keys.some((k) => r.includes(k))) || null;
   }
   function howTo0(d) {
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
     if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
+    { const c = curOf(name); if (c && !isOld(d)) { const ad = /\((adept|timelost|harrowed)\)\s*$/i.test(name), t = `${c.a} ${c.t}` + (ad ? ', on Master difficulty' : ''); return { t: t + '.', pre: '', how: howDo(t, ad) }; } }
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }

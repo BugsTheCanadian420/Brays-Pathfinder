@@ -369,8 +369,14 @@ function lootTables(df) {
   return LTP;
 }
 let LVC = null, LVP = null;
+const lvFile = () => path.join(app.getPath('userData'), 'vendors-today.json');
 function liveVend(df) {
+  if (!LVC) { try { const o = JSON.parse(fs.readFileSync(lvFile(), 'utf8')); if (o.v === df.v && o.mid === String((rd().tok || {}).mid || '') && Date.now() - o.at < 24 * 3600e3) LVC = o; } catch (e) {   } }
   if (LVC && LVC.v === df.v && Date.now() - LVC.at < 6 * 3600e3) return Promise.resolve(LVC.m);
+  if (LVC && LVC.v === df.v && Date.now() - LVC.at < 24 * 3600e3) { if (!LVP) liveVendRun(df).catch(() => {}); return Promise.resolve(LVC.m); }
+  return liveVendRun(df);
+}
+function liveVendRun(df) {
   if (!LVP) LVP = (async () => {
     await lootTables(df); const vi = df.vi || {};
     const m0 = await acct(), c = await pickChar(m0, '');
@@ -382,8 +388,9 @@ function liveVend(df) {
       const rot = /strange|^x[uû]r|^banshee-44$|^ada-1/i.test(n);
       const names = rot ? [...new Set(Object.values((sales[h] && sales[h].saleItems) || {}).map((x) => { const w = an[x.itemHash] || (df.d[x.itemHash] && df.d[x.itemHash].n); return w ? w.toLowerCase() : ''; }).filter(Boolean))] : vi[h];
       for (const w of names) (m[w] = m[w] || []).includes(n) || m[w].push(n);
+      if (/strange/i.test(n)) for (const w of vi[h] || []) if (!names.includes(w)) (m[w] = m[w] || []).includes('Xûr rotating stock') || m[w].push('Xûr rotating stock');
     });
-    LVC = { v: df.v, at: Date.now(), m }; return m;
+    LVC = { v: df.v, at: Date.now(), m, mid: String((rd().tok || {}).mid || '') }; try { fs.writeFileSync(lvFile(), JSON.stringify(LVC)); } catch (e) {   } return m;
   })().finally(() => { LVP = null; });
   return LVP;
 }
