@@ -269,7 +269,7 @@
       else if (o.err) setB = `<p class="mute">${esc(o.err)}</p>`;
       else if (!o.found) setB = '<p class="mute">Bungie lists no set bonus for this armor.</p>';
       else {
-        setB = (o.perks.length ? o.perks.map((p) => `<div class="lsb"><span class="ic">${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}<i>${p.rc}</i></span><div><small class="pc">${p.rc}-piece bonus</small><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`).join('') : '<p class="mute">Bungie lists no set bonus for this armor.</p>');
+        setB = (o.perks.length ? o.perks.map((p) => `<div class="lsb"><span class="ic">${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}<i>${p.rc}</i></span><div><small class="lspc">${p.rc}-piece bonus</small><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`).join('') : '<p class="mute">Bungie lists no set bonus for this armor.</p>');
         if (o.items.length) {
           const by = {}; o.items.forEach((q) => { (by[q.c || 'Any class'] = by[q.c || 'Any class'] || []).push(q); });
           setB += `<h5>Pieces</h5>${Object.keys(by).map((c) => `<div class="lsp"><small>${esc(c)}</small><div>${by[c].map((q) => `<span title="${esc(q.n)}">${q.i ? `<img src="${esc(img(q.i))}" alt="">` : ''}${esc(q.t || q.n)}</span>`).join('')}</div></div>`).join('')}`;
@@ -312,7 +312,7 @@
 #lsm .lsb .ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid rgba(232,199,74,.55);display:flex;align-items:center;justify-content:center}
 #lsm .lsb .ic img{width:26px;height:26px;object-fit:contain}
 #lsm .lsb .ic i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}
-#lsm .lsb .pc{display:block;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px}#lsm .lsb b{color:#e9ecf1}
+#lsm .lsb .lspc{display:block;width:auto;height:auto;background:none;border:0;border-radius:0;padding:0;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px}#lsm .lsb b{color:#e9ecf1}
 #lsm .lsp{margin-bottom:6px}#lsm .lsp small{color:#9aa0a8;display:block;margin-bottom:3px}
 #lsm .lsp div,#lsm .lsrw{display:flex;flex-wrap:wrap;gap:6px}
 #lsm .lsp span,#lsm .lsrw span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d6d9de;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 7px 3px 3px}
