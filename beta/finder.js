@@ -177,7 +177,12 @@
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
-    if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) return { t: 'No longer drops.', pre: `Adept copies were replaced by Tier 5 gear in The Edge of Fate. Look up ${name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '')} for where Tier 5 copies drop.`, gone: 1 };
+    if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
+      const bn = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, ''), c = curOf(bn);
+      if (c && /raid/i.test(c.t)) return { t: `${c.a} raid on Master, when it is the featured raid.`, pre: 'Adept copies drop from its encounter challenges on Master, and only while it is the featured raid. You can also buy them with Spoils of Conquest.', how: '' };
+      if (TRI.has(base) || /trials/i.test(raw)) return { t: 'Trials of Osiris: go Flawless (the Lighthouse).', pre: 'Adept copies come from the Lighthouse.', how: 'Win seven matches on one card without a loss, then open the chest at the Lighthouse.' };
+      return { t: 'No longer drops.', pre: `Master dungeons and Grandmaster Ops give Tier 5 copies now instead of Adepts. Look up ${bn} for where Tier 5 copies drop.`, gone: 1 };
+    }
     if (TRI.has(base)) return { t: 'Trials of Osiris.', pre: 'In the weekly pools or the Lighthouse chest; you can also attune to it.', how: 'Win Trials matches and rank up with Saint-14; a flawless card gives a Tier 4 copy.' };
     if (ZAV.has(base)) return { t: 'Pinnacle Ops: Commander Zavala\'s rank-up packages or his tiered focusing.', pre: 'The old Nightfall weapons only come from Zavala now.', how: '' };
     if (PIN.has(base)) return { t: 'Pinnacle Ops.', pre: '', how: '' };
