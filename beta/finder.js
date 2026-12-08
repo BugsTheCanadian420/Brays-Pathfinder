@@ -51,7 +51,7 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
-  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward/i;
+  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light/i;
   window.__gtStale = (t) => STALE.test(String(t || ''));
   function staleTxt(raw) {
     const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
@@ -60,6 +60,7 @@
     if ((m = /rank-up packages from ([^.]+)/i.exec(t))) return m[1].replace(/^the /i, 'the ') + '\'s old rank-up packages';
     if ((m = /rank-up packages (?:on|in|from) (?:the )?([^.]+)/i.exec(t))) return 'the old ' + m[1].replace(/'s$/, '') + ' rank-ups';
     if (/black armory/i.test(t)) return 'the Black Armory forges';
+    if (/into the light/i.test(t)) return 'the Into the Light event in 2024';
     if (/season pass reward/i.test(t)) return 'an old Season Pass';
     return tidySrc(t);
   }
@@ -91,7 +92,7 @@
     const m = /season of (the )?(risen|haunted|plunder|seraph|defiance|deep|witch|wish|lost)\b/i.exec(raw);
     if (m) return Object.keys(SEAW).find((k) => k.toLowerCase().endsWith(m[2].toLowerCase())) || '';
     if (/episode:?\s*echoes/i.test(raw)) return 'Episode: Echoes';
-    const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
+    const ACT = [[/psiops|override/i, 'Season of the Risen'], [/derelict leviathan|nightmare containment|sever\b/i, 'Season of the Haunted'], [/ketchcrash|expedition|pirate hideout/i, 'Season of Plunder'], [/heist battleground|seraph station|seraph bount/i, 'Season of the Seraph'], [/defiant battleground|terminal overload/i, 'Season of Defiance'], [/salvage|deep dive/i, 'Season of the Deep'], [/altars of summoning|savath[uû]n'?s spire/i, 'Season of the Witch'], [/the coil\b|riven'?s lair/i, 'Season of the Wish'], [/breach executable|enigma protocol/i, 'Episode: Echoes']];
     const a = ACT.find(([re]) => re.test(raw)); if (a) return a[1];
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
@@ -100,6 +101,7 @@
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
+    if (/exotic/i.test(d.r || '') && vendTxt(d.vs).includes('Exotic Archive in the Tower')) return { t: 'Exotic Archive in the Tower.', pre: q && q[1] && !isOld(d) ? `Or the ${q[0].replace(/^Exotic /, '')} (${q[1].replace(/\.$/, '').toLowerCase()}).` : '' };
     if (q && !isOld(d)) return { t: q[0] + '.', pre: q[1] };
     const adeptN = /\((adept|timelost|harrowed)\)\s*$/i.test(name);
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
@@ -110,7 +112,7 @@
     if (sw && sw[0] === 'x') return { t: 'Xûr.', pre: `It comes from ${sn}.`, how: `Xûr sells the ${sn} weapons now. Check his stock when he is in (Friday to Tuesday reset).` };
     if (sw && sw[0] === 'd') return { t: sw[1].charAt(0).toUpperCase() + sw[1].slice(1) + '.', pre: `It comes from ${sn}.`, how: 'Its red borders (patterns) drop there now.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
-    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It came from ${staleTxt(raw)}, which Bungie removed.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
+    if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
@@ -425,7 +427,7 @@ ${(() => {
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('') + vline;
   if (vv.length) return `<div class="fvfr fvget"><b>How to get:</b> ${vv.map(esc).join('; ')}.</div>`;
-  if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}, which Bungie removed.</span></div>`;
+  if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It isn't in any current activity, Portal loot pool or vendor. It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}.</span></div>`;
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
   if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;
   return '<div class="fvfr fvget"><b>How to get:</b> Bungie does not say where this drops. It may be from an event, a past season or a reissue.</div>';
