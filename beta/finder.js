@@ -36,6 +36,9 @@
     'edge of intent': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
     'edge of concurrence': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
     'edge of action': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'graviton spike': ['Exotic quest "Graviton Through the Ages" from Lodi on Kepler: find the four parts, then run a Sieve', 'Finish The Edge of Fate campaign first.'],
+    'khvostov 7g-0x': ['The Pale Heart: collect the nine Lost Encryption Bits (Micah-10\'s "Alone in the Dark"), open the Cosmodrome chest, then upgrade it with Motes of Light', 'Needs The Final Shape.'],
+    'microcosm': ['Exotic quest "Convalescence" from Micah-10 in the Pale Heart (after "Queens, Part 1")', 'Needs The Final Shape. The "Budding" step needs a three-player fireteam.'],
     'cloudstrike': ['Master Empire Hunts on Europa (from Variks)', 'Needs Beyond Light.'],
     'malfeasance': ['Exotic quest "Darkness in the Light"', ''],
     'forerunner': ['Exotic quest "Magnum Opus"', ''],
@@ -162,6 +165,14 @@
     return GLOOT.find((g) => g.keys.some((k) => r.includes(k))) || null;
   }
   function howTo0(d) {
+    const r = howTo00(d);
+    if (!r || !r.gone || !/exotic/i.test(d.r || '') || /\((adept|timelost|harrowed)\)\s*$/i.test(String(d.n || ''))) return r;
+    const raw = String(d.src || '').replace(/^source:\s*/i, '');
+    if (/season pass|rewards pass/i.test(raw)) return { t: 'Exotic Archive (Monument to Lost Lights) in the Tower.', pre: 'It was a Season Pass reward; past seasons\' exotics are sold there now.', soft: 1 };
+    if (/pre-?order|deluxe|edition/i.test(raw)) return { t: 'An edition or pre-order bonus.', pre: 'It unlocks in Collections if you own that edition.', soft: 1 };
+    return { t: tidySrc(raw) + '.', pre: 'Exotics stay obtainable once you own the content. Check the Exotic Archive in the Tower and Xûr too.', soft: 1 };
+  }
+  function howTo00(d) {
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
@@ -206,7 +217,7 @@
   function howTo(d) {
     const r = howTo0(d), vv = vendTxt(d.vs);
     if (!vv.length) return r;
-    if (r && r.soft) return { t: vv[0] + '.', pre: [vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', 'Its ' + r.pre.replace(/^Going by its /, '').replace(/\.$/, '') + ' points to ' + r.t.replace(/\.$/, '') + ' too.'].filter(Boolean).join(' '), how: '' };
+    if (r && r.soft) return { t: vv[0] + '.', pre: [vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', (/^Going by its /.test(r.pre || '') ? 'Its ' + r.pre.replace(/^Going by its /, '').replace(/\.$/, '') + ' points to ' + r.t.replace(/\.$/, '') + ' too.' : '')].filter(Boolean).join(' '), how: '' };
     if (!r || r.gone) return { t: vv[0] + '.', pre: vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', how: r && r.pre && r.gone ? r.pre.replace(/^It isn't in any current activity, Portal loot pool or vendor\. /, 'It no longer drops anywhere. ') : '' };
     return { ...r, how: [r.how, 'Also: ' + vv.join('; ') + '.'].filter(Boolean).join(' ') };
   }
@@ -350,7 +361,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
     const n = owned(w.hs);
     return `<button type="button" class="fdc" style="--gc:${RCOL(w.r)}" data-fw="${w.h}" data-hs="${esc((w.hs || []).join(','))}">
 <div class="fdct">${icon(w)}<div class="fdn"><b>${esc(w.n)}</b><small>${sub(w)}</small></div></div>
-<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${w.gone || cardGone(w) ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
+<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${(w.gone && !/exotic/i.test(w.r || '')) || cardGone(w) ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
   };
   const aCard = (a) => {
     const n = owned(a.hs);
@@ -511,6 +522,7 @@ ${(() => {
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('') + vline;
   if (vv.length) return `<div class="fvfr fvget"><b>How to get:</b> ${vv.map(esc).join('; ')}.</div>`;
+  if (/exotic/i.test(a.r || '') && !live.length) return `<div class="fvfr fvget"><b>How to get:</b> Exotic engrams. <span class="fvpre">Exotic armor comes from Exotic engrams from any activity; each one favors pieces you haven't collected yet.</span></div>`;
   if (L.some((x) => STALE.test(x)) && !(a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It isn't in any current activity, Portal loot pool or vendor. It came from ${esc(staleTxt(L.find((x) => STALE.test(x))))}.</span></div>`;
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
   if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;
