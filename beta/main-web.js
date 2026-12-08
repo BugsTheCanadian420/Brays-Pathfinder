@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.59-beta.5: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.59-beta.6: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3632,20 +3632,22 @@ const wStats = (df, h) => {
 let CATS = null;
 H('cat:all', async () => {
   const df = await defs(); if (CATS && CATS.v === df.v) return CATS.o;
-  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
+  // [Arc], [Transcendence] and the like are icons in the game; the words are kept, the brackets go.
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 400);
   // The generic lines Bungie puts on every catalyst (and on the empty socket) say nothing about this weapon: left out.
-  const GEN = /^(upgrades this weapon to a masterwork|an exotic catalyst can be inserted)/i;
+  const GEN = /^(upgrades this weapon to a masterwork|an exotic catalyst can be inserted|when upgraded to a masterwork)/i;
+  const nk = (t) => String(t || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim(); // "The Prospector" = "Prospector Catalyst"
   // Catalyst plugs are named "<weapon> Catalyst"; the best one per weapon is the one whose perks say what it does.
   const best = {};
   for (const k in df.p) {
     const p = df.p[k], m = /^(.+?)\s+catalyst$/i.exec(p.n || ''); if (!m || !/masterwork|catalyst/i.test(p.c || '')) continue;
-    const sc = ((p.pk || []).length ? 4 : 0) + (p.d && !GEN.test(p.d) ? 2 : 0) + ((p.s || []).length ? 1 : 0), key = m[1].toLowerCase();
+    const sc = ((p.pk || []).length ? 4 : 0) + (p.d && !GEN.test(p.d) ? 2 : 0) + ((p.s || []).length ? 1 : 0), key = nk(m[1]);
     if (!best[key] || sc > best[key].sc) best[key] = { sc, p };
   }
   const o = {};
   for (const k in df.d) {
     const d = df.d[k]; if (!d.n || d.r !== 'Exotic' || !TF_WB0.has(d.b)) continue;
-    const key = d.n.toLowerCase(), b = best[key] || (d.ct && df.p[d.ct] ? { p: df.p[d.ct] } : null); if (!b) continue;
+    const key = nk(d.n), b = best[key] || (d.ct && df.p[d.ct] ? { p: df.p[d.ct] } : null); if (!b) continue;
     if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
     const c = b.p, f = d.fi && df.p[d.fi];
     const sts = (c.s || []).map(([sh, v]) => (df.st[sh] && df.st[sh].n ? (v > 0 ? '+' : '') + v + ' ' + df.st[sh].n : '')).filter(Boolean);

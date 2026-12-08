@@ -555,7 +555,12 @@
   s.addEventListener('click', ptDay);
   s.addEventListener('click', (e) => {
     const pgr = e.target.closest('.ract[data-pg], .pbc[data-pg]'); if (pgr) { togglePg(pgr); return; }
-    if (e.target.closest('[data-hubls]')) { window.show('hub'); setTimeout(() => { const b = document.querySelector('#hub [data-h="ls"]'); if (b) b.click(); }, 80); return; }
+    if (e.target.closest('[data-hubls]')) {
+      // The Hub builds itself when its tab button is pressed, so press it, then pick Lost Sector Report once it is there.
+      const nb = document.querySelector('nav [data-t=hub], [data-t=hub]'); if (nb) nb.click(); else window.show('hub');
+      let n = 0; const t = setInterval(() => { const b = document.querySelector('#hub [data-h="ls"]'); if (b || ++n > 25) { clearInterval(t); if (b) b.click(); } }, 80);
+      return;
+    }
     const gdc = e.target.closest('[data-gd]'); if (gdc) { openHelp(gdc.dataset.gd); return; }
     const cl = e.target.closest('[data-cl]'); if (cl && !e.target.closest('[data-hpin]')) { st.clrOpen = cl.dataset.cl; st.clrF = 'all'; load(); s.scrollTop = 0; window.scrollTo(0, 0); return; }
     if (e.target.closest('[data-clb]')) { st.clrOpen = ''; load(); return; }

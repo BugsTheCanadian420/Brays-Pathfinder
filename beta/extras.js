@@ -737,7 +737,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   function catWhat(r) {
     if (!r || !/catalyst/i.test(r.n)) return '';
     if (CATX === undefined) { CATX = null; if (window.gt && window.gt.catAll) window.gt.catAll().then((o) => { CATX = o || {}; draw(); if (dOpen) drawDet(); }).catch(() => { CATX = {}; }); return ''; }
-    const c = CATX && CATX[r.n.replace(/\s*catalyst\s*$/i, '').trim().toLowerCase()]; if (!c) return '';
+    const c = CATX && CATX[r.n.replace(/\s*catalyst\s*$/i, '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()]; if (!c) return '';
     const cat = c.cat || {}, pk = (cat.pk || []).length ? cat.pk : cat.d ? [[cat.n, cat.d]] : [];
     if (!c.fr && !pk.length && !(cat.st || []).length) return '';
     return `<div class="cwx">${c.fr ? `<div><b>Without the catalyst</b><small>${esc(c.fr.n)}${c.fr.d ? ': ' + esc(c.fr.d) : ''}</small></div>` : ''}<div class="on"><b>With the catalyst</b>${pk.map(([n, d]) => `<small><em>${esc(n)}</em>${d ? ': ' + esc(d) : ''}</small>`).join('')}${(cat.st || []).length ? `<small>Also ${esc(cat.st.join(', '))}</small>` : ''}${!pk.length && !(cat.st || []).length ? '<small>Bungie gives no details for this catalyst.</small>' : ''}</div></div>`;
