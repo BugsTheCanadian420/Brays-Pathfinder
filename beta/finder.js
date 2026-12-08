@@ -31,6 +31,12 @@
     'wolfsbane': ['Exotic quest "Heliostat"', 'Needs The Edge of Fate.'],
     'praxic blade': ['Exotic quest "Fire and Ice"', 'Needs Renegades.'],
     'cull\'s shadow': ['Exotic quest "Oblation: Bloodline"', ''],
+    'osteo striga': ['Exotic mission "Vox Obscura", in the exotic mission rotator (Pinnacle Ops)', 'Check which mission is up this week. Needs The Witch Queen.'],
+    'vexcalibur': ['Exotic mission "//node.ovrd.AVALON//", in the exotic mission rotator (Pinnacle Ops)', 'Check which mission is up this week.'],
+    'edge of intent': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'edge of concurrence': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'edge of action': ['The Evidence Board at the Enclave on Mars: finish the "Report" missions', 'Unlocks after The Witch Queen campaign.'],
+    'cloudstrike': ['Master Empire Hunts on Europa (from Variks)', 'Needs Beyond Light.'],
     'malfeasance': ['Exotic quest "Darkness in the Light"', ''],
     'forerunner': ['Exotic quest "Magnum Opus"', ''],
     'outbreak perfected': ['Exotic mission "Zero Hour"', ''],
@@ -42,7 +48,7 @@
   const vaulted = (src) => { const t = String(src || ''); const v = VAULTED.find(([re]) => re.test(t)); return v ? v[1] : ''; };
   window.__gtVaulted = vaulted;
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
-  const STALE = /earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine|treasure hoard in eternity|crimson days|a loud racket|vanguard ops \(strikes\)|^battlegrounds\.?$|season of the deep fishing|^season of [a-z ]+\.?$|another last city|top of class|hunt for the wrathborn|bottomless pit|whetstone|the journey\b|and out fly the wolves|hunter's remembrance/i;
+  const STALE = /^reclaim\.?$|clean getaway|earned while leveling|rank-up packages|open legendary engrams|black armory forge|red war campaign|lost prophecies|escalation protocol|obelisk bount|wanted escapee|world quest .* on (?:mars|io|titan|mercury)|curse of osiris|warmind campaign|forsaken campaign|menagerie|sundial|vex offensive|altar of sorrow|the reckoning|gambit prime|season pass reward|into the light|contact public event|adventure "|glory rank|associated (?:crucible|vanguard) quest|weapon's associated|pledge to all factions|flashpoint milestones|festival of the lost 2019|pre-?order bonus|limited edition|deluxe edition|season of the splicer|^pantheon\.?$|episode:?\s*(?:heresy|revenant)|rite of the nine|treasure hoard in eternity|crimson days|a loud racket|vanguard ops \(strikes\)|^battlegrounds\.?$|season of the deep fishing|^season of [a-z ]+\.?$|another last city|top of class|hunt for the wrathborn|bottomless pit|whetstone|the journey\b|and out fly the wolves|hunter's remembrance/i;
   window.__gtStale = (t) => STALE.test(String(t || ''));
   function staleTxt(raw) {
     const t = String(raw || '').replace(/^source:\s*/i, '').trim(); let m;
@@ -59,6 +65,8 @@
     if (/contact public event/i.test(t)) return 'the Contact public event on Io';
     if (/glory rank|associated (crucible|vanguard) quest|weapon's associated/i.test(t)) return 'an old pinnacle quest (' + t.replace(/\.$/, '') + ')';
     if (/season pass reward/i.test(t)) return 'an old Season Pass';
+    if (/^reclaim\.?$/i.test(t)) return 'Reclaim, a limited-time Ash & Iron event in September 2025';
+    if (/clean getaway/i.test(t)) return 'the 2019 Gambit ritual quest "Clean Getaway"';
     return tidySrc(t);
   }
   const VWHO = { vanguard: 'Commander Zavala', gunsmith: 'Banshee-44', crucible: 'Lord Shaxx', trials: 'Saint-14', 'iron banner': 'Lord Saladin', gambit: 'the Drifter' };
@@ -178,13 +186,13 @@
     if (/trials of osiris|purchase from lord shaxx|competitive/i.test(raw) && !(d.att && d.att.length)) return { t: 'No longer drops.', pre: 'Older Trials and Crucible weapons left their activities and vendors; Xûr sells some of them.', gone: 1 };
     if (STALE.test(raw)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
-    if (/raid|dungeon/i.test(raw) && !/exotic/i.test(d.r || '')) {
+    if ((/raid|dungeon/i.test(raw) || Object.keys(CUR).some((k) => normN(k) === normN(raw.replace(/\.$/, '')))) && !/exotic/i.test(d.r || '')) {
       const g = curLoot(raw);
       if (g && !g.L.has(normN(name))) return { t: 'No longer drops.', pre: `Bungie's item data still says ${g.n}, but it isn't in ${g.n}'s loot anymore.`, how: `${g.n} drops ${[...g.show].slice(0, 6).join(', ')} now.`, gone: 1 };
     }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
-      return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.` } : null;
+      return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.`, soft: 1 } : null;
     }
     let t = tidySrc(raw);
     if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
@@ -198,6 +206,7 @@
   function howTo(d) {
     const r = howTo0(d), vv = vendTxt(d.vs);
     if (!vv.length) return r;
+    if (r && r.soft) return { t: vv[0] + '.', pre: [vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', 'Its ' + r.pre.replace(/^Going by its /, '').replace(/\.$/, '') + ' points to ' + r.t.replace(/\.$/, '') + ' too.'].filter(Boolean).join(' '), how: '' };
     if (!r || r.gone) return { t: vv[0] + '.', pre: vv.length > 1 ? 'Also: ' + vv.slice(1).join('; ') + '.' : '', how: r && r.pre && r.gone ? r.pre.replace(/^It isn't in any current activity, Portal loot pool or vendor\. /, 'It no longer drops anywhere. ') : '' };
     return { ...r, how: [r.how, 'Also: ' + vv.join('; ') + '.'].filter(Boolean).join(' ') };
   }
