@@ -42,7 +42,7 @@
     const c = int(l.c, 3);
     return {
       id: /^[\w-]{1,32}$/.test(String(l.id || '')) ? String(l.id) : newId(), n: String(l.n || '').slice(0, 80), c: c >= 0 && c <= 3 ? c : 3, o: String(l.o || '').slice(0, 2000),
-      it: items, mv: l.mv ? 1 : 0, t: int(l.t, Date.now()), k: int(l.k, Date.now()),
+      it: items, mv: l.mv ? 1 : 0, sa: l.sa ? 1 : 0, t: int(l.t, Date.now()), k: int(l.k, Date.now()),
       ai: l.ai && int(l.ai.h) > 0 ? { h: int(l.ai.h), n: String(l.ai.n || '').slice(0, 60), i: rawIcon(l.ai.i) } : null,
       a: (Array.isArray(l.a) ? l.a : []).slice(0, 20).map((p) => (Array.isArray(p) && int(p[0]) > 0 ? [int(p[0]), String(p[1] || '').slice(0, 60), rawIcon(p[2])] : null)).filter(Boolean),
       fm: (Array.isArray(l.fm) ? l.fm : []).slice(0, 100).map((p) => (Array.isArray(p) && int(p[0]) > 0 ? [int(p[0]), String(p[1] || '').slice(0, 60), rawIcon(p[2]), String(p[3] || '').slice(0, 80), int(p[4]) > 0 ? int(p[4]) : 0] : null)).filter(Boolean),
@@ -53,7 +53,7 @@
   const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(all())); } catch (e) { /* storage unavailable */ } };
   const b64e = (s) => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i++) o += String.fromCharCode(u[i]); return btoa(o); };
   const b64d = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new TextDecoder().decode(u); };
-  const codeOf = (l) => 'GTL1:' + b64e(JSON.stringify({ v: 1, n: l.n, c: l.c, o: l.o, a: l.a, ai: l.ai, fm: l.fm, mv: l.mv, it: l.it.map((q) => ({ h: q.h, b: q.b, n: q.n, i: q.i, e: q.e, m: q.m, ...(q.wp && q.wp.length ? { wp: q.wp } : {}) })) }));
+  const codeOf = (l) => 'GTL1:' + b64e(JSON.stringify({ v: 1, n: l.n, c: l.c, o: l.o, a: l.a, ai: l.ai, fm: l.fm, mv: l.mv, ...(l.sa ? { sa: 1 } : {}), it: l.it.map((q) => ({ h: q.h, b: q.b, n: q.n, i: q.i, e: q.e, m: q.m, ...(q.wp && q.wp.length ? { wp: q.wp } : {}) })) }));
   function decode(s) {
     const m = /GTL1:([A-Za-z0-9+/=]+)/.exec(String(s || '')); if (!m) throw new Error('That is not a loadout code. It should start with GTL1:');
     let o; try { o = JSON.parse(b64d(m[1])); } catch (e) { throw new Error('That loadout code is damaged. Ask for it again.'); }
@@ -749,7 +749,7 @@
     if (arms.some(Boolean)) { L.arm = y; y += 44 + CH2 + 14 + GAP; }
     if (subPl.length) { L.sub = y; y += 50 + subRows * SUBSTEP + 8 + GAP; }
     if (anyRows) { L.mods = y; y += 52 + anyRows * MSTEP + 8 + GAP; }
-    if (hasArt || SB.length) { L.art = y; y += 140 + GAP; }
+    if (hasArt || SB.length || l.sa) { L.art = y; y += 140 + GAP; }
     // with a share link, a QR code of it takes the bottom-right corner (phones scan it, and Pathfinder reads it back)
     const qm = link && W === QP.W ? QR.encode('https://' + link) : null, qS = qm ? (qm.length + 2 * QP.q) * QP.m : 0;
     const H = y + (qm ? qS + QP.bottom + 18 : link ? 112 : 24), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
@@ -873,7 +873,7 @@
     }
     // artifact
     if (L.art) {
-      const y0 = L.art, hasSB = SB.length > 0, sbX = hasSB ? 832 : W - M; panel(M, y0, IW, 140);
+      const y0 = L.art, hasSB = SB.length > 0 || !!l.sa, sbX = hasSB ? 832 : W - M; panel(M, y0, IW, 140);
       if (hasArt) {
         label('ARTIFACT', 48, y0 + 26);
         const AS = 84;
@@ -887,7 +887,9 @@
       if (hasSB) {
         if (hasArt) { g2.fillStyle = 'rgba(255,255,255,.08)'; g2.fillRect(sbX - 14, y0 + 18, 1, 104); }
         label('ARMOR SET BONUS', sbX, y0 + 26);
-        SB.slice(0, 2).forEach((p, k) => {
+        // "Any": the build does not depend on a set, so any armor set works
+        if (l.sa) { txt('Any set', sbX, y0 + 66, 20, '#ffffff', 600, W - M - sbX - 16); txt('Wear whichever armor set you like.', sbX, y0 + 92, 13.5, '#9aa0a8', 400, W - M - sbX - 16); txt('The set bonus does not matter here.', sbX, y0 + 112, 13.5, '#9aa0a8', 400, W - M - sbX - 16); }
+        else SB.slice(0, 2).forEach((p, k) => {
           const yy = y0 + 42 + k * 46; tileIc(p.i, sbX, yy, 38, true);
           txt(p.n, sbX + 48, yy + 17, 15, '#ffffff', 600, W - M - sbX - 64);
           txt(p.rc + '-piece  ·  ' + p.s, sbX + 48, yy + 35, 12.5, '#9aa0a8', 400, W - M - sbX - 64);
@@ -920,7 +922,8 @@
       a: arms.map((r, i) => (r ? { h: r.en.h, n: (r.x || r.en).n || '', i: ic(r), s: SLN[i], r: (r.x && r.x.r) || '', ar: AD[i].a || '', set: AD[i].s || '', intr: ADd[i] && ADd[i].frame && r.x && r.x.r === 'Exotic' ? { n: ADd[i].frame.n || '', i: ADd[i].frame.i || '', d: ADd[i].frame.d || '' } : null, m: [...l.it.filter((q) => q.b === AB[i]).flatMap((q) => (q.m || []).map(nmM)), ...(l.fm || []).filter((q) => +q[4] === AB[i]).map(nmF)].filter(Boolean).slice(0, 12) } : null)).filter(Boolean),
       any: (l.fm || []).filter((q) => !q[4] || !AB.includes(+q[4])).map(nmF).filter(Boolean).slice(0, 12),
       st: hasSt ? st.slice() : null,
-      sb: SB.slice(0, 6).map((q) => ({ n: q.n || '', i: q.i || '', rc: q.rc || 0, s: q.s || '', d: q.d || '' })),
+      sa: l.sa ? 1 : 0,
+      sb: l.sa ? [] : SB.slice(0, 6).map((q) => ({ n: q.n || '', i: q.i || '', rc: q.rc || 0, s: q.s || '', d: q.d || '' })),
       art: hasArt ? { n: (l.ai && l.ai.n) || 'Artifact', i: artIc, p: (l.a || []).slice(0, 14).map((q) => ({ h: +q[0] || 0, i: q[2] || '', n: String(q[1] || '') })).filter((q) => q.i) } : null,
     };
     return cv;
@@ -1107,7 +1110,7 @@ ${ed.wpk ? wperkHTML() : ''}${ed.pick ? `<div class="dl-es dl-pk"><div class="dl
 <div class="dl-panels">
 ${pn('dl-p-sub', 'Subclass', anyc ? '<span class="mute">Pick a class to add a subclass.</span>' : `<div class="dl-subrow">${row([SUB])}<div class="dl-subpl">${subPl.length ? plugIcons(subPl, 'big') : (subEn ? '<span class="mute">No abilities saved. Use Customize.</span>' : '')}</div></div>`, `<button class="g" data-ed="subcust"${subEn ? '' : ' disabled'}>Customize subclass</button>`, anyc)}
 ${pn('dl-p-wep', 'Weapons', `<div class="dl-er">${row(WB)}</div>`, `<label class="dl-ac"><input type="checkbox" id="dlmv"${d.mv ? ' checked' : ''}> Move other items away</label>`)}
-${pn('dl-p-arm', 'Armor', `<div class="dl-er">${row(AB)}</div>`, '', anyc)}
+${pn('dl-p-arm', 'Armor', `<div class="dl-er">${row(AB)}</div>`, ed.build ? `<label class="dl-ac" title="Tick this when the build works with any armor set, so it shows Any set instead of a set bonus"><input type="checkbox" id="dlsa"${d.sa ? ' checked' : ''}> Set bonus: Any (any armor set works)</label>` : '', anyc)}
 ${pn('dl-p-gen', 'General', `<div class="dl-er">${row(GB)}</div>`, '')}
 ${pn('dl-p-mod', 'Mods', modsBody(d), `<button class="b" data-ed="selmods" title="Pick mods from a list; each goes into a free socket it fits when the loadout is applied">Select mods</button><button class="g" data-ed="curmods">Use current mods</button>${mods.length ? '<button class="g" data-ed="clrmods">Clear</button>' : ''}`)}
 ${pn('dl-p-cos', 'Ornaments and shaders', `<div class="arow dl-coss">${cosRow}</div>`, `<button class="g" data-ed="curcos">Use current look</button>${coss.length ? '<button class="g" data-ed="clrcos">Clear</button>' : ''}`)}
@@ -1128,6 +1131,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
   function edChange(e) {
     if (!ed) return; const id = e.target.id;
     if (id === 'dlmv') ed.d.mv = e.target.checked ? 1 : 0;
+    if (id === 'dlsa') ed.d.sa = e.target.checked ? 1 : 0;
     else if (id === 'dlcls') {
       const nc = +e.target.value;
       if (nc === 3 && ed.d.it.some((q) => AB.includes(q.b) || q.b === SUB)) { ed.msg = 'Remove the subclass and armor first. Those only work for one class.'; drawEd(); return; }
