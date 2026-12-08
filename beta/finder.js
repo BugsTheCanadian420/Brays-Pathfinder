@@ -396,7 +396,15 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
-${(() => { const vp = vaulted(a.src), g = !vp && !a.src && (a.ar || []).length ? a.ar.join(', ') : ''; return `<div class="fvfr fvget"><b>How to get:</b> ${vp ? `No longer drops. <span class="fvpre">It came from ${esc(vp)}, which is no longer in the game.</span>` : a.src ? esc(tidySrc(a.src)) + '.' + (howDo(a.src, false) ? ` <span class="fvhow">${esc(howDo(a.src, false))}</span>` : '') : g ? esc(g) + '.' : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${(a.ar || []).length && a.src ? `<div class="fvfr fvget"><b>Also a reward from:</b> ${esc(a.ar.join(', '))}</div>` : ''}${encH(a.n, a.t, a.src)}
+${(() => {
+  const L = (a.srcs && a.srcs.length ? a.srcs : a.src ? [a.src] : []);
+  const live = L.filter((x) => !vaulted(x)), gone = L.filter((x) => vaulted(x));
+  const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
+  if (live.length) return live.map(one).join('');
+  if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
+  if ((a.ar || []).length) return `<div class="fvfr fvget"><b>How to get:</b> ${esc(a.ar.join(', '))}.</div>`;
+  return '<div class="fvfr fvget"><b>How to get:</b> Bungie does not say where this drops. It may be from an event, a past season or a reissue.</div>';
+})()}${(a.ar || []).length && (a.srcs || []).length ? `<div class="fvfr fvget"><b>Also a reward from:</b> ${esc(a.ar.join(', '))}</div>` : ''}
 <div class="fva">${n ? '<button type="button" data-finva>Show my copies in Inventory</button>' : ''}</div></div>`;
     m.dataset.an = a.n;
   }

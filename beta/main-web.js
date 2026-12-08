@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.27: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.28: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3951,6 +3951,16 @@ H('fd:armor', async (e, v) => {
   if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
   // Armor's source line lives on its Collections entry (this copy's, or an older copy's for reissues).
   if (!out.src) for (const x of hs) { try { const q = x === h ? idf : await entDef('DestinyInventoryItemDefinition', x), ch = q && q.collectibleHash, cd = ch && await entDef('DestinyCollectibleDefinition', ch); if (cd && cd.sourceString) { const t = String(cd.sourceString).replace(/^Source:\s*/i, '').replace(/Random Perks:.*$/is, '').trim(); if (t) { out.src = t; break; } } } catch (er) { /* next copy */ } }
+  // Every place any copy of it comes from (a set piece can drop in its dungeon and also from Trials, say), so all copies agree.
+  const srcs = [];
+  for (const x of [h].concat(hs.filter((y) => y !== h))) {
+    let t = srcOf(df.d[x]);
+    if (!t) { try { const q = x === h ? idf : await entDef('DestinyInventoryItemDefinition', x), ch = q && q.collectibleHash, cd = ch && await entDef('DestinyCollectibleDefinition', ch); t = (cd && cd.sourceString) || ''; } catch (er) { t = ''; } }
+    t = String(t).replace(/^Source:\s*/i, '').replace(/Random Perks:.*$/is, '').trim();
+    if (t && !srcs.some((q) => q.toLowerCase() === t.toLowerCase())) srcs.push(t);
+    if (srcs.length >= 4) break;
+  }
+  out.srcs = srcs; if (!out.src && srcs.length) out.src = srcs[0];
   const seen = new Set();
   for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
     const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
