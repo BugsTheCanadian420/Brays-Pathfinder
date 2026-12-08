@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.17: preload.js for the browser */
+/* Pathfinder 0.3.60-beta.18: preload.js for the browser */
 (function (require) {
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('gt', {
@@ -105,7 +105,7 @@ contextBridge.exposeInMainWorld('gt', {
   actRot: (v) => ipcRenderer.invoke('act:rot', v), lsSet: (v) => ipcRenderer.invoke('ls:set', v),
   chkAuto: () => ipcRenderer.invoke('chk:auto'),
   lookSet: (v) => ipcRenderer.invoke('look:set', v),
-  catAll: () => ipcRenderer.invoke('cat:all'), exoInfo: (v) => ipcRenderer.invoke('exo:info', v), fdFind: (v) => ipcRenderer.invoke('fd:find', v), fdWeapon: (v) => ipcRenderer.invoke('fd:weapon', v), fdPerk: (v) => ipcRenderer.invoke('fd:perk', v),
+  catAll: () => ipcRenderer.invoke('cat:all'), fdArmor: (v) => ipcRenderer.invoke('fd:armor', v), colDefs: () => ipcRenderer.invoke('col:defs'), colState: () => ipcRenderer.invoke('col:state'), exoInfo: (v) => ipcRenderer.invoke('exo:info', v), fdFind: (v) => ipcRenderer.invoke('fd:find', v), fdWeapon: (v) => ipcRenderer.invoke('fd:weapon', v), fdPerk: (v) => ipcRenderer.invoke('fd:perk', v),
   clanGet: (v) => ipcRenderer.invoke('clan:get', v),
   clanProf: (v) => ipcRenderer.invoke('clan:prof', v),
   clanXp: (v) => ipcRenderer.invoke('clan:xp', v),

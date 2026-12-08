@@ -766,7 +766,7 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .phsw button b{font-size:14px;font-weight:700;line-height:1.1}.phsw button span{display:inline-flex;align-items:center;gap:3px;color:#f3d97a;font-size:13px}.phsw button span svg{width:11px;height:11px}
 #vault .phsw button.on{opacity:1;border-color:var(--g-accent,#7ab8e8)!important;box-shadow:0 0 0 1px var(--g-accent,#7ab8e8)}
 .vgrf{margin-left:6px!important}
-#godrolls .gpg{max-width:1280px;margin:0 auto 32px}
+:root[data-gsec="godrolls"] main > #godrolls{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}#godrolls .gpg{max-width:none;margin:0 0 32px}
 #godrolls .gph{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#f2b441 14%,transparent),transparent 60%),radial-gradient(60% 120% at 0 0,color-mix(in srgb,#8a5cf0 14%,transparent),transparent 60%),var(--g-panel,#16181c)}
 #godrolls .gph h2{margin:0 0 4px!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
 #godrolls .gph p{margin:0;color:#aeb4bd;font-size:14px}
@@ -2062,14 +2062,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
     const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     // The counts are kept per UTC day, so the newest row starts in the afternoon or evening for players in the Americas.
-    const utc0 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+    // Days run on Mountain time (Edmonton) since Dec 8, 2026; days before that were counted on UTC time.
+    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }));
     const has = (u.days || []).some((x) => x.a !== undefined);
     const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
     const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
     return `<div class="admuse"><div class="admuseh"><b>People using Pathfinder</b><span class="mute">${u.week} this week &middot; ${u.month} this month (each device counted once)</span><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
       <div class="admut"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on UTC time: each new day starts at ${esc(utc0)} your time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
+      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Someone on both the PC app and the website that day shows in both columns. Counted anonymously${u.since ? `, since ${esc(new Date(u.since + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : ''}. Days run on Mountain time (Edmonton): each new day starts at midnight there. Days before Dec 8 were counted on UTC time. People can turn it off in Settings &gt; About &amp; help.</p></div>`;
   }
   function admCard() {
     if (!PFA || !PFA.founder) return '';

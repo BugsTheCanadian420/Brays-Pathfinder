@@ -1188,6 +1188,7 @@ html:has(#exom){overflow:hidden}
     finder: 'Look up any weapon or armor: perks, stats and where it drops.',
     clan: 'Your clan roster with Bungie names, weekly clan rewards and who is online.',
     triumphs: 'Triumphs, seals, catalysts and your exotic collection.',
+    collections: 'Every weapon, armor piece, ship, sparrow, ghost and emblem, and which ones you have.',
     targets: 'What to farm and buy next for the gear and upgrades you want.',
     check: 'Your weekly checklist: pinnacles, vendors and the things you do every reset.',
     notes: 'Your own notes, kept with your account.',
@@ -1195,7 +1196,7 @@ html:has(#exom){overflow:hidden}
     optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
     wishmaker: 'Make your own wish lists of the rolls you want and share them.',
   };
-  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   // Resets: daily at 17:00 UTC, weekly on Tuesday; Xûr is in from Friday's reset to Tuesday's.
@@ -1227,4 +1228,134 @@ html:has(#exom){overflow:hidden}
   // Old Home pins of community sites: the sites are gone, so those pins no longer show.
   window.__gthub = { url: () => '', web: false };
   b.onclick = () => { show('hub'); draw(); };
+})();
+
+// ---------------- Collections: Bungie's collections (Exotics, Weapons, Armor, Flair... and Badges), with what you have ----------------
+(() => {
+  const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
+  if (!nav || !vsec || !window.gt || !window.gt.colDefs) return;
+  const s = document.createElement('section'); s.id = 'collections'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
+  const b = document.createElement('button'); b.textContent = 'Collections'; b.dataset.t = 'collections';
+  const anchor = nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const img = (p) => (/^\/[\w./%-]{1,300}$/.test(String(p || '')) ? 'https://www.bungie.net' + p : '');
+  const clean = (e) => String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+  const st = { D: null, S: null, err: '', busy: 0, path: [], q: '', f: 'all' };
+  let CNT = {};
+  const css = document.createElement('style');
+  css.textContent = `
+:root[data-gsec="collections"] main > #collections{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
+#collections .clh{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:20px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#5fb0d9 14%,transparent),transparent 60%),var(--g-panel,#1a1c20)}
+#collections .clh>div:first-child{flex:1 1 320px;min-width:0}
+#collections .clh h2{margin:0 0 4px;font-size:26px;color:#fff;border:0!important;padding:0!important}
+#collections .clh p{margin:0;color:#aeb4bd;font-size:14px}
+#collections .clbig{flex:0 1 340px;min-width:220px}
+#collections .clbig b{font-size:28px;color:#fff}#collections .clbig span{color:#9aa1ab;font-size:13px;margin-left:6px}
+#collections .clbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}#collections .clbar i{display:block;height:100%;background:#5fb0d9;border-radius:4px}
+#collections .cltools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+#collections .cltools input{flex:1 1 260px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.25);color:#fff;font:inherit}
+#collections .clseg{display:flex;border:1px solid var(--g-line,#2b2e33);border-radius:10px;overflow:hidden}
+#collections .clseg button{border:0;background:none;color:#cfd2d8;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+#collections .clseg button.on{background:#f2b441;color:#16181b;font-weight:700}
+#collections .clcats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#collections .clcats button{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:var(--g-panel,#1a1c20);color:#e3e6ea;cursor:pointer;font:inherit;font-size:13px}
+#collections .clcats button img{width:20px;height:20px}#collections .clcats button small{color:#8b929c}
+#collections .clcats button.on{border-color:#5fb0d9;box-shadow:0 0 0 1px #5fb0d9}
+#collections .clcrumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-size:13px;color:#8b929c}
+#collections .clcrumb button{border:0;background:none;color:#7ab8e8;cursor:pointer;font:inherit;padding:0}
+#collections .clnodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:16px}
+#collections .clnode{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--g-line,#2b2e33);background:var(--g-panel,#1a1c20);color:inherit;cursor:pointer;font:inherit}
+#collections .clnode:hover{border-color:#5fb0d9}
+#collections .clnode img{width:40px;height:40px;flex:none}
+#collections .clnode div{flex:1;min-width:0}#collections .clnode b{display:block;color:#fff;font-size:14px}
+#collections .clnode small{color:#9aa1ab;font-size:12px}#collections .clnode.done small{color:#5fd38a}
+#collections .clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#collections .clit{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.025);color:inherit;cursor:pointer;font:inherit;min-width:0}
+#collections .clit:hover{border-color:#5fb0d9}
+#collections .clit .ci{position:relative;flex:none;width:48px;height:48px;border-radius:6px;overflow:hidden;background:#0d0f13}
+#collections .clit .ci img{width:100%;height:100%;display:block}
+#collections .clit.miss .ci img{filter:grayscale(1) brightness(.45)}
+#collections .clit.got .ci::after{content:'✓';position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#5fd38a;color:#0d1a12;font:700 11px/16px system-ui,sans-serif;text-align:center}
+#collections .clit div{min-width:0}#collections .clit b{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#collections .clit.miss b{color:#9aa1ab}
+#collections .clit small{display:block;font-size:11.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#collections .clempty{padding:24px;text-align:center;color:#9aa1ab;border:1px dashed var(--g-line,#2b2e33);border-radius:12px}
+#clm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px}
+#clm .clp{position:relative;width:min(460px,100%);background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);border-radius:14px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#clm .clph{display:flex;gap:14px;align-items:center;margin-right:28px}#clm .clph img{width:64px;height:64px;border-radius:8px}
+#clm h3{margin:0;color:#fff;font-size:18px}#clm small{color:#9aa1ab}#clm p{color:#c4c9d1;font-size:13.5px;line-height:1.5;margin:12px 0 0}
+#clm .x{position:absolute;right:12px;top:8px;border:0;background:none;color:#9aa1ab;font-size:24px;cursor:pointer}
+#clm .ok{color:#5fd38a;font-weight:700}#clm .no{color:#e8c74a;font-weight:700}
+@media (max-width:560px){#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#collections .clh{padding:16px}}`;
+  document.head.appendChild(css);
+  // How many of a node's collectibles count (are in your profile) and how many you have, counted once and kept.
+  function cnt(h, depth) {
+    if (CNT[h]) return CNT[h];
+    const n = st.D.node[h], S = st.S.st; let t = 0, g = 0;
+    if (n && (depth || 0) < 10) {
+      n.k.forEach((k) => { if (S[k] !== undefined) { t++; if (S[k]) g++; } });
+      n.c.forEach((c) => { const r = cnt(c, (depth || 0) + 1); t += r[0]; g += r[1]; });
+    }
+    return (CNT[h] = [t, g]);
+  }
+  const pct = (r) => (r[0] ? Math.floor((r[1] / r[0]) * 100) : 0);
+  const roots = () => { const R = st.D.node[st.S.root], out = R ? R.c.filter((h) => st.D.node[h] && cnt(h)[0]) : []; if (st.D.node[st.S.badges] && cnt(st.S.badges)[0]) out.push(st.S.badges); return out; };
+  const item = (k) => { const c = st.D.col[k]; if (!c) return ''; const got = st.S.st[k] === 1; return `<button type="button" class="clit ${got ? 'got' : 'miss'}" data-ck="${k}" title="${esc(c.n)}${c.s ? ' · ' + esc(c.s) : ''}"><span class="ci">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="" loading="lazy">` : ''}</span><div><b>${esc(c.n)}</b><small>${esc(c.s || (got ? 'Collected' : 'Not collected yet'))}</small></div></button>`; };
+  const keep = (k) => st.S.st[k] !== undefined && (st.f === 'all' || (st.f === 'got' ? st.S.st[k] === 1 : st.S.st[k] === 0));
+  function body() {
+    if (st.err) return `<div class="clempty">${esc(st.err)}</div>`;
+    if (!st.D || !st.S) return '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
+    const q = st.q.trim().toLowerCase();
+    if (q.length >= 2) {
+      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && c.n.toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
+      walk(st.S.root, 0); walk(st.S.badges, 0);
+      const list = [...new Set(all)].slice(0, 400);
+      return list.length ? `<div class="clcrumb">${list.length}${list.length >= 400 ? '+' : ''} matching "${esc(st.q)}"</div><div class="clgrid">${list.map(item).join('')}</div>` : `<div class="clempty">Nothing in your collections matches "${esc(st.q)}".</div>`;
+    }
+    const R = roots(); if (!R.length) return '<div class="clempty">Bungie sent no collections for this account.</div>';
+    if (!st.path.length || !R.includes(st.path[0])) st.path = [R[0]];
+    const cur = st.path[st.path.length - 1], n = st.D.node[cur] || { c: [], k: [] };
+    const cats = `<div class="clcats">${R.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" data-cr="${h}" class="${st.path[0] === h ? 'on' : ''}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="">` : ''}${esc(x.n || 'Badges')} <small>${pct(r)}%</small></button>`; }).join('')}</div>`;
+    const crumb = st.path.length > 1 ? `<div class="clcrumb">${st.path.map((h, i) => { const x = st.D.node[h] || {}; return i === st.path.length - 1 ? `<span>${esc(x.n)}</span>` : `<button type="button" data-cp="${i}">${esc(x.n)}</button><span>&rsaquo;</span>`; }).join('')}</div>` : '';
+    const kids = n.c.filter((h) => st.D.node[h] && cnt(h)[0]);
+    const nodes = kids.length ? `<div class="clnodes">${kids.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" class="clnode${r[1] === r[0] ? ' done' : ''}" data-cn="${h}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : ''}<div><b>${esc(x.n)}</b><small>${r[1]} / ${r[0]}${r[1] === r[0] ? ' &middot; complete' : ''}</small><div class="clbar"><i style="width:${pct(r)}%"></i></div></div></button>`; }).join('')}</div>` : '';
+    const its = n.k.filter(keep);
+    const grid = its.length ? `<div class="clgrid">${its.map(item).join('')}</div>` : (!kids.length ? `<div class="clempty">${st.f === 'miss' ? 'You have everything here.' : st.f === 'got' ? 'Nothing collected here yet.' : 'Nothing here.'}</div>` : '');
+    return cats + crumb + nodes + grid;
+  }
+  function draw() {
+    const tot = st.D && st.S ? cnt(st.S.root) : null;
+    const head = `<div class="clh"><div><h2>Collections</h2><p>Every weapon, armor piece, ship, sparrow, ghost shell, emblem and more, and which ones you have. Click anything for where it comes from.</p></div>${tot ? `<div class="clbig"><b>${tot[1].toLocaleString()}</b><span>of ${tot[0].toLocaleString()} collected (${pct(tot)}%)</span><div class="clbar"><i style="width:${pct(tot)}%"></i></div></div>` : ''}</div>
+<div class="cltools"><input id="clq" type="search" placeholder="Search your collections (for example Gjallarhorn, sparrow, ghost shell)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search collections"><div class="clseg">${[['all', 'All'], ['miss', 'Missing'], ['got', 'Collected']].map(([k, l]) => `<button type="button" data-cf="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div><button type="button" class="b" data-crl>Refresh</button></div>`;
+    const inp = document.getElementById('clq'), bd = s.querySelector('.clbody');
+    if (inp && bd && document.activeElement === inp) { bd.innerHTML = body(); s.querySelectorAll('[data-cf]').forEach((x) => x.classList.toggle('on', x.dataset.cf === st.f)); return; }
+    s.innerHTML = head + `<div class="clbody">${body()}</div>`;
+  }
+  async function load(force) {
+    if (st.busy) return; st.busy = 1; st.err = ''; if (force) st.S = null; draw();
+    try { const [D, S] = await Promise.all([st.D ? Promise.resolve(st.D) : window.gt.colDefs(), window.gt.colState()]); st.D = D; st.S = S; CNT = {}; }
+    catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
+    st.busy = 0; draw();
+  }
+  function openItem(k) {
+    const c = st.D && st.D.col[k]; if (!c) return;
+    const got = st.S.st[k] === 1;
+    let m = document.getElementById('clm');
+    if (!m) { m = document.createElement('div'); m.id = 'clm'; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.x')) { m.remove(); return; } const f = e.target.closest('[data-cfo]'); if (f) { const n = f.dataset.cfo; m.remove(); const nb = nav.querySelector('button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { if (window.__gtFinderOpen) window.__gtFinderOpen(n); }, 120); } }); }
+    const finder = window.__gtFinderOpen && /weapon|armor|helmet|gauntlet|chest|leg|cloak|bond|mark|exotic|rifle|cannon|bow|sword|launcher|shotgun|pistol|machine|glaive/i.test(c.s + ' ' + c.n) ? `<p><button type="button" class="b" data-cfo="${esc(c.n)}">Open in Finder</button></p>` : '';
+    m.innerHTML = `<div class="clp" role="dialog" aria-label="${esc(c.n)}"><button type="button" class="x" aria-label="Close">&times;</button><div class="clph">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="">` : ''}<div><h3>${esc(c.n)}</h3><small class="${got ? 'ok' : 'no'}">${got ? '✓ Collected' : 'Not collected yet'}</small></div></div><p><b>Where it comes from:</b> ${esc(c.s || 'Bungie does not say.')}</p>${finder}</div>`;
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('clm')) { document.getElementById('clm').remove(); } });
+  let qT = 0;
+  s.addEventListener('input', (e) => { if (e.target.id === 'clq') { st.q = e.target.value; clearTimeout(qT); qT = setTimeout(draw, 200); } });
+  s.addEventListener('click', (e) => {
+    const t = e.target;
+    const cf = t.closest('[data-cf]'); if (cf) { st.f = cf.dataset.cf; draw(); return; }
+    if (t.closest('[data-crl]')) { load(true); return; }
+    const cr = t.closest('[data-cr]'); if (cr) { st.path = [+cr.dataset.cr]; st.q = ''; const i = document.getElementById('clq'); if (i) i.value = ''; draw(); return; }
+    const cp = t.closest('[data-cp]'); if (cp) { st.path = st.path.slice(0, +cp.dataset.cp + 1); draw(); return; }
+    const cn = t.closest('[data-cn]'); if (cn) { st.path.push(+cn.dataset.cn); draw(); window.scrollTo(0, 0); return; }
+    const ck = t.closest('[data-ck]'); if (ck) openItem(+ck.dataset.ck);
+  });
+  b.onclick = () => { show('collections'); if (!st.D || !st.S) load(); else draw(); };
 })();

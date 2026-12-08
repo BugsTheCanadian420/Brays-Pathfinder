@@ -120,7 +120,7 @@
     if (/exotic engram|xûr|xur/i.test(t)) return 'Open Exotic engrams, or check what Xûr is selling this weekend.';
     return '';
   }
-  const SUGGEST = ['Rampage', 'Kill Clip', 'Incandescent', 'Repulsor Brace', 'Chill Clip', 'Bait and Switch', 'Destabilizing Rounds', 'Hand Cannon'];
+  const SUGGEST = ['Rampage', 'Kill Clip', 'Incandescent', 'Repulsor Brace', 'Hand Cannon', 'Exotic helmet', 'Hunter cloak', 'Warlock bond'];
 
   const s = document.createElement('section'); s.id = 'finder'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Finder'; b.dataset.t = 'finder';
@@ -131,10 +131,10 @@
   css.textContent = `
 :root[data-gsec="finder"] main > #finder{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
 #finder{color:#e6e7ea}
-#finder .fdw{max-width:1280px;margin:0 auto 32px}
+#finder .fdw{max-width:none;margin:0 0 32px}
 #finder .fdh{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#5ec8e5 14%,transparent),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--g-panel,#16181c)}
 #finder .fdh h2{margin:0 0 4px!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
-#finder .fdh p{margin:0;color:#aeb4bd;font-size:14px;max-width:70ch}
+#finder .fdh p{margin:0;color:#aeb4bd;font-size:14px}
 #finder .fdq{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #finder .fdq input{flex:1 1 320px;min-width:0;height:44px;margin:0!important;font-size:15px;border-radius:12px!important;padding:0 14px!important;box-sizing:border-box}
 #finder .fdm{display:inline-flex;border:1px solid var(--g-line,#2b2e33);border-radius:12px;overflow:hidden}
@@ -218,6 +218,10 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fva{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
 #fdm .fva button{border-radius:12px!important;padding:9px 16px!important;font-weight:700;font-size:14px}
 #fdm .fvhint{margin:12px 2px 0;font-size:12.5px;color:#8b929c}
+#fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa1ab}
+#fdm .fvar{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.035);border-left:2px solid var(--gc)}
+#fdm .fvar img{width:34px;height:34px;flex:none;border-radius:6px}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
+#fdm .fvab{flex:none;align-self:center;font-size:11px;font-weight:700;white-space:nowrap;color:#16181b;background:#e8c74a;border-radius:5px;padding:2px 7px}
 #fdm .fdl{padding:28px;text-align:center;color:#a3aab4}
 @media (max-width:760px){#finder .fdgrid{grid-template-columns:1fr}#finder .fdh{padding:18px 16px}#finder .fdh h2{font-size:24px}}
 @media (max-width:560px){#fdm{padding:0;z-index:9200}#fdm .fvp{border-radius:0;min-height:100%;padding:calc(var(--gt-sat,0px) + 16px) 14px calc(28px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0}#fdm .fvh{padding-right:50px}#fdm .fvx{position:fixed!important;top:calc(var(--gt-sat,0px) + 10px)!important;right:12px!important;z-index:3;width:44px;height:44px;background:rgba(20,22,28,.92)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)}#fdm .fvh .fdic{width:56px;height:56px}#fdm .fvn h3{font-size:20px}#fdm .fvcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#fdm .fvc{padding:9px}#fdm .fvo{font-size:12.5px;min-height:38px}#fdm .fvo img{width:26px;height:26px}}
@@ -239,24 +243,31 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 <div class="fdct">${icon(w)}<div class="fdn"><b>${esc(w.n)}</b><small>${sub(w)}</small></div></div>
 <div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${w.gone ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
   };
+  const aCard = (a) => {
+    const n = owned(a.hs);
+    return `<button type="button" class="fdc" style="--gc:${RCOL(a.r)}" data-fa="${a.h}" data-hs="${esc((a.hs || []).join(','))}">
+<div class="fdct">${icon(a)}<div class="fdn"><b>${esc(a.n)}</b><small>${[esc(a.t), esc(a.cl)].filter(Boolean).join('<i>·</i>')}</small></div></div>
+<div class="fdtags"><span class="fdtag">${esc(a.r)}</span>${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
+  };
   const pCard = (p) => `<button type="button" class="fdc fdp" data-fp="${esc(p.n)}">
 <div class="fdct"><span class="fdic">${img(p.i) ? `<img src="${esc(img(p.i))}" alt="" loading="lazy">` : ''}</span><div class="fdn"><b>${esc(p.n)}</b><small>${esc(p.kind)}<i>·</i>on ${p.cnt} weapon${p.cnt === 1 ? '' : 's'}</small></div></div>
 ${p.d ? `<p>${esc(p.d)}</p>` : ''}</button>`;
 
   function head() {
-    return `<div class="fdh"><div><h2>Finder</h2><p>Look up any weapon to see every perk it can roll today, column by column. Or look up a perk to see every weapon that can roll it. Perks that no longer drop are left out.</p></div>
-<div class="fdq"><input id="fdq" type="search" placeholder="Search a weapon, perk or frame (for example Rampage, Fatebringer, lightweight hand cannon)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search weapons, perks and frames">
-<div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['perks', 'Perks']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
+    return `<div class="fdh"><div><h2>Finder</h2><p>Look up any weapon to see every perk it can roll today, column by column, or a perk to see every weapon that can roll it. Look up any armor piece for its exotic perk, set bonuses and where it drops. Perks that no longer drop are left out.</p></div>
+<div class="fdq"><input id="fdq" type="search" placeholder="Search a weapon, perk, frame or armor (for example Rampage, Fatebringer, lightweight hand cannon, Gyrfalcon's Hauberk)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search weapons, perks, frames and armor">
+<div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['armor', 'Armor'], ['perks', 'Perks']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
 ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button type="button" data-fs="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
   }
   function results() {
     if (st.err) return `<div class="fdempty">${esc(st.err)}</div>`;
-    if (st.q.trim().length < 2) return `<div class="fdempty">Type at least two letters of a weapon or perk name.</div>`;
+    if (st.q.trim().length < 2) return `<div class="fdempty">Type at least two letters of a weapon, perk or armor name.</div>`;
     if (!st.res) return '<div class="fdl">Searching…</div>';
-    const { weapons, perks } = st.res, sw = st.mode !== 'perks', sp = st.mode !== 'weapons';
+    const { weapons, perks } = st.res, armor = st.res.armor || [], sw = st.mode === 'all' || st.mode === 'weapons', sp = st.mode === 'all' || st.mode === 'perks', sa = st.mode === 'all' || st.mode === 'armor';
     let h = '';
     if (sp && perks.length) h += `<h3 class="fdt">Perks<small>${perks.length}${perks.length >= 40 ? '+' : ''}</small></h3><div class="fdgrid">${perks.map(pCard).join('')}</div>`;
     if (sw && weapons.length) h += `<h3 class="fdt">Weapons<small>${weapons.length}${weapons.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${weapons.map((w) => wCard(w)).join('')}</div>`;
+    if (sa && armor.length) h += `<h3 class="fdt">Armor<small>${armor.length}${armor.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${armor.map(aCard).join('')}</div>`;
     return h || `<div class="fdempty">Nothing matches "${esc(st.q)}"${st.mode !== 'all' ? ' in ' + st.mode : ''}. Check the spelling, or try fewer words.</div>`;
   }
   function perkPage() {
@@ -340,11 +351,29 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 @media (max-width:520px){.wsr{grid-template-columns:96px 1fr 56px;gap:8px}}
 `; document.head.appendChild(c); }
   // Other tabs can open a weapon here by name (Triumphs > Exotics: "Perks and stats").
-  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); } catch (e) { /* nothing to open */ } };
+  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) { /* nothing to open */ } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }
     WV.busy = 0; wDraw();
+  }
+  // Armor: the same pop-up, with the exotic perk (or archetype), the set bonuses and where it drops.
+  async function openArmor(h, hs) {
+    WV.d = null; WV.hs = hs; WV.err = ''; wDraw(true);
+    let a; try { a = await gt.fdArmor({ h, hs }); } catch (e) { WV.err = clean(e); wDraw(); return; }
+    const m = document.getElementById('fdm'); if (!m) return;
+    const n = owned(hs), row = (p, badge) => `<div class="fvar">${badge ? `<span class="fvab">${badge}</span>` : ''}${img(p.i) ? `<img src="${esc(img(p.i))}" alt="">` : ''}<div><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`;
+    m.setAttribute('aria-label', a.n);
+    m.innerHTML = `<div class="fvp" style="--gc:${RCOL(a.r)}">
+<div class="fvh">${icon({ i: a.i })}<div class="fvn"><h3>${esc(a.n)}</h3><small>${[esc(a.t), esc(a.cl)].filter(Boolean).join('<i>·</i>')}</small>
+<div class="fvb"><span class="pill">${esc(a.r || 'Armor')}</span>${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
+<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>
+${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
+${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
+${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
+<div class="fvfr fvget"><b>How to get:</b> ${a.src ? esc(a.src) : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>
+<div class="fva">${n ? '<button type="button" data-finva>Show my copies in Inventory</button>' : ''}</div></div>`;
+    m.dataset.an = a.n;
   }
   // Switching tabs (the bar at the bottom on phones) closes the view, so it can never be left stuck on top.
   new MutationObserver(() => { const m = document.getElementById('fdm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) wClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
@@ -358,7 +387,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
       m.tabIndex = -1; document.body.appendChild(m); document.documentElement.classList.add('gtfdopen'); try { m.focus({ preventScroll: true }); } catch (e) { /* fine */ } document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
     else if (fresh) m.className = '';
     const d = WV.d;
-    if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button><div class="fdl">${WV.err ? esc(WV.err) : 'Reading the perk pools…'}</div></div>`; m.setAttribute('aria-label', 'Weapon'); return; }
+    if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button><div class="fdl">${WV.err ? esc(WV.err) : 'Loading…'}</div></div>`; m.setAttribute('aria-label', 'Weapon'); return; }
     m.setAttribute('aria-label', d.n);
     const n = owned(WV.hs);
     const vers = d.versions.length > 1 ? `<div class="fvv">Versions:${d.versions.map((v, i) => `<button type="button" data-fv="${v.h}" class="${v.h === d.h ? 'on' : ''}" title="${i === 0 ? 'Newest version' : 'Older version'}">${img(v.wm) ? `<img src="${esc(img(v.wm))}" alt="">` : ''}${i === 0 ? 'Newest' : 'Older ' + i}</button>`).join('')}</div>` : '';
@@ -390,6 +419,7 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     const o = e.target.closest('[data-fo]'); if (o) { const [ci, i] = o.dataset.fo.split(':').map(Number); WV.sel[ci] = i; wDraw(); return; }
     const v = e.target.closest('[data-fv]'); if (v && WV.d && +v.dataset.fv !== WV.d.h) { const hs = WV.hs; WV.d = null; WV.sel = {}; wDraw(); try { WV.d = await gt.fdWeapon({ h: +v.dataset.fv, hs }); } catch (er) { WV.err = clean(er); } wDraw(); return; }
     const pk = e.target.closest('[data-fpk]'); if (pk) { const n = pk.dataset.fpk; wClose(); if (!s.classList.contains('on')) window.show('finder'); openPerk(n); return; }
+    if (e.target.closest('[data-finva]')) { const n = m.dataset.an || ''; wClose(); window.show('vault'); const q = document.getElementById('vq'); if (q && n) { q.value = '"' + n + '"'; q.dispatchEvent(new Event('input', { bubbles: true })); } return; }
     if (e.target.closest('[data-finv]') && WV.d) { const n = WV.d.n; wClose(); window.show('vault'); const q = document.getElementById('vq'); if (q) { q.value = '"' + n + '"'; q.dispatchEvent(new Event('input', { bubbles: true })); } return; }
     if (e.target.closest('[data-fwm]') && WV.d) { const n = WV.d.n; wClose(); window.show('wishmaker'); setTimeout(() => { const q = document.querySelector('#wishmaker input[type=search], #wishmaker input'); if (q) { q.value = n; q.dispatchEvent(new Event('input', { bubbles: true })); } }, 200); }
   });
@@ -408,6 +438,7 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     const fs = e.target.closest('[data-fs]'); if (fs) { st.q = fs.dataset.fs; st.perk = null; st.res = null; draw(); search(); return; }
     if (e.target.closest('[data-fback]')) { st.perk = null; draw(); return; }
     const fp = e.target.closest('[data-fp]'); if (fp) { openPerk(fp.dataset.fp); return; }
+    const fa = e.target.closest('[data-fa]'); if (fa) { openArmor(+fa.dataset.fa, (fa.dataset.hs || '').split(',').map(Number).filter(Boolean)); return; }
     const fw = e.target.closest('[data-fw]'); if (fw) { const hs = (fw.dataset.hs || '').split(',').map(Number).filter(Boolean); openWeapon(+fw.dataset.fw, hs, st.perk && st.perk.n); }
   });
   new MutationObserver(() => { if (s.classList.contains('on') && !s.firstChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });

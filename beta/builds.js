@@ -34,7 +34,7 @@
 #builds .bdw{max-width:none;margin:0 0 32px}
 #builds .bdh{display:flex;flex-direction:column;gap:12px;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(60% 140% at 100% 0,color-mix(in srgb,var(--g-accent,#e8b84a) 13%,transparent),transparent 70%),var(--g-panel,#16181d)}
 #builds .bdh h2{margin:0!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
-#builds .bdh p{margin:0;color:#aeb4bd;font-size:14px;max-width:72ch}
+#builds .bdh p{margin:0;color:#aeb4bd;font-size:14px}
 #builds .bdrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #builds .bdseg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--g-line,#2b2e33);border-radius:12px;overflow:hidden}
 #builds .bdseg button{border:0!important;border-radius:0!important;background:transparent;color:#cfd2d8;padding:8px 13px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}

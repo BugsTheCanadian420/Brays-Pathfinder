@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.17: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.18: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -953,7 +953,7 @@ async function usagePing() {
   try {
     const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
     const c = rd(); if (!base || c.usageOff) return;
-    const day = new Date().toISOString().slice(0, 10); if (c.usageDay === day) return;
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); if (c.usageDay === day) return; // the server counts days on Mountain time too
     if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
     const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
@@ -3432,6 +3432,38 @@ H('guide:owned', async () => {
     return out;
   } catch (e) { return []; }
 });
+// Collections tab: Bungie's collections tree (Exotics, Weapons, Armor, Flair... and Badges) with what this account has.
+// The tree is read once per game version and kept on disk; what you own is asked for each time.
+let COLD = null;
+async function coldefs() {
+  const m = await manifest(), v = m.version + '.c1';
+  if (COLD && COLD.v === v) return COLD;
+  const f = path.join(app.getPath('userData'), 'collections.json');
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (COLD = o); } catch (e) { /* download below */ }
+  send('Downloading collections data. This only happens on the first run and after game updates.');
+  const P = m.jsonWorldComponentContentPaths.en, o = { v, node: {}, col: {} };
+  await table(P.DestinyCollectibleDefinition, (k, x) => { const dp = x.displayProperties || {}; if (!dp.name) return; o.col[k] = { n: dp.name, i: dp.icon || '', s: String(x.sourceString || '').replace(/^Source:\s*/i, '').replace(/\s+/g, ' ').trim().slice(0, 220), ih: x.itemHash || 0 }; });
+  await table(P.DestinyPresentationNodeDefinition, (k, x) => {
+    const dp = x.displayProperties || {}, ch = x.children || {};
+    const c = (ch.presentationNodes || []).map((q) => q.presentationNodeHash), cl = (ch.collectibles || []).map((q) => q.collectibleHash);
+    if (c.length || cl.length) o.node[k] = { n: dp.name || '', i: dp.icon || '', c, k: cl };
+  });
+  // Keep only the collections part of the tree (and the badges), not the triumphs.
+  const keep = {}, walk = (h, d) => { if (keep[h] || d > 8) return; const n = o.node[h]; if (!n) return; keep[h] = n; n.c.forEach((q) => walk(q, d + 1)); };
+  [3790247699, 498211331].forEach((h) => walk(h, 0));
+  if (Object.keys(keep).length > 20) o.node = keep;
+  try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) { /* kept in memory */ }
+  return (COLD = o);
+}
+H('col:defs', () => coldefs());
+H('col:state', async () => {
+  const m = await acct(), pr = await api(pbase(m) + '?components=800');
+  const P = (pr.profileCollectibles && pr.profileCollectibles.data) || {}, cc = (pr.characterCollectibles && pr.characterCollectibles.data) || {};
+  const st = {}; // 1 = you have it, 0 = not yet; hidden ones are left out
+  const put = (C) => { for (const h in C) { const s = C[h].state; if (s & 4) continue; st[h] = st[h] === 1 || !(s & 1) ? 1 : 0; } };
+  put(P.collectibles || {}); for (const c in cc) put(cc[c].collectibles || {});
+  return { root: P.collectionCategoriesRootNodeHash || 3790247699, badges: P.collectionBadgesRootNodeHash || 498211331, st };
+});
 H('act:exotics', async () => {
   const m = await acct(), E = await exoDefs();
   const pr = await api(pbase(m) + '?components=200,800');
@@ -3868,7 +3900,7 @@ function fdIndex(df) {
 }
 const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait' : l || (c ? c.replace(/[_-]+/g, ' ').replace(/^./, (q) => q.toUpperCase()).replace(/s$/, '') : 'Perk'); };
 H('fd:find', async (e, v) => {
-  OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [] };
+  OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
   const df = await defs(), words = q.split(/\s+/).filter(Boolean), X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
@@ -3886,7 +3918,49 @@ H('fd:find', async (e, v) => {
     perks.push({ n: p.n, i: p.i, d: p.d, kind: p.frame ? 'Frame' : 'Intrinsic', cnt: names.size, st: k.startsWith(q) ? -1 : 1 });
   }
   perks.sort((a, b) => a.st - b.st || b.cnt - a.cnt || a.n.localeCompare(b.n));
-  return { weapons, perks: perks.slice(0, 40) };
+  const armor = fdArmor(df, (d) => { const hay = (d.n + ' ' + (d.t || '') + ' ' + (FD_CLS[d.c] || '') + ' ' + (d.r || '')).toLowerCase(); return words.every((w) => hay.includes(w)); })
+    .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n) || a.cl.localeCompare(b.cl)).slice(0, 80);
+  return { weapons, perks: perks.slice(0, 40), armor };
+});
+// Armor for the Finder: every legendary and exotic piece, one card per name, class and slot (the newest copy).
+const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
+const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
+function fdArmor(df, test) {
+  const by = {};
+  for (const k in df.d) {
+    const d = df.d[k]; if (!fdIsArmor(d) || (test && !test(d, +k))) continue;
+    const key = d.n + '|' + d.c + '|' + d.b, g = by[key], sc = (d.rv || 0) * 2 + (d.so !== undefined ? 1 : 0);
+    if (!g) by[key] = { h: +k, hs: [+k], n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', sc };
+    else { g.hs.push(+k); if (sc >= g.sc) { g.h = +k; g.i = d.i || g.i; g.sc = sc; } }
+  }
+  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
+}
+H('fd:armor', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
+  const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
+  let src = srcOf(d); if (!src) { const alt = hs.find((x) => srcOf(df.d[x])); if (alt) src = srcOf(df.d[alt]); }
+  const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
+  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  if (idf && idf.displayProperties) out.d = clean(idf.displayProperties.description);
+  const seen = new Set();
+  for (const en of (idf && idf.sockets && idf.sockets.socketEntries) || []) {
+    const p = df.p[en.singleInitialItemHash]; if (!p || !p.n || seen.has(p.n)) continue;
+    if (!/intrinsic|exotic/i.test(p.c || '') || /skins|shader|ornament|tracker|masterwork|empty|cosmetic/i.test(p.c || '') || /^(empty|default)/i.test(p.n) || !p.d) continue;
+    seen.add(p.n); out.perks.push({ n: p.n, d: clean(p.d), i: p.i || '' });
+    if (out.perks.length >= 4) break;
+  }
+  if (!out.perks.length && /exotic/i.test(d.r || '') && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.', i: '' });
+  try {
+    const sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash, sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
+    if (sd) {
+      const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
+      const perks = (sd.setPerks || []).map((q, i) => { const dp = (pds[i] && pds[i].displayProperties) || {}; return dp.name || dp.description ? { rc: q.requiredSetCount || 0, n: dp.name || '', d: clean(dp.description), i: dp.icon || '' } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc);
+      out.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks };
+    }
+  } catch (er) { /* no set shown */ }
+  return out;
 });
 H('fd:weapon', async (e, v) => {
   OBJ(v); const h0 = HASH(v.h), df = await defs();
