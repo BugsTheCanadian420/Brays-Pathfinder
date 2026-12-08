@@ -1114,8 +1114,8 @@ html:has(#exom){overflow:hidden}
 #hub .hlv .hlk{letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
 #hub .hsec h4{letter-spacing:0;text-transform:none;font-size:15px}
 #hub .hgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 28px;margin-top:6px}
-#hub .hcard,#hub .hcard:hover{min-height:0;background:none;border:0;border-bottom:1px solid var(--g-line,#2b2e33);border-radius:0;box-shadow:none;transform:none;padding:11px 4px 11px 14px;gap:2px}
-#hub .hcard::before{top:13px;bottom:auto;height:14px;width:3px;border-radius:2px}
+#hub#hub .hcard,#hub#hub .hcard:hover{min-height:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--g-line,#2b2e33)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important;padding:11px 4px 11px 14px!important;gap:2px}
+#hub#hub .hcard::before{top:13px!important;bottom:auto!important;height:14px!important;width:3px!important;border-radius:2px}
 #hub .hcard:hover h3{color:var(--hc)}
 #hub .hcard h3{letter-spacing:0;text-transform:none;font-size:15px}
 #hub .hmono,#hub .hcard .go{display:none}
