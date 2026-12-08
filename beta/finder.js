@@ -97,6 +97,17 @@
     if (/season pass reward/i.test(raw)) return SEAS[rv] || '';
     return '';
   }
+  const normN = (x) => String(x || '').toLowerCase().replace(/\s*\((adept|timelost|harrowed)\)\s*$/, '').replace(/[’]/g, "'").trim();
+  let GLOOT = null;
+  function curLoot(raw) {
+    if (!GLOOT) GLOOT = (window.GT_GUIDES || []).filter((g) => /raid|dungeon/i.test(g.type || '')).map((g) => {
+      const L = new Set(), show = new Set();
+      const add = (x) => { const n = typeof x === 'string' ? x : x && x.n; if (!n || /armor$/i.test(n)) return; L.add(normN(n)); show.add(n); };
+      (g.lootAll || []).forEach(add); (g.enc || []).forEach((e) => (e.loot || []).forEach(add));
+      return { n: g.n, keys: [g.n, ...(g.k || [])].map((x) => String(x).toLowerCase()), L, show };
+    }).filter((g) => g.L.size >= 5);
+    const r = String(raw).toLowerCase(); return GLOOT.find((g) => g.keys.some((k) => r.includes(k))) || null;
+  }
   function howTo0(d) {
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
@@ -112,6 +123,10 @@
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (STALE.test(raw) && !(d.ar && d.ar.length)) return { t: 'No longer drops.', pre: `It isn't in any current activity, Portal loot pool or vendor. It came from ${staleTxt(raw)}.`, how: isOld(d) ? '' : 'It can come back if Bungie reissues it. A copy you already have still works.', gone: 1 };
     { const vp = vaulted(raw); if (vp) return { t: 'No longer drops.', pre: `It came from ${vp}, which is no longer in the game.`, how: 'It can come back if Bungie reissues it. Until then, a copy you already have is the only one.', gone: 1 }; }
+    if (/raid|dungeon/i.test(raw) && !/exotic/i.test(d.r || '')) {
+      const g = curLoot(raw);
+      if (g && !g.L.has(normN(name))) return { t: 'No longer drops.', pre: `Bungie's item data still says ${g.n}, but it isn't in ${g.n}'s loot anymore.`, how: `${g.n} drops ${[...g.show].slice(0, 6).join(', ')} now.`, gone: 1 };
+    }
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));
       return hit ? { t: hit[1] + '.', pre: `Going by its ${on} origin trait.` } : null;
