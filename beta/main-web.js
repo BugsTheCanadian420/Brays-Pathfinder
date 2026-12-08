@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.59-beta.8: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.59-beta.9: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -375,7 +375,7 @@ async function defsLoad() {
   // sockets is kept (ctl), the one named "... Catalyst" first.
   for (const k in CXW) {
     const all = [...new Set(CXW[k].flatMap((q) => (q < 0 ? cxs[-q] || [] : [q])))];
-    const ok = all.filter((h) => { const q = p[h]; return q && /masterwork|catalyst/i.test(q.c || '') && !/^(empty|tier \d|upgrade masterwork)|masterwork$/i.test(q.n || '') && ((q.pk || []).length || /catalyst/i.test(q.n) || (q.d && !/^(upgrades this weapon|an exotic catalyst can be inserted|when upgraded)/i.test(q.d))); });
+    const ok = all.filter((h) => { const q = p[h]; return q && /masterwork|catalyst/i.test(q.c || '') && !/tracker/i.test((q.c || '') + ' ' + q.n) && !/^(empty|tier \d|upgrade masterwork)|masterwork$/i.test(q.n || '') && ((q.pk || []).length || /catalyst/i.test(q.n) || (q.d && !/^(upgrades this weapon|an exotic catalyst can be inserted|when upgraded)/i.test(q.d))); });
     ok.sort((a, b) => (/catalyst/i.test(p[b].n) ? 1 : 0) - (/catalyst/i.test(p[a].n) ? 1 : 0));
     if (ok.length && d[k]) { d[k].ct = ok[0]; d[k].ctl = ok.slice(0, 6); }
   }
@@ -3659,7 +3659,7 @@ H('cat:all', async () => {
     const key = nk(d.n);
     let c = best[key] && best[key].p, pk, st;
     if (c) { pk = pkOf(c, true); st = stTxt(c); }
-    else if (d.ctl && d.ctl.length) { const ps = d.ctl.map((h) => df.p[h]).filter(Boolean); c = ps[0]; pk = ps.flatMap((q) => { const l = pkOf(q, false); return l.length > 1 || (l[0] && l[0][0] !== q.n) ? l.map(([n, t]) => [ps.length > 1 ? q.n + ' (' + n + ')' : n, t]) : l; }).slice(0, 6); st = [...new Set(ps.flatMap(stTxt))]; }
+    else if (d.ctl && d.ctl.length) { const ps = d.ctl.map((h) => df.p[h]).filter((q) => q && !/tracker/i.test((q.c || '') + ' ' + (q.n || ''))); if (!ps.length) continue; c = ps[0]; pk = ps.flatMap((q) => { const l = pkOf(q, false); return l.length > 1 || (l[0] && l[0][0] !== q.n) ? l.map(([n, t]) => [ps.length > 1 ? q.n + ' (' + n + ')' : n, t]) : l; }).slice(0, 6); st = [...new Set(ps.flatMap(stTxt))]; }
     else continue;
     if (o[key] && (o[key].rv || 0) >= (d.rv || 0)) continue;
     const f = d.fi && df.p[d.fi];
