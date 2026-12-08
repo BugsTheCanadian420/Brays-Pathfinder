@@ -269,7 +269,7 @@
       else if (o.err) setB = `<p class="mute">${esc(o.err)}</p>`;
       else if (!o.found) setB = '<p class="mute">Bungie lists no set bonus for this armor.</p>';
       else {
-        setB = (o.perks.length ? o.perks.map((p) => `<div class="lsb"><span class="pc">${p.rc}-piece</span>${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}<div><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`).join('') : '<p class="mute">Bungie lists no set bonus for this armor.</p>');
+        setB = (o.perks.length ? o.perks.map((p) => `<div class="lsb"><span class="ic">${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}<i>${p.rc}</i></span><div><small class="pc">${p.rc}-piece bonus</small><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`).join('') : '<p class="mute">Bungie lists no set bonus for this armor.</p>');
         if (o.items.length) {
           const by = {}; o.items.forEach((q) => { (by[q.c || 'Any class'] = by[q.c || 'Any class'] || []).push(q); });
           setB += `<h5>Pieces</h5>${Object.keys(by).map((c) => `<div class="lsp"><small>${esc(c)}</small><div>${by[c].map((q) => `<span title="${esc(q.n)}">${q.i ? `<img src="${esc(img(q.i))}" alt="">` : ''}${esc(q.t || q.n)}</span>`).join('')}</div></div>`).join('')}`;
@@ -285,8 +285,7 @@
       ${wp.length ? `<h5>Weapons and exotics</h5><div class="lsrw">${wp.map(chip).join('')}</div>` : ''}
       ${over.length ? `<p class="mute" style="margin-top:6px">Boosted weapons: ${esc(over.join(', '))}</p>` : ''}
       ${other.length ? `<h5>Other rewards</h5><div class="lsrw">${other.map(chip).join('')}</div>` : ''}
-      ${(x.mods || []).length ? `<h5>Modifiers</h5><p>${esc(x.mods.join(', '))}</p>` : ''}
-      <p style="margin-top:14px"><button class="b" data-lsg>Open the guide</button></p></div>`;
+      ${(x.mods || []).length ? `<h5>Modifiers</h5><p>${esc(x.mods.join(', '))}</p>` : ''}</div>`;
   }
   function openLs(i) {
     const x = LSL[i]; if (!x) return;
@@ -295,7 +294,6 @@
       m = document.createElement('div'); m.id = 'lsm'; document.body.appendChild(m); document.addEventListener('keydown', lsKey, true);
       m.addEventListener('click', (e) => {
         if (e.target === m || e.target.closest('[data-lsx]')) { lsClose(); return; }
-        if (e.target.closest('[data-lsg]')) { const y = LSL[+m.dataset.i]; lsClose(); if (y) openHelp(y.n); }
       });
     }
     m.dataset.i = i; lsDraw(i);
@@ -310,9 +308,11 @@
 #lsm h3{margin:0;font-size:20px;color:#fff}#lsm .lsh small{color:#c4c8cf}
 #lsm h5{margin:16px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa0a8}
 #lsm p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c8cf}
-#lsm .lsb{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid #e8c74a;margin-bottom:6px}
-#lsm .lsb img{width:30px;height:30px;flex:none}#lsm .lsb b{color:#e9ecf1}
-#lsm .lsb .pc{flex:none;white-space:nowrap;font-size:11px;font-weight:700;color:#1a1c20;background:#e8c74a;border-radius:4px;padding:2px 6px;margin-top:2px}
+#lsm .lsb{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.035);border-left:2px solid #e8c74a;margin-bottom:6px}
+#lsm .lsb .ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid rgba(232,199,74,.55);display:flex;align-items:center;justify-content:center}
+#lsm .lsb .ic img{width:26px;height:26px;object-fit:contain}
+#lsm .lsb .ic i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}
+#lsm .lsb .pc{display:block;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px}#lsm .lsb b{color:#e9ecf1}
 #lsm .lsp{margin-bottom:6px}#lsm .lsp small{color:#9aa0a8;display:block;margin-bottom:3px}
 #lsm .lsp div,#lsm .lsrw{display:flex;flex-wrap:wrap;gap:6px}
 #lsm .lsp span,#lsm .lsrw span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d6d9de;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 7px 3px 3px}
