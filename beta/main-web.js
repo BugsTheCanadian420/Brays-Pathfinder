@@ -250,9 +250,10 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json'); await webBig();
   const m = await manifest();
-  const v = m.version + '.21';
+  const v = m.version + '.22';
   if (DEFS && DEFS.v === v) return DEFS;
-  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) return (DEFS = o); } catch (e) {   }
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) { defsShare(o); return (DEFS = o); } } catch (e) {   }
+  { const o = await defsShared(v); if (o) { try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) {   } return (DEFS = o); } }
   const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {};
   const ATTL = [], ATTN = {};
   send('Downloading item data. This only happens on the first run and after game updates.');
@@ -335,21 +336,55 @@ async function defsLoad() {
   for (const k in btRaw) { const q = btRaw[k]; if (q.enumValue && q.displayProperties && q.displayProperties.icon) bk[q.enumValue] = q.displayProperties.icon; }
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric, ip: (q.displayInterpolation || []).map((z) => [z.value, z.weight]) }));
-  const lt = {};
-  if (P.DestinyVendorDefinition) {
-    try {
-      await table(P.DestinyVendorDefinition, (k, x) => {
-        const n = ((x.displayProperties || {}).name || '').trim(); if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
-        const act = n.replace(/ Gear$/, '');
-        for (const q of x.itemList || []) { const wn = ATTN[q.itemHash] || (d[q.itemHash] && d[q.itemHash].n); if (!wn) continue; const kk = wn.toLowerCase(); (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act); }
-      });
-    } catch (e) {   }
-  }
   const att = {};
   for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n); if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
-  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, lt };
-  if (Object.keys(psd).length) fs.writeFileSync(f, JSON.stringify(o));
+  const wn = new Set(Object.values(d).map((q) => String(q.n || '').toLowerCase())), an = {};
+  for (const k in ATTN) if (wn.has(ATTN[k].toLowerCase())) an[k] = ATTN[k];
+  const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, an };
+  if (Object.keys(psd).length) { fs.writeFileSync(f, JSON.stringify(o)); defsShare(o); }
   return (DEFS = o);
+}
+let LTP = null;
+function lootTables(df) {
+  if (df.lt) return Promise.resolve(df.lt);
+  if (!LTP) LTP = (async () => {
+    const f = path.join(app.getPath('userData'), 'loot.json');
+    try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === df.v) return (df.lt = o.lt); } catch (e) {   }
+    const m = await manifest(), P = m.jsonWorldComponentContentPaths.en, lt = {}, an = df.an || {};
+    if (!P.DestinyVendorDefinition) return (df.lt = lt);
+    await table(P.DestinyVendorDefinition, (k, x) => {
+      const n = ((x.displayProperties || {}).name || '').trim(); if (!/ Gear$/.test(n) || /^legacy /i.test(n)) return;
+      const act = n.replace(/ Gear$/, '');
+      for (const q of x.itemList || []) { const wn = an[q.itemHash] || (df.d[q.itemHash] && df.d[q.itemHash].n); if (!wn) continue; const kk = wn.toLowerCase(); (lt[kk] = lt[kk] || []).includes(act) || lt[kk].push(act); }
+    });
+    try { fs.writeFileSync(f, JSON.stringify({ v: df.v, lt })); } catch (e) {   }
+    return (df.lt = lt);
+  })().finally(() => { LTP = null; });
+  return LTP;
+}
+const defsBase = () => (preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '');
+const defsOk = (o, v) => !!(o && o.v === v && o.d && o.p && o.psd && Object.keys(o.d).length > 1000 && Object.keys(o.psd).length);
+async function defsShared(v) {
+  const base = defsBase(); if (!base) return null;
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
+  try {
+    send('Getting item data...');
+    const r = await fetch(base + '/defs/' + encodeURIComponent(v), { signal: ac.signal });
+    if (!r.ok) return null;
+    const o = await r.json(); return defsOk(o, v) ? o : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+const DEFSUP = new Set();
+async function defsShare(o) {
+  try {
+    const base = defsBase(), c = rd(), sess = c.pfa && c.pfa.sess;
+    if (!base || !sess || !['dev', 'founder', 'owner'].includes(c.pfa.role) || DEFSUP.has(o.v)) return;
+    DEFSUP.add(o.v);
+    const h = await fetch(base + '/defs/' + encodeURIComponent(o.v), { method: 'HEAD' }); if (h.ok) return;
+    await lootTables(o);
+    const gz = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    await fetch(base + '/defs/' + encodeURIComponent(o.v), { method: 'PUT', headers: { Authorization: 'Bearer ' + sess, 'Content-Type': 'application/gzip' }, body: new Uint8Array(gz) });
+  } catch (e) {   DEFSUP.delete(o && o.v); }
 }
 
 let LODEFS = null;
@@ -3591,7 +3626,7 @@ H('fd:weapon', async (e, v) => {
   const srcOf = (q) => (q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : '');
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
   let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) {   }
-  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (df.lt && df.lt[String(d.n || '').toLowerCase()]) || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
+  return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (await lootTables(df).catch(() => ({})))[String(d.n || '').toLowerCase()] || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
