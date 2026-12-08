@@ -672,7 +672,8 @@ html:has(#lsm){overflow:hidden}
 #report .cdban .cdbg{filter:none;opacity:.55}
 #report .rptags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
 #report .tagx{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(229,193,88,.14);color:#e5c158;margin-left:6px}
-#report .tagx.fl{background:rgba(123,224,140,.14);color:#7be08c}`;
+#report .tagx.fl{background:rgba(123,224,140,.14);color:#7be08c}
+#report .ract .rres{min-width:150px;text-align:right}`;
     document.head.appendChild(st);
     try {
       const sh = [...document.styleSheets].find((x) => /beta\.css/.test(x.href || ''));
@@ -702,7 +703,7 @@ html:has(#lsm){overflow:hidden}
     const banner = `<div class="cdban">${r.img ? `<div class="cdbg" style="background-image:url('${esc(img(r.img))}')"></div>` : ''}<div class="cdt"><small>${esc(S.who.n)}#${esc(S.who.code)}</small><h2>${esc(r.n)}</h2><span>${r.last ? 'Last clear ' + esc(new Date(r.last).toLocaleDateString()) : 'Not cleared yet'}${r.first ? ', first ' + esc(new Date(r.first).toLocaleDateString()) : ''}</span></div></div>`;
     const ORDER = ['Solo Flawless', 'Solo', 'Duo Flawless', 'Duo', 'Trio Flawless', 'Trio', 'Flawless'];
     const best = ORDER.filter((k) => r.tags[k]);
-    const tiles = `<div class="crow">${tile('Clears', num(r.clears), num(r.total) + ' runs started', 'pos')}${tile('Fastest full clear', r.fastest ? esc(dur(r.fastest)) : '-', 'Started from the beginning')}${tile('Time spent', esc(dur(r.time)), '')}${tile('Best', best.length ? esc(best[0]) : '-', best.length > 1 ? best.slice(1).map((k) => esc(k) + ' ' + num(r.tags[k])).join(', ') : r.left ? 'Still checking runs' : '')}</div>`;
+    const tiles = `<div class="crow">${tile('Clears', num(r.clears), num(r.total) + ' runs started', 'pos')}${tile('Fastest full clear', r.fastest ? esc(dur(r.fastest)) : '-', 'Started from the beginning')}${tile('Time spent', esc(dur(r.time)), '')}${tile('Best', best.length ? esc(best[0]) : '-', best.length ? best.map((k) => esc(k) + ' ' + num(r.tags[k])).join(', ') + (r.left ? ', still checking' : '') : r.left ? 'Still checking runs' : 'No lowman or flawless clears')}</div>`;
     const cs = r.chars || [];
     const rows = r.runs.map((x) => { const c = cs.find((k) => k.id === x.c); return `<div class="ract ${x.ok ? 'win' : 'mid'}">${x.img ? `<div class="rimg" style="background-image:url('${esc(img(x.img))}')"></div>` : '<div class="rimg"></div>'}<div class="rmain"><b>${esc(x.v)}${x.tag ? `<span class="tagx${/flawless/i.test(x.tag) ? ' fl' : ''}">${esc(x.tag)}</span>` : ''}</b><div class="sub">${[c ? (CL[c.cls] || (c.del ? 'Deleted character' : '')) : '', x.pc === 1 ? 'Solo' : x.pc > 1 ? x.pc + ' players' : '', esc(new Date(x.at).toLocaleDateString())].filter(Boolean).join(', ')}</div></div><div class="rres">${x.ok ? esc(dur(x.dur)) : 'Not finished'}<div class="sub">${num(x.k)} kills, ${num(x.d)} deaths</div></div></div>`; }).join('');
     const more = r.left ? `<p class="note">${num(r.left)} more runs could be lowman or flawless. <button class="g" data-rpm="1">Check them</button></p>` : '';
