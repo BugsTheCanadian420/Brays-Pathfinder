@@ -116,6 +116,7 @@
   function howDo(t, adept) {
     if (/\braid\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured raid can drop it more often).' : 'It drops in that raid: finish its encounters (the weekly featured raid can drop it more often).';
     if (/\bdungeon\b/i.test(t)) return adept ? 'Adept copies only drop there: finish its encounters on Master (the weekly featured dungeon can drop it more often).' : 'It drops in that dungeon: finish its encounters (the weekly featured dungeon can drop it more often).';
+    if (/emissary of the nine/i.test(t)) return '';
     if (/trials/i.test(t)) return adept ? 'Win seven matches on one card without a loss, then open the chest at the Lighthouse.' : 'Win Trials matches and rank up with Saint-14 in the Tower.';
     if (/grandmaster/i.test(t)) return 'Adept copies only drop from Grandmaster Nightfalls.';
     if (/nightfall/i.test(t)) return '';
@@ -398,7 +399,7 @@ ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'In
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
 ${(() => {
   const L = (a.srcs && a.srcs.length ? a.srcs : a.src ? [a.src] : []);
-  const live = L.filter((x) => !vaulted(x)), gone = L.filter((x) => vaulted(x));
+  const live = L.filter((x) => !vaulted(x)).sort((p, q) => (/raid|dungeon/i.test(q) ? 1 : 0) - (/raid|dungeon/i.test(p) ? 1 : 0)), gone = L.filter((x) => vaulted(x));
   const one = (x) => { const hd = howDo(x, false), en = window.__gtEnc(a.n, a.t, x); return `<div class="fvfr fvget"><b>How to get:</b> ${esc(tidySrc(x))}.${hd ? ` <span class="fvhow">${esc(hd)}</span>` : ''}${en.length ? `<br><b>Drops from:</b> ${en.map(esc).join('; ')}` : ''}</div>`; };
   if (live.length) return live.map(one).join('');
   if (gone.length) return `<div class="fvfr fvget"><b>How to get:</b> No longer drops. <span class="fvpre">It came from ${esc(vaulted(gone[0]))}, which is no longer in the game.</span></div>`;
