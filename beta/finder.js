@@ -57,6 +57,8 @@
   const ORIGIN = [[/vanguard/i, 'Vanguard Ops (strikes)'], [/^skulking wolf$/i, 'Iron Banner'], [/^alacrity$/i, 'Trials of Osiris'], [/^nadir focus$/i, 'Gambit'], [/crucible/i, 'Crucible']];
   const GONE = /no longer (?:available|obtainable|drops|be obtained)|not currently (?:available|obtainable)|cannot be (?:earned|obtained)\b|retired|sunset/i;
   const isOld = (d) => !!(d.versions && d.versions.length > 1 && d.versions[0].h !== d.h);
+  // Season (as Bungie's source line names it) -> its exotic mission in Pinnacle Ops, and the season's name for the card.
+  const CCM = [[/\becho(?:es)?\b/i, 'Encore', 'Episode: Echoes'], [/season of the wish/i, 'Starcrossed', 'Season of the Wish'], [/seraph/i, 'Operation: Seraph\'s Shield', 'Season of the Seraph'], [/haunted/i, 'Presage', 'Season of the Haunted'], [/\brisen\b/i, 'Vox Obscura', 'Season of the Risen'], [/revenant/i, 'Kell\'s Fall', 'Episode: Revenant'], [/heresy/i, 'Derealize', 'Episode: Heresy']];
   function howTo(d) {
     // "Random Perks: This item cannot be reacquired from Collections." says nothing about where it drops, so it is dropped
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
@@ -68,6 +70,10 @@
     if (!adeptN && d.att && d.att.length) { const a0 = d.att[0], run = /world/i.test(a0) ? 'then play anything that gives world drops' : 'then play ' + a0; return { t: d.att.join(' or ') + '.', pre: 'You can attune to it.', how: `Attuning raises its drop chance a lot: Inventory > Accessories > ${a0} Attunement, pick this weapon, ${run}. Only one weapon can be attuned at a time.` }; }
     // Loot tables (each activity's "<Activity> Gear" list in Bungie's data): what drops it today.
     if (d.lt && d.lt.length) { const t = d.lt.join(' or '); return { t: t + '.', pre: '', how: howDo(t, adeptN) }; }
+    // Old seasonal weapons: each season's exotic mission in Pinnacle Ops has a Classic Collector modifier that adds that season's
+    // weapons back to the drops, red borders (Deepsight) included. Aberrant Action (Echoes) comes from Encore this way.
+    const cc = !adeptN && CCM.find(([re]) => re.test(raw));
+    if (cc) return { t: `Pinnacle Ops: ${cc[1]}, with the Classic Collector modifier on.`, pre: `It is a ${cc[2]} weapon.`, how: 'Classic Collector puts that season\'s weapons back into the mission\'s drops, red borders included, so it is how you finish the pattern.' };
     if (GONE.test(raw) || isOld(d)) return { t: 'No longer drops.', pre: isOld(d) ? 'The newest version does: pick Newest above.' : '', gone: 1 };
     if (!raw) {
       const oc = (d.cols || []).find((c) => /origin/i.test(c.label || '')), on = oc && oc.opts && oc.opts[0] ? oc.opts[0].n : '', hit = on && ORIGIN.find(([re]) => re.test(on));

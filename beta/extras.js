@@ -883,7 +883,7 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
     const list0 = EXO.filter((x) => exoF.kind === 'all' || (exoF.kind === 'w' ? WBK.has(x.b) : !WBK.has(x.b) && String(x.cl) === exoF.kind));
     const got = list0.filter((x) => x.got).length;
-    const list = list0.filter((x) => exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got));
+    const list = list0.filter((x) => (exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
     const card = (x) => {
       const w = WBK.has(x.b), have = owned.has(x.n + '|' + (w ? 3 : x.cl));
       let cat = '';
@@ -1011,20 +1011,23 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
     const sealDone = sealIds.filter((c) => sealInfo(c).done).length, gilded = sealIds.filter((c) => sealInfo(c).gilded).length;
-    if (q) {
-      const ids = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => pass(h) && (DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    // The search box works inside the tab you are on (Catalysts searches catalysts, Exotics searches exotics, Tracked your tracked
+    // ones); on Seals and Triumphs it searches everything, catalysts included (they sit outside the Triumphs tree).
+    const qm = (h) => !q || ((DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    const catIds = () => { const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length)); return [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => DEF.rec[h] && /catalyst/i.test(DEF.rec[h].n)); };
+    if (q && !['cat', 'exo', 'trk', 'near', 'plan'].includes(tab)) {
+      const ids = [...new Set([...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set()), ...catIds()])].filter((h) => pass(h) && qm(h));
       body = sortRecs(ids).slice(0, 80).map(recHTML).join('') || '<p class="mute">Nothing matches.</p>';
     } else if (tab === 'trk') {
-      const ids = [...new Set([...S.tracked, ...PIN()])].filter((h) => DEF.rec[h]);
+      const ids = [...new Set([...S.tracked, ...PIN()])].filter((h) => DEF.rec[h] && qm(h));
       body = sortRecs(ids).map(recHTML).join('') || '<p class="mute">Nothing tracked yet. Press Track on any triumph to keep it here. Triumphs you track in the game show up here too.</p>';
     } else if (tab === 'near') {
-      const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0);
+      const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && pct(h) > 0 && qm(h));
       body = all.sort((x, y) => pct(y) - pct(x)).slice(0, 60).map(recHTML).join('') || '<p class="mute">Nothing in progress yet.</p>';
     } else if (tab === 'cat') {
-      const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length));
-      const ids = [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => pass(h) && /catalyst/i.test(DEF.rec[h].n));
+      const ids = catIds().filter((h) => pass(h) && qm(h));
       const hid = (h) => ((state(h) || [0])[0] & 8 ? 1 : 0); // Bungie hides catalysts you have not found yet: list them last
-      body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || '<p class="mute">No catalyst triumphs found.</p>';
+      body = sortRecs(ids).sort((a, b) => hid(a) - hid(b)).map(recHTML).join('') || `<p class="mute">${q ? 'No catalyst matches that search.' : 'No catalyst triumphs found.'}</p>`;
     } else if (tab === 'exo') body = exoHTML();
     else if (tab === 'plan') body = planHTML();
     else if (tab === 'seal') body = sealsHTML();
