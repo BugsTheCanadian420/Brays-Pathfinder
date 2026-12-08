@@ -203,7 +203,7 @@
     const stLine = () => {
       if (!window.gt || !window.gt.chkAuto) return '';
       const nh = (C.hid || []).length;
-      const st = au.busy ? 'Checking your game...' : au.err ? `<span class="err">Could not read your game: ${esc(au.err)}</span>` : AU ? 'Updated ' + ago(AU.at) : 'Not checked yet';
+      const st = au.busy ? 'Checking your game…' : au.err ? `<span class="err">Could not read your game: ${esc(au.err)}</span>` : AU ? 'Updated ' + ago(AU.at) : 'Not checked yet';
       return `<div class="ck-st"><span>Items marked <b>auto</b> tick themselves from your game. Bungie updates them when the game saves (finish an activity or go to orbit), so a tick can take a minute.</span><span class="sp"><span>${st}</span><button class="ic" data-ca="aurf"${au.busy ? ' disabled' : ''}>Check now</button><label title="Adds this week's (and today's) activities from the game as their own sections"><input type="checkbox" id="ckauto"${C.auto === 0 ? '' : ' checked'}> Add activities from the game</label>${nh && C.auto !== 0 ? `<button class="ic" data-ca="unhide" title="Bring back the in-game activities you removed">Bring back ${nh} removed</button>` : ''}</span></div>`;
     };
     const secs = C.secs.map((s) => {
@@ -307,10 +307,10 @@
     const sel = ws.sel && norm(ws.sel.n) === norm(ws.name) ? ws.sel : null, nq = norm(ws.name);
     const fc = copiesOf(ws.name), pool = [...new Set(fc.flatMap(perkNames))].sort();
     ws.sg = !sel && nq.length >= 2 ? cat().filter((w) => norm(w.n).includes(nq)).sort((a, b) => (norm(a.n).startsWith(nq) ? 0 : 1) - (norm(b.n).startsWith(nq) ? 0 : 1) || a.n.localeCompare(b.n)).slice(0, 10) : [];
-    const sgHTML = ws.sg.length ? `<div class="rt-sgs">${ws.sg.map((w, i) => `<div class="rt-sg" data-pick="${i}">${w.i ? `<img src="${esc(img(w.i))}" alt="">` : '<img alt="">'}<span><b>${esc(w.n)}</b><small>${esc([w.t, w.r].filter(Boolean).join(' · '))}</small></span>${copiesOf(w.n).length ? '<em>owned</em>' : ''}</div>`).join('')}</div>` : (!sel && nq.length >= 2 && !WL && wlBusy ? '<div class="mute" style="margin-top:6px">Loading every weapon in the game...</div>' : '');
+    const sgHTML = ws.sg.length ? `<div class="rt-sgs">${ws.sg.map((w, i) => `<div class="rt-sg" data-pick="${i}">${w.i ? `<img src="${esc(img(w.i))}" alt="">` : '<img alt="">'}<span><b>${esc(w.n)}</b><small>${esc([w.t, w.r].filter(Boolean).join(' · '))}</small></span>${copiesOf(w.n).length ? '<em>owned</em>' : ''}</div>`).join('')}</div>` : (!sel && nq.length >= 2 && !WL && wlBusy ? '<div class="mute" style="margin-top:6px">Loading every weapon in the game…</div>' : '');
     const on = (n) => ws.pk.some((p) => baseP(p) === baseP(n));
     const cols = Array.isArray(ws.cols) ? ws.cols : [];
-    const colsHTML = ws.cols === 'load' ? '<div class="mute" style="margin-top:8px">Loading perks...</div>'
+    const colsHTML = ws.cols === 'load' ? '<div class="mute" style="margin-top:8px">Loading perks…</div>'
       : cols.length ? `<div class="mute" style="margin-top:8px">Click the perks you want. Normal and enhanced versions count as the same perk.</div><div class="rt-cols">${cols.map((c) => `<div class="rt-col">${c.map((o) => `<button data-wp="${esc(o.n)}" title="${esc(o.d || '')}" class="${on(o.n) ? 'on' : ''}">${o.i ? `<img src="${esc(img(o.i))}" alt="">` : ''}<span>${esc(o.n)}</span></button>`).join('')}</div>`).join('')}</div>`
       : pool.length ? `<div class="mute" style="margin-top:8px">Perks seen on your copies (click the ones you want):</div><div class="rt-perks">${pool.map((p) => `<button data-wp="${esc(p)}" class="${on(p) ? 'on' : ''}">${esc(p)}</button>`).join('')}</div>`
       : ws.name.trim() && !ws.sg.length ? '<div class="mute" style="margin-top:8px">No perk list found for this name. Pick a weapon from the suggestions, or type the perks you want in the notes.</div>' : '';

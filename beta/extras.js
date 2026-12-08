@@ -463,8 +463,8 @@ ${mods.length ? `<div class="o2mods">${mods.join('')}</div>` : ''}</div>
 ${goalHTML()}
 <div class="otools"><label>Class <select id="pcls">${X.CL.map((c, i) => `<option value="${i}"${OP.cls === i ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
 <label>Exotic <select id="pex"><option value=""${!OP.ex ? ' selected' : ''}>Any (at most one)</option><option value="req"${OP.ex === 'req' ? ' selected' : ''}>Must have an exotic</option><option value="none"${OP.ex === 'none' ? ' selected' : ''}>No exotic</option>${exo.map((g) => `<optgroup label="${SLN[g.si]}">${g.l.map((x) => `<option value="${x.h}"${OP.ex === String(x.h) ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-<label>Set bonus <select id="pset0"${OP.SI ? '' : ' disabled'}><option value="0">${OP.SI ? 'None' : OP.setErr ? 'Could not load armor sets' : 'Loading armor sets...'}</option>${setOpts(set0.sh)}</select></label>${set0.sh ? `<select id="pneed0" aria-label="Pieces"><option value="2"${set0.n === 2 ? ' selected' : ''}>2-piece</option><option value="4"${set0.n === 4 ? ' selected' : ''}${setSlots(set0.sh) < 4 ? ' disabled' : ''}>4-piece</option></select>${set0.n === 2 ? `<label>and <select id="pset1"><option value="0">no second set</option>${setOpts(set1.sh)}</select></label>` : ''}` : ''}</div>
-<div class="otools o2opts"><label class="o2ck"><input type="checkbox" id="pauto"${OP.auto ? ' checked' : ''}> Auto stat mods</label><label class="o2ck"><input type="checkbox" id="ptune"${OP.tune ? ' checked' : ''}${OP.auto ? '' : ' disabled'}> Tier 5 tuning</label><label class="o2ck"><input type="checkbox" id="part"${OP.art ? ' checked' : ''}> Artifice +3</label><label class="o2ck" title="Counts every piece as masterworked (Armor 3.0: +5 to its three lowest stats). You have to masterwork them to get these stats."><input type="checkbox" id="pmwa"${OP.mwa ? ' checked' : ''}> Assume masterworked</label><label class="o2ck"><input type="checkbox" id="pjunk"${OP.junk ? ' checked' : ''}> Skip junk</label><label class="o2q">Only armor matching <input type="text" id="pq" value="${esc(OP.q)}" placeholder="e.g. tag:favorite or -is:locked" spellcheck="false"></label></div>
+<label>Set bonus <select id="pset0"${OP.SI ? '' : ' disabled'}><option value="0">${OP.SI ? 'None' : OP.setErr ? 'Could not load armor sets' : 'Loading armor sets…'}</option>${setOpts(set0.sh)}</select></label>${set0.sh ? `<select id="pneed0" aria-label="Pieces"><option value="2"${set0.n === 2 ? ' selected' : ''}>2-piece</option><option value="4"${set0.n === 4 ? ' selected' : ''}${setSlots(set0.sh) < 4 ? ' disabled' : ''}>4-piece</option></select>${set0.n === 2 ? `<label>and <select id="pset1"><option value="0">no second set</option>${setOpts(set1.sh)}</select></label>` : ''}` : ''}</div>
+<div class="otools o2opts"><label class="o2ck"><input type="checkbox" id="pauto"${OP.auto ? ' checked' : ''}> Auto stat mods</label><label class="o2ck"><input type="checkbox" id="ptune"${OP.tune ? ' checked' : ''}${OP.auto ? '' : ' disabled'}> Tier 5 tuning</label><label class="o2ck"><input type="checkbox" id="part"${OP.art ? ' checked' : ''}> Artifice +3</label><label class="o2ck" title="Counts every piece as masterworked (Armor 3.0: +5 to its three lowest stats). You have to masterwork them to get these stats."><input type="checkbox" id="pmwa"${OP.mwa ? ' checked' : ''}> Assume masterworked</label><label class="o2ck"><input type="checkbox" id="pjunk"${OP.junk ? ' checked' : ''}> Skip junk</label><label class="o2q">Only armor matching <input type="text" id="pq" value="${esc(OP.q)}" placeholder="For example tag:favorite or -is:locked" spellcheck="false"></label></div>
 ${OP.sets.some((s) => s.sh) ? `<div class="osetp">${OP.sets.filter((s) => s.sh && OP.SD[s.sh]).map((s) => (OP.SD[s.sh].p || []).filter((p) => p.rc <= s.n).map((p) => `<div><b>${esc(OP.SD[s.sh].n)} ${p.rc}-piece: ${esc(p.n)}</b> <span class="mute">${esc(p.d)}</span></div>`).join('')).join('')}</div>` : ''}
 <div class="o2grid"><div class="o2h"><span></span><span>Stat</span><span>Min</span><span>Max</span><span title="The lowest and highest each stat gets in the sets found">In the sets found</span><span>Fonts</span><span title="Fragments, the artifact or anything else that adds to or takes from a stat">Bonus</span></div>
 ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class="ord"><button data-up="${r}"${r ? '' : ' disabled'} title="Matters more" aria-label="${stn[k]} matters more">&#9650;</button><button data-dn="${r}"${r < 5 ? '' : ' disabled'} title="Matters less" aria-label="${stn[k]} matters less">&#9660;</button></span>
@@ -476,7 +476,7 @@ ${OP.pri.map((k, r) => `<div class="o2row${OP.on[k] ? '' : ' off'}"><span class=
 <label class="o2f"><small>Bonus</small><input type="number" min="-100" max="100" step="1" value="${OP.bon[k]}" data-bon="${k}" aria-label="${stn[k]} bonus"></label></div>`).join('')}</div>
 ${whyHTML()}
 ${pinned.length || excl.length ? `<div class="o2pins">${pinned.map((x) => `<span class="o2chip pin" title="${esc(x.n)}">Pinned: ${esc(x.n)} <button data-unpin="${esc(x.id)}" aria-label="Unpin">&times;</button></span>`).join('')}${excl.map((x) => `<span class="o2chip exc" title="${esc(x.n)}">Excluded: ${esc(x.n)} <button data-unexc="${esc(x.id)}" aria-label="Stop excluding">&times;</button></span>`).join('')}${excl.length > 1 ? '<button data-unexc="*">Clear excluded</button>' : ''}</div>` : ''}
-<div class="orun"><button class="on orbtn" id="prun"${OP.busy ? ' disabled' : ''}>${OP.busy ? 'Searching...' : 'Find best sets'}</button>${OP.busy ? '<button id="pstop">Stop</button>' : ''}<span class="mute" id="pmsg">${esc(OP.msg)}</span></div>
+<div class="orun"><button class="on orbtn" id="prun"${OP.busy ? ' disabled' : ''}>${OP.busy ? 'Searching…' : 'Find best sets'}</button>${OP.busy ? '<button id="pstop">Stop</button>' : ''}<span class="mute" id="pmsg">${esc(OP.msg)}</span></div>
 ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => resHTML(r, i, d, !R.sets.length)).join('')}</div>${list.length > OP.shown ? `<button id="pmore">Show more (${list.length - OP.shown} left)</button>` : ''}` : ''}</div>`;
   }
   const num = (t, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+t.value || 0)));
@@ -542,10 +542,10 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const t = e.target;
     const gb = t.closest('[data-goal]'); if (gb) { setGoal(gb.dataset.goal); drawOpt(); return; }
     if (t.id === 'prun') {
-      const token = ++OP.run; OP.busy = true; OP.msg = 'Searching...'; OP.shown = 30; drawOpt();
+      const token = ++OP.run; OP.busy = true; OP.msg = 'Searching…'; OP.shown = 30; drawOpt();
       const t0 = performance.now();
       let R;
-      try { R = await optimize(token, (f) => { const m = document.getElementById('pmsg'); if (m) m.textContent = 'Searching... ' + Math.min(99, Math.round(f * 100)) + '%'; }); }
+      try { R = await optimize(token, (f) => { const m = document.getElementById('pmsg'); if (m) m.textContent = 'Searching… ' + Math.min(99, Math.round(f * 100)) + '%'; }); }
       catch (er) { R = { sets: [], why: 'Something went wrong: ' + (er && er.message) }; }
       if (token !== OP.run) return;
       OP.busy = false; OP.res = R;
@@ -571,7 +571,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const q = t.closest('[data-eq]');
     if (q) {
       const r = curList()[+q.dataset.ri]; if (!r) return;
-      q.disabled = true; OP.msg = 'Equipping... (only works in orbit, a social space or offline)'; const m = document.getElementById('pmsg'); if (m) m.textContent = OP.msg;
+      q.disabled = true; OP.msg = 'Equipping… (only works in orbit, a social space or offline)'; const m = document.getElementById('pmsg'); if (m) m.textContent = OP.msg;
       await X.equip(r.ents.map((e) => e.x.id), q.dataset.eq);
       const n = document.getElementById('vnote'); OP.msg = (n && n.textContent) || 'Done'; drawOpt(); return;
     }
@@ -604,7 +604,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     list = [base, ...list.sort((a, b) => b.p - a.p).slice(0, 11)];
     const box = document.createElement('div'); box.id = 'cmpm'; document.body.appendChild(box);
     box.onclick = (e) => { if (e.target === box || e.target.dataset.x) box.remove(); };
-    box.innerHTML = '<div class="box"><p>Loading stats...</p></div>';
+    box.innerHTML = '<div class="box"><p>Loading stats…</p></div>';
     let cols, vals;
     if (W) {
       const det = await Promise.all(list.map((x) => X.detail(x).catch(() => null)));
@@ -755,7 +755,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     const steps = hashes.map((oh) => { const od = DEF.obj[oh] || {}, mm = (od.m || 1), cur = st && st[1].find((q) => q[0] === oh); const left = cur ? Math.max(0, mm - cur[1]) : mm; return (od.d || 'Complete the objective') + (mm > 1 ? ' (' + mm.toLocaleString() + ' needed' + (cur && !cur[3] ? ', ' + left.toLocaleString() + ' to go' : '') + ')' : ''); });
     const path = crumbs(h);
     ensureRw(h);
-    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="hwr">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : ''}<span>${o ? esc(o.n || 'Reward') : 'Loading...'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
+    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="hwr">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : ''}<span>${o ? esc(o.n || 'Reward') : 'Loading…'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
     const q1 = encodeURIComponent('destiny 2 ' + (cat ? wname + ' exotic catalyst how to get and complete' : r.n + ' triumph how to complete'));
     return `<div class="howp">`
       + (r.d ? `<h5>What it asks</h5><p>${esc(r.d)}</p>` : '')
@@ -923,7 +923,7 @@ html:has(#exom){overflow:hidden}
   }
   function exoHTML() {
     if (exoErr) return `<p class="mute">Could not load your collection: ${esc(exoErr)}</p><button id="exor">Try again</button>`;
-    if (!EXO) { exoLoad(); return '<p class="mute">Loading your exotic collection... the first time this downloads the collections list.</p>'; }
+    if (!EXO) { exoLoad(); return '<p class="mute">Loading your exotic collection… the first time this downloads the collections list.</p>'; }
     const d = X.D(), owned = new Set(((d && d.items) || []).map((x) => x.n + '|' + (WBK.has(x.b) ? 3 : x.c)));
     const CL = X.CL || ['Titan', 'Hunter', 'Warlock'];
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
@@ -973,7 +973,7 @@ html:has(#exom){overflow:hidden}
   function whoHTML() {
     if (!window.gt.trWho) return '<p class="mute">Friends and clan need the desktop app or website signed in.</p>';
     const W = WHOR;
-    if (!W) return '<p class="mute">Looking up your friends and clan...</p>';
+    if (!W) return '<p class="mute">Looking up your friends and clan…</p>';
     if (W.st === 'loading') { const p = W.total ? Math.round((W.done / W.total) * 100) : 5; return `<p class="mute">Looking up your friends and clan${W.total ? ': ' + W.done + ' of ' + W.total : '...'}<br><small>This happens once. After that every triumph opens instantly.</small></p><div class="wbar"><i style="width:${p}%"></i></div>`; }
     if (W.st === 'error') return `<p class="mute">Could not look up your friends and clan: ${esc((W.err && W.err.all) || 'unknown error')}</p><button data-who="reload">Try again</button>`;
     const ppl = (W.people || []).filter((p) => p.s.includes(whoTab));
@@ -1007,7 +1007,7 @@ html:has(#exom){overflow:hidden}
     const st = state(h), done = isDone(h), obs = st && (st[0] & 8), on = PIN().includes(+h);
     ensureRw(h);
     const obj = (st ? st[1] : []).map((ob) => { const [oh, p, mx] = ob, od = DEF.obj[oh] || {}, mm = mx || od.m || 1, f = obFrac(h, ob), c = f >= 1, pc = Math.round(f * 100); return `<div class="dob${c ? ' ok' : ''}"><i class="bx"></i><div class="db"><i style="width:${pc}%"></i><span>${esc(od.d || 'Progress')}</span><em>${esc((p || 0).toLocaleString() + (mm > 1 ? ' / ' + mm.toLocaleString() : ''))}</em></div></div>`; }).join('');
-    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="drw">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : '<i></i>'}<span>${o ? esc(o.n || 'Reward') : 'Loading...'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
+    const rw = (r.rw || []).map(([ih, n]) => { const o = RW[ih]; return `<div class="drw">${o && o.i ? `<img src="${esc(icon(o.i))}" alt="">` : '<i></i>'}<span>${o ? esc(o.n || 'Reward') : 'Loading…'}${n > 1 ? ' x' + n : ''}</span></div>`; }).join('');
     const path = crumbs(h);
     m.innerHTML = `<div class="trdp" role="dialog" aria-label="${esc(r.n)}"><button class="dx" data-dx="1" title="Close (Esc)">&times;</button>
       <div class="dl"><div class="dhd">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}<div><h3>${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}</h3>${path.length ? `<small>${path.map(esc).join(' &rsaquo; ')}</small>` : ''}</div></div>
@@ -1052,7 +1052,7 @@ html:has(#exom){overflow:hidden}
   function draw() {
     if (!window.gt) return;
     if (err) { s.innerHTML = `<div class="card"><p class="mute">${esc(err)}</p><button id="tre">Try again</button></div>`; return; }
-    if (!DEF || !S) { s.innerHTML = `<div class="card"><p class="mute">${loading ? 'Loading your triumphs... the first time this downloads the triumph list, so it can take a minute.' : 'Sign in on the Vault tab first.'}</p></div>`; return; }
+    if (!DEF || !S) { s.innerHTML = `<div class="card"><p class="mute">${loading ? 'Loading your triumphs… the first time this downloads the triumph list, so it can take a minute.' : 'Sign in on the Vault tab first.'}</p></div>`; return; }
     let body = '';
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
@@ -1230,7 +1230,7 @@ html:has(#exom){overflow:hidden}
   b.onclick = () => { show('hub'); draw(); };
 })();
 
-// ---------------- Collections: Bungie's collections (Exotics, Weapons, Armor, Flair... and Badges), with what you have ----------------
+// ---------------- Collections: Bungie's collections (Exotics, Weapons, Armor, Flair… and Badges), with what you have ----------------
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec || !window.gt || !window.gt.colDefs) return;

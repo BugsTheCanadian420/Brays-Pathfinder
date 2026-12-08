@@ -79,9 +79,9 @@
     try {
       const code = pngText(new Uint8Array(await file.arrayBuffer()), PNGK);
       if (!code) {
-        mod.msg = 'Reading the picture...'; drawMod();
+        mod.msg = 'Reading the picture…'; drawMod();
         const sc = (await qrRead(file)) || (await qRead(file));
-        if (sc) { mod.msg = 'Getting the shared loadout...'; drawMod(); const r = await gt.loShareGet({ code: sc }); const l = decode(r.c); if (!l.n && r.n) l.n = r.n; mod = null; drawMod(); importLo(l); return; }
+        if (sc) { mod.msg = 'Getting the shared loadout…'; drawMod(); const r = await gt.loShareGet({ code: sc }); const l = decode(r.c); if (!l.n && r.n) l.n = r.n; mod = null; drawMod(); importLo(l); return; }
       }
       if (!code) throw new Error('Pathfinder can\'t find a loadout in this picture. Pictures made before this update lose their loadout when Discord or another app re-saves them: ask for a new picture (new ones have a QR code in the bottom corner), use the original picture file, or type the link printed at the bottom of the picture.');
       const l = decode(code); mod = null; drawMod(); importLo(l);
@@ -173,7 +173,7 @@
   }
   // Puts back what the character wore before the last loadout.
   async function undoLo(cid) {
-    toast('Putting your gear back...', { sticky: 1 });
+    toast('Putting your gear back…', { sticky: 1 });
     try {
       const r = await gt.loUndo({ char: cid });
       try { await V.sync(); } catch (e) { /* the next refresh shows it */ }
@@ -231,13 +231,13 @@
   // DIM style: "Customize artifact" lists your artifacts, pick one, then pick its perks.
   async function artEd(a) {
     if (a === 'artcur') {
-      if (!artOk()) { ed.msg = 'Reading your artifact from Bungie...'; drawEd(); await artLoad(true); }
+      if (!artOk()) { ed.msg = 'Reading your artifact from Bungie…'; drawEd(); await artLoad(true); }
       if (!ed) return;
       if (!artOk()) { ed.msg = AR && AR.item && !AR.none ? 'Bungie reports no perks on your ' + AR.item.n + ' for this character.' : 'Could not read your artifact' + (ARERR ? ': ' + ARERR : '.'); drawEd(); return; }
       ed.msg = ''; const it = AR.item; mut((d) => { d.ai = itemOf(it); d.a = curPerks().map(permk); });
       return;
     }
-    ed.msg = 'Reading your artifacts from Bungie...'; drawEd();
+    ed.msg = 'Reading your artifacts from Bungie…'; drawEd();
     try { await artList(false); } catch (e) { ed.msg = 'Could not read your artifacts: ' + V.clean(e); drawEd(); return; }
     if (!ed) return;
     const cc = fillChar(ed.d), items = artItemsOf(cc);
@@ -830,7 +830,7 @@
         const tx = ix + 98, tw = CW - 108, ex = !!(r && r.x && r.x.r === 'Exotic');
         txt(SLOTN[i].toUpperCase(), tx, iy + 14, 11.5, '#8b8f97', 700, tw);
         if (!r) { txt('Empty', tx, iy + 40, 16, '#555', 600, tw); return; }
-        // archetype (Paragon, Brawler...) as a tag; an exotic says Exotic
+        // archetype (Paragon, Brawler…) as a tag; an exotic says Exotic
         const tag = AD[i].a || (ex ? 'Exotic' : '');
         if (tag) { font(13.5, 700); const tw2 = Math.min(tw, g2.measureText(tag).width + 18); rr(tx, iy + 24, tw2, 24, 12); g2.fillStyle = ex ? 'rgba(206,174,51,.22)' : 'rgba(255,255,255,.12)'; g2.fill(); txt(tag, tx + 9, iy + 41, 13.5, ex ? '#f0d58a' : '#fff', 700, tw - 18); }
         const tier = r.x && r.x.gt ? +r.x.gt : 0;
@@ -972,7 +972,7 @@
     const isWeb = document.documentElement.classList.contains('gtweb');
     let m = g('loimg'); if (m) m.remove();
     m = document.createElement('div'); m.id = 'loimg';
-    m.innerHTML = `<div class="li"><img src="${data}" alt=""><p>${canShare ? '<button class="b" data-li="share">Share picture</button> ' : ''}<button class="${canShare ? 'g' : 'b'}" data-li="copy">Copy picture</button> <button class="g" data-li="save">${isWeb ? 'Download' : 'Save as PNG...'}</button> <button class="g" data-li="x">Close</button> <span class="mute" id="limsg">${canShare ? 'Share it straight to Discord, Messages and more.' : isWeb ? 'Copy it, or hold your finger on the picture and choose Copy.' : 'Paste it straight into Discord after copying.'}</span></p></div>`;
+    m.innerHTML = `<div class="li"><img src="${data}" alt=""><p>${canShare ? '<button class="b" data-li="share">Share picture</button> ' : ''}<button class="${canShare ? 'g' : 'b'}" data-li="copy">Copy picture</button> <button class="g" data-li="save">${isWeb ? 'Download' : 'Save as PNG…'}</button> <button class="g" data-li="x">Close</button> <span class="mute" id="limsg">${canShare ? 'Share it straight to Discord, Messages and more.' : isWeb ? 'Copy it, or hold your finger on the picture and choose Copy.' : 'Paste it straight into Discord after copying.'}</span></p></div>`;
     m.onclick = (e) => {
       const b = e.target.closest('[data-li]'); if (e.target === m || (b && b.dataset.li === 'x')) { m.remove(); return; }
       if (!b) return; const msg = g('limsg'), say = (t) => { msg.textContent = t; };
@@ -1071,7 +1071,7 @@
     if (ed.src === 'any' && anyOK(b)) {
       if (AB.includes(b) && d.c === 3) return '<p class="mute">Pick a class at the top first. Armor is made for one class.</p>';
       anyLoad(); const cur = d.it.find((q) => q.b === b);
-      if (ed.anyRes === null) return '<p class="mute">Loading every item for this slot...</p>';
+      if (ed.anyRes === null) return '<p class="mute">Loading every item for this slot…</p>';
       return ed.anyRes.map((x) => `<div class="dl-pa${cur && cur.h === x.h ? ' on' : ''}" data-ed="chooseany" data-h="${x.h}" role="button" tabindex="0" title="${esc(x.n)}"><span style="border-color:${IMRC[x.r] === '#522f65' ? '#8a5fb0' : IMRC[x.r] || '#3a3d43'}"><img src="${esc(V.icon(x.i))}" alt="" loading="lazy"></span><b>${esc(x.n)}</b><small>${esc(x.t)}${x.r === 'Exotic' ? ' · Exotic' : ''}</small></div>`).join('') || '<p class="mute">Nothing matches. Try another name or type.</p>';
     }
     let list = cand(b, d);
@@ -1179,7 +1179,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
   function wperkHTML() {
     const w = ed.wpk, en = ed.d.it.find((q) => q.b === w.b); if (!en) return '';
     const on = new Set((en.wp || []).map((p) => p[0]));
-    const body = w.err ? `<p class="dl-wr">${esc(w.err)}</p>` : !w.cols ? '<p class="mute">Loading the perks...</p>' : w.cols.length ? w.cols.map((c, ci) => `<div class="dl-wpc"><small>${esc(c.label)}</small><div>${c.opts.map((o) => `<button class="dl-wpo${on.has(o.h) ? ' on' : ''}" data-ed="wpo" data-ci="${ci}" data-h="${o.h}" title="${esc(o.n + (o.d ? '\n\n' + o.d : ''))}"><img src="${esc(V.icon(o.i))}" alt=""><span>${esc(o.n)}</span></button>`).join('')}</div></div>`).join('') : '<p class="mute">This weapon has no perks to pick.</p>';
+    const body = w.err ? `<p class="dl-wr">${esc(w.err)}</p>` : !w.cols ? '<p class="mute">Loading the perks…</p>' : w.cols.length ? w.cols.map((c, ci) => `<div class="dl-wpc"><small>${esc(c.label)}</small><div>${c.opts.map((o) => `<button class="dl-wpo${on.has(o.h) ? ' on' : ''}" data-ed="wpo" data-ci="${ci}" data-h="${o.h}" title="${esc(o.n + (o.d ? '\n\n' + o.d : ''))}"><img src="${esc(V.icon(o.i))}" alt=""><span>${esc(o.n)}</span></button>`).join('')}</div></div>`).join('') : '<p class="mute">This weapon has no perks to pick.</p>';
     return `<div class="dl-es dl-pk"><div class="dl-eh">Perks for ${esc(en.n)} <span class="mute" style="font-size:12px;letter-spacing:0;text-transform:none">One per column. Shown on the build; your own copy is not changed.</span> <button class="g" data-ed="wpkx">Done</button></div>${body}</div>`;
   }
   async function wperkOpen(b) {
@@ -1243,14 +1243,14 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     else if (a === 'selmods') openModSel();
     else if (a === 'curmods') {
       const ens = ed.d.it.filter((q) => AB.includes(q.b)); if (!ens.length) { ed.msg = 'Add armor first.'; drawEd(); return; }
-      ed.msg = 'Reading your armor mods...'; drawEd();
+      ed.msg = 'Reading your armor mods…'; drawEd();
       const d = ed.d;
       for (const en of ens) { const x = items().find((o) => o.id === en.id) || (resolve(d).find((q) => q.en === en) || {}).x; if (x) { const m = await capture(x); if (m) en.m = m; } }
       if (ed && ed.d === d) { d.fm = []; ed.msg = ''; drawEd(); }
     }
     else if (a === 'curcos') {
       const ens = ed.d.it.filter((q) => WB.includes(q.b) || AB.includes(q.b)); if (!ens.length) { ed.msg = 'Add weapons or armor first.'; drawEd(); return; }
-      ed.msg = 'Reading your ornaments and shaders...'; drawEd();
+      ed.msg = 'Reading your ornaments and shaders…'; drawEd();
       const d = ed.d;
       for (const en of ens) { const x = items().find((o) => o.id === en.id) || (resolve(d).find((q) => q.en === en) || {}).x; if (x) { const c = await capCos(x); if (c) en.cs = c; } }
       if (ed && ed.d === d) { ed.msg = ''; drawEd(); }
@@ -1292,7 +1292,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
         }).join('');
       } else {
         cells = (en.m || []).map((p) => `<span class="ap" title="${esc(p[3])}">${mIcon(p[2])}</span>`).join('')
-          + `<span class="mute dl-mst">${!x ? 'This piece is not in your inventory, so its mods cannot be changed.' : ss === 'err' ? 'Could not read its mod sockets.' : ss === 'wait' || !ss ? 'Reading its mod sockets...' : 'No mod sockets.'}</span>`;
+          + `<span class="mute dl-mst">${!x ? 'This piece is not in your inventory, so its mods cannot be changed.' : ss === 'err' ? 'Could not read its mod sockets.' : ss === 'wait' || !ss ? 'Reading its mod sockets…' : 'No mod sockets.'}</span>`;
       }
       const dimHere = fm.filter((p) => +p[4] === en.b);
       return `<div class="dl-mpc"><span class="dl-mpi" title="${esc(en.n || (x && x.n) || '')}">${mIcon(en.i || (x && x.i))}</span><div class="dl-mps">${cells}${dimHere.length ? `<span class="dl-mdim" title="Picked mods: each goes into a free socket of this piece when the loadout is applied">${dimHere.map((p) => `<span class="ap" title="${esc(p[1])} (picked: goes into a free socket that fits)">${mIcon(p[2])}</span>`).join('')}</span>` : ''}</div></div>`;
@@ -1317,7 +1317,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     drawMod(); const i = g('dlmq'); if (i) i.focus();
   }
   function modpList() {
-    if (!mod.opts) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods...'}</p>`;
+    if (!mod.opts) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods…'}</p>`;
     const en = ed && ed.d.it.find((q) => q.b === mod.b), cur = en && (en.m || []).find((p) => p[0] === mod.si), qq = mod.q.trim().toLowerCase();
     const list = mod.opts.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq));
     return list.map((o) => {
@@ -1373,7 +1373,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
   }
   const mselHand = (c) => (mod.replace ? 0 : c.hand), mselFree = (c) => c.slots - mselHand(c) - mod.pick.filter((p) => p[3] === c.k).length;
   function mselList() {
-    if (!mod.cats) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods that fit this armor...'}</p>`;
+    if (!mod.cats) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods that fit this armor…'}</p>`;
     const qq = mod.q.trim().toLowerCase();
     return mod.cats.map((c) => {
       const list = c.list.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq)); if (!list.length) return '';
@@ -1425,7 +1425,7 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
   function subHTML() {
     const en = ed && ed.d.it.find((q) => q.b === SUB);
     if (!en) return '<div class="dl-mc"><p class="mute">Add a subclass first.</p><div class="dl-bt"><button class="g" data-md="x">Close</button></div></div>';
-    if (!mod.data) return `<div class="dl-mc"><h3>Customize subclass</h3><p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the options...'}</p><div class="dl-bt"><span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
+    if (!mod.data) return `<div class="dl-mc"><h3>Customize subclass</h3><p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the options…'}</p><div class="dl-bt"><span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
     const have = new Map(en.m.map((p) => [p[0], p[1]]));
     let socks = mod.data.sockets;
     if (have.size) socks = socks.filter((q) => have.has(q.si));
@@ -1458,9 +1458,9 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
     else if (mod.t === 'imp') {
       h = `<div class="dl-mc"><h3>Import loadout</h3><p class="mute">Paste a Pathfinder share link (d2pathfinder.com/...), a DIM loadout link (dim.gg/...) or a loadout code (GTL1:...), or choose or drop a picture made with Pathfinder. Items are matched to the closest ones you own.</p><textarea id="dlimp" placeholder="https://d2pathfinder.com/..." spellcheck="false">${esc(mod.text || '')}</textarea>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-bt"><button class="g" data-md="paste">Paste from clipboard</button><button class="g" data-md="pickpic">Choose a picture</button><input type="file" id="dlimpf" accept="image/*" hidden><span class="dl-sp"></span><button class="b" data-md="doimp">Import</button><button class="g" data-md="x">Cancel</button></div></div>`;
     } else if (mod.t === 'shmenu') {
-      h = `<div class="dl-mc dl-ig-pop"><h3>Share loadout</h3><p class="mute">A link opens the loadout for anyone, in Pathfinder or in a browser, like a dim.gg link. A picture is easy to post anywhere.</p>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-bt dl-col"><button class="b" data-md="shlink">Copy share link</button><button class="g" data-md="shpic">Share as a picture</button>${gt.bdPub && window.__gtFlag && window.__gtFlag('tab-builds', true) === false ? '' : gt.bdPub ? '<button class="g" data-md="shbuild">Share to Builds (the community gallery)</button>' : ''}<button class="g" data-md="shcode">Copy loadout code</button>${navigator.share ? '<button class="g" data-md="shsend">Send the code...</button>' : ''}<button class="g" data-md="x">Close</button></div></div>`;
+      h = `<div class="dl-mc dl-ig-pop"><h3>Share loadout</h3><p class="mute">A link opens the loadout for anyone, in Pathfinder or in a browser, like a dim.gg link. A picture is easy to post anywhere.</p>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-bt dl-col"><button class="b" data-md="shlink">Copy share link</button><button class="g" data-md="shpic">Share as a picture</button>${gt.bdPub && window.__gtFlag && window.__gtFlag('tab-builds', true) === false ? '' : gt.bdPub ? '<button class="g" data-md="shbuild">Share to Builds (the community gallery)</button>' : ''}<button class="g" data-md="shcode">Copy loadout code</button>${navigator.share ? '<button class="g" data-md="shsend">Send the code…</button>' : ''}<button class="g" data-md="x">Close</button></div></div>`;
     } else if (mod.t === 'shlink') {
-      h = `<div class="dl-mc dl-ig-pop"><h3>Share link</h3><p class="mute">${esc(mod.copied ? 'Copied. Paste it anywhere: Discord, a message, a forum post. It shows a preview card with the loadout picture.' : mod.copyFail ? 'Your browser blocked copying. The link below is selected: copy it with Ctrl+C, or press and hold it on a phone.' : 'Copy it and paste it anywhere: Discord, a message, a forum post. It shows a preview card with the loadout picture.')}</p><input id="dlurl" class="dl-url" readonly value="${esc(mod.url)}"><div class="dl-bt"><button class="b" data-md="lcopy">Copy link</button>${navigator.share ? '<button class="g" data-md="lsend">Share...</button>' : ''}<span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
+      h = `<div class="dl-mc dl-ig-pop"><h3>Share link</h3><p class="mute">${esc(mod.copied ? 'Copied. Paste it anywhere: Discord, a message, a forum post. It shows a preview card with the loadout picture.' : mod.copyFail ? 'Your browser blocked copying. The link below is selected: copy it with Ctrl+C, or press and hold it on a phone.' : 'Copy it and paste it anywhere: Discord, a message, a forum post. It shows a preview card with the loadout picture.')}</p><input id="dlurl" class="dl-url" readonly value="${esc(mod.url)}"><div class="dl-bt"><button class="b" data-md="lcopy">Copy link</button>${navigator.share ? '<button class="g" data-md="lsend">Share…</button>' : ''}<span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
     } else if (mod.t === 'bdpub') {
       const tg = (k, label) => `<label class="dl-bdt${mod.tags.includes(k) ? ' on' : ''}"><input type="checkbox" data-bdtag="${k}"${mod.tags.includes(k) ? ' checked' : ''}>${label}</label>`;
       h = `<div class="dl-mc dl-bdp"><h3>Share to Builds</h3><p class="mute">Your build goes in the Builds tab for everyone to see, vote on and import. People get the same subclass, weapons, armor, mods and artifact perks, matched to the gear they own.</p>${mod.signed === false ? '<div class="dl-wr">Sharing builds needs a Pathfinder account. Sign in at Settings &gt; Accounts first.</div>' : ''}${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}
@@ -1472,7 +1472,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
 <div class="dl-bdl">Weaknesses (optional, up to 6)<div class="dl-bdts">${Object.entries(BD.WEAK).map(([k, v]) => ch(k, esc(v), 'bd', mod.weak.includes(k), 'data-bdweak')).join('')}</div></div>
 `; })()}
 <label class="dl-bdl">How to play it (optional)<textarea id="bdnotes" maxlength="1200" rows="5" placeholder="What the build does, how to play it, what to swap.">${esc(mod.notes)}</textarea></label>
-<div class="dl-bt"><button class="b" data-md="bdgo"${mod.busy ? ' disabled' : ''}>${mod.busy ? 'Sharing...' : 'Share to Builds'}</button><span class="dl-sp"></span><button class="g" data-md="x">Cancel</button></div></div>`;
+<div class="dl-bt"><button class="b" data-md="bdgo"${mod.busy ? ' disabled' : ''}>${mod.busy ? 'Sharing…' : 'Share to Builds'}</button><span class="dl-sp"></span><button class="g" data-md="x">Cancel</button></div></div>`;
     } else if (mod.t === 'bddone') {
       h = `<div class="dl-mc dl-ig-pop"><h3>Shared to Builds</h3><p class="mute">"${esc(mod.title)}" is in the Builds tab now. Every like and every import moves it up the popular list.</p><div class="dl-bt"><button class="b" data-md="bdopen">Open Builds</button><span class="dl-sp"></span><button class="g" data-md="x">Close</button></div></div>`;
     } else if (mod.t === 'shin') {
@@ -1486,7 +1486,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       h = `<div class="dl-mc dl-ig-pop"><div class="dl-ipH" style="${L.c ? `background-image:url(${esc(V.icon(L.c))})` : ''}">${L.ic ? `<img src="${esc(V.icon(L.ic))}" alt="">` : ''}<div><h3>${esc(L.n || (empty ? 'Empty slot' : 'Loadout'))}</h3><span class="mute">Slot ${L.i + 1}${miss ? ' &middot; ' + miss + ' missing' : ''}</span></div></div><div class="dl-tiles">${its.map((x) => V.tile(x).replace(/ fade(?=[" ])/, '')).join('') || '<span class="mute">This slot is empty.</span>'}</div>
 <div class="dl-bt dl-col">${empty ? '' : '<button class="b" data-md="igeq">Equip</button><button class="g" data-md="igprep">Prepare Equip</button>'}<button class="g" data-md="igid">${empty ? 'Save current gear here' : 'Edit Identifiers'}</button>${empty ? '' : '<button class="g" data-md="igdim">Save as Loadout</button><button class="g" data-md="igsh">Share</button><button class="g dl-del" data-md="igclr">Clear Slot ' + (L.i + 1) + '</button>'}<button class="g" data-md="x">Close</button></div></div>`;
     } else if (mod.t === 'ident' && D) {
-      if (!LD) { h = '<div class="dl-mc"><p class="mute">Loading names and icons...</p></div>'; }
+      if (!LD) { h = '<div class="dl-mc"><p class="mute">Loading names and icons…</p></div>'; }
       else {
         const slots = ((D.lo && D.lo[mod.c]) || []);
         h = `<div class="dl-mc dl-idm"><h3>${mod.mode === 'snap' ? 'Save current gear as an in-game loadout' : 'Edit identifiers'}</h3>${mod.mode === 'snap' ? `<label>Slot<select id="dlslot">${slots.map((s) => `<option value="${s.i}"${s.i === mod.i ? ' selected' : ''}>${s.i + 1}${s.items.length ? ' - ' + esc(s.n || 'In use (will be replaced)') : ' - empty'}</option>`).join('')}</select></label>` : ''}<label>Name<select id="dlnm">${LD.names.map((n) => `<option value="${n.h}"${n.h === mod.nh ? ' selected' : ''}>${esc(n.v)}</option>`).join('')}</select></label><label>Icon</label><div class="lpk ic">${LD.icons.map((o) => `<div class="ic${o.h === mod.ih ? ' on' : ''}" data-ic="${o.h}"><img src="${esc(V.icon(o.v))}" alt=""></div>`).join('')}</div><label>Color</label><div class="lpk">${LD.colors.map((o) => `<div class="sw${o.h === mod.ch ? ' on' : ''}" data-sw="${o.h}" style="background-image:url(${esc(V.icon(o.v))})"></div>`).join('')}</div><div class="dl-bt"><span class="dl-sp"></span><button class="b" data-md="idok">${mod.mode === 'snap' ? 'Save loadout' : 'Update'}</button><button class="g" data-md="x">Cancel</button></div></div>`;
@@ -1561,17 +1561,17 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     }
     // Sharing Equipped: wait until its mods, subclass and artifact have been read.
     if (mod && mod.t === 'shmenu' && mod.wait && ['shlink', 'shpic', 'shcode', 'shsend', 'shbuild'].includes(a)) {
-      const w = mod.wait, m0 = mod; m0.msg = 'Reading your mods, subclass and artifact...'; drawMod(); await w;
+      const w = mod.wait, m0 = mod; m0.msg = 'Reading your mods, subclass and artifact…'; drawMod(); await w;
       if (mod !== m0) return; m0.msg = '';
     }
     if (a === 'x') { if (mod.t === 'shin') { try { sessionStorage.removeItem('gt.share'); } catch (er) { /* storage off */ } } mod = null; drawMod(); return; }
     if (mod.t === 'shmenu' && a === 'shlink') {
-      const l = mod.l; mod.msg = 'Making the link...'; drawMod();
+      const l = mod.l; mod.msg = 'Making the link…'; drawMod();
       try {
         const meta = shareMeta(l);
         const r = await gt.loShare({ c: codeOf(l), n: l.n || 'Loadout', t: meta.t, d: meta.d });
         // The preview picture is sent before the link is shown (up to 8 seconds), so the card is ready when it is pasted.
-        if (mod && mod.t === 'shmenu') { mod.msg = 'Making the preview picture...'; drawMod(); }
+        if (mod && mod.t === 'shmenu') { mod.msg = 'Making the preview picture…'; drawMod(); }
         const pv = sharePreview(l, r.code).catch(() => false);
         await Promise.race([pv, new Promise((ok) => setTimeout(ok, 8000))]);
         mod = { t: 'shlink', url: r.url, copied: false }; drawMod();
@@ -1624,7 +1624,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     if (mod.t === 'bddone' && a === 'bdopen') { mod = null; drawMod(); if (window.show) window.show('builds'); return; }
     if (mod.t === 'shmenu') {
       const l = mod.l;
-      if (a === 'shpic') { mod = null; drawMod(); toast('Drawing the picture...'); try { await loImage(l); } catch (er) { toast('Could not draw the picture: ' + V.clean(er), { bad: 1 }); } return; }
+      if (a === 'shpic') { mod = null; drawMod(); toast('Drawing the picture…'); try { await loImage(l); } catch (er) { toast('Could not draw the picture: ' + V.clean(er), { bad: 1 }); } return; }
       if (a === 'shcode' || a === 'shsend') { await shareCode(l, a === 'shsend'); return; }
     }
     if (a === 'subcur' && mod.t === 'sub') {
@@ -1644,11 +1644,11 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
       try {
         let l;
         const sc = linkCode(mod.text);
-        if (sc) { mod.msg = 'Getting the shared loadout...'; drawMod(); const r = await gt.loShareGet({ code: sc }); l = decode(r.c); if (!l.n && r.n) l.n = r.n; }
+        if (sc) { mod.msg = 'Getting the shared loadout…'; drawMod(); const r = await gt.loShareGet({ code: sc }); l = decode(r.c); if (!l.n && r.n) l.n = r.n; }
         else if (/GTL1:/.test(mod.text)) l = decode(mod.text);
         else {
           if (!/\S/.test(mod.text || '')) throw new Error('Paste a DIM link or a loadout code first.');
-          mod.msg = 'Getting the loadout from DIM...'; drawMod();
+          mod.msg = 'Getting the loadout from DIM…'; drawMod();
           l = fromDim(await gt.dimFetch({ text: mod.text }));
         }
         mod = null; drawMod(); importLo(l);
@@ -1734,7 +1734,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     let m = g('dlpp'); if (m) { const same = m.dataset.ph === el.dataset.ph; m.remove(); if (same) return; }
     const h = int(el.dataset.ph), img = el.querySelector('img'), name = String(el.getAttribute('title') || '').split('\n')[0];
     m = document.createElement('div'); m.id = 'dlpp'; m.dataset.ph = String(h);
-    const body = (inf) => `<div class="pph">${img ? `<img src="${esc(img.getAttribute('src'))}" alt="">` : ''}<div><b>${esc((inf && inf.n) || name || 'Unknown')}</b>${inf && inf.ty ? `<small>${esc(inf.ty)}</small>` : ''}</div></div>${inf ? (inf.d ? `<p>${esc(inf.d)}</p>` : '<p class="mute">No description from Bungie.</p>') : '<p class="mute">Loading...</p>'}`;
+    const body = (inf) => `<div class="pph">${img ? `<img src="${esc(img.getAttribute('src'))}" alt="">` : ''}<div><b>${esc((inf && inf.n) || name || 'Unknown')}</b>${inf && inf.ty ? `<small>${esc(inf.ty)}</small>` : ''}</div></div>${inf ? (inf.d ? `<p>${esc(inf.d)}</p>` : '<p class="mute">No description from Bungie.</p>') : '<p class="mute">Loading…</p>'}`;
     m.innerHTML = body(PINFO[h]);
     document.body.appendChild(m);
     const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);

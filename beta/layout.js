@@ -50,7 +50,7 @@
     }, true);
     document.addEventListener('keydown', (e) => { if (html.classList.contains('gtsq-open') && (e.key === 'Escape' || (e.key === 'Enter' && e.target && e.target.id === 'vq'))) { open(false); if (e.target && e.target.blur) e.target.blur(); } }, true);
     window.addEventListener('resize', () => { if (html.classList.contains('gtsq-open') && innerWidth > 560) open(false); });
-    // Phones: the bar's other buttons (saved searches, farming, loadouts, reload...) go in a ⋮ menu beside the search button, each
+    // Phones: the bar's other buttons (saved searches, farming, loadouts, reload…) go in a ⋮ menu beside the search button, each
     // with its icon and its name. The menu clicks the real button, so everything works as before.
     const vm = document.createElement('button'); vm.id = 'gtvm'; vm.type = 'button'; vm.title = 'More'; vm.setAttribute('aria-label', 'More actions'); vm.setAttribute('aria-haspopup', 'menu'); vm.setAttribute('aria-expanded', 'false');
     vm.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg><i aria-hidden="true"></i>';

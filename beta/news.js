@@ -12,7 +12,17 @@
   // Only when Bray says an actual update is rolling out does the draft lose its draft mark and get posted. Never add an
   // entry for every small change.
   const ALL = [
-    { id: 20, draft: true, date: 'Nov 2026', items: [
+    { id: 20, draft: true, date: 'Dec 2026', items: [
+      'New Collections tab: every weapon, armor piece, ship, sparrow, ghost shell, emblem and badge in the game, with what you have, how far along you are in each section, search, and a Missing filter. Click anything to see where it comes from.',
+      'Finder looks up armor too: search any piece to see its exotic perk, its 2-piece and 4-piece set bonuses and where it drops.',
+      'Rotations: today\'s lost sectors (from d2lostsector.report) sit at the bottom, and clicking one shows its armor set bonuses, the pieces in the set, its rewards and modifiers.',
+      'Featured dungeons and Pantheon show even when only another account on the same device has played this week.',
+      'Clan: every member shows their full Bungie name with the number (Name#1234). Click a name to copy it for an in-game invite.',
+      'Triumphs: Catalysts lists every exotic catalyst, owned or not, with what the weapon does with and without it, and search works inside that tab. Click an exotic under Exotics to see what it does.',
+      'Finder and Wish list maker show weapon stats with the perks you pick, like crafting a weapon.',
+      'The team can put a short note at the top of a single tab (for example how God rolls gets its data).',
+      'God rolls, Builds and Finder use the full width of big screens.',
+      'Website on phones: signing in and your accounts show straight away instead of waiting for the saved item data to load.',
       'Stream overlay for streamers: Settings > Stream overlay makes a link you add to OBS (or Streamlabs) as a Browser Source. It shows your subclass, weapons and their perks, exotic armor and what you are playing, over your stream with a see-through background, and updates by itself within about 20 seconds (a swapped weapon lights up). Pick a character or let it follow whoever you are playing, and choose Bar, Column or Icons. Pathfinder doesn\'t need to be open while you stream.',
       'Loadout Optimizer: drag the bar next to each stat to set its minimum and maximum.',
       'Loadout Optimizer: pick Build for PvE or PvP to set a recommended stat order, minimums and caps, with a short reason for each stat. Change anything to make it your own.',
@@ -27,7 +37,6 @@
       'Builds: a new tab of builds shared by the community. Filter by class, subclass and what a build is good for (raids, Grandmasters, PvP and more), sort by popular, newest, most liked or most imported, and import one straight into your loadouts. Like or dislike builds with a Pathfinder account; builds people like and import rise to the top.',
       'Share to Builds: in Loadouts, a loadout\'s Share menu can now post it to the Builds tab with a name, tags and notes on how to play it (needs a Pathfinder account). Delete your own builds from the Builds tab at any time.',
       'Finder searches weapon frames: type a frame (for example Lightweight, Aggressive or Rapid-Fire) to see every weapon with it, or add a weapon type to narrow it down (lightweight hand cannon).',
-      'Community sites no longer lists Mobalytics.',
       'A new look for God rolls: big filter tiles for God rolls, S rated, Keepers, Not keepers and Not rated yet, search and sort, and a card for each weapon with its grade, main perks and which perks your wish list wants.',
       'The Helpful tab is now called Guides.',
       'Your account in the top right: your profile picture (add one in Settings > Accounts, then drag, zoom and turn it to fit the circle) and display name. Click it for Settings, Help & support, Get the app and Sign out. The gear button is gone, and the Beta switch sits next to your account.',
@@ -43,7 +52,8 @@
       'Sync across devices keeps each setting you change: changing one setting on one device no longer puts back your other settings from that device (like the weapon pop-up going back to Classic).',
       'Inventory: what you search for now shows up in its own results panel in the vault column, beside the Postmaster (click, drag or move them from there), while the rest of your inventory still fades what does not match. The vault counts move onto one line with the results count, the panel grows with the results and then scrolls, and an × clears the search. The magnifier button by the vault is gone; G still opens the God roll finder.',
       'Loadout pictures now import even after Discord or another app re-saves them: copy the picture in Discord and paste it into Import loadout (Ctrl+V or the Paste button). New pictures have a small black-and-white code in the bottom corner for this.',
-      'The Hub is now Community sites, with a Join our Discord button. You can also join from Settings, About & help.',
+      'The Hub is now Pathfinder Tools: every tab in one place with a line on what it does, live timers for the daily and weekly reset and Xûr, and a Join our Discord button. The outside sites it used to list are gone, since Pathfinder now does all of it itself.',
+      'Tabs you hide in Settings > Appearance move into the Hub, so you can still open them (or put them back on the top bar) without going into Settings.',
       'About Pathfinder: who makes it and the people who helped, in Settings, About & help and on d2pathfinder.com.',
       'Loadouts: choose mods while you build or edit a loadout. Select mods picks from every mod that fits your armor (the same one more than once if you like) and puts each in a free socket when you apply it, or click one socket to pick exactly what goes there.',
       'DIM loadout links keep their armor mods now (before, a link that also had shaders or ornaments lost its mods).',
@@ -123,7 +133,7 @@
     { id: 11, date: 'Nov 2026', items: [
       'Sharing Equipped (link, picture or code) now includes your armor mods, subclass setup and artifact, like a saved loadout.',
       'Fragments in slots your aspects do not open (greyed out in game) no longer show up in loadouts, pictures or shares. Older saved loadouts are cleaned up automatically.',
-      'The loadout picture has a card for each armor piece: its archetype (Paragon, Brawler...), tier, set, its own stats and its mods, plus a bigger stats panel and larger perk icons.',
+      'The loadout picture has a card for each armor piece: its archetype (Paragon, Brawler…), tier, set, its own stats and its mods, plus a bigger stats panel and larger perk icons.',
     ] },
     { id: 10, date: 'Nov 2026', items: [
       'Website: on a phone, Pathfinder offers to install itself to your home screen so it opens full-screen like an app.',
@@ -181,7 +191,7 @@
   function updLine() {
     if (isWeb()) return 'This is the website: it is always the newest version when you open or reload it.';
     if (!UPD.canUpdate) return 'Updates work in the installed app.';
-    return { idle: 'Up to date.', current: 'You have the newest version.', checking: 'Checking for updates...', downloading: 'Downloading the update ' + (UPD.pct || 0) + '%...', ready: 'Update ready. Restart to install it.', error: 'Could not check: ' + (UPD.error || 'unknown error') }[UPD.state] || 'Up to date.';
+    return { idle: 'Up to date.', current: 'You have the newest version.', checking: 'Checking for updates…', downloading: 'Downloading the update ' + (UPD.pct || 0) + '%...', ready: 'Update ready. Restart to install it.', error: 'Could not check: ' + (UPD.error || 'unknown error') }[UPD.state] || 'Up to date.';
   }
   function report() {
     const L = lsGet(LOGK, []);
@@ -225,14 +235,15 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
 
 
   // ---- first-time tour ----
-  // Five short stops, shown once after the first vault loads (About & help > Take the tour shows it again). Each stop points at
+  // Six short stops, shown once after the first vault loads (About & help > Take the tour shows it again). Each stop points at
   // the real thing on screen; a stop whose thing is hidden (a tab bar on a phone, say) is skipped. Esc or Skip ends it.
   const STOPS = [
-    ['header.gtbar', 'Tabs', 'Inventory is your vault and characters. Loadouts, Triumphs, Farming and the rest are up here. Reorder or hide tabs in Settings, Appearance.'],
-    ['#vq', 'Search', 'Search like DIM: names, perks, or filters such as is:handcannon, is:godroll or tag:junk.'],
-    [['#vgrid .eq [data-id]', '#vgrid [data-id]'], 'Items', 'Click an item for its perks, stats and wish list grade. Drag it onto a character or the vault to move it.'],
-    ['#gtpfn', 'Settings and your account', 'Click here for Settings (accounts, looks, wish lists, shortcuts), help from the Pathfinder team and signing in or out.'],
-    ['#gtnfab', 'Notes', 'A notepad that stays open on any tab (Shift+N).'],
+    ['header.gtbar', 'Your tabs', 'Inventory is your vault and characters. Loadouts, Builds, God rolls, Activity, Finder, Collections and the rest live up here. Drag a tab to move it, or hide the ones you don\'t use in Settings > Appearance.'],
+    ['#vq', 'Search', 'Search like you would in DIM: item names, perks, or filters such as is:handcannon, is:godroll and tag:junk.'],
+    [['#vgrid .eq [data-id]', '#vgrid [data-id]'], 'Your gear', 'Click an item to see its perks, stats and wish list grade. Drag it onto a character or the vault to move it.'],
+    ['#nav button[data-t=hub]', 'Hub', 'Every Pathfinder tool in one place, with reset timers and Xûr. Any tab you hide from the top bar waits for you here.'],
+    ['#gtpfn', 'Settings and your account', 'Settings (accounts, appearance, wish lists, shortcuts), help from the Pathfinder team, and signing in or out.'],
+    ['#gtnfab', 'Notes', 'A notepad that stays open on any tab. Shift+N opens it too.'],
   ];
   const pick = (q) => [].concat(q).map((x) => document.querySelector(x)).find((el) => seenEl(el)) || null; // the first selector whose thing is on screen
   const seenEl = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; };

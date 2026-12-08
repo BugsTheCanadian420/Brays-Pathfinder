@@ -81,7 +81,7 @@
       <p class="mute">Pick the perks that make this roll. Pick more than one in a column to accept any of them; leave a column empty if it does not matter.</p>
       <div class="wmcols" style="--wmn:${P.cols.length}">${P.cols.map((c, ci) => `<div class="wmcol"><div class="wmcl">${esc(c.label)}${(st.sel[ci] && st.sel[ci].size) ? ` <button class="wmclr" data-wclr="${ci}" type="button">Clear</button>` : ''}</div>${c.opts.map((o) => `<div class="wmp${st.sel[ci] && st.sel[ci].has(o.h) ? ' on' : ''}" data-wc="${ci}" data-wp="${o.h}" role="checkbox" aria-checked="${!!(st.sel[ci] && st.sel[ci].has(o.h))}" tabindex="0" title="${esc(o.d)}">${o.i ? `<img src="${esc(ICON(o.i))}" alt="">` : ''}<span>${esc(o.n)}</span></div>`).join('')}</div>`).join('') || '<p class="mute">This weapon has no random perks to pick.</p>'}</div>
       ${wmStats(P)}
-      <div class="wmf"><input type="text" id="wmnote" maxlength="200" placeholder="Note (optional), e.g. PvE add clear" value="${esc(st.note)}">
+      <div class="wmf"><input type="text" id="wmnote" maxlength="200" placeholder="Note (optional), for example PvE add clear" value="${esc(st.note)}">
         <div class="wmt">${TAGS.map(([k, l]) => `<label><input type="checkbox" data-wt="${k}"${st.tags.has(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
         <div class="wmb"><button class="b" data-wadd="0" type="button"${n ? '' : ' disabled'}>&#128077; Add as wish list roll</button><button class="g" data-wadd="1" type="button"${n ? '' : ' disabled'}>&#128078; Add as trash roll</button>
         <span class="mute">${n ? (n > 64 ? 'Too many combinations (more than 64): pick fewer perks.' : `Adds ${n} roll${n === 1 ? '' : 's'}.`) : 'Pick at least one perk.'}</span></div>
@@ -97,7 +97,7 @@
       if (keepNote) { const sv = ae.selectionStart; rt0.innerHTML = right; const n2 = document.getElementById('wmnote'); if (n2) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(sv, sv); } catch (e) { /* fine */ } } } else rt0.innerHTML = right;
       void nk; return;
     }
-    wm.s.innerHTML = `<div class="wmw2"><div class="wml"><div class="wmcl">Weapon</div><input type="search" id="wmq" placeholder="Search every weapon, e.g. fatebringer or pulse rifle" value="${esc(st.q)}" autocomplete="off">
+    wm.s.innerHTML = `<div class="wmw2"><div class="wml"><div class="wmcl">Weapon</div><input type="search" id="wmq" placeholder="Search every weapon, for example Fatebringer or pulse rifle" value="${esc(st.q)}" autocomplete="off">
       <div class="wmres">${resH}</div></div><div class="wmrt">${right}</div></div>`;
   }
   async function search(q) {

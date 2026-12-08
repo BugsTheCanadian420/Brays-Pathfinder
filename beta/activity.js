@@ -197,7 +197,7 @@
     // Until a character is picked the page used to show the most recently played one while the list said the first one, so the list lied. Start on the most recently played, and say so.
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
-    const box = body(); box.innerHTML = msg('Loading...');
+    const box = body(); box.innerHTML = msg('Loading…');
     const tab = st.tab, ch = st.char;
     try {
       const html = await (RENDER[tab])(force);
@@ -406,7 +406,7 @@ html:has(#lsm){overflow:hidden}
     if (!list.length) return msg('Bungie did not list any vendors for this character right now.');
     if (!list.some((v) => v.h === st.vh)) st.vh = (list.find((v) => /^xûr|^xur/i.test(v.n)) || list[0]).h;
     const pins = list.filter((v) => PIN.some((r) => r.test(v.n))).slice(0, 10), rest = list.filter((v) => !pins.includes(v));
-    const chips = `<div class="chipb">${pins.map((v) => `<button data-v="${v.h}" class="${st.vh === v.h ? 'on' : ''}">${esc(v.n)}</button>`).join('')}${rest.length ? `<select id="avsel"><option value="">More vendors...</option>${VGROUPS.map(([k, label]) => { const g = rest.filter((v) => (v.k || 'npc') === k).sort((x, y) => x.n.localeCompare(y.n)); return g.length ? `<optgroup label="${esc(label)}">${g.map((v) => `<option value="${v.h}"${st.vh === v.h ? ' selected' : ''}>${esc(v.n)}${v.sub ? ' - ' + esc(v.sub) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<input type="search" id="avq" placeholder="Search this vendor" value="${esc(st.vq)}"></div>`;
+    const chips = `<div class="chipb">${pins.map((v) => `<button data-v="${v.h}" class="${st.vh === v.h ? 'on' : ''}">${esc(v.n)}</button>`).join('')}${rest.length ? `<select id="avsel"><option value="">More vendors…</option>${VGROUPS.map(([k, label]) => { const g = rest.filter((v) => (v.k || 'npc') === k).sort((x, y) => x.n.localeCompare(y.n)); return g.length ? `<optgroup label="${esc(label)}">${g.map((v) => `<option value="${v.h}"${st.vh === v.h ? ' selected' : ''}>${esc(v.n)}${v.sub ? ' - ' + esc(v.sub) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<input type="search" id="avq" placeholder="Search this vendor" value="${esc(st.vq)}"></div>`;
     const r = await vendOf(st.vh, force);
     const cur = list.find((v) => v.h === st.vh);
     if (r.off || !r.items.length) return chips + msg(r.name + ' is not selling anything right now.' + (/^xûr|^xur/i.test(r.name) ? ' Xûr arrives at Friday reset.' : ''));
@@ -490,7 +490,7 @@ html:has(#lsm){overflow:hidden}
   RENDER.wep = async (force) => {
     const r = await fetchCached('wep', () => gt().actWeapons(), force);
     if (!st.ws && !wsBusy) setTimeout(wsLoop, 0);
-    const wnote = !gt().actWScan ? '' : st.wsErr ? noteCard('Could not count your legendary weapons yet: ' + esc(st.wsErr)) : !st.ws ? noteCard('Counting every weapon you have used from your run reports. The first time this can take a few minutes, and it keeps going in the background.') : st.ws.left ? noteCard('Counting every weapon from your run reports... ' + num(st.ws.scanned) + ' of ' + num(st.ws.total) + ' done. New weapons appear here as they are counted.') : '';
+    const wnote = !gt().actWScan ? '' : st.wsErr ? noteCard('Could not count your legendary weapons yet: ' + esc(st.wsErr)) : !st.ws ? noteCard('Counting every weapon you have used from your run reports. The first time this can take a few minutes, and it keeps going in the background.') : st.ws.left ? noteCard('Counting every weapon from your run reports… ' + num(st.ws.scanned) + ' of ' + num(st.ws.total) + ' done. New weapons appear here as they are counted.') : '';
     if (!r.weapons.length) return wnote + msg('No weapon kill data yet.');
     const top = Math.max(1, ...r.weapons.map((w) => w.k));
     const types = {}; r.weapons.forEach((w) => { const t = w.t || 'Other'; (types[t] = types[t] || []).push(w); });
@@ -552,7 +552,7 @@ html:has(#lsm){overflow:hidden}
     const F = {}; ((st.feats && st.feats.rows) || []).forEach((x) => { F[x.t + '|' + x.n] = x; });
     const chip = (v, l, c) => `<span class="feat${v ? ' on' : ''} ${c}" title="${l}">${l} <b>${st.feats ? num(v) : '&hellip;'}</b></span>`;
     const part = (t, title) => { const l = r.rows.filter((x) => x.t === t); return l.length ? `<h3 class="sec">${title}</h3><div class="agrid">${l.map((x) => { const f = F[x.t + '|' + x.n] || { s: 0, fl: 0, sf: 0 }; return `<div class="acard bg clk${f.sf ? ' sfl' : ''}" data-ak="${x.t}" data-cl="${esc(x.t + '|' + x.n)}" title="See every ${x.t === 'raid' ? 'raid' : 'dungeon'} run">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="big">${num(x.c)} <small class="mute">clears</small></div><div class="sub">${x.mc ? num(x.mc) + ' on master &middot; ' : ''}${x.f ? 'Fastest ' + esc(clock(x.f)) : 'No fastest time recorded'}</div><div class="feats">${chip(f.s, 'Solo', 'fs')}${chip(f.fl, 'Flawless', 'ff')}${chip(f.sf, 'Solo flawless', 'fsf')}</div></div>`; }).join('')}</div>` : ''; };
-    const prog = st.featErr ? noteCard('Could not check solo and flawless runs: ' + esc(st.featErr)) : !st.feats ? noteCard('Checking your runs for solo and flawless clears. The first time this reads every run report, so it can take a few minutes.') : st.feats.todo ? noteCard('Checking your runs for solo and flawless clears... ' + num(st.feats.todo) + ' run reports left.') : '';
+    const prog = st.featErr ? noteCard('Could not check solo and flawless runs: ' + esc(st.featErr)) : !st.feats ? noteCard('Checking your runs for solo and flawless clears. The first time this reads every run report, so it can take a few minutes.') : st.feats.todo ? noteCard('Checking your runs for solo and flawless clears… ' + num(st.feats.todo) + ' run reports left.') : '';
     return prog + part('raid', 'Raids') + part('dungeon', 'Dungeons') + noteCard('Solo means you were the only player and started from the beginning. Flawless means nobody in the fireteam died and the run started from the beginning. Counted from your activity history, like raid.report.');
   };
 
@@ -607,7 +607,7 @@ html:has(#lsm){overflow:hidden}
   async function togglePg(row) {
     const nx = row.nextElementSibling;
     if (nx && nx.classList.contains('rdet')) { nx.remove(); return; }
-    const box = document.createElement('div'); box.className = 'rdet'; box.innerHTML = '<p class="mute">Loading...</p>'; row.after(box);
+    const box = document.createElement('div'); box.className = 'rdet'; box.innerHTML = '<p class="mute">Loading…</p>'; row.after(box);
     const id = row.dataset.pg;
     try { PG[id] = PG[id] || await gt().actPgcr({ id }); box.innerHTML = pgHTML(PG[id]); }
     catch (er) { box.innerHTML = `<p class="mute">Could not load this activity: ${esc(clean(er))}</p>`; }
