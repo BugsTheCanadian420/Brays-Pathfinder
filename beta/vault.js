@@ -1909,12 +1909,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings button.admst:hover{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent)}
 #settings .admst b{font-size:24px;font-weight:800;line-height:1.1}
 #settings .admst span{font-size:12.5px;color:var(--mute,#9aa1ab)}
-#settings button.admst{position:relative;overflow:hidden;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border-color:color-mix(in srgb,var(--sc,#7ab8e8) 30%,var(--g-line,#2b2e33));background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7ab8e8) 14%,transparent),rgba(255,255,255,.02) 70%)}
-#settings button.admst:hover{border-color:var(--sc,#7ab8e8)}
+#settings .admstats2{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))!important}
+#settings button.admst{position:relative;overflow:hidden;flex-direction:row!important;align-items:center!important;gap:12px;padding:14px 16px!important;border:1px solid color-mix(in srgb,var(--sc,#7ab8e8) 35%,var(--g-line,#2b2e33))!important;background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7ab8e8) 18%,transparent),rgba(255,255,255,.02) 75%)!important}
+#settings button.admst:hover{border-color:var(--sc,#7ab8e8)!important}
 #settings .admst i.sic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc,#7ab8e8) 20%,transparent);color:var(--sc,#7ab8e8)}
 #settings .admst i.sic svg{width:20px;height:20px}
 #settings .admst .stx{display:flex;flex-direction:column;min-width:0}
-#settings .admst b{font-size:26px}
+#settings .admst .stx b{font-size:26px;color:#fff!important}#settings .admst .stx span{line-height:1.3}
 #settings .admst.hot{--sc:#ef6b6b}#settings .admst.hot b{color:#ff8a8a}
 #settings .admuse2{margin:4px 0 12px;padding:16px 18px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:rgba(255,255,255,.025)}
 #settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings .admuse2 .uh b{font-size:15px}
@@ -1924,11 +1925,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .ucol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 #settings .ucol em{font-style:normal;font-weight:800;font-size:14px}
 #settings .ubar{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:3px;background:rgba(255,255,255,.06)}
-#settings .ubar i{display:block;width:100%}
+#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border-radius:0}
 #settings .ubar .pc{background:#7ab8e8}#settings .ubar .wb{background:#b98cf0}#settings .ubar .ph{background:#4fd1b5}
 #settings .ucol.tod .ubar{box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 70%,transparent)}
 #settings .udays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:6px 2px 0;text-align:center;font-size:12px;color:var(--mute,#9aa1ab)}#settings .udays .tod{color:var(--g-accent,#e8b84a);font-weight:700}
-#settings .ulegend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--mute,#9aa1ab)}#settings .ulegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#settings .ulegend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--mute,#9aa1ab)}#settings .ulegend span>b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #settings .admuse2 details{margin-top:12px}#settings .admuse2 summary{cursor:pointer;font-size:13px;color:var(--mute,#9aa1ab)}
 #settings .admqa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 #settings .admfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
@@ -1971,14 +1972,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const daysL = D7.slice().reverse(), vals = daysL.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph }; });
     const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
     const pct = (v) => (v / top * 100).toFixed(1) + '%';
-    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people, ${v.app} PC app, ${v.wb} website, ${v.ph} phone${has ? ', ' + v.a + ' with an account' : ''}"><em>${v.n}</em><div class="ubar" style="height:${pct(Math.max(tot, v.n))}">${tot ? `<i class="pc" style="flex:${v.app}"></i><i class="wb" style="flex:${v.wb}"></i><i class="ph" style="flex:${v.ph}"></i>` : ''}</div></div>`; }).join('');
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people, ${v.app} PC app, ${v.wb} website, ${v.ph} phone${has ? ', ' + v.a + ' with an account' : ''}"><em>${v.n}</em><div class="ubar" style="height:${pct(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}</div></div>`; }).join('');
     const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : esc(new Date(v.d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short' }))}</span>`).join('');
     const s7 = vals.reduce((a, v) => a + v.n, 0), a7 = vals.reduce((a, v) => a + v.a, 0), p7 = vals.reduce((a, v) => a + v.ph, 0), w7 = vals.reduce((a, v) => a + v.ph + v.wb, 0);
     const pill = (n, l) => `<div class="upill"><b>${n}</b><span>${l}</span></div>`;
     return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
       <div class="upills">${pill(vals[vals.length - 1].n, 'today so far')}${pill(u.week, 'this week')}${pill(u.month, 'this month')}${has && s7 ? pill(Math.round(a7 / s7 * 100) + '%', 'signed in to an account') : ''}${w7 ? pill(Math.round(p7 / w7 * 100) + '%', 'of website visits on a phone') : ''}</div>
       <div class="uchart">${cols}</div><div class="udays">${dayl}</div>
-      <div class="ulegend"><span><i style="background:#7ab8e8"></i>PC app</span><span><i style="background:#b98cf0"></i>Website</span><span><i style="background:#4fd1b5"></i>Website on a phone</span></div>
+      <div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website on a phone</span></div>
       <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
       <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Counted anonymously, days start at midnight Edmonton time. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
