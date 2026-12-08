@@ -1267,7 +1267,7 @@ html:has(#exom){overflow:hidden}
     catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
     st.busy = 0; draw();
   }
-  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark/i;
+  const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark|ornament/i;
   function openItem(k) {
     const c = st.D && st.D.col[k]; if (!c) return;
     const got = st.S.st[k] === 1;

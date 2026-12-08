@@ -3491,7 +3491,7 @@ function fdIndex(df) {
 const fdKind = (c) => { const l = WMLBL[c] || ''; return l === 'Trait' ? 'Trait' : l || (c ? c.replace(/[_-]+/g, ' ').replace(/^./, (q) => q.toUpperCase()).replace(/s$/, '') : 'Perk'); };
 H('fd:find', async (e, v) => {
   OBJ(v); const q = TXT(v.q, 60).trim().toLowerCase(); if (q.length < 2) return { weapons: [], perks: [], armor: [] };
-  const df = await defs(), words = q.split(/\s+/).filter(Boolean), X = fdIndex(df);
+  const df = await defs(), w0 = q.split(/\s+/).filter(Boolean), w1 = w0.filter((w) => !/^(of|the|to|a|an|and|for)$/.test(w)), words = w1.length ? w1 : w0, X = fdIndex(df);
   const weapons = fdGroups(df, (d) => { const fr = d.fi && df.p[d.fi] ? df.p[d.fi].n || '' : ''; const hay = (d.n + ' ' + (d.t || '') + ' ' + fr).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n)).slice(0, 80);
   const perks = [];
@@ -3509,7 +3509,17 @@ H('fd:find', async (e, v) => {
   perks.sort((a, b) => a.st - b.st || b.cnt - a.cnt || a.n.localeCompare(b.n));
   const armor = fdArmor(df, (d) => { const hay = (d.n + ' ' + (d.t || '') + ' ' + (FD_CLS[d.c] || '') + ' ' + (d.r || '')).toLowerCase(); return words.every((w) => hay.includes(w)); })
     .map((g) => ({ ...g, st: g.n.toLowerCase().startsWith(q) ? 0 : 1 })).sort((a, b) => a.st - b.st || a.n.localeCompare(b.n) || a.cl.localeCompare(b.cl)).slice(0, 80);
-  return { weapons, perks: perks.slice(0, 40), armor };
+  const orn = [];
+  for (const k in df.p) {
+    const p = df.p[k]; if (!p || !p.n || !/skin|ornament/i.test(p.c || '') || /shader/i.test(p.c || '')) continue;
+    const m = /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(p.d || ''); if (!m) continue;
+    const hay = (p.n + ' ' + m[1]).toLowerCase(); if (!words.every((w) => hay.includes(w))) continue;
+    if (orn.some((o) => o.n === p.n && o.f === m[1])) continue;
+    orn.push({ h: +k, n: p.n, i: p.i || '', f: m[1], st: p.n.toLowerCase().startsWith(q) ? 0 : 1 });
+    if (orn.length >= 60) break;
+  }
+  orn.sort((a, b) => a.st - b.st || a.n.localeCompare(b.n));
+  return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
 const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
 const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
@@ -3523,6 +3533,12 @@ function fdArmor(df, test) {
   }
   return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
 }
+H('fd:orn', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), o = await entDef('DestinyInventoryItemDefinition', h); if (!o) throw new Error('That ornament is not in the game data.');
+  const dp = o.displayProperties || {}, m = /appearance of (?:the )?(.+?)\.(?:\s|$)/i.exec(dp.description || '');
+  let src = ''; try { const cd = o.collectibleHash && await entDef('DestinyCollectibleDefinition', o.collectibleHash); src = String((cd && cd.sourceString) || '').replace(/^Source:\s*/i, '').trim(); } catch (er) { src = ''; }
+  return { h, n: dp.name || '', i: dp.icon || '', f: m ? m[1] : '', t: o.itemTypeAndTierDisplayName || o.itemTypeDisplayName || 'Ornament', src };
+});
 H('fd:armor', async (e, v) => {
   OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);

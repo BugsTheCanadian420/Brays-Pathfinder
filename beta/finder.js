@@ -206,6 +206,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fva{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
 #fdm .fva button{border-radius:12px!important;padding:9px 16px!important;font-weight:700;font-size:14px}
 #fdm .fvhint{margin:12px 2px 0;font-size:12.5px;color:#8b929c}
+#fdm .fvorn{display:flex;gap:12px;align-items:center;margin-top:12px}#fdm .fvorn img{width:44px;height:44px;border-radius:6px;flex:none}
 #fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa1ab}
 #fdm .fvar{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.035);border-left:2px solid var(--gc)}
 #fdm .fvai{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent)}#fdm .fvai img{width:26px;height:26px;object-fit:contain}#fdm .fvai i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
@@ -255,6 +256,8 @@ ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button typ
     if (sp && perks.length) h += `<h3 class="fdt">Perks<small>${perks.length}${perks.length >= 40 ? '+' : ''}</small></h3><div class="fdgrid">${perks.map(pCard).join('')}</div>`;
     if (sw && weapons.length) h += `<h3 class="fdt">Weapons<small>${weapons.length}${weapons.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${weapons.map((w) => wCard(w)).join('')}</div>`;
     if (sa && armor.length) h += `<h3 class="fdt">Armor<small>${armor.length}${armor.length >= 80 ? '+' : ''}</small></h3><div class="fdgrid">${armor.map(aCard).join('')}</div>`;
+    const orn = st.res.orn || [];
+    if ((st.mode === 'all' || st.mode === 'armor' || st.mode === 'weapons') && orn.length) h += `<h3 class="fdt">Ornaments<small>${orn.length}</small></h3><div class="fdgrid">${orn.map((o) => `<button type="button" class="fdc" style="--gc:#ceae33" data-fo="${o.h}"><div class="fdct">${icon(o)}<div class="fdn"><b>${esc(o.n)}</b><small>Ornament for ${esc(o.f)}</small></div></div></button>`).join('')}</div>`;
     return h || `<div class="fdempty">Nothing matches "${esc(st.q)}"${st.mode !== 'all' ? ' in ' + st.mode : ''}. Check the spelling, or try fewer words.</div>`;
   }
   function perkPage() {
@@ -345,11 +348,21 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     return out.slice(0, 3);
   };
   const encH = (n, t, src) => { const l = window.__gtEnc(n, t, src); return l.length ? `<div class="fvfr fvget"><b>Drops from:</b> ${l.map(esc).join('; ')}</div>` : ''; };
-  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) {   } };
+  window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); else { const o = (r.orn || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.orn || [])[0]; if (o) openOrn(o.h); } } } catch (e) {   } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
     try { WV.d = await gt.fdWeapon({ h, hs }); } catch (e) { WV.err = clean(e); }
     WV.busy = 0; wDraw();
+  }
+  async function openOrn(h) {
+    let o; try { o = await gt.fdOrn({ h }); } catch (e) { return; }
+    ORNB = `<div class="fvfr fvget fvorn">${img(o.i) ? `<img src="${esc(img(o.i))}" alt="">` : ''}<div><b>${esc(o.n)}</b> is an ornament for ${esc(o.f || 'this item')}. <span class="fvhow">How to get the ornament: ${esc(o.src || 'Bungie does not say.')}</span></div></div>`;
+    const keep = ORNB, r = await gt.fdFind({ q: o.f || o.n }), lc = String(o.f || '').toLowerCase();
+    const a = (r.armor || []).find((x) => x.n.toLowerCase() === lc), w = (r.weapons || []).find((x) => x.n.toLowerCase() === lc);
+    ORNB = keep;
+    if (a) return openArmor(a.h, a.hs);
+    if (w) return openWeapon(w.h, w.hs);
+    WV.d = null; WV.err = ''; wDraw(true); const m = document.getElementById('fdm'); if (m) m.innerHTML = `<div class="fvp"><div class="fvh"><div class="fvn"><h3>${esc(o.n)}</h3><small>${esc(o.t)}</small></div><button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${keep}</div>`;
   }
   async function openArmor(h, hs) {
     WV.d = null; WV.hs = hs; WV.err = ''; wDraw(true);
@@ -360,7 +373,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(a.r)}">
 <div class="fvh">${icon({ i: a.i })}<div class="fvn"><h3>${esc(a.n)}</h3><small>${[esc(a.t), esc(a.cl)].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(a.r || 'Armor')}</span>${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
-<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>
+<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${ORNB}
 ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
@@ -383,7 +396,8 @@ ${(() => {
     m.dataset.an = a.n;
   }
   new MutationObserver(() => { const m = document.getElementById('fdm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) wClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
-  function wClose() { const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
+  let ORNB = '';
+  function wClose() { ORNB = ''; const m = document.getElementById('fdm'); if (m) m.remove(); document.documentElement.classList.remove('gtfdopen'); WV.d = null; document.removeEventListener('keydown', wKey, true); }
   function wKey(e) { if (e.key === 'Escape' && document.getElementById('fdm')) { e.stopPropagation(); e.preventDefault(); wClose(); } }
   function wDraw(fresh) {
     let m = document.getElementById('fdm');
@@ -408,7 +422,7 @@ ${(() => {
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(d.r)}">
 <div class="fvh">${icon({ i: d.i, wm: d.wm })}<div class="fvn"><h3>${esc(d.n)}</h3><small>${[esc(d.t), elem(d.e), am].filter(Boolean).join('<i>·</i>')}</small>
 <div class="fvb"><span class="pill">${esc(d.r || 'Weapon')}</span>${(howTo(d) || {}).gone ? '<span class="tag gone">No longer drops</span>' : ''}${d.fr ? `<span class="tag">${img(d.fr.i) ? `<img src="${esc(img(d.fr.i))}" alt="">` : ''}${esc(d.fr.n)}</span>` : ''}${img(d.bi) ? `<span class="tag"><img src="${esc(img(d.bi))}" alt="">Champion</span>` : ''}${n ? `<span class="tag">You have ${n}</span>` : ''}</div></div>
-<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>
+<button type="button" class="fvx" data-fx aria-label="Close">&#10005;</button></div>${ORNB}
 ${vers}
 ${d.fr && d.fr.d ? `<div class="fvfr"><b>${esc(d.fr.n)}:</b> ${esc(d.fr.d)}</div>` : ''}
 ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This weapon has no random perks.</div>'}
@@ -442,8 +456,9 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     const fs = e.target.closest('[data-fs]'); if (fs) { st.q = fs.dataset.fs; st.perk = null; st.res = null; draw(); search(); return; }
     if (e.target.closest('[data-fback]')) { st.perk = null; draw(); return; }
     const fp = e.target.closest('[data-fp]'); if (fp) { openPerk(fp.dataset.fp); return; }
-    const fa = e.target.closest('[data-fa]'); if (fa) { openArmor(+fa.dataset.fa, (fa.dataset.hs || '').split(',').map(Number).filter(Boolean)); return; }
-    const fw = e.target.closest('[data-fw]'); if (fw) { const hs = (fw.dataset.hs || '').split(',').map(Number).filter(Boolean); openWeapon(+fw.dataset.fw, hs, st.perk && st.perk.n); }
+    const fo = e.target.closest('[data-fo]'); if (fo) { openOrn(+fo.dataset.fo); return; }
+    const fa = e.target.closest('[data-fa]'); if (fa) { ORNB = ''; openArmor(+fa.dataset.fa, (fa.dataset.hs || '').split(',').map(Number).filter(Boolean)); return; }
+    const fw = e.target.closest('[data-fw]'); if (fw) { ORNB = ''; const hs = (fw.dataset.hs || '').split(',').map(Number).filter(Boolean); openWeapon(+fw.dataset.fw, hs, st.perk && st.perk.n); }
   });
   new MutationObserver(() => { if (s.classList.contains('on') && !s.firstChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
   if (s.classList.contains('on')) draw();
