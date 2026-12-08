@@ -88,7 +88,8 @@
 #clan .mem .mnm b{color:#fff;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the full Bungie name (Name#1234): the number always shows, a long name is cut before it; click copies it */
 #clan .mem .mnm button.bnm{display:inline-flex;align-items:baseline;min-width:0;max-width:100%;padding:0!important;min-height:0!important;border:0!important;background:none!important;color:#fff;font-weight:600;font-size:15px;cursor:copy;text-align:left}
-#clan .mem .mnm .bn1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#clan .mem .mnm{flex-wrap:wrap;row-gap:2px}#clan .mem .mnm button.bnm{flex:0 1 auto}
+#clan .mem .mnm .bn1{white-space:normal;overflow-wrap:anywhere;min-width:0} /* the whole name shows; the rank badge moves under it when there is no room */
 #clan .mem .mnm .bnc{flex:none;color:#b3b8c0;font-weight:500;font-size:13px;margin-left:1px}
 #clan .mem .mnm button.bnm.ok .bnc{color:#7fdc9a}
 #clan .mem .mnm button.bnm:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:2px}
