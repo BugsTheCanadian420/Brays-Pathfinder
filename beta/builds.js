@@ -31,7 +31,7 @@
   css.textContent = `
 :root[data-gsec="builds"] main > #builds{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
 #builds{color:#e6e7ea}
-#builds .bdw{max-width:1360px;margin:0 auto 32px}
+#builds .bdw{max-width:none;margin:0 0 32px}
 #builds .bdh{display:flex;flex-direction:column;gap:12px;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(60% 140% at 100% 0,color-mix(in srgb,var(--g-accent,#e8b84a) 13%,transparent),transparent 70%),var(--g-panel,#16181d)}
 #builds .bdh h2{margin:0!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
 #builds .bdh p{margin:0;color:#aeb4bd;font-size:14px;max-width:72ch}

@@ -326,7 +326,7 @@ html:has(#lsm){overflow:hidden}
     // Today's featured lost sectors (they change at the daily reset): place, difficulty, what they drop and their modifiers.
     const lsH = (r.ls || []).length ? `<h3 class="sec">Lost sectors today${r.lsFrom ? ` <small class="mute" style="font-weight:400">from ${esc(r.lsFrom)}</small>` : ''}</h3><div class="agrid fit">${r.ls.map((x, xi) => `<div class="acard bg plan clk" data-ak="ls" data-lsi="${xi}" title="See the armor set bonuses and rewards">${x.img ? `<div class="abgi" style="background-image:url('${esc(img(x.img))}')"></div>` : ''}<b>${esc(x.n)}</b><div class="sub">${[x.place, (x.lv || []).join(' / ')].filter(Boolean).map(esc).join(' &middot; ') || 'Lost sector'}</div>${x.set ? `<div class="lsrw"><span>${esc(x.set)}</span></div>` : ''}${(x.rw || []).length ? `<div class="lsrw">${x.rw.map((w) => `<span>${w.i ? `<img src="${esc(img(w.i))}" alt="">` : ''}${esc(lsRw(w.n))}</span>`).join('')}</div>` : ''}${(x.mods || []).length ? `<div class="sub lsmod">${esc(x.mods.join(', '))}</div>` : ''}</div>`).join('')}</div>`
       // Bungie does not always hand apps the day's lost sector: point to Lost Sector Report in Hub instead of showing nothing.
-      : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open Lost Sector Report in Hub"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on Lost Sector Report in Hub.</div></div></div>`;
+      : `<h3 class="sec">Lost sectors today</h3><div class="agrid fit"><div class="acard plan clk" data-hubls="1" title="Open d2lostsector.report in a new tab"><b>Today's lost sector</b><div class="sub">Bungie is not sharing today's lost sector with apps right now. Click to see it, with its rewards and modifiers, on d2lostsector.report.</div></div></div>`;
     const feat = rsCards() + part('Raid', 'Featured raids this week') + part('Dungeon', 'Featured dungeons this week') + part('Pantheon', 'Featured Pantheon this week') + lsH;
     return feat || msg('No featured raids or dungeons found yet. Try Refresh in a moment.');
   };
@@ -622,12 +622,7 @@ html:has(#lsm){overflow:hidden}
   s.addEventListener('click', ptDay);
   s.addEventListener('click', (e) => {
     const pgr = e.target.closest('.ract[data-pg], .pbc[data-pg]'); if (pgr) { togglePg(pgr); return; }
-    if (e.target.closest('[data-hubls]')) {
-      // The Hub builds itself when its tab button is pressed, so press it, then pick Lost Sector Report once it is there.
-      const nb = document.querySelector('nav [data-t=hub], [data-t=hub]'); if (nb) nb.click(); else window.show('hub');
-      let n = 0; const t = setInterval(() => { const b = document.querySelector('#hub [data-h="ls"]'); if (b || ++n > 25) { clearInterval(t); if (b) b.click(); } }, 80);
-      return;
-    }
+    if (e.target.closest('[data-hubls]')) { try { window.open('https://d2lostsector.report/', '_blank', 'noopener'); } catch (er) { /* blocked */ } return; }
     const lsc = e.target.closest('[data-lsi]'); if (lsc) { openLs(+lsc.dataset.lsi); return; }
     const gdc = e.target.closest('[data-gd]'); if (gdc) { openHelp(gdc.dataset.gd); return; }
     const cl = e.target.closest('[data-cl]'); if (cl && !e.target.closest('[data-hpin]')) { st.clrOpen = cl.dataset.cl; st.clrF = 'all'; load(); s.scrollTop = 0; window.scrollTo(0, 0); return; }

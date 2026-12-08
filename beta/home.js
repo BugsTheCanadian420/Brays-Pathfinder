@@ -199,7 +199,7 @@
       if (!L) return card({ i: 'user', h: esc(p.n || 'Loadout'), pin, c: '#7fb6e8' }, '<div class="hm-sub">This loadout was deleted.</div>');
       return card({ i: 'user', h: 'Loadout', go: 'lo:' + p.id, pin, c: '#7fb6e8' }, `<div class="hm-row" style="margin-top:0"><div><b style="font-size:16px">${esc(L.n || 'Loadout')}</b><span>${esc(L.cls)}</span></div></div><div class="hm-tiles">${L.icons.slice(0, 9).map((i) => `<img src="${esc(i)}" alt="" loading="lazy">`).join('')}</div><button class="b apply" data-lapply="${esc(p.id)}">Apply</button>`);
     }
-    if (p.t === 'hub') return card({ i: 'link', h: 'Hub', go: 'hub:' + p.id, pin, c: '#9fc4ee' }, `<div class="hm-big" style="font-size:22px">${esc(p.n || p.id)}</div><div class="hm-sub">Opens inside Pathfinder's Hub.</div>`);
+    if (p.t === 'hub') return ''; // community sites left the Hub
     if (p.t === 'guide') return card({ i: 'book', h: 'Guide', go: 'guide:' + p.id, pin, c: '#e8a53a' }, `<div class="hm-big" style="font-size:22px">${esc(p.n || p.id)}</div><div class="hm-sub">Your guide in Helpful.</div>`);
     return '';
   }

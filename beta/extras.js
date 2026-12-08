@@ -1126,20 +1126,10 @@ html:has(#exom){overflow:hidden}
   b.onclick = () => { window.show('triumphs'); if (!S) load(); else draw(); };
 })();
 
-// ---------------- Hub: Checkpoints, Raid Report, Destiny Report (the real sites, shown inside the app) ----------------
+// ---------------- Hub: Pathfinder Tools. Every tab in one place; tabs hidden from the top bar (Settings > Appearance) stay one click away here. ----------------
 (() => {
   const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
   if (!nav || !vsec) return;
-  const SITES = [
-    { id: 'cp', g: 'look', c: '#4fb6c9', name: 'Checkpoints', url: 'https://d2checkpoint.com/', desc: 'Find checkpoint bots for raids, dungeons and Pantheon encounters. Copy the bot name and add it in game.' },
-    { id: 'rr', g: 'look', c: 'var(--ak-raid)', name: 'Raid Report', url: 'https://raid.report/', desc: 'Look up any guardian for raid clears, fastest times and leaderboards.' },
-    { id: 'dg', g: 'look', c: 'var(--ak-dungeon)', name: 'Dungeon Report', url: 'https://dungeon.report/', desc: 'Look up any guardian for dungeon clears, fastest times and leaderboards.' },
-    { id: 'dr', g: 'look', c: '#6aa6e0', name: 'Destiny Report', url: 'https://destiny.report/', desc: 'Weapon database: search every weapon by perk, frame, element and where it drops, and find god rolls.' },
-    { id: 'ls', g: 'look', c: 'var(--ak-lost)', name: 'Lost Sector Report', url: 'https://d2lostsector.report/', desc: 'Today\'s legend and master lost sectors, rewards, modifiers and the rotation ahead.' },
-    { id: 'cal', g: 'look', c: '#d36b8f', name: 'Caldera Report', url: 'https://caldera.report/', desc: 'Caldera clears and stats for any guardian.' },
-    { id: 'blue', g: 'build', c: '#7d8cf0', name: 'Blueberries', url: 'https://www.blueberries.gg/', desc: 'Destiny 2 guides, best builds for the current meta, and weapon and armor breakdowns.' },
-    { id: 'bldr', g: 'build', c: '#e2675c', name: 'Builders', url: 'https://builders.gg/destiny/builds', desc: 'Browse and filter Destiny 2 builds by class, subclass, season, exotics, aspects and fragments.' },
-  ];
   const s = document.createElement('section'); s.id = 'hub'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Hub'; b.dataset.t = 'hub';
   const anchor = nav.querySelector('[data-t=triumphs]'); nav.insertBefore(b, anchor ? anchor.nextSibling : null);
@@ -1170,53 +1160,71 @@ html:has(#exom){overflow:hidden}
 #hub .cpmsg{padding:30px;text-align:center;color:var(--mute)}
 #hub .hcard .go .nt{display:inline-block;margin-left:4px;font-size:13px}
 #hub.webm .hbar .sp{display:none!important}
-#hub.webm .hcard:hover .go{color:#fff}`;
+#hub.webm .hcard:hover .go{color:#fff}
+#hub{padding-bottom:28px!important}
+#hub .hhero{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+#hub .hhero>div:first-child{flex:1 1 300px;min-width:0}
+#hub .hlive{display:flex;gap:10px;flex:2 1 420px;flex-wrap:wrap}
+#hub .hlv{flex:1 1 130px;min-width:0;text-align:left;cursor:pointer;background:rgba(0,0,0,.28);border:1px solid var(--g-line);border-radius:8px;padding:10px 14px;color:inherit;font:inherit;transition:border-color .15s}
+#hub .hlv:hover{border-color:var(--g-accent,#7ab8e8)}
+#hub .hlv small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0a8;font-weight:700}
+#hub .hlv b{display:block;margin-top:3px;font-size:20px;color:#fff;font-weight:700;white-space:nowrap}
+#hub .hlv span{display:block;font-size:12px;color:var(--mute)}
+#hub .hlv.on b{color:#e8c74a}
+#hub .hcard{cursor:pointer;min-height:122px}
+#hub .hshow{margin-left:auto;flex:none;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--g-line);background:rgba(255,255,255,.05);color:#cfd2d8;cursor:pointer}
+#hub .hshow:hover{border-color:var(--hc);color:#fff}
+#hub .hempty{margin-top:10px;padding:14px 16px;border:1px dashed var(--g-line);border-radius:8px;color:var(--mute);font-size:13px}
+#hub .hhid .hcard{border-style:dashed}`;
   document.head.appendChild(st);
-  let cur = 'home';
-  const wvs = {}, boxes = {};
-  // The website cannot show other sites inside itself (they refuse to be framed, and their sign-ins would break), so there each site opens in a new tab.
-  const WEBM = () => !!window.__GT_WEB__ || !document.createElement('webview').reload; // checked when used, after the desktop app has set up its <webview>
-  const ext = (x) => { try { window.open(x.url, '_blank', 'noopener'); } catch (e) { /* blocked */ } };
-  window.__gthub = { url: (id) => { const x = SITES.find((q) => q.id === id); return x ? x.url : ''; }, get web() { return WEBM(); } };
+  const DESC = {
+    home: 'Your dashboard: pinned items, loadouts and what is happening this week.',
+    vault: 'All your gear across characters and the vault. Move, equip, search and tag.',
+    guides: 'Raid, dungeon and exotic mission guides, encounter by encounter.',
+    loadouts: 'Save full loadouts with subclass, mods and armor, then equip them in one click.',
+    builds: 'Community builds you can import straight into your loadouts.',
+    godrolls: 'God rolls for every weapon and how close your copies are.',
+    activity: 'Rotations, lost sectors, Xûr, bounties, vendors and your activity history.',
+    finder: 'Look up any weapon or armor: perks, stats and where it drops.',
+    clan: 'Your clan roster with Bungie names, weekly clan rewards and who is online.',
+    triumphs: 'Triumphs, seals, catalysts and your exotic collection.',
+    targets: 'What to farm and buy next for the gear and upgrades you want.',
+    check: 'Your weekly checklist: pinnacles, vendors and the things you do every reset.',
+    notes: 'Your own notes, kept with your account.',
+    organizer: 'Every weapon and armor piece in one sortable table.',
+    optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
+    wishmaker: 'Make your own wish lists of the rolls you want and share them.',
+  };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  // Resets: daily at 17:00 UTC, weekly on Tuesday; Xûr is in from Friday's reset to Tuesday's.
+  const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
+  const nextAt = (dow) => { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17)); if (dow == null) { if (t <= n) t.setUTCDate(t.getUTCDate() + 1); return t; } let add = (dow - t.getUTCDay() + 7) % 7; if (add === 0 && t <= n) add = 7; t.setUTCDate(t.getUTCDate() + add); return t; };
+  const live = () => {
+    const now = Date.now(), day = nextAt(), wk = nextAt(2), fri = nextAt(5), xur = fri > wk; // Tuesday comes before Friday: he is here now
+    return `<div class="hlive"><button class="hlv" data-hgo="rot" title="Open Rotations"><small>Daily reset</small><b>${span(day - now)}</b><span>New lost sectors and bounties</span></button>`
+      + `<button class="hlv" data-hgo="rot" title="Open Rotations"><small>Weekly reset</small><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
+      + `<button class="hlv${xur ? ' on' : ''}" data-hgo="xur" title="Open Xûr"><small>Xûr</small><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
+  };
+  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the top bar">Show on top bar</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
   const draw = () => {
-    s.classList.toggle('webm', WEBM());
-    s.innerHTML = '<div class="hbar"><button data-h="home">Hub</button>' + SITES.map((x) => `<button data-h="${x.id}">${x.name}</button>`).join('') + '<span class="sp"><button data-hx="back">&lsaquo; Back</button><button data-hx="fwd">Forward &rsaquo;</button><button data-hx="site">Site home</button><button data-hx="reload">Reload</button><button data-hx="ext">Open in browser</button></span></div><div id="hhome"></div>' + SITES.map((x) => `<div class="cpbox" id="hbox-${x.id}" style="display:none"></div>`).join('');
-    SITES.forEach((x) => { boxes[x.id] = s.querySelector('#hbox-' + x.id); delete wvs[x.id]; });
-    const mono = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-    const card = (x) => `<div class="hcard" data-h="${x.id}" style="--hc:${x.c}"><div class="hct"><span class="hmono">${mono(x.name)}</span><h3>${x.name}</h3>${window.__gth ? window.__gth.btn('hub', x.id, x.name) : ''}</div><p>${x.desc}</p><span class="go">${WEBM() ? 'Open in a new tab <span class="nt">&#8599;</span>' : 'Open &rsaquo;'}</span></div>`;
-    const grp = (g, t, sub) => `<div class="hsec"><h4>${t}</h4><span>${sub}</span></div><div class="hgrid">${SITES.filter((x) => x.g === g).map(card).join('')}</div>`;
-    s.querySelector('#hhome').innerHTML = '<div class="hhero"><div><small>Hub</small><h2>Community sites</h2><p>Look up clears, find checkpoints and grab builds without leaving Pathfinder.</p></div><a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>' + grp('look', 'Lookups and checkpoints', 'Clears, records and bots for any guardian') + grp('build', 'Builds and guides', 'Meta builds, breakdowns and help') + '<p class="hnote">' + (WEBM() ? 'These are the real websites. On the Pathfinder website they open in a new tab, because they do not allow being shown inside another site. In the desktop app they open right here.' : 'These are the real websites, shown inside the app. They are not part of Pathfinder and have nothing to do with your vault. Links to other sites open in your normal browser.') + '</p>';
-    go(cur);
+    const L = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []).filter(([id]) => id !== 'hub' && id !== 'settings');
+    const hid = L.filter((x) => x[2]), rest = L.filter((x) => !x[2]);
+    s.innerHTML = `<div class="hhero"><div><small>Hub</small><h2>Pathfinder Tools</h2><p>Every tool in Pathfinder in one place. Tabs you hide from the top bar stay here, one click away.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
+      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4><span>${hid.length ? 'Still here whenever you need them' : ''}</span></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Tabs you hide in Settings &rsaquo; Appearance &rsaquo; Tabs show up here, so you can still open them without the top bar.</div>'}</div>`
+      + `<div class="hsec"><h4>All tools</h4><span>On your top bar</span></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
   };
-  const open = (x) => {
-    const box = boxes[x.id]; if (!box || wvs[x.id]) return;
-    if (WEBM()) { box.innerHTML = `<div class="cpmsg"><p>${x.name} opens in its own browser tab.</p><button class="b" data-hext="${x.id}">Open ${x.name} &#8599;</button></div>`; wvs[x.id] = 1; return; }
-    const w = document.createElement('webview'); w.setAttribute('src', x.url); w.setAttribute('partition', 'persist:hub-' + x.id);
-    w.addEventListener('did-fail-load', (e) => { if (e.errorCode !== -3 && e.isMainFrame) { box.innerHTML = '<div class="cpmsg">Could not load ' + x.name + ' (' + (e.errorDescription || 'offline') + '). Check your connection, then press Reload.</div>'; delete wvs[x.id]; } });
-    box.appendChild(w); wvs[x.id] = w;
-  };
-  function go(id) {
-    cur = id;
-    s.querySelectorAll('.hbar [data-h]').forEach((n) => n.classList.toggle('on', n.dataset.h === id));
-    s.querySelector('#hhome').style.display = id === 'home' ? '' : 'none';
-    SITES.forEach((x) => { boxes[x.id].style.display = x.id === id ? '' : 'none'; });
-    s.querySelector('.hbar .sp').style.display = id === 'home' ? 'none' : '';
-    const site = SITES.find((x) => x.id === id); if (site) open(site);
-  }
+  const openTab = (id) => { const nb = nav.querySelector('button[data-t="' + CSS.escape(id) + '"]'); if (nb) nb.click(); else if (window.show) window.show(id); window.scrollTo(0, 0); };
   s.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hpin]')) return; // the + Home button only pins, it does not open the site
-    const xb = e.target.closest('[data-hext]'); if (xb) { const x = SITES.find((q) => q.id === xb.dataset.hext); if (x) ext(x); return; }
-    if (e.target.closest('.hmpin')) return;
-    const h = e.target.closest('[data-h]'); if (h) { const x = WEBM() && SITES.find((q) => q.id === h.dataset.h); if (x) { ext(x); return; } go(h.dataset.h); return; }
-    const t = e.target.closest('[data-hx]'); if (!t) return;
-    const site = SITES.find((x) => x.id === cur); if (!site) return;
-    const w = wvs[site.id], live = w && w.reload;
-    const hx = t.dataset.hx;
-    if (hx === 'ext') { let u = site.url; try { if (live && w.getURL()) u = w.getURL(); } catch (er) { /* not ready yet */ } window.open(u); return; }
-    if (hx === 'back') { try { if (live && w.canGoBack()) w.goBack(); } catch (er) { /* not ready yet */ } return; }
-    if (hx === 'fwd') { try { if (live && w.canGoForward()) w.goForward(); } catch (er) { /* not ready yet */ } return; }
-    if (hx === 'site') { if (live) { try { w.loadURL(site.url); return; } catch (er) { /* fall through and rebuild */ } } delete wvs[site.id]; boxes[site.id].innerHTML = ''; open(site); return; }
-    if (live) w.reload(); else { delete wvs[site.id]; boxes[site.id].innerHTML = ''; open(site); }
+    const sh = e.target.closest('[data-hshow]'); if (sh) { e.stopPropagation(); if (window.__gtnav) window.__gtnav.set(sh.dataset.hshow, false); return; }
+    const g = e.target.closest('[data-hgo]'); if (g) { const A = window.__gta; if (A && A.open) A.open(g.dataset.hgo); else openTab('activity'); return; }
+    const c = e.target.closest('[data-ht]'); if (c) openTab(c.dataset.ht);
   });
-  b.onclick = () => { show('hub'); if (!s.firstChild) draw(); };
+  s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ht]')) { e.preventDefault(); openTab(e.target.dataset.ht); } });
+  window.addEventListener('gtnavchange', () => { if (s.firstChild) draw(); });
+  setInterval(() => { if (s.classList.contains('on') || s.offsetParent) { const l = s.querySelector('.hlive'); if (l) l.outerHTML = live(); } }, 60000);
+  // Old Home pins of community sites: the sites are gone, so those pins no longer show.
+  window.__gthub = { url: () => '', web: false };
+  b.onclick = () => { show('hub'); draw(); };
 })();
