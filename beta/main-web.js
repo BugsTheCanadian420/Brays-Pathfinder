@@ -1,4 +1,4 @@
-/* Pathfinder 0.3.60-beta.21: main.js, run in the browser by web/shims.js */
+/* Pathfinder 0.3.60-beta.22: main.js, run in the browser by web/shims.js */
 window.__GT_MAIN__ = function (require, module, exports, __dirname, __filename) {
 const { app, BrowserWindow, ipcMain, safeStorage, shell, Menu, clipboard, session, Notification, nativeImage, dialog } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -3458,7 +3458,7 @@ async function coldefs() {
   try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) { /* kept in memory */ }
   return (COLD = o);
 }
-H('col:defs', () => coldefs());
+H('col:defs', async () => { const o = await coldefs(); try { const df = await defs(), col = {}; for (const k in o.col) { const c = o.col[k], d = c.ih && df.d[c.ih]; col[k] = d && d.t ? { ...c, t: d.t } : c; } return { ...o, col }; } catch (e) { return o; } }); // with each item's type (for encounters)
 H('col:state', async () => {
   const m = await acct(), pr = await api(pbase(m) + '?components=800');
   const P = (pr.profileCollectibles && pr.profileCollectibles.data) || {}, cc = (pr.characterCollectibles && pr.characterCollectibles.data) || {};
@@ -3958,7 +3958,13 @@ H('fd:armor', async (e, v) => {
   }
   if (!out.perks.length && /exotic/i.test(d.r || '') && /class item/i.test(d.t || '')) out.perks.push({ n: 'Two random exotic perks', d: 'Exotic class items roll one perk from each of two columns of other classes\' exotics.', i: '' });
   try {
-    const sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash, sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
+    // Some copies of a set piece carry no set (Trials versions of CODA, say): use another copy's, or another piece with the same
+    // "(Set)" ending in its name, which always shares the set.
+    let sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash;
+    if (!sh) for (const x of hs) { if (x === h) continue; const q = await entDef('DestinyInventoryItemDefinition', x); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; }
+    const tag = /\(([^)]{2,30})\)\s*$/.exec(d.n || '');
+    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
+    const sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
     if (sd) {
       const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
       const perks = (sd.setPerks || []).map((q, i) => { const dp = (pds[i] && pds[i].displayProperties) || {}; return dp.name || dp.description ? { rc: q.requiredSetCount || 0, n: dp.name || '', d: clean(dp.description), i: dp.icon || '' } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc);

@@ -220,8 +220,8 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvhint{margin:12px 2px 0;font-size:12.5px;color:#8b929c}
 #fdm .fvah{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9aa1ab}
 #fdm .fvar{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.035);border-left:2px solid var(--gc)}
-#fdm .fvar img{width:34px;height:34px;flex:none;border-radius:6px}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
-#fdm .fvab{flex:none;align-self:center;font-size:11px;font-weight:700;white-space:nowrap;color:#16181b;background:#e8c74a;border-radius:5px;padding:2px 7px}
+#fdm .fvai{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2c2f35,#15171a);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent)}#fdm .fvai img{width:26px;height:26px;object-fit:contain}#fdm .fvai i{position:absolute;right:-4px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:#e8c74a;color:#16181b;font:700 11px/17px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}#fdm .fvar b{color:#fff}#fdm .fvar p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#c4c9d1}
+#fdm .fvab{display:block;font-size:11px;letter-spacing:.5px;color:#e8c74a;margin-bottom:1px;font-weight:600}
 #fdm .fdl{padding:28px;text-align:center;color:#a3aab4}
 @media (max-width:760px){#finder .fdgrid{grid-template-columns:1fr}#finder .fdh{padding:18px 16px}#finder .fdh h2{font-size:24px}}
 @media (max-width:560px){#fdm{padding:0;z-index:9200}#fdm .fvp{border-radius:0;min-height:100%;padding:calc(var(--gt-sat,0px) + 16px) 14px calc(28px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0}#fdm .fvh{padding-right:50px}#fdm .fvx{position:fixed!important;top:calc(var(--gt-sat,0px) + 10px)!important;right:12px!important;z-index:3;width:44px;height:44px;background:rgba(20,22,28,.92)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)}#fdm .fvh .fdic{width:56px;height:56px}#fdm .fvn h3{font-size:20px}#fdm .fvcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#fdm .fvc{padding:9px}#fdm .fvo{font-size:12.5px;min-height:38px}#fdm .fvo img{width:26px;height:26px}}
@@ -351,6 +351,21 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 @media (max-width:520px){.wsr{grid-template-columns:96px 1fr 56px;gap:8px}}
 `; document.head.appendChild(c); }
   // Other tabs can open a weapon here by name (Triumphs > Exotics: "Perks and stats").
+  // Which encounter drops it, from the Guides' loot lists: weapons by name, armor by slot in the raid or dungeon its source names.
+  // Shared with Collections (window.__gtEnc). Returns lines like "The Abyss, The Bridge (Crota's End)".
+  const SLOT = (t) => { t = String(t || '').toLowerCase(); return /helm|mask|hood/.test(t) ? 'helmet' : /gaunt|glove|grip/.test(t) ? 'gauntlets' : /chest|robe|plate|vest/.test(t) ? 'chest armor' : /leg|boot|greave|stride/.test(t) ? 'leg armor' : /cloak|bond|mark|class/.test(t) ? 'class item' : ''; };
+  window.__gtEnc = (name, type, src) => {
+    const G = window.GT_GUIDES || []; if (!G.length || !name) return [];
+    const nm = String(name).toLowerCase().replace(/\s*\((adept|harrowed|timelost)\)\s*$/i, ''), slot = SLOT(type), sl = String(src || '').toLowerCase(), out = [];
+    for (const g of G) {
+      if (!g.loot) continue;
+      const fromHere = [g.n].concat(g.k || []).some((k) => k && sl.includes(String(k).toLowerCase().replace(/^the\s+/, '')));
+      const encs = Object.entries(g.loot).filter(([, l]) => (l || []).some((x) => { const xl = String(x).toLowerCase(); return xl === nm || (slot && fromHere && xl === slot); })).map(([e]) => e);
+      if (encs.length) out.push(encs.join(', ') + ' (' + g.n + ')');
+    }
+    return out.slice(0, 3);
+  };
+  const encH = (n, t, src) => { const l = window.__gtEnc(n, t, src); return l.length ? `<div class="fvfr fvget"><b>Drops from:</b> ${l.map(esc).join('; ')}</div>` : ''; };
   window.__gtFinderOpen = async (name) => { try { const r = await gt.fdFind({ q: name }); const w = (r.weapons || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.weapons || [])[0]; if (w) openWeapon(w.h, w.hs); else { const a = (r.armor || []).find((x) => x.n.toLowerCase() === String(name).toLowerCase()) || (r.armor || [])[0]; if (a) openArmor(a.h, a.hs); } } catch (e) { /* nothing to open */ } };
   async function openWeapon(h, hs, hl) {
     WV.d = null; WV.sel = {}; WV.hl = hl || ''; WV.hs = hs; WV.busy = 1; WV.err = ''; wDraw(true);
@@ -362,7 +377,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     WV.d = null; WV.hs = hs; WV.err = ''; wDraw(true);
     let a; try { a = await gt.fdArmor({ h, hs }); } catch (e) { WV.err = clean(e); wDraw(); return; }
     const m = document.getElementById('fdm'); if (!m) return;
-    const n = owned(hs), row = (p, badge) => `<div class="fvar">${badge ? `<span class="fvab">${badge}</span>` : ''}${img(p.i) ? `<img src="${esc(img(p.i))}" alt="">` : ''}<div><b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`;
+    const n = owned(hs), row = (p, badge) => `<div class="fvar">${img(p.i) ? `<span class="fvai"><img src="${esc(img(p.i))}" alt="">${badge ? `<i>${esc(String(badge).replace(/-piece$/, ''))}</i>` : ''}</span>` : ''}<div>${badge ? `<small class="fvab">${esc(badge)} bonus</small>` : ''}<b>${esc(p.n)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>`;
     m.setAttribute('aria-label', a.n);
     m.innerHTML = `<div class="fvp" style="--gc:${RCOL(a.r)}">
 <div class="fvh">${icon({ i: a.i })}<div class="fvn"><h3>${esc(a.n)}</h3><small>${[esc(a.t), esc(a.cl)].filter(Boolean).join('<i>·</i>')}</small>
@@ -371,7 +386,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
 ${a.d ? `<p class="fvhint" style="margin-top:12px">${esc(a.d)}</p>` : ''}
 ${a.perks.length ? `<h5 class="fvah">${/exotic/i.test(a.r) ? 'Exotic perk' : 'Intrinsic'}</h5>${a.perks.map((p) => row(p)).join('')}` : ''}
 ${a.set ? `<h5 class="fvah">${esc(a.set.n || 'Armor')} set bonuses</h5>${a.set.perks.length ? a.set.perks.map((p) => row(p, p.rc + '-piece')).join('') : '<p class="fvhint">Bungie lists no bonus for this set.</p>'}` : ''}
-<div class="fvfr fvget"><b>How to get:</b> ${a.src ? esc(a.src) : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>
+<div class="fvfr fvget"><b>How to get:</b> ${a.src ? esc(a.src) : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>${encH(a.n, a.t, a.src)}
 <div class="fva">${n ? '<button type="button" data-finva>Show my copies in Inventory</button>' : ''}</div></div>`;
     m.dataset.an = a.n;
   }
@@ -408,7 +423,7 @@ ${vers}
 ${d.fr && d.fr.d ? `<div class="fvfr"><b>${esc(d.fr.n)}:</b> ${esc(d.fr.d)}</div>` : ''}
 ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This weapon has no random perks.</div>'}
 ${window.__gtWStats(d.stats, adds, d.cols.length ? 'Click perks above to see how they change the stats. No masterwork or mods.' : '')}
-${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}
+${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${encH(d.n, d.t, d.src)}
 <p class="fvhint">Every perk this version can drop with today. Click a perk for what it does and how it changes the stats.</p>
 <div class="fva">${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
     if (sy) m.scrollTop = sy;
