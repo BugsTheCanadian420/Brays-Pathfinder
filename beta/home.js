@@ -201,7 +201,7 @@
   new MutationObserver(() => { if (!s.classList.contains('on')) animNext = true; }).observe(s, { attributes: true, attributeFilter: ['class'] });
   function draw() {
     const D = V().D && V().D();
-    if (!D) { paint(opening ? '<div class="hm-g"><div class="hm-c w12"><div class="hm-h">Home</div><div class="hm-sub">Loading your Guardians…</div></div></div>' : '<div class="hm-g"><div class="hm-c w12"><div class="hm-h">Home</div><div class="hm-sub">Sign in on the Inventory tab to fill this page.</div></div></div>'); return; }
+    if (!D) { paint(opening ? '<div class="hm-g"><div class="hm-c w12"><div class="hm-h">Home</div>' + (window.gtLoader ? window.gtLoader('Loading your Guardians', { size: 'sm', wait: 300 }) : '<div class="hm-sub">Loading your Guardians…</div>') + '</div></div>' : '<div class="hm-g"><div class="hm-c w12"><div class="hm-h">Home</div><div class="hm-sub">Sign in on the Inventory tab to fill this page.</div></div></div>'); return; }
     const pins = PINS();
     paint(`<div class="hm-hd"><h2>Home</h2><button class="g" data-hx="refresh">&#8635; Refresh</button><label><input type="checkbox" id="hstart"${(window.__gtget && window.__gtget('starttab')) === 'home' ? ' checked' : ''}> Open the app on this page</label></div>
 <div class="hm-g">${charsCard(D)}${resetsCard()}${timeCard()}${invCard(D)}

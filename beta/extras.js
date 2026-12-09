@@ -558,7 +558,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
     list = [base, ...list.sort((a, b) => b.p - a.p).slice(0, 11)];
     const box = document.createElement('div'); box.id = 'cmpm'; document.body.appendChild(box);
     box.onclick = (e) => { if (e.target === box || e.target.dataset.x) box.remove(); };
-    box.innerHTML = '<div class="box"><p>Loading stats…</p></div>';
+    box.innerHTML = '<div class="box">' + (window.gtLoader ? window.gtLoader('Loading stats', { size: 'sm' }) : '<p>Loading stats…</p>') + '</div>';
     let cols, vals;
     if (W) {
       const det = await Promise.all(list.map((x) => X.detail(x).catch(() => null)));
@@ -863,7 +863,7 @@ html:has(#exom){overflow:hidden}
   }
   function exoHTML() {
     if (exoErr) return `<p class="mute">Could not load your collection: ${esc(exoErr)}</p><button id="exor">Try again</button>`;
-    if (!EXO) { exoLoad(); return '<p class="mute">Loading your exotic collection… the first time this downloads the collections list.</p>'; }
+    if (!EXO) { exoLoad(); return window.gtLoader ? window.gtLoader('Loading your exotic collection', { slow: 'The first time, this downloads the collections list, so it can take a minute.' }) : '<p class="mute">Loading your exotic collection… the first time this downloads the collections list.</p>'; }
     const d = X.D(), owned = new Set(((d && d.items) || []).map((x) => x.n + '|' + (WBK.has(x.b) ? 3 : x.c)));
     const CL = X.CL || ['Titan', 'Hunter', 'Warlock'];
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
@@ -990,7 +990,10 @@ html:has(#exom){overflow:hidden}
   function draw() {
     if (!window.gt) return;
     if (err) { s.innerHTML = `<div class="card"><p class="mute">${esc(err)}</p><button id="tre">Try again</button></div>`; return; }
-    if (!DEF || !S) { s.innerHTML = `<div class="card"><p class="mute">${loading ? 'Loading your triumphs… the first time this downloads the triumph list, so it can take a minute.' : 'Sign in on the Vault tab first.'}</p></div>`; return; }
+    if (!DEF || !S) {
+      if (loading && s.querySelector('.gtld')) return;
+      s.innerHTML = loading ? (window.gtLoader ? window.gtLoader('Loading your triumphs', { slow: 'The first time, this downloads the triumph list, so it can take a minute.' }) : '<div class="card"><p class="mute">Loading your triumphs…</p></div>') : '<div class="card"><p class="mute">Sign in on the Vault tab first.</p></div>'; return;
+    }
     let body = '';
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
@@ -1235,7 +1238,7 @@ html:has(#exom){overflow:hidden}
   const keep = (k) => st.S.st[k] !== undefined && (st.f === 'all' || (st.f === 'got' ? st.S.st[k] === 1 : st.S.st[k] === 0));
   function body() {
     if (st.err) return `<div class="clempty">${esc(st.err)}</div>`;
-    if (!st.D || !st.S) return '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
+    if (!st.D || !st.S) return window.gtLoader ? window.gtLoader('Loading your collections', { slow: 'The first time, this downloads the collections list, so it can take a minute.' }) : '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
     const q = st.q.trim().toLowerCase();
     if (q.length >= 2) {
       const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && c.n.toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };

@@ -128,3 +128,29 @@
 :root[data-uin="manta"] body,:root[data-uin="manta"] button,:root[data-uin="manta"] input,:root[data-uin="manta"] select,:root[data-uin="manta"] textarea{font-family:var(--b-font)!important}
 :root[data-uin="manta"] header.gtbar nav#nav button[data-t]:not(.gtset),:root[data-uin="manta"] header.gtbar nav#nav #gtmore,:root[data-uin="manta"] #gtw-tabs button,:root[data-uin="manta"] #gtw-tabs [data-t]{font-family:'Exile','Blinker',system-ui,sans-serif!important;font-weight:400!important;letter-spacing:.02em!important}
 .uic.u-manta b{font-family:'Exile','Blinker',system-ui,sans-serif;font-weight:400}
+:root{
+  --pf-ring:conic-gradient(from 225deg,#7b4dff 0deg,#c06bff 60deg,#ffb23e 100deg,#ff6a2b 165deg,#3a7bff 230deg,#5cd6f5 300deg,#7b4dff 360deg);
+  --pf-ring-line:linear-gradient(90deg,transparent,#7b4dff 18%,#ffb23e 42%,#ff6a2b 58%,#3a7bff 78%,transparent);
+  --pf-bronze:linear-gradient(180deg,#f7dc9a 0%,#e0b065 48%,#b98039 100%);
+}
+
+:root[data-ui="beta"] header.gtbar h1{background:var(--pf-bronze);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+:root[data-ui="beta"] header.gtbar .plogo{filter:drop-shadow(0 0 6px rgba(123,77,255,.35)) drop-shadow(0 0 10px rgba(255,138,43,.18))}
+
+:root[data-ui="beta"] header.gtbar{position:relative}
+:root[data-ui="beta"] header.gtbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--pf-ring-line);opacity:.45;pointer-events:none}
+
+:root[data-ui="beta"] header.gtbar nav#nav button.on:not(.gtset),:root[data-ui="beta"] header.gtbar nav#nav #gtmore.has{
+  color:var(--b-text)!important;border:1.5px solid transparent!important;
+  background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--pf-ring) border-box!important;
+  box-shadow:0 0 14px -4px rgba(123,77,255,.55),0 0 18px -8px rgba(255,138,43,.5)!important}
+
+:root[data-ui="beta"] #vault .dsec,:root[data-ui="beta"] #home .hm-h,:root[data-ui="beta"] #activity h3.sec,:root[data-ui="beta"] #report h3.sec{display:flex;align-items:center;gap:9px}
+:root[data-ui="beta"] #vault .dsec::before,:root[data-ui="beta"] #home .hm-h::before,:root[data-ui="beta"] #activity h3.sec::before,:root[data-ui="beta"] #report h3.sec::before{
+  content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border-radius:1.5px;background:linear-gradient(135deg,#f7dc9a,#c98c3e);box-shadow:0 0 6px rgba(240,190,100,.45)}
+
+.gtld-card{max-width:560px;margin:48px auto!important;text-align:center}
+.gtld-card .gtld{min-height:240px;padding:36px 16px 28px}
+.gtld-x:empty{display:none}
+::selection{background:rgba(123,77,255,.45)}
+@media (forced-colors:active){:root[data-ui="beta"] header.gtbar h1{color:CanvasText!important;-webkit-text-fill-color:CanvasText}}

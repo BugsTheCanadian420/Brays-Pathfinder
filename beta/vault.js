@@ -1,5 +1,33 @@
 var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
 (() => {
+  const css = document.createElement('style'); css.id = 'gtld-css';
+  css.textContent = `
+.gtld{--gtld:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:56px 16px;min-height:280px;text-align:center;opacity:0;animation:gtld-in .35s cubic-bezier(.2,.7,.2,1) var(--gtld-wait,.45s) forwards}
+.gtld.sm{--gtld:44px;flex-direction:row;gap:12px;padding:14px 4px;min-height:0;justify-content:flex-start;text-align:left}
+.gtld-mark{position:relative;width:var(--gtld);height:var(--gtld);flex:none}
+.gtld-mark::before{content:"";position:absolute;inset:14%;border-radius:50%;background:conic-gradient(from 210deg,#7b4dff,#ffb23e,#ff6a2b,#3a7bff,#5cd6f5,#7b4dff);filter:blur(calc(var(--gtld) * .2));opacity:.28;animation:gtld-glow 3s ease-in-out infinite}
+.gtld-mark img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.gtld-ring{animation:gtld-spin 1.5s linear infinite;will-change:transform}
+.gtld-t{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em;color:inherit;max-width:420px}
+.gtld.sm .gtld-t{font-size:13.5px;font-weight:500}
+.gtld-slow{margin:-8px 0 0;font-size:13px;color:var(--b-mute,#8c96a6);max-width:380px;opacity:0;animation:gtld-in .5s ease 8s forwards}
+.gtld.sm .gtld-slow{display:none}
+@keyframes gtld-in{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes gtld-spin{to{transform:rotate(360deg)}}
+@keyframes gtld-glow{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.gtld-ring{animation:gtld-calm 2.4s ease-in-out infinite}.gtld-mark::before{animation:none}@keyframes gtld-calm{50%{opacity:.55}}}
+:root[data-anim="off"] .gtld-ring{animation:gtld-calm 2.4s ease-in-out infinite}`;
+  document.head.appendChild(css);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  window.gtLoader = (text, o) => {
+    o = o || {}; const t = String(text || 'Loading').replace(/\s*(…|\.\.\.)\s*$/, '');
+    const wait = o.wait != null ? `style="--gtld-wait:${Math.max(0, +o.wait || 0) / 1000}s"` : '';
+    return `<div class="gtld${o.size === 'sm' ? ' sm' : ''}" role="status" aria-live="polite" ${wait}><div class="gtld-mark" aria-hidden="true"><img class="gtld-ring" src="loader-ring.png" alt="" draggable="false"><img src="loader-core.png" alt="" draggable="false"></div><p class="gtld-t">${esc(t)}</p>${o.size === 'sm' ? '' : `<p class="gtld-slow">${esc(o.slow || 'Still working on it. Bungie can take a little longer for big accounts.')}</p>`}</div>`;
+  };
+  window.gtLoaderText = (root, text) => { const el = root && root.querySelector('.gtld-t'); if (!el) return false; el.textContent = String(text || '').replace(/\s*(…|\.\.\.)\s*$/, ''); return true; };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { ['loader-ring.png', 'loader-core.png'].forEach((u) => { const i = new Image(); i.src = u; }); });
+})();
+(() => {
   const nav = document.getElementById('nav'), sec = document.getElementById('vault');
   document.querySelectorAll('section').forEach((x) => x.classList.add('gdark'));
   const g = (id) => document.getElementById(id);
@@ -2534,7 +2562,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const noBar = () => { const sl = document.getElementById('gtsrch'); if (sl) sl.replaceChildren(); };
   let LOADT = 0, MSGT = '', slowT = 0;
   const slowHTML = () => (LOADT && Date.now() - LOADT > 15000 ? `<div class="gtslow" style="margin-top:14px"><p class="mute" style="font-size:13px">Taking a while? Bungie is probably slow right now. Keep waiting, or:</p><p><button class="b" data-act="presetlogin">Sign in with Bungie</button> ${PFA && PFA.on ? '<button class="g" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button> ' : ''}<button class="g" data-act="retry">Start over</button></p></div>` : '');
-  const msg = (t, err) => { if (t && err && MAINT_RE.test(t)) maintShow(); noBar(); MSGT = t; if (err) LOADT = 0; sec.innerHTML = `<div class="card"><h2>Vault</h2><p class="${err ? '' : 'mute'}">${esc(t)}</p>${err ? (/sign-?in|session expired|not signed|authoriz|token/i.test(t) ? '<button class="b" data-act="out">Sign in again</button> ' : '') + '<button class="g" data-act="retry">Try again</button>' : slowHTML()}</div>`; };
+  const msg = (t, err) => {
+    if (!err && sec.dataset.busy && window.gtLoader) {
+      noBar(); MSGT = t;
+      if (sec.querySelector('.gtld') && window.gtLoaderText(sec, t)) { const x = sec.querySelector('.gtld-x'); if (x) x.innerHTML = slowHTML(); return; }
+      sec.innerHTML = `<div class="card gtld-card">${window.gtLoader(t)}<div class="gtld-x">${slowHTML()}</div></div>`; return;
+    }
+    if (t && err && MAINT_RE.test(t)) maintShow(); noBar(); MSGT = t; if (err) LOADT = 0; sec.innerHTML = `<div class="card"><h2>Vault</h2><p class="${err ? '' : 'mute'}">${esc(t)}</p>${err ? (/sign-?in|session expired|not signed|authoriz|token/i.test(t) ? '<button class="b" data-act="out">Sign in again</button> ' : '') + '<button class="g" data-act="retry">Try again</button>' : slowHTML()}</div>`; };
   let noteT = 0;
   const MAINT_RE = /maintenance|systemdisabled|temporarily disabled|offline for/i;
   const BMON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];

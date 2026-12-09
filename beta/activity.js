@@ -192,7 +192,7 @@
   async function load(force) {
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
-    const box = body(); box.innerHTML = msg('Loading…');
+    const box = body(); { const tn = (TABS.find((x) => x[0] === st.tab) || [])[1] || ''; box.innerHTML = window.gtLoader ? window.gtLoader(tn ? 'Loading ' + tn.toLowerCase() : 'Loading') : msg('Loading…'); }
     const tab = st.tab, ch = st.char;
     try {
       const html = await (RENDER[tab])(force);
@@ -713,7 +713,7 @@ html:has(#lsm){overflow:hidden}
     style();
     let body = '';
     if (S.err) body = msg(S.err, 1);
-    else if (S.busy) body = msg('Loading…');
+    else if (S.busy) body = window.gtLoader ? window.gtLoader(S.busy === 'find' ? 'Searching for ' + S.q : S.open ? 'Reading ' + (S.open.split('|').slice(1).join('|') || 'the') + ' runs' : 'Looking up ' + (S.q || 'that player')) : msg('Loading…');
     else if (S.open && S.det) body = detail(S.det);
     else if (S.data) body = player(S.data);
     else body = '<p class="note">Type a Bungie name with its four numbers (Name#1234) for an exact match, or part of a name to search.</p>';
@@ -733,7 +733,9 @@ html:has(#lsm){overflow:hidden}
   s.addEventListener('submit', async (e) => {
     if (!e.target.matches('[data-rpf]')) return; e.preventDefault();
     const q = String(s.querySelector('[data-rpq]').value || '').trim(); S.q = q; if (q.length < 2) return;
-    try { const r = await gt.repFind({ q }); if (r.length === 1 && /#\d{1,4}$/.test(q)) return pick(r[0]); S.found = r; S.err = ''; } catch (er) { S.err = 'Search failed: ' + clean(er); }
+    S.busy = 'find'; S.err = ''; S.data = null; S.open = ''; S.found = null; draw();
+    try { const r = await gt.repFind({ q }); S.busy = false; if (r.length === 1 && /#\d{1,4}$/.test(q)) return pick(r[0]); S.found = r; S.err = ''; } catch (er) { S.err = 'Search failed: ' + clean(er); }
+    S.busy = false;
     draw(); const i = s.querySelector('[data-rpq]'); if (i) i.focus();
   });
   s.addEventListener('click', (e) => {

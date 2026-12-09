@@ -143,7 +143,7 @@
         }).join('') + '</div>';
       }
       h += `<p class="gx-note">Bungie's own loot list for this activity, read live from the game's data. Tap a weapon to open your best copy, or to search your inventory for it.</p>`;
-    } else if (ART.state === 'loading') h += '<div class="gx-wait">Loading the official loot list from Bungie…</div>';
+    } else if (ART.state === 'loading') h += window.gtLoader ? window.gtLoader('Loading the official loot list from Bungie', { size: 'sm' }) : '<div class="gx-wait">Loading the official loot list from Bungie…</div>';
     if (g.loot) h += `<table class="gx-table" style="margin-top:12px"><caption class="gx-note" style="text-align:left;caption-side:top;margin:0 0 6px">Drops by encounter</caption>${Object.keys(g.loot).map((k) => `<tr><th scope="row">${E(k)}</th><td>${g.loot[k].map((n) => chip(g, n)).join('')}</td></tr>`).join('')}</table>`;
     else if (!L.length && g.lootAll) h += `<div class="gx-drops">${g.lootAll.map((n) => chip(g, n)).join('')}</div>`;
     if (g.lootNote) h += `<p class="gx-note">${E(g.lootNote)}</p>`;
