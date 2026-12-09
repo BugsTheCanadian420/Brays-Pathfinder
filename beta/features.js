@@ -346,7 +346,8 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     setTimeout(remTick, 20000); setInterval(remTick, 60000);
     gt.onFarm((m) => { st.farm = m; drawFx(); });
     gt.farmGet().then((m) => { st.farm = m; drawFx(); }).catch(() => {});
-    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => gt.wlMine().then((m) => { st.mine = m.rolls; drawFx(); }).catch(() => {}), { timeout: 3000 });
+    const mineLoad = () => gt.wlMine().then((m) => { st.mine = m.rolls; drawFx(); }).catch(() => {});
+    if (window.__gtAfterVault) window.__gtAfterVault(mineLoad); else setTimeout(mineLoad, 3000);
     drawFx();
   }
 })();

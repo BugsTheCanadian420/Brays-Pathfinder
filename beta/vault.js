@@ -1125,6 +1125,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
+  function vShown() { if (window.__gtVShown) return; window.__gtVShown = 1; setTimeout(() => window.dispatchEvent(new Event('gtvshown')), 60); }
+  setTimeout(vShown, 4000);
+  function afterVault(f) { const go = () => (window.requestIdleCallback || ((g) => setTimeout(g, 300)))(f, { timeout: 1500 }); if (window.__gtVShown) setTimeout(go, 60); else window.addEventListener('gtvshown', go, { once: true }); }
+  window.__gtAfterVault = afterVault;
   const wlClean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
   const wlLoad = (wait) => { if (window.gt && window.gt.wlGet) window.gt.wlGet(wait ? { wait: 1 } : {}).then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); if (!wait) wlDefaults(); if (o && o.bg && !wait) wlLoad(true); }).catch(() => {}); };
   const wcache = {};
@@ -2651,7 +2655,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!D && gt.vaultCached) {
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
-        D = c; sel = null; shell(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
+        D = c; sel = null; shell(); vShown(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
           D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
@@ -4431,7 +4435,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (ka === 'lock' && !x.pm && !x.ro) { e.preventDefault(); toggleLock(x); }
     else if (TAGKEYS.includes(ka) && !x.pm && !x.ro) { e.preventDefault(); setTag(x, ka); }
   });
-  drawSettings(); (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => wlLoad(), { timeout: 2500 });
+  drawSettings(); afterVault(() => wlLoad());
   if (window.gt && gt.farmSet && SET.farmspaces !== 3) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
   init();
   { const st0 = SET.starttab === 'last' || (window.__gtReload && window.__gtLastTab) ? window.__gtLastTab : SET.starttab; show(st0 && /^[a-z]{2,20}$/.test(st0) ? st0 : 'vault'); }
