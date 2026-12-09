@@ -77,7 +77,9 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
   const css = document.createElement('style');
   css.textContent = '#gtstream .sx.dim{opacity:.5}#gtstream .solist{margin:4px 0 10px;padding-left:20px;line-height:1.6}#gtstream #solink{font:inherit;font-size:12.5px;padding:7px 9px;box-sizing:border-box}';
   document.head.appendChild(css);
-  new MutationObserver(() => { if (!document.getElementById('gtstream') && setEl.querySelector('.card')) { draw(); load(); } }).observe(setEl, { childList: true });
+  let seenIO = null;
+  function loadSeen() { const c = document.getElementById('gtstream'); if (!c || ME || busy) return; if (!('IntersectionObserver' in window)) { load(); return; } if (seenIO) seenIO.disconnect(); seenIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { seenIO.disconnect(); seenIO = null; load(); } }); seenIO.observe(c); }
+  new MutationObserver(() => { if (!document.getElementById('gtstream') && setEl.querySelector('.card')) { draw(); loadSeen(); } }).observe(setEl, { childList: true });
   setEl.addEventListener('input', (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtstream')) return;
     if (t.dataset.so === 'z') { ST.z = +t.value; const out = t.nextElementSibling; if (out) out.textContent = t.value + '%'; save(); relink(); }
@@ -100,5 +102,5 @@ ${PARTS.map((p) => `<div class="sx${p[0] === 'k' && !ST.s.includes('w') ? ' dim'
       Promise.resolve().then(() => navigator.clipboard.writeText(v)).then(() => done('Copied. Paste it into a Browser Source in OBS.')).catch(() => { const a = document.getElementById('solink'); if (a) { a.focus(); a.select(); } done('Press Ctrl+C to copy it.'); });
     }
   });
-  if (setEl.querySelector('.card')) { draw(); load(); }
+  if (setEl.querySelector('.card')) { draw(); loadSeen(); }
 })();

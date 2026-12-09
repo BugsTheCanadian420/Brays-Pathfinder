@@ -557,7 +557,8 @@ async function acctNames() {
   return ANP;
 }
 H('acct:list', async () => {
-  await Promise.race([acctNames().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+  { const c0 = rd(), all = [c0.tok, ...Object.values(c0.accts || {})].filter((t) => t && t.mid), named = all.every((t) => (t.m && t.m.bungieGlobalDisplayName) || t.n);
+    const nm = acctNames().catch(() => {}); if (!named) await Promise.race([nm, new Promise((r) => setTimeout(r, 4000))]); }
   const c = rd(), out = [];
   if (c.tok) out.push(acctRow(c.tok, true));
   Object.values(c.accts || {}).forEach((t) => { if (t && t.mid && (!c.tok || String(t.mid) !== String(c.tok.mid))) out.push(acctRow(t, false)); });
@@ -1009,6 +1010,21 @@ H('pfa:delete', async () => { const c = rd(); if (!c.pfa || !c.pfa.sess) throw n
 setInterval(() => { if (rd().pfa) pfaRun().catch(() => {}); }, 6 * 3600e3);
 if (WEB) H('auth:webcode', async (e, v) => { OBJ(v); await tokenReq({ grant_type: 'authorization_code', code: TXT(v.code, 4000) }); const c = rd(); if (c.tok && c.accts && c.accts[c.tok.mid]) { delete c.accts[c.tok.mid]; wr(c); } return true; });
 const PMDEF = {}, TITLES = {}, ENTC = {}, OVR = {};
+const SDF = () => path.join(app.getPath('userData'), 'sdefs.json');
+let SDC = null, sdT = null;
+function sdc(df) {
+  const v = String((df && df.v) || '');
+  if (SDC && SDC.v === v) return SDC;
+  try { const o = JSON.parse(fs.readFileSync(SDF(), 'utf8')); if (o && o.v === v && o.e) return (SDC = { pm: {}, ap: {}, ps: {}, ...o }); } catch (e) {   }
+  return (SDC = { v, e: {}, pm: {}, ap: {}, ps: {} });
+}
+function sdSave() { clearTimeout(sdT); sdT = setTimeout(() => { if (SDC) fs.promises.writeFile(SDF(), JSON.stringify(SDC)).catch(() => {}); }, 800); }
+const SDTRIM = {
+  DestinyInventoryItemDefinition: (o) => ({ equippingBlock: { equipableItemSetHash: (o.equippingBlock || {}).equipableItemSetHash || 0 } }),
+  DestinyEquipableItemSetDefinition: (o) => ({ displayProperties: { name: (o.displayProperties || {}).name || '' }, setPerks: (o.setPerks || []).map((p) => ({ requiredSetCount: p.requiredSetCount, sandboxPerkHash: p.sandboxPerkHash })) }),
+  DestinySandboxPerkDefinition: (o) => { const d = o.displayProperties || {}; return { displayProperties: { name: d.name || '', description: d.description || '', icon: d.icon || '' } }; },
+  DestinyStatDefinition: (o) => ({ displayProperties: { icon: (o.displayProperties || {}).icon || '' } }),
+};
 let GILD = { at: 0, v: {} };
 async function gildedSet() {
   if (Date.now() - GILD.at < 600000) return GILD.v;
@@ -1198,11 +1214,13 @@ H('vault:load', async () => {
     add(pr.characterEquipment.data[ch.id].items, ch.id, 1);
     add(pr.characterInventories.data[ch.id].items, ch.id, 0);
   }
+  const SD = sdc(df); for (const h in SD.pm) if (!PMDEF[h]) PMDEF[h] = SD.pm[h];
   const need = [...new Set(pmRaw.map((r) => r.it.itemHash))].filter((h) => !PMDEF[h]);
   await Promise.all(need.map(async (h) => {
     try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false); PMDEF[h] = { n: (o.displayProperties && o.displayProperties.name) || 'Item', i: (o.displayProperties && o.displayProperties.icon) || '', r: (o.inventory && o.inventory.tierTypeName) || 'Common', t: o.itemTypeDisplayName || '', eg: o.itemType === 8 || (o.inventory && o.inventory.bucketTypeHash === 375726501) || /engram/i.test(o.itemTypeDisplayName || '') ? 1 : 0, mv: o.nonTransferrable ? 0 : 1 }; }
     catch (e) { PMDEF[h] = { n: 'Item', i: '', r: 'Common', t: '' }; }
   }));
+  need.forEach((h) => { if (PMDEF[h] && PMDEF[h].i) SD.pm[h] = PMDEF[h]; }); if (need.length) sdSave();
   const pmSeen = {};
   pmRaw.forEach(({ it, loc }) => {
     const f = PMDEF[it.itemHash]; if (!f) return;
@@ -1225,30 +1243,33 @@ H('vault:load', async () => {
       try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + q.itemHash + '/', false); PMDEF[q.itemHash] = { n: (o.displayProperties && o.displayProperties.name) || 'Item', i: (o.displayProperties && o.displayProperties.icon) || '', r: 'Common', t: o.itemTypeDisplayName || '' }; }
       catch (e) { PMDEF[q.itemHash] = { n: 'Item', i: '', r: 'Common', t: '' }; }
     }
-    if (PMDEF[q.itemHash].i) cur.push({ n: PMDEF[q.itemHash].n, i: PMDEF[q.itemHash].i, q: q.quantity });
+    if (PMDEF[q.itemHash].i) { cur.push({ n: PMDEF[q.itemHash].n, i: PMDEF[q.itemHash].i, q: q.quantity }); if (!SD.pm[q.itemHash]) { SD.pm[q.itemHash] = PMDEF[q.itemHash]; sdSave(); } }
   }));
   cur.sort((a, b) => b.q - a.q);
   const ARM = new Set([3448274439, 3551918588, 14239492, 20886954, 1585787867]);
-  const ent1 = async (tbl, h) => { const k = tbl + h; if (ENTC[k] !== undefined) return ENTC[k]; try { ENTC[k] = await api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false); } catch (e) { ENTC[k] = null; } return ENTC[k]; };
-  for (const ch of chars) {
+  const SDP = {};
+  const ent1 = (tbl, h) => {
+    const k = tbl + h; if (SD.e[k] !== undefined) return Promise.resolve(SD.e[k]);
+    if (!SDP[k]) SDP[k] = api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false).then((o) => { const t = SDTRIM[tbl] ? SDTRIM[tbl](o) : o; SD.e[k] = t; sdSave(); return t; }, () => null);
+    return SDP[k];
+  };
+  await Promise.all(chars.map(async (ch) => {
     try {
       const worn = items.filter((x) => x.loc === ch.id && x.e && !x.pm && ARM.has(x.b));
       const cnt = {};
       await Promise.all(worn.map(async (x) => { const o = await ent1('DestinyInventoryItemDefinition', x.h), sh = o && o.equippingBlock && o.equippingBlock.equipableItemSetHash; if (sh) cnt[sh] = (cnt[sh] || 0) + 1; }));
       const sb = [];
-      for (const sh of Object.keys(cnt)) {
-        const sd = await ent1('DestinyEquipableItemSetDefinition', sh); if (!sd) continue;
-        for (const sp of sd.setPerks || []) {
-          if (cnt[sh] < (sp.requiredSetCount || 99)) continue;
+      await Promise.all(Object.keys(cnt).map(async (sh) => {
+        const sd = await ent1('DestinyEquipableItemSetDefinition', sh); if (!sd) return;
+        await Promise.all((sd.setPerks || []).filter((sp) => cnt[sh] >= (sp.requiredSetCount || 99)).map(async (sp) => {
           const pd = await ent1('DestinySandboxPerkDefinition', sp.sandboxPerkHash), dp = pd && pd.displayProperties;
           if (dp && dp.icon) sb.push({ n: dp.name || '', d: dp.description || '', i: dp.icon, rc: sp.requiredSetCount || 0, sn: (sd.displayProperties && sd.displayProperties.name) || '' });
-        }
-      }
-      ch.sb = sb.sort((p, q) => p.rc - q.rc).slice(0, 2);
+        }));
+      }));
+      ch.sb = sb.sort((p, q) => p.rc - q.rc || (p.sn < q.sn ? -1 : 1)).slice(0, 2);
     } catch (e) { ch.sb = []; }
-  }
-  const sti = [];
-  for (const h of SH) { const o = await ent1('DestinyStatDefinition', h); sti.push((o && o.displayProperties && o.displayProperties.icon) || ''); }
+  }));
+  const sti = await Promise.all(SH.map(async (h) => { const o = await ent1('DestinyStatDefinition', h); return (o && o.displayProperties && o.displayProperties.icon) || ''; }));
   let art = null;
   art = null;
   const pn = {};
@@ -1801,7 +1822,7 @@ async function wlDownload(u) {
   } finally { clearTimeout(to); }
 }
 const wlPath2 = () => path.join(app.getPath('userData'), 'wishlist.dat');
-let WLC = null;
+let WLC = null, WLP = null;
 function wlPack(lists) {
   const notes = [], ix = new Map(), ni = (n) => { n = n || ''; let i = ix.get(n); if (i === undefined) { i = notes.length; notes.push(n); ix.set(n, i); } return i; };
   const out = lists.map((l) => {
@@ -1840,7 +1861,7 @@ function wlRead() {
 }
 let wlQ = Promise.resolve();
 function wlWrite(lists, dropOld) {
-  WLC = lists.slice();
+  WLC = lists.slice(); WLP = null;
   const data = JSON.stringify(wlPack(lists));
   wlQ = wlQ.then(() => new Promise((res) => zlib.gzip(data, { level: 6 }, async (er, buf) => {
     if (!er) {
@@ -1867,13 +1888,17 @@ async function wlRefreshOne(l) {
   } catch (e) { l.err = String((e && e.message) || e).slice(0, 200); }
 }
 const wlId = () => 'w' + crypto.randomBytes(5).toString('hex');
-H('wl:get', async () => {
+let WLBG = null;
+H('wl:get', async (e, v) => {
   const lists = wlRead();
   const stale = lists.filter((l) => l.url && Date.now() - (l.at || 0) > 6 * 3600 * 1000);
-  if (stale.length) {
-    try { await Promise.race([Promise.all(stale.map(wlRefreshOne)), new Promise((_, rj) => setTimeout(() => rj(new Error('slow')), 12000))]); wlWrite(lists); } catch (e) {   }
+  if (stale.length && !WLBG) {
+    WLBG = Promise.race([Promise.all(stale.map(wlRefreshOne)), new Promise((_, rj) => setTimeout(() => rj(new Error('slow')), 20000))])
+      .then(() => wlWrite(lists), () => {   }).finally(() => { WLBG = null; });
   }
-  return wlPub(lists);
+  if (v && v.wait && WLBG) await WLBG;
+  if (!WLP) WLP = wlPub(wlRead());
+  return { ...WLP, bg: WLBG ? 1 : 0 };
 });
 H('wl:set', async (e, v) => {
   OBJ(v); const url = v.url === undefined ? '' : TXT(v.url, 5000), text = v.text === undefined ? '' : TXT(v.text, 26e6), name = v.name === undefined ? '' : TXT(v.name, 200);
@@ -1903,7 +1928,7 @@ H('wl:set', async (e, v) => {
 });
 H('wl:remove', (e, v) => { const id = TXT(OBJ(v).id, 20); const lists = wlRead().filter((l) => l.id !== id); wlWrite(lists); wlTouch(); return wlPub(lists); });
 H('wl:refresh', async () => { const lists = wlRead(); await Promise.all(lists.filter((l) => l.url).map(wlRefreshOne)); wlWrite(lists); return wlPub(lists); });
-H('wl:clear', async () => { WLC = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
+H('wl:clear', async () => { WLC = null; WLP = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
 
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
 const mineCount = (l) => { l.n = Object.values(l.rolls).reduce((a, r) => a + r.length, 0); l.at = Date.now(); };
@@ -2394,11 +2419,14 @@ H('tr:who', async (e, v) => {
 });
 
 const ARTP = {};
+async function artCache() { const SD = sdc(await defs()); for (const h in SD.ap) if (!ARTP[h]) ARTP[h] = SD.ap[h]; for (const h in SD.ps) if (!PSETS[h]) PSETS[h] = SD.ps[h]; return SD; }
 async function plugInfo(hs) {
-  await Promise.all(hs.filter((h) => h && !ARTP[h]).map(async (h) => {
+  const SD = await artCache(), need = hs.filter((h) => h && !ARTP[h]);
+  await Promise.all(need.map(async (h) => {
     try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {}; ARTP[h] = { n: dp.name || 'Perk', i: dp.icon || '', d: dp.description || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '' }; }
     catch (e) { ARTP[h] = { n: 'Perk', i: '', d: '', c: '' }; }
   }));
+  need.forEach((h) => { const a = ARTP[h]; if (a && (a.i || a.n !== 'Perk')) SD.ap[h] = a; }); if (need.length) sdSave();
 }
 async function memb() {
   if (M) return M;
@@ -2420,7 +2448,7 @@ async function ensureM() {
 const ALOG = (t) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'art-log.txt'), t + '\n'); } catch (e) {   } };
 const PSETS = {};
 async function plugSet(h) {
-  if (!PSETS[h]) { try { PSETS[h] = (await api('/Destiny2/Manifest/DestinyPlugSetDefinition/' + h + '/', false)).reusablePlugItems.map((q) => q.plugItemHash); } catch (e) { PSETS[h] = []; } }
+  if (!PSETS[h]) { const SD = await artCache(); if (!PSETS[h]) { try { PSETS[h] = (await api('/Destiny2/Manifest/DestinyPlugSetDefinition/' + h + '/', false)).reusablePlugItems.map((q) => q.plugItemHash); SD.ps[h] = PSETS[h]; sdSave(); } catch (e) { PSETS[h] = []; } } }
   return PSETS[h];
 }
 async function artOne(f) {
@@ -2428,7 +2456,15 @@ async function artOne(f) {
   const socks = (r.sockets && r.sockets.data && r.sockets.data.sockets) || [];
   const rp = (r.reusablePlugs && r.reusablePlugs.data && r.reusablePlugs.data.plugs) || {};
   let entries = [];
-  try { entries = ((await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + f.h + '/', false)).sockets || {}).socketEntries || []; } catch (e) {   }
+  const SD = await artCache(), ek = 'artsock' + f.h;
+  if (SD.e[ek]) entries = SD.e[ek];
+  else {
+    try {
+      entries = (((await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + f.h + '/', false)).sockets || {}).socketEntries || []).map((x) => ({ reusablePlugSetHash: x.reusablePlugSetHash || 0, randomizedPlugSetHash: x.randomizedPlugSetHash || 0 }));
+      SD.e[ek] = entries; sdSave();
+    } catch (e) {   }
+  }
+  await Promise.all([...new Set(entries.map((e) => e.reusablePlugSetHash || e.randomizedPlugSetHash).filter(Boolean))].map(plugSet));
   const n = Math.max(socks.length, entries.length), raw = [];
   for (let i = 0; i < n; i++) {
     const e = entries[i] || {}, sh = e.reusablePlugSetHash || e.randomizedPlugSetHash;

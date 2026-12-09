@@ -78,7 +78,7 @@ contextBridge.exposeInMainWorld('gt', {
   readClipboard: () => ipcRenderer.invoke('clip:read'),
   readClipboardImage: () => ipcRenderer.invoke('clip:readimg'),
   loadVault: () => ipcRenderer.invoke('vault:load'),
-  wlGet: () => ipcRenderer.invoke('wl:get'),
+  wlGet: (v) => ipcRenderer.invoke('wl:get', v || {}),
   wlSet: (v) => ipcRenderer.invoke('wl:set', v),
   wlClear: () => ipcRenderer.invoke('wl:clear'),
   wlRemove: (v) => ipcRenderer.invoke('wl:remove', v),

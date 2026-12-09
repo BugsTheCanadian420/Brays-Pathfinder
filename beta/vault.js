@@ -1126,7 +1126,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   const wlClean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
-  const wlLoad = () => { if (window.gt && window.gt.wlGet) window.gt.wlGet().then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); wlDefaults(); }).catch(() => {}); };
+  const wlLoad = (wait) => { if (window.gt && window.gt.wlGet) window.gt.wlGet(wait ? { wait: 1 } : {}).then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); if (!wait) wlDefaults(); if (o && o.bg && !wait) wlLoad(true); }).catch(() => {}); };
   const wcache = {};
   function unrated(x) {
     if (!WL || !x || !x.pk || x.r !== 'Legendary' || !WEAPON.has(x.b) || x.pm) return false;
@@ -4431,7 +4431,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (ka === 'lock' && !x.pm && !x.ro) { e.preventDefault(); toggleLock(x); }
     else if (TAGKEYS.includes(ka) && !x.pm && !x.ro) { e.preventDefault(); setTag(x, ka); }
   });
-  drawSettings(); wlLoad();
+  drawSettings(); (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => wlLoad(), { timeout: 2500 });
   if (window.gt && gt.farmSet && SET.farmspaces !== 3) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
   init();
   { const st0 = SET.starttab === 'last' || (window.__gtReload && window.__gtLastTab) ? window.__gtLastTab : SET.starttab; show(st0 && /^[a-z]{2,20}$/.test(st0) ? st0 : 'vault'); }
