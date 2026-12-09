@@ -146,8 +146,8 @@
   box-shadow:0 0 14px -4px rgba(123,77,255,.55),0 0 18px -8px rgba(255,138,43,.5)!important}
 
 :root[data-ui="beta"] #vault .dsec,:root[data-ui="beta"] #home .hm-h,:root[data-ui="beta"] #activity h3.sec,:root[data-ui="beta"] #report h3.sec{display:flex;align-items:center;gap:9px}
-:root[data-ui="beta"] #vault .dsec::before,:root[data-ui="beta"] #home .hm-h::before,:root[data-ui="beta"] #activity h3.sec::before,:root[data-ui="beta"] #report h3.sec::before{
-  content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border-radius:1.5px;background:linear-gradient(135deg,#f7dc9a,#c98c3e);box-shadow:0 0 6px rgba(240,190,100,.45)}
+:root[data-ui="beta"] #vault .dgrid .dsec::before,:root[data-ui="beta"] #vault .dsec::before,:root[data-ui="beta"] #home .hm-h::before,:root[data-ui="beta"] #activity h3.sec::before,:root[data-ui="beta"] #report h3.sec::before{
+  content:""!important;display:block!important;position:static!important;flex:none;width:7px!important;height:7px!important;transform:rotate(45deg)!important;border-radius:1.5px;background:linear-gradient(135deg,#f7dc9a,#c98c3e)!important;box-shadow:0 0 6px rgba(240,190,100,.45);opacity:1!important}
 
 .gtld-card{max-width:560px;margin:48px auto!important;text-align:center}
 .gtld-card .gtld{min-height:240px;padding:36px 16px 28px}
