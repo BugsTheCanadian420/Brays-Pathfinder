@@ -961,6 +961,7 @@ H('look:set', async (e, v) => {
   if (['off', 'subtle', 'full'].includes(v.anim)) full.anim = v.anim;
   if (typeof v.cardart === 'boolean') full.cardart = v.cardart;
   if (typeof v.font === 'string' && /^[a-z]{1,12}$/.test(v.font)) full.font = v.font;
+  ['fh', 'fb'].forEach((k) => { if (typeof v[k] === 'string' && /^[a-z0-9]{2,24}$/.test(v[k])) full[k] = v[k]; });
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
   const r = await fetch(base + '/look', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: JSON.stringify(full) });
@@ -1340,7 +1341,7 @@ H('vault:load', async () => {
   return res;
 });
 
-const ENTF = () => path.join(app.getPath('userData'), 'entdefs2.json');
+const ENTF = () => path.join(app.getPath('userData'), 'entdefs3.json');
 let ENTD = null, ENTW = 0;
 const entLoad = () => { if (ENTD) return ENTD; try { ENTD = JSON.parse(fs.readFileSync(ENTF(), 'utf8')) || {}; } catch (e) { ENTD = {}; } return ENTD; };
 const entSave = () => { clearTimeout(ENTW); ENTW = setTimeout(() => { try { fs.writeFileSync(ENTF(), JSON.stringify(ENTD)); } catch (e) {   } }, 1500); };
@@ -1348,7 +1349,8 @@ const entTrim = (tbl, o) => {
   if (!o) return null;
   if (tbl === 'DestinyInventoryItemDefinition') {
     const dp = o.displayProperties || {};
-    return { itemType: o.itemType, itemTypeDisplayName: o.itemTypeDisplayName || '', collectibleHash: o.collectibleHash || 0, displayProperties: { name: dp.name || '', icon: dp.icon || '', description: String(dp.description || '').slice(0, 500) },
+    const rel = (o.traitIds || []).map((q) => /^releases\.v(\d+)/.exec(q)).find(Boolean);
+    return { itemType: o.itemType, rv: rel ? +rel[1] : 0, itemTypeDisplayName: o.itemTypeDisplayName || '', collectibleHash: o.collectibleHash || 0, displayProperties: { name: dp.name || '', icon: dp.icon || '', description: String(dp.description || '').slice(0, 500) },
       sockets: o.sockets && { socketCategories: o.sockets.socketCategories, socketEntries: (o.sockets.socketEntries || []).map((e) => ({ socketTypeHash: e.socketTypeHash, reusablePlugSetHash: e.reusablePlugSetHash || 0, randomizedPlugSetHash: e.randomizedPlugSetHash || 0, singleInitialItemHash: e.singleInitialItemHash || 0 })) },
       equippingBlock: o.equippingBlock && { equipableItemSetHash: o.equippingBlock.equipableItemSetHash } };
   }
@@ -1457,12 +1459,21 @@ H('item:detail', async (e, v) => { await ensureM();
 });
 
 const INFO = {};
+const SUBPLUG = /\.(aspects|fragments|supers|grenades|melee|class_abilities|movement|transcendence)\b|artifact/i;
+function plugType(c) {
+  c = String(c || ''); if (/artifact/i.test(c)) return 'Artifact Mod';
+  const k = [[/fragment/i, 'Fragment'], [/aspect/i, 'Aspect'], [/super/i, 'Super'], [/grenade/i, 'Grenade'], [/melee/i, 'Melee'], [/class_abilit/i, 'Class Ability'], [/movement/i, 'Jump'], [/transcend/i, 'Transcendence']].find((x) => x[0].test(c));
+  const e = [[/prism/i, 'Prismatic'], [/arc/i, 'Arc'], [/solar|thermal/i, 'Solar'], [/void/i, 'Void'], [/stasis/i, 'Stasis'], [/strand/i, 'Strand']].find((x) => x[0].test(c));
+  return k ? (e ? e[1] + ' ' : '') + k[1] : '';
+}
 H('item:info', async (e, v) => {
   OBJ(v); const h = HASH(v.h);
   if (INFO[h]) return INFO[h];
+  const q0 = DEFS && DEFS.p && DEFS.p[h];
+  if (q0 && q0.n && SUBPLUG.test(q0.c || '')) return (INFO[h] = { n: q0.n, i: q0.i || '', d: String(q0.d || '').slice(0, 1200), fl: '', mx: 1, ty: plugType(q0.c), ti: '', c: q0.c || '', s: q0.s || [] });
   try {
     const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {};
-    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || '', ti: o.itemTypeAndTierDisplayName || '' });
+    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || '', ti: o.itemTypeAndTierDisplayName || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '', s: (o.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) });
   } catch (er) { return { n: '', i: '', d: '', fl: '', mx: 1, ty: '', ti: '' }; }
 });
 const xferStack = (h, char, toVault, q) => post('/Destiny2/Actions/Items/TransferItem/', { itemReferenceHash: h, stackSize: q, transferToVault: toVault, itemId: '0', characterId: char });
@@ -2558,7 +2569,9 @@ H('art:item', async (e, v) => {
   const f = { id: ID(v.id), h: HASH(v.h), ch: ID(v.ch) };
   const o = await artOne(f);
   const hs = new Set(); o.ps.forEach((q) => { if (q.cur) hs.add(q.cur); q.opts.forEach((h) => hs.add(h)); });
-  const plugs = {}; hs.forEach((h) => { plugs[h] = ARTP[h]; });
+  const tier = {}; let tn = 0;
+  [...o.ps].sort((a, b) => a.opts.length - b.opts.length).forEach((q) => { let added = 0; q.opts.forEach((h) => { if (tier[h] === undefined && !/^empty\b/i.test((ARTP[h] || {}).n || '')) { if (!added) tn++; tier[h] = { t: tn, o: added++ }; } }); });
+  const plugs = {}; hs.forEach((h) => { plugs[h] = tier[h] ? { ...ARTP[h], t: tier[h].t, o: tier[h].o } : ARTP[h]; });
   ALOG(f.ch.slice(-4) + ' ' + ((ARTP[f.h] || {}).n || f.h) + ': ' + o.dbg + '; current: ' + o.ps.map((q) => (ARTP[q.cur] || {}).n).join(', '));
   return { item: { id: f.id, h: f.h, n: (ARTP[f.h] || {}).n || 'Artifact', i: (ARTP[f.h] || {}).i || '' }, socks: o.ps, plugs };
 });
@@ -3867,6 +3880,7 @@ const fdCols = (df, h) => {
   out.forEach((c) => { cnt[c.c] = (cnt[c.c] || 0) + 1; const l = WMLBL[c.c] || (c.c ? c.c.replace(/[_-]+/g, ' ').replace(/^./, (m) => m.toUpperCase()).replace(/s$/, '') : 'Perk'); c.label = tot[c.c] > 1 ? l + ' ' + cnt[c.c] : l; });
   return out;
 };
+const FD_DUMMY = new Set('101dic2 109cv32 109f06e 10cbxof 10fkans 10hc823 10nimcu 10pcbm2 10rsbzf 10tyy45 1121b7z 118m3va 11c6cgi 11i5cb0 11tfdl9 11ujh8x 122yg0l 129b2rh 129e3sc 12cob6x 12hpmhr 12hvkim 12ix361 12m1a0v 12ngqjo 12sp9ph 12xrpph 130fkef 130sdlb 134qvok 13czr22 13ifu31 13itfix 13j0t0b 13kmat3 13kme6f 13rbhrf 14298jh 142sxas 143gb1m 143jc5f 146tdon 149wrpu 14a6pnp 14a6pnq 14fer0n 14hdi6g 14hpfke 14s1hno 14wdr7t 151c3b7 15215iu 152gmmz 155gbtp 155ttyq 15985xj 15bcssd 15hrihs 15o7u35 15q0qbb 15qwp8z 15r31ri 15rbfih 16an37e 16g4i8c 16icos7 16ijbf3 16j5a4l 16jk838 16mnklu 16pvqrk 16tmfwx 1719ohi 178cfog 17ao1ej 17ax4y 17lip96 17nmv1g 17q4vts 17uaxyc 188u51t 18hvs8u 18pk8yh 18tha53 18tzeza 18w1zlw 195igmi 196vey7 19hid80 19qljz7 19wwtly 1a0hryt 1a5hey7 1aduk2q 1af5mbn 1afrept 1ahp1j2 1aju08p 1aqg40c 1atnicz 1b0gx2v 1b1m82z 1b7xwmq 1bciiio 1bfsgkg 1bgo9xe 1bj4112 1brh2tf 1bt07kr 1btc3zq 1bwhbps 1byodt9 1c2u2uq 1cdnaqu 1cibtfr 1ckki5v 1cm8svo 1d91812 1dcs485 1djxn9o 1dotrlg 1du1t35 1e7mj7q 1ebebm0 1ecdcor 1eh9x3d 1ermcpm 1f8nbyb 1fdw49z 1ffuomc 1fi1u0y 1fofn6q 1fseehw 1fzjo9y 1g7d995 1gijjtq 1gmjrum 1gtppr 1gy5tzn 1h200hd 1h2xliz 1h5joae 1hemigr 1hm8g1z 1htcqyi 1huri40 1hxi7bw 1hxjb8o 1i0gc8s 1i10ajg 1i4hh0w 1i4v5ks 1i6401v 1i64bul 1ibcwcx 1id454l 1id4a6f 1iflif7 1ip110b 1is2lr8 1isidpx 1j1hdfw 1jkcvr4 1jti6nr 1jxzs9l 1k4an68 1k68owo 1kaqrbi 1kf2l2d 1kf8lqc 1kinm4s 1kl0pus 1ko2idm 1kq4311 1krkn8z 1krp6j5 1ksfeuq 1ku5hm7 1kuj7xz 1l311r2 1lcmj7x 1lso3t2 1lzve3x 1m8reuf 1mgmmfs 1mhaln1 1mqt8ha 1ms4y8r 1mvayoe 1nc5psu 1nuo3f 1nwn9qj 1nx0bwi 1o0yqyv 1oavu6v 1odxs4e 1ojc2u3 1or00ok 1p2a7dt 1p7o9t3 1p8773n 1pdf29g 1pdilgk 1pn0p1d 1pnpiez 1ps8rm0 1pxv55y 1q160za 1q5v2cn 1q6sqm8 1q7hnu1 1q9kqb8 1q9t1vd 1qbwmt0 1qj0bnn 1qozfau 1qq4tth 1qqtwb0 1qwcpp3 1r7qs8r 1rd1lv5 1rsbme7 1rza57l 1s1s0l9 1sgznvf 1skbrnd 1sqo2l6 1svuh26 1sxkvv1 1t6n9hd 1t6xcr0 1tf36hr 1tgtyof 1toqbch 1uajy0q 1uc98cx 1ugn9wa 1ulpys3 1usyi1o 1utu7bq 1uua4fx 1uwm7sz 1uxgj09 1uxqllo 1v0vyv2 1vbmlq0 1vjyh4v 1vkxl74 1vs909l 1vwkz15 1vycaxs 1w723dd 1wfdy4t 1wmi6fd 1wodat5 1wwuptq 1wyfkqm 1x0h28s 1x7slf4 1xgj5ql 1xgygaa 1xpdfll 1xqslsk 1y0esxx 1y5o2ld 1yekx2k 1yh6cvr 1yiqe10 23anf4 2eqj5s 2nnmdx 2rrfdm 2um4rs 2wuu7s 2wuu7t 2yybab 324zf6 3bcvcn 3fa1fz 3mqgag 3wtzm7 48ydf5 4fwvad 4ofj87 595blw 5gdxvi 5goo4g 5nyzda 5ovveu 5t240g 5v752z 5wue6a 5x33lx 669a37 66irkm 6cml7j 6ecj39 6j25eu 6pbkoi 6wgt38 7076hs 76u0wt 7d940w 7max0s 7nb1yj 7qfqfy 7t0dki 7u1vi5 7wqb3n 7x04fq 7ysybs 7z6qwl 7zn449 88dplt 89h3bo 8bl5wf 8d2aq5 8da8w2 8dgv20 8fnnn4 8hng0f 8jla0l 8yzlvn 91ankd 9eqpvn 9qoenc 9u4er3 9vucij aka5y0 anbevc areqtc ari521 aszkoq azkbhq b3c8se bavdc9 bg4zjc bhbise bi9ptg bmo2p5 butc8j bz53k0 c1ye8i c68f0j c8anvp caa11m cf6bql cfdikn cj6ns4 ckr7an crzgiz cwsqsk d4voc7 d5udty d915eg dcx4w2 dfzc4m dhw55t diwhdl dksrc0 dmmatj dn2w9t ds4709 dulnmn e5ilvi e7u00t efdfp8 eine9f ejnx6x emvylo eo3m9 equjnm es0kj6 evkl78 ezyobd f252iy f2z0cw f859zo fbgps7 fh754l fvziuk g0wxds g1m60k g1s7lt g4op3v gbmy8b ggf105 gh947j gm9lms h1ebm9 h5dcum held8m hiezhn hj2l24 hjd381 hnkzaw hxfze6 hy5pzu i0e97u i80jiq inkv5e j8odq5 jaqdei jbb1es jd49kd jkedo8 jpwoji k01row k6wsnq kcjktl ke4w1y kqd61r l4gksr l4vrsq lkqx3z lprfem lqomxi m6x5mo m77ma6 m7iiui mf6beh mh8h7g mhg961 mxbwd3 mz4rjt n5fh n5kn2h n7saoz n8ktjv ni9i6z nrznok oe25sj oegav4 ogx206 oo451k opkc19 osdj1i ov5c89 p1j3kh p3heyz p92d3k pbc8pi pftvx6 pg9etb phxr0j psbbwg puykw4 pzgb4t q828ac qld3hl qnli1k qo1s8h qsb1zu qw2q9z r64a80 r9f60s rft2vh rgjbpr rjei09 rjo66z rqlrx ru7ir9 rxbczs s1gj8v s5p0nc sczni4 sey3wk sgo9r5 sirw4m sqrxuk sr5r6r ssqj1p t5z6e6 tf88zs tfl27b thvh26 tjp644 tjv18a tp7dky twuo6z u2dgxf ubrigf unbfn5 uq1fq6 uul3ce uwrzk4 uwxbbo v6zddb v8omi8 vguulz vhq3hk voze4v vsdxbw vtw7xu vu3uag vuk4bf vyz0u4 w0ja2r w1clmb whrtah wnp7c0 wqv6lk x5u66a xl5efq xljsyo xloerf xmnu3s xnzydl xo5r68 xucrj5 xxi1pt y0fwaw y1ba2w y4p7jp y82ok6 y9w209 yvjhxg z1ihmf z53txp z54w1v z7gcb6 z9lmhe zaii5q zf45xn zi25sh zkrain zrfles ztc99p zupf11 zv1fzy'.split(' ').map((x) => parseInt(x, 36)));
 const fdIsWeapon = (d) => d && d.pp && TF_WB0.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n;
 const fdWi = (d) => (d.wl ? d.wl[d.wl.length - 1] : d.w !== undefined ? d.w : -1);
 const fdRand = (df, d) => (d.pp || []).reduce((a, [ps]) => a + (ps && df.psd && df.psd[ps] && df.psd[ps].length > 1 ? 1 : 0), 0);
@@ -3960,17 +3974,17 @@ H('fd:find', async (e, v) => {
   await fdAddVs(df, weapons);
   return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
-const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
+const fdIsArmor = (d, k) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n) && !(k && FD_DUMMY.has(+k));
 const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
 function fdArmor(df, test) {
   const by = {};
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsArmor(d) || (test && !test(d, +k))) continue;
+    const d = df.d[k]; if (!fdIsArmor(d, k) || (test && !test(d, +k))) continue;
     const key = d.n + '|' + d.c + '|' + d.b, g = by[key], sc = (d.rv || 0) * 2 + (d.so !== undefined ? 1 : 0);
     if (!g) by[key] = { h: +k, hs: [+k], n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', sc };
     else { g.hs.push(+k); if (sc >= g.sc) { g.h = +k; g.i = d.i || g.i; g.sc = sc; } }
   }
-  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
+  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-24), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
 }
 H('fd:orn', async (e, v) => {
   OBJ(v); const h = HASH(v.h), o = await entDef('DestinyInventoryItemDefinition', h); if (!o) throw new Error('That ornament is not in the game data.');
@@ -3979,9 +3993,12 @@ H('fd:orn', async (e, v) => {
   return { h, n: dp.name || '', i: dp.icon || '', f: m ? m[1] : '', t: o.itemTypeAndTierDisplayName || o.itemTypeDisplayName || 'Ornament', src };
 });
 H('fd:armor', async (e, v) => {
-  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
+  OBJ(v); const h0 = HASH(v.h), df = await defs(); if (!df.d[h0] || !TF_ARB.has(df.d[h0].b)) throw new Error('That armor piece is not in the item data.');
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
-  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const hs = (v.hs === undefined ? [h0] : [h0].concat(ARR(v.hs, 24).map(HASH))).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x] && !FD_DUMMY.has(x));
+  const defsAll = await Promise.all(hs.map((x) => entDef('DestinyInventoryItemDefinition', x).catch(() => null)));
+  let h = hs[0] || h0, bestRv = -1; hs.forEach((x, i) => { const q = defsAll[i]; if (q && (q.itemType === undefined || q.itemType === 2) && (q.rv || 0) > bestRv) { bestRv = q.rv || 0; h = x; } });
+  const d = df.d[h];
   const srcOf = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
   let src = srcOf(d); if (!src) { const alt = hs.find((x) => srcOf(df.d[x])); if (alt) src = srcOf(df.d[alt]); }
   const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
@@ -4011,7 +4028,7 @@ H('fd:armor', async (e, v) => {
     let sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash;
     if (!sh) for (const x of hs) { if (x === h) continue; const q = await entDef('DestinyInventoryItemDefinition', x); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; }
     const tag = /\(([^)]{2,30})\)\s*$/.exec(d.n || '');
-    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
+    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0, k) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
     const sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
     if (sd) {
       const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
@@ -4184,7 +4201,7 @@ H('bk:import', async () => {
 });
 let TFD = null;
 async function tfdefs() {
-  const df = await defs(), m = await manifest(), v = m.version + '.f2';
+  const df = await defs(), m = await manifest(), v = m.version + '.f3';
   if (TFD && TFD.v === v) return TFD;
   const f = path.join(app.getPath('userData'), 'tfdefs.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (TFD = o); } catch (e) {   }
@@ -4195,14 +4212,14 @@ async function tfdefs() {
   await get('DestinyEquipableItemSetDefinition', (k, x) => { sets[k] = { displayProperties: { name: (x.displayProperties || {}).name }, setItems: x.setItems }; });
   const wmap = {};
   for (const k in df.d) {
-    const x = df.d[k]; if (!TF_WB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || !x.n) continue;
+    const x = df.d[k]; if (!TF_WB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || !x.n || !x.e || FD_DUMMY.has(+k)) continue;
     const key = x.n.toLowerCase() + '|' + x.b;
     const w = (wmap[key] = wmap[key] || { n: x.n, i: x.i, t: x.t, r: x.r, b: x.b, hs: [] });
     w.hs.push(+k); w.i = x.i;
   }
   const weapons = Object.values(wmap).map((w) => ({ ...w, hs: w.hs.slice(-8) })).sort((a, b) => a.n.localeCompare(b.n));
   const gmap = {};
-  const add = (key, n, kind, h) => { const x = df.d[h]; if (!x || !TF_ARB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic')) return; const g = (gmap[key] = gmap[key] || { k: key, n, kind, hs: [] }); g.hs.push(h); };
+  const add = (key, n, kind, h) => { const x = df.d[h]; if (!x || !TF_ARB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || FD_DUMMY.has(+h)) return; const g = (gmap[key] = gmap[key] || { k: key, n, kind, hs: [] }); g.hs.push(h); };
   for (const k in col) {
     const c = col[k]; if (!c.sourceString || !c.itemHash) continue;
     let s = String(c.sourceString).split('\n')[0].replace(/^Source:\s*/i, '').replace(/["“”]/g, '').replace(/\.$/, '').trim();
@@ -4216,7 +4233,7 @@ async function tfdefs() {
   const groups = Object.values(gmap).filter((g) => g.hs.length >= 3).map((g) => ({ ...g, hs: [...new Set(g.hs)] })).sort((a, b) => a.n.localeCompare(b.n));
   const emap = {};
   for (const k in df.d) {
-    const x = df.d[k]; if (!TF_ARB.has(x.b) || x.r !== 'Exotic' || !x.n || /ornament/i.test(x.t || '')) continue;
+    const x = df.d[k]; if (!TF_ARB.has(x.b) || x.r !== 'Exotic' || !x.n || /ornament/i.test(x.t || '') || FD_DUMMY.has(+k)) continue;
     const key = 'exo:' + x.n.toLowerCase() + '|' + (x.c == null ? 3 : x.c);
     const e = (emap[key] = emap[key] || { k: key, n: x.n, i: x.i, c: x.c == null ? 3 : x.c, b: x.b, hs: [] });
     e.hs.push(+k); e.i = x.i;

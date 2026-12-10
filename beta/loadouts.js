@@ -190,9 +190,12 @@
   const artSel = () => { if (ARC[CH]) { AR = ARC[CH].v; ARERR = ARC[CH].e; ARCH = CH; } else { AR = undefined; ARCH = null; ARERR = ''; artLoad(); } };
   const curPerks = () => (AR && AR.socks ? AR.socks.map((q) => q.cur) : []);
   const plugOf = (h) => PL[h] || (AR && AR.plugs && AR.plugs[h]) || null;
+  if (window.__gtTip) window.__gtTip.src.push((h) => { const p = plugOf(h); return p && p.n ? { n: p.n, d: p.d || '', ty: 'Artifact Mod', s: [] } : null; });
   const aIcon = (p) => `<span class="ap" data-ph="${int(p.h)}" title="${esc((p.n || '') + (p.d ? '\n' + p.d : ''))}">${p.i ? `<img src="${esc(V.icon(p.i))}" alt="">` : ''}</span>`;
-  const aRow = (picks) => picks.map((q) => { const p = plugOf(q) || {}; return aIcon({ h: q, n: p.n || '', d: p.d || '', i: p.i || '' }); }).join('');
-  const aRowL = (a) => a.map((q) => { const p = plugOf(q[0]); return aIcon({ h: q[0], n: (p && p.n) || q[1], d: (p && p.d) || '', i: (p && p.i) || q[2] }); }).join('');
+  const aKey = (h) => { const p = plugOf(h); return p && p.t ? p.t * 100 + (p.o || 0) : 999; };
+  const aSort = (hs) => hs.map((h, i) => [h, i]).sort((x, y) => aKey(x[0]) - aKey(y[0]) || x[1] - y[1]).map((x) => x[0]);
+  const aRow = (picks) => aSort(picks).map((q) => { const p = plugOf(q) || {}; return aIcon({ h: q, n: p.n || '', d: p.d || '', i: p.i || '' }); }).join('');
+  const aRowL = (a) => { const by = new Map(a.map((q) => [q[0], q])); return aSort(a.map((q) => q[0])).map((h) => { const q = by.get(h), p = plugOf(h); return aIcon({ h, n: (p && p.n) || q[1], d: (p && p.d) || '', i: (p && p.i) || q[2] }); }).join(''); };
   const artOk = () => AR && !AR.none && AR.socks && AR.socks.length;
   const permk = (h) => { const p = plugOf(h) || {}; return [h, String(p.n || '').slice(0, 60), rawIcon(p.i)]; };
   const itemOf = (it) => ({ h: it.h, n: it.n || '', i: rawIcon(it.i) });
@@ -233,8 +236,12 @@
     }
     const det = AP.det, n = det.socks.length, pk = AP.picks;
     const allp = [...new Set(det.socks.flatMap((q) => q.opts))].filter((h) => { const p = plugOf(h); return p && !/^empty\b/i.test(p.n || ''); });
-    const cards = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (p.n + ' ' + p.d).toLowerCase().includes(apq)); }).map((h) => { const p = plugOf(h); return `<div class="apc${pk.includes(h) ? ' on' : ''}" data-h="${h}"><span class="ap">${p.i ? `<img src="${esc(V.icon(p.i))}" alt="">` : ''}</span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span></div>`; }).join('');
-    box.innerHTML = `<div class="aph"><b>${esc(AP.it.n)} options</b><button data-x="1">&#10005;</button></div><div class="apq"><input id="apq" placeholder="Search ${esc(AP.it.n)} options" value="${esc(apq)}"></div><div class="apt">Artifact perk (${pk.length}/${n})</div><div class="apg">${cards}</div><div class="apb"><button class="g" data-ap="back">Back</button><div class="arow">${aRow(pk)}</div><span id="apmsg" class="mute">${esc(ARMSG)}</span><span style="flex:1"></span><button class="b" data-ap="keep">Use these perks</button></div>`;
+    const card = (h) => { const p = plugOf(h); return `<div class="apc${pk.includes(h) ? ' on' : ''}" data-h="${h}" data-tiph="${h}"><span class="ap">${p.i ? `<img src="${esc(V.icon(p.i))}" alt="">` : ''}</span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span></div>`; };
+    const shown = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (p.n + ' ' + p.d).toLowerCase().includes(apq)); });
+    const rows = [3, 2, 1].map((t) => [t, aSort(shown.filter((h) => (plugOf(h) || {}).t === t))]).filter((r) => r[1].length);
+    const rest = shown.filter((h) => !(plugOf(h) || {}).t);
+    const cards = rows.length ? rows.map(([t, hs]) => `<div class="aptr"><span class="aptd" title="Row ${t}">${'&#9670;'.repeat(t)}</span><div class="aptg">${hs.map(card).join('')}</div></div>`).join('') + (rest.length ? `<div class="aptr"><span class="aptd"></span><div class="aptg">${rest.map(card).join('')}</div></div>` : '') : shown.map(card).join('');
+    box.innerHTML = `<div class="aph"><b>${esc(AP.it.n)} options</b><button data-x="1">&#10005;</button></div><div class="apq"><input id="apq" placeholder="Search ${esc(AP.it.n)} options" value="${esc(apq)}"></div><div class="apt">Artifact perk (${pk.length}/${n})</div><div class="apg${rows.length ? ' aprows' : ''}">${cards}</div><div class="apb"><button class="g" data-ap="back">Back</button><div class="arow">${aRow(pk)}</div><span id="apmsg" class="mute">${esc(ARMSG)}</span><span style="flex:1"></span><button class="b" data-ap="keep">Use these perks</button></div>`;
   }
   async function apClick(e) {
     const t = e.target;
@@ -1321,7 +1328,7 @@ ${mod.msg && mod.cats ? `<p class="dl-msm">${esc(mod.msg)}</p>` : ''}
       else if (lab === 'Grenade' && cnt.Grenade && q.opts.length === 1) lab = 'Transcendent grenade';
       else if (lab === 'Ability') lab = q.opts.length > 8 ? 'Fragment' : q.opts.length === 1 ? 'Transcendence' : 'Aspect';
       cnt[lab] = (cnt[lab] || 0) + 1;
-      return `<div class="dl-sr"><div class="dl-gl">${lab}${['Fragment', 'Aspect'].includes(lab) ? ' ' + cnt[lab] : ''}</div><div class="dl-so">${q.opts.map((o) => `<span class="ap md${have.get(q.si) === o[0] ? ' on' : ''}" data-sp="${q.si}:${o[0]}" title="${esc(o[1] + (o[3] ? '\n' + o[3] : ''))}">${o[2] ? `<img src="${esc(V.icon(o[2]))}" alt="">` : ''}</span>`).join('')}</div></div>`;
+      return `<div class="dl-sr"><div class="dl-gl">${lab}${['Fragment', 'Aspect'].includes(lab) ? ' ' + cnt[lab] : ''}</div><div class="dl-so">${q.opts.map((o) => `<span class="ap md${have.get(q.si) === o[0] ? ' on' : ''}${lab === 'Aspect' || lab === 'Fragment' ? ' pfasp' : ''}" data-sp="${q.si}:${o[0]}" data-tiph="${int(o[0])}" aria-label="${esc(o[1])}">${o[2] ? `<img src="${esc(V.icon(o[2]))}" alt="">` : ''}</span>`).join('')}</div></div>`;
     }).join('');
     return `<div class="dl-mc dl-sub"><h3>Customize subclass</h3><p class="mute">Click an option to use it. These are written to the subclass when the loadout is applied.${have.size ? '' : ' Nothing was saved from the game, so every socket is shown.'}</p>${mod.msg ? `<div class="dl-wr">${esc(mod.msg)}</div>` : ''}<div class="dl-sw">${rows || '<span class="mute">No options found.</span>'}</div><div class="dl-bt"><button class="g" data-md="subcur">Use current from game</button><span class="dl-sp"></span><button class="b" data-md="x">Done</button></div></div>`;
   }
@@ -1604,11 +1611,21 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     return `<div class="dl-stats" title="Armor stats of these pieces">${[1, 5, 3, 4, 2, 0].map((i) => `<span title="${STL[i][1]}">${STL[i][0]}<b>${t[i]}</b></span>`).join('')}<span class="dl-tot">Total <b>${t.reduce((s, v) => s + v, 0)}</b></span></div>`;
   };
   const tileOf = (r) => (r.x ? V.tile(r.x).replace(/ fade(?=[" ])/, '') : `<div class="vt dl-miss" title="Missing: ${esc(r.en.n || 'item')}">${r.en.i ? `<img src="${esc(V.icon(r.en.i))}" alt="">` : '?'}</div>`);
-  const plugIcons = (m, big) => m.map((p) => `<span class="ap ${big ? 'md' : 'sm'}" data-ph="${int(p[1])}" title="${esc(p[3])}">${p[2] ? `<img src="${esc(V.icon(p[2]))}" alt="">` : ''}</span>`).join('');
+  const PKIND = {}; let pkT = 0;
+  const pkind = (h) => {
+    if (PKIND[h] !== undefined || !(h > 0) || !gt.itemInfo) return PKIND[h] || '';
+    PKIND[h] = '';
+    gt.itemInfo({ h }).then((o) => {
+      const c = (o && o.c) || '', k = /aspect/i.test(c) ? 'asp' : /fragment/i.test(c) ? 'frag' : '';
+      if (!k) return; PKIND[h] = k; clearTimeout(pkT); pkT = setTimeout(() => { render(); drawEd(); }, 60);
+    }, () => {});
+    return '';
+  };
+  const plugIcons = (m, big) => m.map((p) => { const k = pkind(int(p[1])); return `<span class="ap ${big ? 'md' : 'sm'}${k ? ' pfasp' : ''}" data-ph="${int(p[1])}" title="${esc(p[3])}">${p[2] ? `<img src="${esc(V.icon(p[2]))}" alt="">` : ''}</span>`; }).join('');
   const PINFO = {};
   async function plugPop(el) {
     let m = g('dlpp'); if (m) { const same = m.dataset.ph === el.dataset.ph; m.remove(); if (same) return; }
-    const h = int(el.dataset.ph), img = el.querySelector('img'), name = String(el.getAttribute('title') || '').split('\n')[0];
+    const h = int(el.dataset.ph), img = el.querySelector('img'), name = String(el.getAttribute('title') || el.dataset.ttl || '').split('\n')[0];
     m = document.createElement('div'); m.id = 'dlpp'; m.dataset.ph = String(h);
     const body = (inf) => `<div class="pph">${img ? `<img src="${esc(img.getAttribute('src'))}" alt="">` : ''}<div><b>${esc((inf && inf.n) || name || 'Unknown')}</b>${inf && inf.ty ? `<small>${esc(inf.ty)}</small>` : ''}</div></div>${inf ? (inf.d ? `<p>${esc(inf.d)}</p>` : '<p class="mute">No description from Bungie.</p>') : '<p class="mute">Loading…</p>'}`;
     m.innerHTML = body(PINFO[h]);
@@ -1776,6 +1793,11 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
 .dl-tiles{display:flex;gap:4px;flex-wrap:wrap}.dl-tt{display:flex;flex-direction:column;align-items:center;gap:3px}.dl-ne{opacity:.55}
 .dl-miss{display:flex;align-items:center;justify-content:center;color:#ffb74d;font-size:20px;filter:grayscale(1) brightness(.6);border-color:#8a6d1d!important;cursor:default}
 .dl-sp2{display:flex;gap:3px;flex-wrap:wrap;max-width:260px}
+.ap.pfasp{position:relative;overflow:visible;border:0;border-radius:8px;padding:2px;box-sizing:border-box;background:conic-gradient(from 0deg,#ffcc4d 2deg,#ff5a1f 100deg,transparent 100deg 112deg,#67e8f9 112deg,#2f6bff 235deg,transparent 235deg 247deg,#d58cff 247deg,#6a35ee 358deg,transparent 358deg)}
+.ap.pfasp img{border-radius:6px;background:#171830;box-shadow:inset 0 0 0 1px rgba(224,199,154,.5)}
+.ap.pfasp::before{content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:5px;height:5px;background:#ffd272;border:1px solid #b98a3e;transform:rotate(45deg);pointer-events:none}
+.ap.sm.pfasp{padding:1.5px;border-radius:6px}.ap.sm.pfasp img{border-radius:4.5px}.ap.sm.pfasp::before{width:3px;height:3px;top:-2px;left:calc(50% - 2px)}
+.dl-so .ap.pfasp.on{outline:2px solid #6fd36f;outline-offset:1px}
 .dl-pm{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:calc(var(--t) + 8px)}
 .ap.sm{width:22px;height:22px;border-width:1px}
 .dl-stats{display:flex;gap:6px;font-size:11px;color:#9aa0a8;flex-wrap:wrap}.dl-stats b{color:#fff;margin-left:2px}.dl-tot{margin-left:4px;color:#f5dc7a}

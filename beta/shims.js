@@ -75,7 +75,7 @@
       rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null);
     });
   }
-  const BIG = /^\/data\/(defs8|collections|triumphs|tfdefs|entdefs2|clarity|guideart)\.json$/;
+  const BIG = /^\/data\/(defs8|collections|triumphs|tfdefs|entdefs3|clarity|guideart)\.json$/;
   const OLD = /^\/data\/(defs[1-7]?|entdefs1)\.json$/;
   let bigRes; G.bigReady = new Promise((r) => { bigRes = r; });
   function getMany(ks, later) {

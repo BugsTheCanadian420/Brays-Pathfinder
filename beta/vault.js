@@ -28,6 +28,88 @@ var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { ['loader-ring.png', 'loader-core.png'].forEach((u) => { const i = new Image(); i.src = u; }); });
 })();
 (() => {
+  const css = document.createElement('style'); css.id = 'pftip-css';
+  css.textContent = `
+#pftip{position:fixed;left:0;top:0;z-index:2147483000;width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:2px;border-radius:10px;pointer-events:none;text-align:left;
+background:conic-gradient(from 0deg,#ffcc4d 2deg,#ff5a1f 100deg,transparent 100deg 112deg,#67e8f9 112deg,#2f6bff 235deg,transparent 235deg 247deg,#d58cff 247deg,#6a35ee 358deg,transparent 358deg);
+box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translate3d(var(--x,0),calc(var(--y,0) - 6px),0);transition:opacity .14s,transform .14s,visibility 0s .14s;contain:layout paint style}
+#pftip.on{opacity:1;visibility:visible;transform:translate3d(var(--x,0),var(--y,0),0);transition:opacity .14s,transform .14s,visibility 0s}
+#pftip .pf-inner{display:block;padding:9px 12px;border-radius:8px;background:#171830;color:#eeeaf7;font:13px/1.4 var(--b-font,inherit);outline:1px dotted #e0c79a;outline-offset:-4px}
+#pftip .pf-title{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#fbd174}
+#pftip::before,#pftip::after,#pftip .pf-inner::after{content:"";position:absolute;width:7px;height:7px;background:#ffd272;border:1px solid #b98a3e;transform:rotate(45deg)}
+#pftip::before{top:-4px;left:calc(var(--ax,50%) - 4.5px)}#pftip.up::before{top:auto;bottom:-4px}
+#pftip::after{bottom:-2px;left:-2px}#pftip .pf-inner::after{bottom:-2px;right:-2px}#pftip.up::after{bottom:auto;top:-2px}#pftip.up .pf-inner::after{bottom:auto;top:-2px}
+#pftip .pf-sub{display:block;color:#ffab5c;font-size:12px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid #4a4663}
+#pftip .pf-text{display:block;white-space:pre-line}#pftip .pf-text+.pf-text{margin-top:6px}
+#pftip .pf-stat{display:block;margin-top:5px}#pftip .pf-stat b{color:#fff}
+#pftip .pf-insight{display:block;margin-top:8px;padding-top:7px;border-top:1px solid #4a4663;color:#cfe3ff;font-size:12px}
+#pftip .pf-insight b{color:#fff}#pftip .pf-head{display:block;color:#67e8f9;margin-bottom:2px}
+#pftip .pf-wait{color:#9a98ad;font-style:italic}
+@media (prefers-reduced-motion:reduce){#pftip,#pftip.on{transition:none}}
+:root[data-anim="off"] #pftip,:root[data-anim="off"] #pftip.on{transition:none}`;
+  document.head.appendChild(css);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const STAT = { 392767087: 'Health', 4244567218: 'Melee', 1735777505: 'Grenade', 144602215: 'Super', 1943323491: 'Class', 2996146975: 'Weapons' };
+  const EL = [[/prism/i, 'Prismatic'], [/arc/i, 'Arc'], [/solar|thermal/i, 'Solar'], [/void/i, 'Void'], [/stasis/i, 'Stasis'], [/strand/i, 'Strand']];
+  const KIND = [[/fragment/i, 'Fragment'], [/aspect/i, 'Aspect'], [/super/i, 'Super'], [/grenade/i, 'Grenade'], [/melee/i, 'Melee'], [/class_abilit|classabilit/i, 'Class Ability'], [/movement|jump/i, 'Jump'], [/transcend/i, 'Transcendence'], [/artifact/i, 'Artifact Mod']];
+  const typeOf = (c) => { c = String(c || ''); const k = KIND.find((q) => q[0].test(c)); if (!k) return ''; if (k[1] === 'Artifact Mod') return k[1]; const e = EL.find((q) => q[0].test(c)); return (e ? e[1] + ' ' : '') + k[1]; };
+  const bold = (t) => esc(t).replace(/(^|[\s(+\-x×])(\d+(?:\.\d+)?(?:x|%|s)?)(?=[\s).,;:!?%x]|$)/g, '$1<b>$2</b>');
+  const paras = (t, cls) => String(t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<span class="${cls || 'pf-text'}">${bold(p)}</span>`).join('');
+  const REG = new Map(), SRC = [], ASK = new Map();
+  const info = (h) => { if (REG.has(h)) return REG.get(h); for (const f of SRC) { try { const o = f(h); if (o && o.n) return o; } catch (e) {   } } return null; };
+  const ask = (h) => {
+    if (ASK.has(h) || !window.gt || !gt.itemInfo || !(h > 0)) return ASK.get(h);
+    const p = gt.itemInfo({ h }).then((o) => { if (o && o.n) REG.set(h, { n: o.n, ty: o.ty || typeOf(o.c), d: o.d || '', s: o.s || [] }); return o; }, () => null);
+    ASK.set(h, p); return p;
+  };
+  const clar = (h) => { try { const c = window.__gtClarGet && window.__gtClarGet(); return (c && c[h]) || ''; } catch (e) { return ''; } };
+  function html(h, fb) {
+    const o = info(h) || fb;
+    if (!o || !o.n) return `<span class="pf-inner"><span class="pf-title">${esc((fb && fb.n) || 'Loading…')}</span><span class="pf-text pf-wait">Looking it up…</span></span>`;
+    const ty = o.ty || typeOf(o.c), st = (o.s || []).map(([k, v]) => (STAT[k] && v ? `<span class="pf-stat"><b>${v > 0 ? '+' : ''}${v}</b> ${STAT[k]}</span>` : '')).join('');
+    const cl = clar(h);
+    return `<span class="pf-inner"><span class="pf-title">${esc(o.n)}</span>${ty ? `<span class="pf-sub">${esc(ty)}</span>` : ''}${o.d ? paras(o.d) : ''}${st}${cl ? `<span class="pf-insight"><span class="pf-head">Community Insight</span>${paras(cl)}</span>` : ''}</span>`;
+  }
+  let tip = null, cur = null, showT = 0;
+  const box = () => { if (!tip) { tip = document.createElement('div'); tip.id = 'pftip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); } return tip; };
+  const hashOf = (el) => +(el.dataset.tiph || el.dataset.ph || 0);
+  function place(el) {
+    const t = box(), r = el.getBoundingClientRect(), w = t.offsetWidth, hgt = t.offsetHeight, gap = 12;
+    let x = Math.round(r.left + r.width / 2 - w / 2); x = Math.max(8, Math.min(innerWidth - w - 8, x));
+    const up = r.bottom + gap + hgt > innerHeight - 8 && r.top - gap - hgt > 8;
+    const y = Math.round(up ? r.top - gap - hgt : r.bottom + gap);
+    t.classList.toggle('up', up); t.style.setProperty('--x', x + 'px'); t.style.setProperty('--y', y + 'px');
+    t.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + 'px');
+  }
+  function fill(el) {
+    const h = hashOf(el), t = box(), fb = el.dataset.ttl ? { n: el.dataset.ttl.split('\n')[0] } : null;
+    t.innerHTML = html(h, fb); place(el);
+    if (!info(h)) { const p = ask(h); if (p) p.then(() => { if (cur === el) { t.innerHTML = html(h, fb); place(el); } }); }
+  }
+  function show(el) {
+    if (el.title) { el.dataset.ttl = el.title; el.removeAttribute('title'); }
+    cur = el; fill(el); box().classList.add('on');
+  }
+  function hide() {
+    clearTimeout(showT); showT = 0;
+    if (cur && cur.dataset.ttl && !cur.title) cur.title = cur.dataset.ttl;
+    cur = null; if (tip) tip.classList.remove('on');
+  }
+  const TSEL = '[data-tiph],.ap[data-ph]';
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest(TSEL);
+    if (el === cur) return;
+    if (!el) { if (cur) hide(); return; }
+    clearTimeout(showT); if (cur) hide();
+    showT = setTimeout(() => { if (el.isConnected && el.matches(':hover')) show(el); }, 90);
+  }, { passive: true });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest(TSEL); if (el && el.matches(':focus-visible')) show(el); else if (cur) hide(); });
+  ['scroll', 'pointerdown', 'blur'].forEach((ev) => window.addEventListener(ev, () => { if (cur) hide(); }, { passive: true, capture: true }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) hide(); });
+  window.__gtTip = { reg: (h, o) => { if (h && o) REG.set(+h, o); }, src: SRC, typeOf, hide, html, refresh: () => { if (cur && cur.isConnected) fill(cur); } };
+})();
+(() => {
   const nav = document.getElementById('nav'), sec = document.getElementById('vault');
   document.querySelectorAll('section').forEach((x) => x.classList.add('gdark'));
   const g = (id) => document.getElementById(id);
@@ -316,6 +398,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #apm .apc{border:1px solid #2d3139;padding:10px;cursor:pointer;opacity:.55;display:grid;grid-template-columns:46px 1fr;gap:2px 10px}#apm .apc:hover{opacity:.85}#apm .apc.on{opacity:1;border-color:#d9502f}
 #apm .apc .ap{grid-row:span 2;width:44px;height:44px}#apm .apc b{color:#fff;font-size:14px}#apm .apc .d{font-size:12px;color:#aab0ba;line-height:1.3}
 #apm .apb{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #2b2d31;background:#0e1013}#apm .apb .arow{margin:0}
+#apm .apg.aprows{display:block}#apm .aptr{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #1fd3e033}#apm .aptr:last-child{border-bottom:0}#apm .aptd{color:#9aa3ad;font-size:9px;letter-spacing:1px;align-self:center;text-align:right;border-right:3px solid #8a8f98;padding-right:6px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}#apm .aptg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .amn{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px 0;font-size:12px;color:#cfd2d8}
 .artg{display:flex;flex-direction:column;gap:4px;margin:4px 0}.art{display:flex;gap:4px}.am{width:38px;height:38px;border-radius:50%;padding:3px;background:#1d2026;border:2px solid #2d3139;opacity:.55;cursor:pointer}.am img{width:100%;height:100%;border-radius:50%;display:block}.am.on{opacity:1;border-color:#9aa4b2}.am.pick{opacity:1;border-color:var(--g-acc,#e8b84a);box-shadow:0 0 6px var(--g-acc,#e8b84a)}
 .ltiles{display:flex;gap:4px;flex-wrap:wrap}
@@ -508,6 +591,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic i{display:block;height:34px;margin-bottom:4px;border-radius:2px}
 .uic.u-cl i{background:linear-gradient(90deg,var(--g-accent) 0 6px,#15171b 6px)}
 :root[data-uin="cl"] body,:root[data-uin="cl"] button,:root[data-uin="cl"] input,:root[data-uin="cl"] select,:root[data-uin="cl"] textarea{font-family:var(--b-font)!important}
+:root[data-gfh][data-uin] header.gtbar,:root[data-gfh][data-uin] header.gtbar :is(button,input,a,span,b,div,small),:root[data-gfh][data-uin] header.gtbar nav#nav button[data-t]:not(.gtset),:root[data-gfh][data-uin] header.gtbar nav#nav #gtmore,:root[data-gfh][data-uin] #gtw-tabs button,:root[data-gfh][data-uin] #gtw-tabs [data-t],:root[data-gfh][data-uin] #gtmp .gi b{font-family:var(--h-font)!important}
 .cladm{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:rgba(0,0,0,.18)}
 .cladm .clr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--g-line,#2b2e33)}.cladm .clr>div{flex:1;min-width:0}.cladm .clr b{display:block;color:#fff;font-size:13px}.cladm .clr small{color:#9b9ea5;font-size:11.5px}
 .cladm .clr span{display:flex;gap:6px;flex:none}.cladm .cldel:hover{border-color:#c0392b!important;color:#ff8a7a!important}
@@ -856,6 +940,24 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 #gvm .gvtags button,#gvm .gvbtns button{display:inline-flex;align-items:center;gap:6px;border-radius:10px!important;padding:6px 11px!important;font-size:12.5px;min-height:32px}
 #gvm .gvtags button svg{width:14px;height:14px;color:var(--tc)}#gvm .gvtags button.on{border-color:var(--tc)!important;background:color-mix(in srgb,var(--tc) 16%,transparent)!important;color:#fff!important}
 #gvm .gvl{padding:28px;text-align:center;color:#a3aab4}
+#gvm .avtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin:16px 0 0}
+#gvm .avst,#gvm .avinfo>*{padding:14px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
+#gvm .avinfo{display:flex;flex-direction:column;gap:12px;min-width:0}
+#gvm .avtop h5{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:#9aa1ab}
+#gvm .avs{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.3fr);align-items:center;gap:10px;padding:4px 0;font-size:13.5px;color:#c9cfd8}
+#gvm .avs span{display:flex;align-items:center;gap:7px;min-width:0}#gvm .avs span img{width:18px;height:18px;flex:none;opacity:.9}
+#gvm .avs.pri span{color:#fff;font-weight:700}#gvm .avs.pri b{color:var(--gc)}
+#gvm .avs b{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+#gvm .avs i{display:flex;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}#gvm .avs i u{display:block;height:100%;background:#e8ecf2}#gvm .avs i u.mw{background:#f2b441}
+#gvm .avs.tot{margin-top:6px;padding-top:9px;border-top:1px solid var(--g-line,#2b2e33)}#gvm .avs.tot span{color:#fff;font-weight:700}
+#gvm .avs i.avtb{background:none;height:auto;font-style:normal;font-size:12px;color:#a3aab4;display:block}#gvm .avs i.avtb u{text-decoration:none;color:#f2b441}
+#gvm .avp{display:flex;gap:12px;align-items:flex-start;min-width:0}#gvm .avp img,#gvm .avp>i{width:40px;height:40px;flex:none;border-radius:8px;background:#0d0f13;border:1px solid rgba(255,255,255,.14)}
+#gvm .avp div{display:flex;flex-direction:column;gap:2px;min-width:0}#gvm .avp b{color:#fff;font-size:14px}#gvm .avp small{color:#9aa1ab;font-size:11.5px}#gvm .avp span{color:#c4cad3;font-size:12.5px;line-height:1.4}
+#gvm .avsp{display:flex;gap:10px;align-items:flex-start;padding:5px 0}#gvm .avsp em{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;color:var(--gc);background:color-mix(in srgb,var(--gc) 15%,transparent);border:1px solid color-mix(in srgb,var(--gc) 40%,transparent)}
+#gvm .avsp div{display:flex;flex-direction:column;gap:2px}#gvm .avsp b{color:#fff;font-size:13.5px}#gvm .avsp span{color:#c4cad3;font-size:12.5px;line-height:1.4}
+#gvm .aven{margin:0 0 10px}#gvm .aven b{display:block;font-size:12px;color:#cfd5de;margin-bottom:5px}#gvm .aven div{display:flex;gap:3px}#gvm .aven i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.12)}#gvm .aven i.u{background:#e8ecf2}#gvm .aven i.x{background:rgba(255,255,255,.03)}
+#gvm .avmods{display:flex;flex-wrap:wrap;gap:8px}#gvm .avm{width:46px;height:46px;border-radius:8px;overflow:hidden;background:#0d0f13;border:1px solid rgba(255,255,255,.16)}#gvm .avm img{width:100%;height:100%;display:block}#gvm .avm.em{opacity:.45;border-style:dashed}
+@media (max-width:760px){#gvm .avtop{grid-template-columns:1fr}}
 @media (max-width:760px){#gvm .gvlow{grid-template-columns:1fr}}
 @media (max-width:560px){#gvm{padding:0;z-index:9200}#gvm .gvp{border-radius:0;min-height:100%;padding:calc(var(--gt-sat,0px) + 16px) 14px calc(28px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0}#gvm .gvh{padding-right:50px}#gvm .gvx{position:fixed!important;top:calc(var(--gt-sat,0px) + 10px)!important;right:12px!important;z-index:3;width:44px;height:44px;background:rgba(20,22,28,.92)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gvm .gvh .vt{--t:56px}#gvm .gvn h3{font-size:20px}#gvm .gvcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gvm .gvc{padding:9px}#gvm .gvo{font-size:12.5px;min-height:38px}#gvm .gvo img{width:26px;height:26px}#gvm .gvo em{display:none}}
 @media (prefers-reduced-motion:no-preference){#gvm .gvp.enter{animation:gvIn .2s cubic-bezier(.2,.8,.2,1)}@keyframes gvIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}}
@@ -1051,6 +1153,22 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
   const LOCK_BASE = Object.keys(LOCK);
   const CLFONT = { manrope: ['Manrope', "'Manrope'"], inter: ['Inter Tight', "'Inter Tight'"], barlow: ['Barlow', "'Barlow'"], rajdhani: ['Rajdhani', "'Rajdhani'"], opensans: ['Open Sans', "'Open Sans'"], shantell: ['Shantell Sans', "'Shantell Sans'"], blinker: ['Blinker', "'Blinker'"] };
+  const GFONT = { manrope: ['Manrope', '400;600;700;800'], intertight: ['Inter Tight', '400;600;700;800'], barlow: ['Barlow', '400;600;700'], rajdhani: ['Rajdhani', '400;600;700'], opensans: ['Open Sans', '400;600;700'],
+    shantell: ['Shantell Sans', '400;600;700'], blinker: ['Blinker', '400;600;700'], exile: ['Exile', ''], oswald: ['Oswald', '400;600;700'], orbitron: ['Orbitron', '400;600;700'], exo2: ['Exo 2', '400;600;700'],
+    teko: ['Teko', '400;600;700'], saira: ['Saira', '400;600;700'], chakrapetch: ['Chakra Petch', '400;600;700'], titillium: ['Titillium Web', '400;600;700'], russoone: ['Russo One', ''], bebasneue: ['Bebas Neue', ''],
+    audiowide: ['Audiowide', ''], kanit: ['Kanit', '400;600;700'], montserrat: ['Montserrat', '400;600;700'], poppins: ['Poppins', '400;600;700'], robotocondensed: ['Roboto Condensed', '400;600;700'],
+    spacegrotesk: ['Space Grotesk', '400;600;700'], sora: ['Sora', '400;600;700'], quantico: ['Quantico', '400;700'], michroma: ['Michroma', ''], lexend: ['Lexend', '400;600;700'], nunito: ['Nunito', '400;600;700'],
+    play: ['Play', '400;700'], electrolize: ['Electrolize', ''], sharetechmono: ['Share Tech Mono', ''], rubik: ['Rubik', '400;600;700'], archivo: ['Archivo', '400;600;700'], josefin: ['Josefin Sans', '400;600;700'],
+    cinzel: ['Cinzel', '400;600;700'], quicksand: ['Quicksand', '400;600;700'] };
+  const gfStack = (id) => `'${GFONT[id][0]}','Manrope','Segoe UI',system-ui,sans-serif`;
+  function gfLoad(ids) {
+    const fam = [...new Set(ids.filter((id) => GFONT[id]))].map((id) => 'family=' + GFONT[id][0].replace(/ /g, '+') + (GFONT[id][1] ? ':wght@' + GFONT[id][1] : '')).join('&');
+    let l = document.getElementById('gtgf'); if (!fam) { if (l) l.remove(); return; }
+    const href = 'https://fonts.googleapis.com/css2?' + fam + '&display=swap';
+    if (l && l.getAttribute('href') === href) return;
+    if (!l) { l = document.createElement('link'); l.id = 'gtgf'; l.rel = 'stylesheet'; document.head.appendChild(l); }
+    l.href = href;
+  }
   let CLD = (() => { try { const o = JSON.parse(localStorage.getItem('gt.cl.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
   function clSync(cl) {
     if (cl && typeof cl === 'object') { CLD = cl; try { localStorage.setItem('gt.cl.c', JSON.stringify(cl)); } catch (e) {   } }
@@ -1076,6 +1194,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (Number.isFinite(p.bgdim)) L.bgdim = p.bgdim; if (Number.isFinite(p.glow)) L.glow = p.glow;
     if (ANIMS.includes(p.anim)) L.anim = p.anim; if (typeof p.cardart === 'boolean') L.cardart = p.cardart;
     if (isCl(k)) L.font = CLFONT[p.font] ? p.font : 'manrope';
+    if (GFONT[p.fh]) L.fh = p.fh; if (GFONT[p.fb]) L.fb = p.fb;
     return L;
   }
   const look = () => { const k = SET.ui; if (LOCK[k]) { const d = lkDraft(k); return d ? { ...pubLook(k), ...d } : pubLook(k); } return { theme: SET.theme, accent: SET.accent, bg: SET.bg, ...ownMotion() }; };
@@ -1151,7 +1270,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.style.setProperty('--g-dim', String(Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100))));
     const ui = ['beta', 'bray', 'manta'].includes(SET.ui) || isCl(SET.ui) ? SET.ui : 'beta';
     r.setAttribute('data-ui', 'beta'); r.setAttribute('data-uin', isCl(ui) ? 'cl' : ui);
-    if (isCl(ui)) r.style.setProperty('--b-font', (CLFONT[L.font] || CLFONT.manrope)[1] + ",'Manrope','Segoe UI',system-ui,sans-serif"); else r.style.removeProperty('--b-font');
+    const lk = !!LOCK[ui], fb = lk && GFONT[L.fb] ? L.fb : '', fh = lk && GFONT[L.fh] ? L.fh : '';
+    if (fb) r.style.setProperty('--b-font', gfStack(fb)); else if (isCl(ui)) r.style.setProperty('--b-font', (CLFONT[L.font] || CLFONT.manrope)[1] + ",'Manrope','Segoe UI',system-ui,sans-serif"); else r.style.removeProperty('--b-font');
+    if (fh) { r.style.setProperty('--h-font', gfStack(fh)); r.setAttribute('data-gfh', fh); } else { r.style.removeProperty('--h-font'); r.removeAttribute('data-gfh'); }
+    gfLoad([fb, fh]);
     r.setAttribute('data-anim', ANIMS.includes(L.anim) ? L.anim : 'subtle'); r.setAttribute('data-cardart', L.cardart === false ? '0' : '1');
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
@@ -1392,7 +1514,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!d) { SET.lkd = { ...(SET.lkd || {}), [k]: { ...pubLook(k) } }; delete SET.lkd[k].n; saveSet(); drawSettings(); return; }
     const L = look(); LKBUSY = true; drawSettings();
     try {
-      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, ...(isCl(k) ? { font: CLFONT[L.font] ? L.font : 'manrope' } : {}) });
+      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, ...(isCl(k) ? { font: CLFONT[L.font] ? L.font : 'manrope' } : {}), ...(GFONT[L.fh] ? { fh: L.fh } : {}), ...(GFONT[L.fb] ? { fb: L.fb } : {}) });
       FLG.looks = r.looks || { ...(FLG.looks || {}), [k]: { ...L } };
       try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
       SET.lkd = { ...(SET.lkd || {}) }; delete SET.lkd[k]; LKMSG = 'Locked and sent: everyone using the ' + LOCK[k].n + ' style gets this look.';
@@ -2442,8 +2564,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="thh">Motion and cards</div>
       ${sx('Animations', 'Page fades, cards easing in and hover lifts. Off turns every animation off.', lopt('anim', [['off', 'Off'], ['subtle', 'Subtle'], ['full', 'Full']]))}
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
-      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${isCl(SET.ui) ? sx('Lettering', 'The font this style uses everywhere.', lopt('font', Object.keys(CLFONT).map((f) => [f, CLFONT[f][0]]))) : ''}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab: every perk column, wish list picks, Apply, tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
+      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
+        return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon and armor pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), and armor in the same card style (stats, archetype, set bonus, mods). Both have tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
@@ -2686,7 +2809,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     window.__gtnav.move(id, from < to ? L[to + 1] || null : L[to]); drawSettings();
   });
   const CSSONLY = new Set(['accent', 'bgdim', 'tile', 'scale', 'glow']);
-  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow', 'font']);
+  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow', 'font', 'fh', 'fb']);
   let cssRaf = 0, cssSave = 0;
   settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
@@ -3342,6 +3465,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     const x = byId(GV.id); if (!x) { gvClose(); return; }
     let m = g('gvm'); const fresh = !m;
     if (!m) { m = document.createElement('div'); m.id = 'gvm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); m.onclick = gvClick; document.addEventListener('keydown', gvKey, true); }
+    if (ARMOR.has(x.b)) { avDraw(x, m, fresh); return; }
     const d = DET[GV.id], exo = x.r === 'Exotic', gr = exo ? 'X' : grade(x), w = exo ? { v: 0, notes: [], tags: [], perks: new Set() } : wish(x), wp = w.perks || new Set(), want = (p) => !!p && (wp.has(p.h) || wp.has(p.n));
     const el = ELEM[x.el], T = TAGS(), tg = T[x.id];
     const where = x.loc === 'vault' ? 'Vault' : (() => { const c = D.chars.find((k) => k.id === x.loc); return c ? CL[c.cls] || 'Guardian' : ''; })();
@@ -3389,6 +3513,47 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
 ${note ? `<p class="gvnote">${esc(note)}</p>` : ''}
 ${body}</div>`;
     gvMoreBtns(m);
+  }
+  function avDraw(x, m, fresh) {
+    const d = DET[GV.id], exo = x.r === 'Exotic', T = TAGS(), tg = T[x.id], gc = exo ? 'X' : 'A';
+    const where = x.loc === 'vault' ? 'Vault' : (() => { const c = D.chars.find((k) => k.id === x.loc); return c ? CL[c.cls] || 'Guardian' : ''; })();
+    const treg = (p) => { if (window.__gtTip && p && p.h && p.n) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [], ty: p.t || '' }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+    const cut = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim();
+    let body;
+    if (!d) body = '<div class="gvl">Loading this armor from Bungie…</div>';
+    else if (d.err) body = `<div class="gvmsg bad">Could not load this armor: ${esc(d.err)} <button class="g" data-gv="retry">Try again</button></div>`;
+    else {
+      const ORD = [392767087, 4244567218, 1735777505, 144602215, 1943323491, 2996146975], SHI = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218], sti = (D && D.sti) || [];
+      const prim = new Set(); if (d.arche && d.arche.d) { const m1 = /Primary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d), m2 = /Secondary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d); [m1, m2].forEach((q) => { if (q) prim.add(q[1].trim().toLowerCase()); }); }
+      const st = (d.stats || []).filter((q) => ORD.includes(q.h)).sort((a, b) => ORD.indexOf(a.h) - ORD.indexOf(b.h));
+      const tot = st.reduce((t, q) => t + (q.v || 0), 0), mwt = st.reduce((t, q) => t + (q.mb || 0) + (q.mw || 0), 0);
+      const stats = st.map((q) => {
+        const si = SHI.indexOf(q.h), ic = si >= 0 && sti[si] ? `<img src="${esc(icon(sti[si]))}" alt="">` : '', extra = (q.mb || 0) + (q.mw || 0), base = Math.max(0, q.v - extra);
+        return `<div class="avs${prim.has(String(q.n).toLowerCase()) ? ' pri' : ''}"><span>${ic}${esc(q.n)}</span><b>${q.v >= 0 ? '+' : ''}${q.v}</b><i><u style="width:${Math.min(100, base / 45 * 100)}%"></u>${extra ? `<u class="mw" style="width:${Math.min(100, extra / 45 * 100)}%"></u>` : ''}</i></div>`;
+      }).join('');
+      const perks = []; (d.groups || []).forEach((gr) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col) => { const on = col.find((p) => p.on) || col[0]; if (on && on.n && !/^(empty|default)\b/i.test(on.n)) perks.push(on); }); });
+      const mods = []; (d.groups || []).forEach((gr) => { if (gr.label !== 'Mods') return; gr.cols.forEach((col) => { const on = col.find((p) => p.on) || col[0]; if (on) mods.push(on); }); });
+      const perkH = perks.map((p) => `<div class="avp" data-tiph="${treg(p)}">${p.i ? `<img src="${esc(icon(p.i))}" alt="">` : '<i></i>'}<div><b>${esc(p.n)}</b>${p.d ? `<span>${esc(cut(p.d))}</span>` : ''}</div></div>`).join('');
+      const arche = d.arche ? `<div class="avp avar" data-tiph="${treg(d.arche)}">${d.arche.i ? `<img src="${esc(icon(d.arche.i))}" alt="">` : '<i></i>'}<div><small>Archetype</small><b>${esc(d.arche.n)}</b>${esc(d.arche.d || '').split(/\n+/).filter((l) => /stat:/i.test(l)).map((l) => `<span>${l}</span>`).join('')}</div></div>` : '';
+      const setH = d.set && d.set.perks && d.set.perks.length ? `<div class="avset"><h5>${esc(d.set.n || 'Set bonus')}</h5>${d.set.perks.map((q) => `<div class="avsp"><em>${q.rc}-piece</em><div><b>${esc(q.n)}</b><span>${esc(cut(q.d))}</span></div></div>`).join('')}</div>` : '';
+      const energy = d.energy ? `<div class="aven"><b>${d.energy.used}/${d.energy.cap} energy</b><div>${Array.from({ length: Math.max(10, d.energy.cap) }, (_, i) => `<i class="${i < d.energy.used ? 'u' : i < d.energy.cap ? '' : 'x'}"></i>`).join('')}</div></div>` : '';
+      const modH = mods.length ? `<div class="avmods">${mods.map((p) => `<span class="avm${/^(empty|default)\b/i.test(p.n || '') ? ' em' : ''}" data-tiph="${treg(p)}" aria-label="${esc(p.n || 'Empty mod socket')}">${p.i ? `<img src="${esc(icon(p.i))}" alt="" loading="lazy">` : ''}</span>`).join('')}</div>` : '';
+      body = `${GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : ''}
+<div class="avtop"><div class="avst"><h5>Stats</h5>${stats || '<p class="gvl">No stats.</p>'}<div class="avs tot"><span>Total</span><b>${tot}</b><i class="avtb">${mwt ? `${tot - mwt} <u>+${mwt}</u>` : ''}</i></div></div>
+<div class="avinfo">${arche}${perkH}${setH}${energy || modH ? `<div class="avmw"><h5>Mods</h5>${energy}${modH}</div>` : ''}</div></div>
+<div class="gvlow"><div class="gvside" style="grid-column:1/-1">
+<h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
+<h5>Move to</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
+<h5>Equip on</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">DIM Style details (change mods)</button></div>
+</div></div>`;
+    }
+    const tier = x.gt ? `<span class="gvfr" title="Gear tier">Tier ${x.gt}</span>` : '';
+    m.innerHTML = `<div class="gvp avp0 g-${gc}${fresh ? ' enter' : ''}">
+<div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.t || 'Armor')}${x.c >= 0 && x.c <= 2 ? ' &middot; ' + CL[x.c] : ''} &middot; ${esc(where)}${x.e ? ' (equipped)' : ''}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
+<div class="gpb">${exo ? '<span class="gpg-pill">Exotic</span>' : `<span class="gpg-pill">${esc(x.r || 'Armor')}</span>`}${tier}${d && !d.err && d.set && d.set.n ? `<span class="gvfr">${esc(d.set.n)}</span>` : ''}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}${x.lk ? '<span class="gptag">Locked</span>' : ''}</div></div>
+<button type="button" class="g gvx" data-gv="x" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
+${body}</div>`;
   }
   function gvMoreBtns(m) {
     requestAnimationFrame(() => m.querySelectorAll('.gvc').forEach((c) => { const d = c.querySelector('.gvd'), b = c.querySelector('.gvmore'); if (d && b) b.hidden = !(c.classList.contains('more') || d.scrollHeight > d.clientHeight + 2); }));
@@ -4181,10 +4346,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     return out;
   }
   let CLAR = null, CLARQ = false;
+  window.__gtClarGet = () => { if (SET.clarity === 'bungie') return null; clarLoad(); return CLAR; };
   function clarLoad() {
     if (SET.clarity === 'bungie' || CLAR || CLARQ || !window.gt || !gt.clarity) return;
     CLARQ = true;
-    gt.clarity().then((o) => { CLAR = o && typeof o === 'object' ? o : {}; CLARQ = false; renderPop(); }).catch(() => { CLAR = {}; CLARQ = false; });
+    gt.clarity().then((o) => { CLAR = o && typeof o === 'object' ? o : {}; CLARQ = false; renderPop(); if (window.__gtTip) window.__gtTip.refresh(); }).catch(() => { CLAR = {}; CLARQ = false; });
   }
   const cRow = (x) => (x && ARMOR.has(x.b) && x.c >= 0 && x.c <= 2 && SET.cst && SET.cst[x.c] && SET.cst[x.c].some(Boolean) ? SET.cst[x.c] : null);
   const cTot = (x) => { const r = cRow(x); return r && x.st ? x.st.reduce((a, v, i) => a + (r[i] ? v : 0), 0) : null; };
@@ -4245,14 +4411,15 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (sbWant) { const w = socks.find((q) => q.col.some((p) => p.on && p.h === sbWant)); if (w) pex = 'sb' + w.k; sbWant = 0; }
       const cur = (sk) => { const on = sk.col.find((p) => p.on) || sk.col[0]; return { on, cur: on }; };
       const used = new Set(socks.filter((sk) => sk.r === 6).map((sk) => cur(sk).on.h));
-      const ic1 = (sk, big) => { const c = cur(sk); return `<button type="button" class="sbs${big ? ' big' : ''}${pex === 'sb' + sk.k ? ' open' : ''}" data-sbk="${sk.k}" title="${esc(c.on.n)}${c.on.d ? ' - ' + esc(c.on.d.slice(0, 160)) : ''}">${pimg(c.on)}</button>`; };
+      const treg = (p) => { if (window.__gtTip && p && p.h && p.n) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [] }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+      const ic1 = (sk, big) => { const c = cur(sk); return `<button type="button" class="sbs${big ? ' big' : ''}${pex === 'sb' + sk.k ? ' open' : ''}" data-sbk="${sk.k}" data-tiph="${treg(c.on)}" aria-label="${esc(c.on.n)}">${pimg(c.on)}</button>`; };
       const pick = (list) => {
         const sk = list.find((q) => pex === 'sb' + q.k); if (!sk) return '';
         const c = cur(sk), isFrag = sk.r === 6;
         const opts = sk.col.map((p, i) => ({ p, i })).filter((o) => o.p.n && !/^(empty|default)\b/i.test(o.p.n) || o.p === c.on);
         return `<div class="sbpk"><div class="sbph"><b>${esc((SRK[sk.r] ? ['Super', 'Class ability', 'Jump', 'Melee', 'Grenade', 'Aspect', 'Fragment'][sk.r] : 'Option'))}</b><span class="mute">${opts.length} option${opts.length === 1 ? '' : 's'} &middot; click one to equip it</span></div><div class="sbol">${opts.map(({ p, i }) => {
           const isOn = p === c.on, lock = !p.ci && !isOn, dup = isFrag && !isOn && used.has(p.h);
-          return `<div class="sbo${isOn ? ' on' : ''}${lock || dup ? ' off' : ''}"${lock || dup || isOn ? '' : ` data-sbp="${sk.k}" data-pi="${i}"`} title="${esc(p.n)}${lock ? ' (not unlocked)' : dup ? ' (already in another fragment slot)' : ''}"><span class="sboi">${pimg(p)}</span><div><b>${esc(p.n)}${isOn ? ' <em>Equipped</em>' : lock ? ' <em>Locked</em>' : dup ? ' <em>In use</em>' : ''}</b><small>${esc(clr(p) && SET.clarity === 'clarity' ? clr(p) : p.d || '').slice(0, 220)}</small></div></div>`;
+          return `<div class="sbo${isOn ? ' on' : ''}${lock || dup ? ' off' : ''}"${lock || dup || isOn ? '' : ` data-sbp="${sk.k}" data-pi="${i}"`} data-tiph="${treg(p)}"${lock || dup ? ` aria-label="${esc(p.n)}${lock ? ' (not unlocked)' : ' (already in another fragment slot)'}"` : ''}><span class="sboi">${pimg(p)}</span><div><b>${esc(p.n)}${isOn ? ' <em>Equipped</em>' : lock ? ' <em>Locked</em>' : dup ? ' <em>In use</em>' : ''}</b><small>${esc(clr(p) && SET.clarity === 'clarity' ? clr(p) : p.d || '').slice(0, 220)}</small></div></div>`;
         }).join('')}</div></div>`;
       };
       const sup = socks.filter((q) => q.r === 0), ab = socks.filter((q) => q.r >= 1 && q.r <= 4), asp = socks.filter((q) => q.r === 5), fr = socks.filter((q) => q.r === 6), oth = socks.filter((q) => q.r > 6);
@@ -4471,7 +4638,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   let sbWant = 0;
   function openItemView(id, el) {
     const x = byId(id);
-    if (x && SET.wview === 'gr' && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && WEAPON.has(x.b) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
+    if (x && SET.wview === 'gr' && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && (WEAPON.has(x.b) || ARMOR.has(x.b)) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
     return openPop(id, el);
   }
   async function openPop(id, el) {
