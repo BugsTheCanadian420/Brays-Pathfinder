@@ -1357,6 +1357,7 @@ html:has(#exom){overflow:hidden}
 #gtmu{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,6,10,.6);backdrop-filter:blur(3px);padding:16px}
 #gtmu .mup{position:relative;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);width:min(980px,100%);height:min(620px,calc(100vh - 32px));border-radius:18px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #gtmu .munow{position:relative;display:flex;flex-direction:column;gap:14px;padding:24px;background:linear-gradient(180deg,hsla(var(--h,210),55%,32%,.85),#121418 85%);overflow:hidden}
+#gtmu .mucovl{position:relative;display:block;cursor:pointer}#gtmu .mucovl span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .15s;white-space:nowrap}#gtmu .mucovl:hover span,#gtmu .mucovl:focus-within span{opacity:1}
 #gtmu .munow .mubig{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5);display:block}
 #gtmu .munow h3{margin:2px 0 0;font-size:20px;line-height:1.2;color:#fff;border:0!important;padding:0!important}#gtmu .munow small{color:#c9cdd4;font-size:13.5px}
 #gtmu .mubar{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:#aeb4bd;font-variant-numeric:tabular-nums}#gtmu .mubar span:last-child{text-align:right}
@@ -1393,10 +1394,11 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
 #gtmuadm .mudz.over,#gtmuadm .mudz:hover{border-color:#1ed760;background:rgba(30,215,96,.06)}
 #gtmuadm .mumeter{margin:12px 0;font-size:12.5px;color:#9aa1ab}#gtmuadm .mumeter div{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}#gtmuadm .mumeter i{display:block;height:100%;background:#1ed760}
 #gtmuadm .muup{display:flex;flex-direction:column;gap:4px;margin:8px 0}#gtmuadm .muup div{font-size:12.5px;color:#c9cdd4}#gtmuadm .muup .bad{color:#ff9b93}#gtmuadm .muup .ok{color:#7fe0a3}
-#gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
+#gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
 #gtmuadm .muar.dragging{opacity:.4}#gtmuadm .muar.over{outline:2px dashed #1ed760}
 #gtmuadm .muar .grip{cursor:grab;color:#6f7680;letter-spacing:-2px}#gtmuadm .muar .muth{width:40px;height:40px;border-radius:5px;object-fit:cover;cursor:pointer}
 #gtmuadm .muar input{height:32px;margin:0!important;font-size:13px;min-width:0}
+#gtmuadm .mucovb{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}#gtmuadm .muar.covover{outline:2px dashed #1ed760;background:rgba(30,215,96,.06)}#gtmuadm .muok{color:#7fe0a3}
 #gtmuadm .muar small{color:#8b929c;font-size:12px;white-space:nowrap}
 `;
   document.head.appendChild(css);
@@ -1456,7 +1458,8 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     const list = M.err && !M.songs.length ? `<div class="muempty">${esc(M.err)}</div>` : !M.songs.length ? `<div class="muempty">${M.busy || !M.at ? 'Loading…' : 'No songs yet.' + (window.__gtFlag && ['owner', 'founder'].includes((window.__gtRole && window.__gtRole()) || '') ? ' Add some in Settings > Founder > Music player.' : '')}</div>`
       : M.songs.map((x, i) => `<div class="mur${x.id === M.cur ? ' on' + (playing ? ' pl' : '') : ''}" data-mup="${x.id}" role="button" tabindex="0"><i><span>${i + 1}</span>${ic(x.id === M.cur && playing ? 'pause' : 'play', 14)}</i>${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div><em>${x.d ? fmt(x.d) : ''}</em></div>`).join('');
     const d = A.duration || (s && s.d) || 0;
-    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
+    const canEd = s && ['owner', 'founder'].includes(window.__gtRole ? window.__gtRole() : '');
+    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${s ? (canEd ? `<label class="mucovl" title="Change the cover (founders and owner)">${art(s, 'mubig')}<span>Change cover</span><input type="file" accept="image/*" data-mucov2="${s.id}" hidden></label>` : art(s, 'mubig')) : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
 <div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
 <div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button></div>
@@ -1503,6 +1506,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.mucov2 && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; setCover(t.dataset.mucov2, f); return; }
     if (t.dataset && t.dataset.museek !== undefined) { A.currentTime = Number(t.value); M.seek = false; prog(); }
     if (t.dataset && t.dataset.muvol !== undefined) draw();
   });
@@ -1546,22 +1550,32 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     }
     upBusy = false;
   }
+  let MUOK = '';
+  async function setCover(id, f) {
+    const s = M.songs.find((x) => x.id === id); if (!s || !f) return;
+    if (!/^image\//.test(f.type || '') && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name || '')) { M.err = 'That is not a picture.'; admFill(); return; }
+    MUOK = 'Saving the cover for "' + s.t + '"…'; M.err = ''; admFill();
+    try { Object.assign(M, await gt.muCover({ id, img: await coverFrom(f) })); MUOK = 'Cover saved for "' + s.t + '".'; }
+    catch (er) { MUOK = ''; M.err = 'Cover not saved: ' + (/decode|source image|bitmap/i.test(clean(er)) ? 'that picture could not be opened (try a JPG or PNG).' : clean(er)); }
+    admFill(); draw(); media();
+  }
+  window.__gtMusicCover = setCover;
   let dragId = '';
   function admHTML() {
     const used = M.used || 0, max = M.max || 419430400;
-    const rows = M.songs.map((s) => `<div class="muar" draggable="true" data-muid="${s.id}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('');
+    const rows = M.songs.map((s) => `<div class="muar" draggable="true" data-muid="${s.id}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('');
     return `<p class="mute">Everyone the switch above allows can play these from the top-right menu (Music). Only founders and the owner can add or change songs.</p>
 <label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
 ${UP.length ? `<div class="muup">${UP.slice(-12).map((u) => `<div class="${u.cls}">${esc(u.n)}: ${esc(u.st)}</div>`).join('')}</div>` : ''}
 <div class="mumeter">${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
-${M.err ? `<p class="bad">${esc(M.err)}</p>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
+${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
   }
   function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
   new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(); } }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', async (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtmuadm')) return;
     if (t.dataset.mufile !== undefined && t.files.length) { addFiles([...t.files]); t.value = ''; return; }
-    if (t.dataset.mucov && t.files[0]) { const id = t.dataset.mucov; try { Object.assign(M, await gt.muCover({ id, img: await coverFrom(t.files[0]) })); M.err = ''; } catch (er) { M.err = 'Cover not saved: ' + clean(er); } admFill(); draw(); return; }
+    if (t.dataset.mucov && t.files[0]) { const f = t.files[0]; t.value = ''; setCover(t.dataset.mucov, f); return; }
     if (t.dataset.mut1 || t.dataset.mua1) { const id = t.dataset.mut1 || t.dataset.mua1, row = t.closest('[data-muid]'); try { Object.assign(M, await gt.muMeta({ id, t: row.querySelector('[data-mut1]').value.slice(0, 80), a: row.querySelector('[data-mua1]').value.slice(0, 60) })); M.err = ''; } catch (er) { M.err = 'Not saved: ' + clean(er); } t.blur(); admFill(); draw(); }
   });
   document.addEventListener('click', async (e) => {
@@ -1573,12 +1587,16 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : ''}${rows || (M.at ? '<p class="m
   document.addEventListener('dragover', (e) => {
     const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]');
     if (z && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('over'); return; }
+    const cr = e.target.closest && e.target.closest('#gtmuadm [data-muid]');
+    if (cr && !dragId && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.querySelectorAll('#gtmuadm .covover').forEach((x) => { if (x !== cr) x.classList.remove('covover'); }); cr.classList.add('covover'); return; }
     const r = e.target.closest && e.target.closest('#gtmuadm [data-muid]'); if (r && dragId) { e.preventDefault(); document.querySelectorAll('#gtmuadm .over').forEach((x) => { if (x !== r) x.classList.remove('over'); }); r.classList.add('over'); }
   });
   document.addEventListener('dragleave', (e) => { const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
   document.addEventListener('drop', async (e) => {
     const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]');
     if (z && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); z.classList.remove('over'); addFiles([...e.dataTransfer.files]); return; }
+    const cr = e.target.closest && e.target.closest('#gtmuadm [data-muid]');
+    if (cr && !dragId && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); cr.classList.remove('covover'); setCover(cr.dataset.muid, e.dataTransfer.files[0]); return; }
     const r = e.target.closest && e.target.closest('#gtmuadm [data-muid]'); if (!r || !dragId) return; e.preventDefault();
     const ids = order(), from = ids.indexOf(dragId), to = ids.indexOf(r.dataset.muid); dragId = '';
     if (from < 0 || to < 0 || from === to) { admFill(); return; }
@@ -1586,6 +1604,6 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : ''}${rows || (M.at ? '<p class="m
     try { Object.assign(M, await gt.muMeta({ order: ids })); } catch (er) { M.err = 'Order not saved: ' + clean(er); admFill(); }
   });
   document.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('#gtmuadm [data-muid]'); if (r) { dragId = r.dataset.muid; r.classList.add('dragging'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'song'); } catch (er) {   } } });
-  document.addEventListener('dragend', () => { dragId = ''; document.querySelectorAll('#gtmuadm .dragging,#gtmuadm .over').forEach((x) => x.classList.remove('dragging', 'over')); });
+  document.addEventListener('dragend', () => { dragId = ''; document.querySelectorAll('#gtmuadm .dragging,#gtmuadm .over,#gtmuadm .covover').forEach((x) => x.classList.remove('dragging', 'over', 'covover')); });
   setTimeout(() => { if (!allowed()) return; load().then(() => { const id = ls('gt.mu.last'), s = M.songs.find((x) => x.id === id); if (s && !M.cur) { M.cur = s.id; A.src = src(s); media(); draw(); } }); }, 6000);
 })();
