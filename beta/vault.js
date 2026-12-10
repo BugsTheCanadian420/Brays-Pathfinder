@@ -1349,13 +1349,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
-    if (own && myLook()) return lkDraft(k)
-      ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes, ${own.n}.</b> Change anything below, then lock it to send the look to everyone using the ${own.n} style, on every PC, the website and phones. The picture you lock becomes ${own.n} only.${m}</span></p>`
-      : `<p class="lkn">${LKI}<span><b>This is your style, ${own.n}.</b> Unlock it (the lock by the accent colours) to change anything: colour, accent, picture, dimming, animations, card pictures and glow. Locking it again sends the new look to everyone using the ${own.n} style.${m}</span></p>`;
     if (own && own.cl && myLook()) return lkDraft(k)
       ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes.</b> Change anything below, lettering included, then lock it to send the look to everyone using ${esc(own.n)}.${m}</span></p>`
       : `<p class="lkn">${LKI}<span><b>${esc(own.n)} is your style.</b> Unlock it (the lock by the accent colours) to change the colour, accent, picture, dimming, animations, card pictures, glow and lettering. Locking it again sends the new look to everyone using it.${m}</span></p>`;
     if (own && own.cl) return `<p class="lkn">${LKI}<span><b>${esc(own.n)} has a fixed look.</b> Only ${esc(clWho(k))} can change it, and it updates here when they do. Pick Custom to make your own mix.</span></p>`;
+    if (own && myLook()) return lkDraft(k)
+      ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes, ${own.n}.</b> Change anything below, then lock it to send the look to everyone using the ${own.n} style, on every PC, the website and phones. The picture you lock becomes ${own.n} only.${m}</span></p>`
+      : `<p class="lkn">${LKI}<span><b>This is your style, ${own.n}.</b> Unlock it (the lock by the accent colours) to change anything: colour, accent, picture, dimming, animations, card pictures and glow. Locking it again sends the new look to everyone using the ${own.n} style.${m}</span></p>`;
     if (own) return `<p class="lkn">${LKI}<span><b>${own.n} has a fixed look.</b> Only ${own.n} can change it, and it updates here when they do. Pick Custom to make your own mix.</span></p>`;
     return SET.lk && SET.lk[k] ? `<p class="lkn">${LKI}<span><b>Your look is locked.</b> It stays as it is on this device. Unlock it (the lock by the accent colours) to change it.${m}</span></p>` : m ? `<p class="lkn open">${m}</p>` : '';
   }
