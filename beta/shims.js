@@ -51,6 +51,7 @@
   let db = null; const dirty = new Map(); let flushT = 0;
   const norm = (p) => ('/' + String(p).replace(/\\/g, '/')).replace(/\/+/g, '/').replace(/\/$/, '') || '/';
   const PERF = (window.__GT_PERF = []);
+  const NOCOPY = new Set(['wl:get']);
   function perf(k, n, t0, t1, t2) { const t3 = performance.now(); if (t3 < 60000 && PERF.length < 600) PERF.push([k, n, Math.round(t0), Math.round(t1), Math.round(t2), Math.round(t3)]); }
   G.perf = perf;
   const enoent = (p) => { const e = new Error('ENOENT: no such file or directory, ' + p); e.code = 'ENOENT'; return e; };
@@ -76,7 +77,7 @@
     });
   }
   const BIG = /^\/data\/(defs8|collections|triumphs|tfdefs|entdefs3|clarity|guideart)\.json$/;
-  const OLD = /^\/data\/(defs[1-7]?|entdefs1)\.json$/;
+  const OLD = /^\/data\/(defs[1-7]?|entdefs[12])\.json$/;
   let bigRes; G.bigReady = new Promise((r) => { bigRes = r; });
   function getMany(ks, later) {
     return new Promise((res) => {
@@ -136,6 +137,7 @@
   const zlib = {
     gzip(data, opts, cb) { if (typeof opts === 'function') { cb = opts; opts = {}; } setTimeout(() => { try { cb(null, Buffer.from(window.pako.gzip(toBuf(data), { level: (opts && opts.level) || 6 }))); } catch (e) { cb(e); } }, 0); },
     gunzipSync(data) { return Buffer.from(window.pako.ungzip(toBuf(data))); },
+    gunzip(data, cb) { const u8 = toBuf(data); (typeof DecompressionStream === 'function' ? new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then((ab) => Buffer.from(new Uint8Array(ab))) : Promise.resolve().then(() => Buffer.from(window.pako.ungzip(u8)))).then((b) => cb(null, b), (e) => cb(e)); },
     gzipSync(data) { return Buffer.from(window.pako.gzip(toBuf(data))); },
   };
   const crypto = { randomBytes(n) { const b = new Buffer(n); window.crypto.getRandomValues(b); return b; } };
@@ -195,7 +197,7 @@
         const t1 = performance.now();
         try {
           const r = await fn({ sender: G.win.webContents, senderFrame: {} }, ...args); const t2 = performance.now();
-          const out = r === undefined ? r : structuredClone(r); perf('ipc', ch, t0, t1, t2); return out;
+          const out = r === undefined ? r : NOCOPY.has(ch) ? r : structuredClone(r); perf('ipc', ch, t0, t1, t2); return out;
         } catch (e) { perf('ipc!', ch, t0, t1, performance.now()); throw new Error("Error invoking remote method '" + ch + "': Error: " + ((e && e.message) || e)); }
       },
       on(ch, fn) { (G.listeners[ch] = G.listeners[ch] || []).push(fn); },

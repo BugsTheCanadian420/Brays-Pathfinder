@@ -1935,6 +1935,15 @@ function wlUnpack(j) {
     return { ...l, rolls };
   });
 }
+let WLWARM = null;
+function wlWarm() {
+  if (WLC) return Promise.resolve();
+  if (!WLWARM) WLWARM = fs.promises.readFile(wlPath2()).then((buf) => new Promise((ok) => zlib.gunzip(buf, (er, out) => {
+    try { if (!er && !WLC) { const j = JSON.parse(out.toString('utf8')); if (j && Array.isArray(j.lists)) WLC = wlUnpack(j); } } catch (e) {   }
+    ok();
+  }))).catch(() => {}).finally(() => { WLWARM = null; });
+  return WLWARM;
+}
 function wlRead() {
   if (WLC) return WLC.slice();
   try {
@@ -1992,6 +2001,7 @@ H('wl:get', async (e, v) => {
       .then(() => wlWrite(lists), () => {   }).finally(() => { WLBG = null; });
   }
   if (v && v.wait && WLBG) await WLBG;
+  if (!WLC) await wlWarm();
   if (!WLP) { const L = wlRead(); if (wlFoldSmall(L)) { wlWrite(L); wlTouch(); } WLP = wlPub(L); }
   return { ...WLP, bg: WLBG ? 1 : 0 };
 });
