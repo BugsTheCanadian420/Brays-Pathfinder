@@ -592,6 +592,15 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic.on{border-color:var(--g-accent)}.uic b{font-size:13px;color:#fff}.uic small{font-size:11px;color:#9b9ea5;line-height:1.3}
 .uic i{display:block;height:34px;margin-bottom:4px;border-radius:2px}
 .uic.u-cl i{background:linear-gradient(90deg,var(--g-accent) 0 6px,#15171b 6px)}
+.uic{position:relative}.uic .uied{position:absolute;top:5px;right:5px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2}.uic:hover .uied,.uic:focus-within .uied{opacity:1}
+.uic .uied button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:rgba(10,12,16,.82);border:1px solid var(--g-line,#2b2e33);color:#e8eaed;font-size:12px;line-height:1}
+.uic .uied button:hover{border-color:var(--g-accent,#e8b84a);color:var(--g-accent,#e8b84a)}.uic .uied button[data-cld]:hover{border-color:#c0392b;color:#ff8a7a}.uic .uied button:focus-visible{outline:2px solid var(--g-accent,#e8b84a)}
+.uic.uinew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;border-radius:8px;border:1px dashed var(--g-line,#3a3d43);color:var(--mute,#9aa1ab);text-align:center;min-height:100%}
+.uic.uinew span{font-size:26px;line-height:1;color:var(--g-accent,#e8b84a)}.uic.uinew b{color:#e8eaed;font-size:13px}.uic.uinew small{font-size:11px}.uic.uinew:hover,.uic.uinew:focus-visible{border-color:var(--g-accent,#e8b84a);color:#fff}
+.uic[draggable=true]{cursor:pointer}.uic.dragging{opacity:.35}.uic.over{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:2px}
+.clmod{position:fixed;inset:0;z-index:9600;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);display:grid;place-items:center;padding:16px}
+.clmod .clbox{width:min(480px,100%);margin:0;background:var(--g-solid,#161a20);box-shadow:0 18px 50px rgba(0,0,0,.6);border-radius:14px;padding:16px 18px}
+.clbox .clbh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.clbox .clbh b{flex:1;font-size:15px;color:#fff}.clmsg{margin:8px 0 0}
 :root[data-uin="cl"] body,:root[data-uin="cl"] button,:root[data-uin="cl"] input,:root[data-uin="cl"] select,:root[data-uin="cl"] textarea{font-family:var(--b-font)!important}
 :root[data-gfh][data-uin] header.gtbar,:root[data-gfh][data-uin] header.gtbar :is(button,input,a,span,b,div,small),:root[data-gfh][data-uin] header.gtbar nav#nav button[data-t]:not(.gtset),:root[data-gfh][data-uin] header.gtbar nav#nav #gtmore,:root[data-gfh][data-uin] #gtw-tabs button,:root[data-gfh][data-uin] #gtw-tabs [data-t],:root[data-gfh][data-uin] #gtmp .gi b{font-family:var(--h-font)!important}
 .cladm{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:rgba(0,0,0,.18)}
@@ -844,7 +853,13 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .sri .grip{color:#5f636b;letter-spacing:-3px;font-size:13px;user-select:none}
 .sri label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer}
 .sri input{width:16px;height:16px;margin:0;accent-color:var(--g-accent)}
-.sri button{padding:0 8px!important;font-size:11px;height:22px}.navl .sri button[disabled]{opacity:.28;pointer-events:none}.navl .sri input[disabled]{opacity:.5}
+.sri button{padding:0 8px!important;font-size:11px;height:22px}
+.navg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.ntc{position:relative}.ntc label{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.025);cursor:pointer;opacity:.45;filter:grayscale(.6);transition:opacity .15s,border-color .15s,background .15s,filter .15s;user-select:none}
+.ntc label:hover{opacity:.75}.ntc.on label{opacity:1;filter:none;border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 60%,transparent);background:color-mix(in srgb,var(--g-accent,#e8b84a) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g-accent,#e8b84a) 25%,transparent)}
+.ntc input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.ntc:focus-within label{outline:2px solid var(--g-accent,#e8b84a);outline-offset:1px}
+.ntc .grip{cursor:grab;color:var(--mute,#9aa1ab);font-size:11px;letter-spacing:-2px}.ntc b{flex:1;min-width:0;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntc i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute,#9aa1ab)}.ntc.on i{color:var(--g-accent,#e8b84a)}
+.ntc.lk label{cursor:grab}.ntc.dragging label{opacity:.3}.ntc.over label{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:1px}.navl .sri button[disabled]{opacity:.28;pointer-events:none}.navl .sri input[disabled]{opacity:.5}
 .cstr{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .cstr .chip{padding:2px 7px;font-size:11.5px}.cstr{flex-wrap:nowrap!important}@media (max-width:520px){.cstr{flex-wrap:wrap!important}.cstr b{width:100%}}.cstr b{width:72px;flex:none;font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8}
 .chip{padding:3px 9px;font-size:12px;border:1px solid #3a3d43;background:var(--g-btn);color:#9da1a8;border-radius:11px;cursor:pointer;font-family:inherit}
@@ -1038,6 +1053,14 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 .sbpk{margin-top:8px;border:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.25);border-radius:6px;padding:8px}
 .sbph{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.sbph b{color:#fff;font-size:13px}.sbph .mute{font-size:11.5px}
 .sbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px;max-height:300px;overflow:auto}
+/* DIM-like: a grid of icons; the name and what it does are in the Pathfinder tooltip on hover */
+.sbol{grid-template-columns:repeat(auto-fill,52px);gap:6px;max-height:none;overflow:visible}
+.sbo{position:relative;display:block;padding:0;width:52px;height:52px;border:1px solid #3a3d43;border-radius:5px;background:#0f1114;overflow:hidden}
+.sbo .sboi{width:100%;height:100%;border:0;border-radius:0}.sbo>div{display:none}
+.sbo:hover{border-color:var(--g-accent,#e8b84a);background:#0f1114;transform:translateY(-1px)}
+.sbo.on{border:2px solid var(--g-accent,#e8b84a);box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 25%,transparent)}
+.sbo.on::after{content:"\\2713";position:absolute;right:2px;bottom:1px;font-size:11px;font-weight:800;color:#111;background:var(--g-accent,#e8b84a);border-radius:3px;padding:0 3px;line-height:14px}
+.sbo.off{opacity:.32;filter:grayscale(1)}.sbo.off:hover{transform:none;border-color:#3a3d43}
 .sbo{display:flex;gap:8px;align-items:flex-start;padding:5px;border:1px solid transparent;border-radius:4px;cursor:pointer}.sbo:hover{border-color:#3a3d43;background:rgba(255,255,255,.04)}
 .sbo.on{border-color:var(--g-accent,#7ab8e8);background:var(--g-accent-soft,rgba(122,184,232,.12));cursor:default}.sbo.off{opacity:.45;cursor:default}.sbo.off:hover{background:none;border-color:transparent}
 .sboi{flex:none;width:34px;height:34px;background:#0f1114;border:1px solid #3a3d43;border-radius:3px;overflow:hidden}.sboi img{width:100%;height:100%;display:block}
@@ -1089,7 +1112,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -1255,7 +1278,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   })();
   const ACCS = ['#f2b441', '#7ab8e8', '#6fc7ff', '#b38cff', '#ff8a3d', '#ff5a5a', '#f2c14e', '#5fd38a', '#35e3cf', '#ff7ad9', '#d8dde5'];
   function bgLayers(L) {
-    const t = tById(L.theme) || COLS[1], d = Math.max(.25, Math.min(.9, (+SET.bgdim || 45) / 100));
+    const t = tById(L.theme) || COLS[1], d = Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100));
     const veil = t.id === 'black' ? [`rgba(0,0,0,${(d - .12).toFixed(2)})`, `rgba(0,0,0,${Math.min(.97, d + .12).toFixed(2)})`] : t.id === 'beta' ? [`rgba(6,8,12,${(d - .12).toFixed(2)})`, `rgba(6,8,12,${Math.min(.97, d + .12).toFixed(2)})`] : [hs(t, 4, (d - .12).toFixed(2)), hs(t, 4, Math.min(.97, d + .12).toFixed(2))];
     const glow = `radial-gradient(1400px 800px at 50% -10%,hsl(${t.h} ${Math.max(t.s, 40)}% 45% / .22),transparent 70%)`;
     if (L.bg === 'topo') return `url(topo.svg),${glow},${t.id === 'beta' ? '#06080c' : t.id === 'black' ? '#000' : hs(t, 4)}`;
@@ -1406,7 +1429,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function wlCard() {
     const lists = (WL && WL.lists) || [];
     const have = new Set(lists.map((l) => wlKey(l.url)).filter(Boolean));
-    const rows = lists.map((l) => `<div class="wlr${l.err ? ' bad' : ''}"><span class="wlk" title="${l.err ? esc(l.err) : 'Loaded'}">${l.err ? WL_BAD : WL_OK}</span><div class="wlt"><b>${esc(l.title || (l.url ? l.url.split('/').pop() : 'Wish list'))}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}<small>${(+l.n || 0).toLocaleString()} roll${+l.n === 1 ? '' : 's'} &middot; ${l.url ? 'updated ' + wlAgo(l.at) : 'pasted or uploaded'}${l.err ? ' &middot; <i class="er">' + esc(String(l.err).replace(/\.$/, '')) + '. Using the saved copy.</i>' : ''}</small></div><button class="g" data-sa="wlrm" data-id="${esc(l.id)}" title="Remove this list">Remove</button></div>`).join('');
+    const rows = lists.map((l) => `<div class="wlr${l.err ? ' bad' : ''}"><span class="wlk" title="${l.err ? esc(l.err) : 'Loaded'}">${l.err ? WL_BAD : WL_OK}</span><div class="wlt"><b>${esc(l.id === 'mine' ? window.__gtWlName() : l.title || (l.url ? l.url.split('/').pop() : 'Wish list'))}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}<small>${(+l.n || 0).toLocaleString()} roll${+l.n === 1 ? '' : 's'} &middot; ${l.url ? 'updated ' + wlAgo(l.at) : 'pasted or uploaded'}${l.err ? ' &middot; <i class="er">' + esc(String(l.err).replace(/\.$/, '')) + '. Using the saved copy.</i>' : ''}</small></div><button class="g" data-sa="wlrm" data-id="${esc(l.id)}" title="Remove this list">Remove</button></div>`).join('');
     return `<div class="card"><h2>Wish lists</h2><p class="mute">Weapons with a roll from one of your lists get a thumbs up in the vault and in the weapon's perk list, like DIM. Trash rolls get a thumbs down. Search with <code>is:wishlist</code>, <code>is:trashlist</code> or <code>wishlistnotes:word</code>. Lists are saved on ${GT_HERE} and linked ones refresh on their own every few hours.</p>
     <div class="sx"><div class="sxt"><b>Use only my own rolls</b><small>For players who already know what they want. Turns off the linked wish lists, the community perk ratings and the ? mark on unrated weapons, so only your own rolls (My wish list, below) and any lists you pasted or uploaded decide thumbs up and god rolls. Turn it off again to get everything back.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-own="1"${SET.ownonly ? ' checked' : ''}${OWNBUSY ? ' disabled' : ''}><i></i></label></div></div>
     ${lists.length ? `<div class="wll">${rows}</div><p class="mute">${(+WL.n || 0).toLocaleString()} roll${+WL.n === 1 ? '' : 's'} in total from ${lists.length} list${lists.length === 1 ? '' : 's'}.</p>` : '<p class="mute"><b>No wish lists yet.</b> Add one below.</p>'}
@@ -1462,15 +1485,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
   let BGMSG = '';
   const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && id && window.gt && gt.bgMeta ? `<span class="bgact"><button type="button" class="bgren" data-bgren="${esc(id)}" title="Rename for everyone" aria-label="Rename ${esc(n)}">&#9998;</button><button type="button" class="bgdel" data-bgdel="${esc(id)}" title="Remove for everyone" aria-label="Remove ${esc(n)}">&times;</button></span>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><button type="button" class="b bgupb" data-bgup="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload a background</button><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone. &#9998; renames and &times; removes a picture for everyone.</span>${BGMETA.hide.length && gt.bgMeta ? `<div class="bgrm"><span class="mute">Removed:</span>${BGMETA.hide.map((h) => { const b0 = BGS.find((b) => b[0] === h); return b0 ? `<button type="button" class="g" data-bgunhide="${esc(h)}" title="Put it back for everyone">&#8634; ${esc(BGMETA.names[h] || b0[1])}</button>` : ''; }).join('')}</div>` : ''}${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
+  const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta'].indexOf(k) : i; };
   const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
   let CLFORM = null, CLMSG = '', CLBUSY = false;
   function clAdmin() {
     if (!bgAdmin() || !window.gt || !gt.lookCustom) return '';
-    const ks = Object.keys(CLD).filter((k) => LOCK[k]);
-    const rows = ks.map((k) => `<div class="clr"><div><b>${esc(CLD[k].n || 'Style')}</b><small>${(CLD[k].who || []).length ? 'Can unlock it: ' + esc(CLD[k].who.join(', ')) : 'Nobody can unlock it yet'}</small></div><span><button type="button" class="g" data-cle="${k}">Edit</button><button type="button" class="g cldel" data-cld="${k}">Delete</button></span></div>`).join('');
     const F = CLFORM;
-    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : `<p><button type="button" class="b" data-cln="1">+ New style</button></p>`;
-    return `<div class="cladm"><div class="thh">Custom styles</div><p class="mute">Owner and founders only. Make a style for someone and pick the Pathfinder accounts that can unlock it. They change and lock it like Bray and Manta do; everyone else can use it as it is.</p>${rows}${form}${CLMSG ? `<p class="pfam">${esc(CLMSG)}</p>` : ''}</div>`;
+    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
+    return (CLMSG ? `<p class="pfam clmsg">${esc(CLMSG)}</p>` : '') + (F ? `<div class="clmod" data-clx="1"><div class="cladm clbox" role="dialog" aria-modal="true" aria-label="${F.id ? 'Edit style' : 'New style'}"><div class="clbh"><b>${F.id ? 'Edit ' + esc(F.n || 'style') : 'New style'}</b><button type="button" class="g" data-clx="1" aria-label="Close">&times;</button></div><p class="mute">The accounts you pick can unlock it and change it, like Bray and Manta do; everyone else can use it as it is.</p>${form}</div></div>` : '');
   }
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
@@ -1532,6 +1554,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   let PFA = null, pfaBusy = false, PFAMSG = '', PFANM = '', PFAED = '', PFAEYE = false, PFAEYE2 = false;
   const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const pdn = () => (PFA && (PFA.dn || PFA.name)) || '';
+  window.__gtWlName = () => { const n = pdn(); return n ? n + '\'s Wishlist' : 'My wish list'; };
   const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg>';
   const avHTML = (cls) => { const on = !!(PFA && PFA.on), av = on && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(PFA.av || '') && PFA.av.length < 120000 ? PFA.av : ''; return `<span class="gtav ${cls || ''}${on ? '' : ' out'}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : on ? esc((pdn() || '?').slice(0, 1).toUpperCase()) : PERSON}</span>`; };
   const picOut = (cv) => { for (const [ty, q] of [['image/webp', 0.86], ['image/jpeg', 0.84], ['image/jpeg', 0.6]]) { const d = cv.toDataURL(ty, q); if (d.startsWith('data:' + ty) && d.length < 85000) return d; } throw new Error('That picture is too detailed. Try another one.'); };
@@ -1657,7 +1680,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 <div class="pfrow"><span class="pfk">Login name</span><span class="pfv pflg">${PFAEYE ? lg : stars}</span><button class="g pfeye" data-pfa="eye" title="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-label="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-pressed="${PFAEYE}">${EYE}</button><button class="g" data-pfa="ed-login">Change</button></div>
 <div class="pfrow"><span class="pfk">Password</span><span class="pfv">${DOTS}</span><button class="g" data-pfa="ed-pw">Change</button></div>
 </div>${ed}
-<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p><p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
+<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p><p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
@@ -1772,7 +1795,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       if (n1 !== n2) { PFAMSG = 'The two passwords do not match.'; drawSettings(); return; }
       return run('Setting your new password…', async () => { const r = await gt.pfaSetPw({ pw: n1 }); PFAMSG = ''; return r; });
     }
-    if (a === 'sync') return run('Syncing…', () => gt.pfaSync());
+    if (a === 'sync') { if (window.__gtsync && window.__gtsync.on()) window.__gtsync.now().catch(() => {}); return run('Syncing…', () => gt.pfaSync()); }
     if (a === 'logoutall') { if (!confirm('Sign out of your Pathfinder account on every device, including ' + GT_HERE + '?\n\nUse this if you signed in somewhere you should not have. Your Bungie accounts stay signed in on each device, and your saved sign-ins and password stay the same.')) return; return run('Signing out everywhere…', () => gt.pfaLogoutAll()); }
     if (a === 'logout' && PFA && PFA.out) { PFANM = ''; const i = document.getElementById('pfanm'); if (i) i.value = ''; return run('', () => gt.pfaLogout()); }
     if (a === 'logout') { if (!confirm('Sign out of your Pathfinder account on ' + GT_HERE + '? Your Bungie accounts stay signed in here.')) return; return run('Signing out…', () => gt.pfaLogout()); }
@@ -2226,9 +2249,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .utrack{display:block;height:5px;margin-top:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.utrack i{display:block;height:100%;border-radius:5px;transition:width .4s ease}
 .uchartw{padding:14px 16px 10px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
 .uch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.uch>b{font-size:13.5px;color:#fff;margin-right:auto}
-.uchartw .ulegend{margin:0}.ulegend span>b.dot{width:7px;height:7px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.uchartw .ulegend{margin:0}.ulegend span>b.dot{width:3px;height:11px;border-radius:2px;background:#ff8a5c}
 .uchartw .uchart{height:170px;gap:6px}.uchartw .udays{gap:6px}
-.ubar{position:relative;gap:2px;background:transparent!important;overflow:visible!important}.ubar span{border-radius:4px!important}.ubar:empty,.ubar:not(:has(span)){background:rgba(255,255,255,.06)!important;border-radius:4px}.ubar .ubt{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3px -3.5px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.ubar{position:relative;gap:2px;background:transparent!important;overflow:visible!important}.ubar span{border-radius:4px!important}.ubar:empty,.ubar:not(:has(span)){background:rgba(255,255,255,.06)!important;border-radius:4px}.ubar{margin-right:6px}.ubar .ubt{position:absolute;bottom:0;right:-6px;width:3px;min-height:3px;border-radius:2px;background:#ff8a5c;opacity:.95;pointer-events:none}
 .uvers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:12px}.uvers .mute{margin-right:4px}
 .uver{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--g-line,#2b2e33);color:var(--mute,#9aa1ab)}.uver b{color:#e8eaed;font-weight:600}.uver.bt{border-color:rgba(255,138,92,.45)}
 @media (max-width:640px){.admuse2{padding:14px}.uhero b{font-size:24px}.uchartw .uchart{height:140px}}
@@ -2312,7 +2335,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const vals = D.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph, bt: x.beta || 0 }; });
     const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
     const H = (v) => ((v / top) * 100).toFixed(1) + '%';
-    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="bottom:${((v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="height:${Math.min(100, (v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
     const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD <= 10 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
     const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
@@ -2477,7 +2500,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const st = S.status(), onv = S.on();
     const when = st.at ? new Date(st.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing…';
-    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
+    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
   function drawSettings() {
@@ -2519,7 +2542,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const sortList = `<div class="sortl">${SET.sortkeys.map((q, i) => `<div class="sri${q.on ? ' on' : ''}" draggable="true" data-si="${i}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-sc="${i}"${q.on ? ' checked' : ''}> ${esc((SORTK.find((z) => z[0] === q.k) || [0, q.k])[1])}</label><button class="g" data-sd="${i}" title="${q.d === 1 ? 'Default order. Click to flip it' : 'Flipped. Click to go back'}">${q.d === 1 ? '&#9650;' : '&#9660;'}</button></div>`).join('')}</div>`;
     const cst = [0, 1, 2].map((c) => `<div class="cstr"><b>${CL[c]}</b>${CSTN.map((n, i) => `<button class="chip${SET.cst[c][i] ? ' on' : ''}" data-cst="${c}:${i}">${n}</button>`).join('')}</div>`).join('');
     const navL = window.__gtnav ? window.__gtnav.list() : [];
-    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Untick the tabs you don't use and drag them into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you untick move into the Hub, so you can still open them from there.</p><div class="sortl navl">${navL.map(([id, n, h, lock], i) => `<div class="sri${h ? '' : ' on'}" draggable="true" data-ni="${esc(id)}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled title="Always shown"' : ''}> ${esc(n)}</label><button class="g" data-navm="${esc(id)}" data-d="-1"${i ? '' : ' disabled'} title="Move up" aria-label="Move ${esc(n)} up">&#9650;</button><button class="g" data-navm="${esc(id)}" data-d="1"${i < navL.length - 1 ? '' : ' disabled'} title="Move down" aria-label="Move ${esc(n)} down">&#9660;</button></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
+    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Click a tab to turn it on or off, and drag the cards into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you turn off move into the Hub, so you can still open them from there.</p><div class="navg">${navL.map(([id, n, h, lock]) => `<div class="ntc${h ? '' : ' on'}${lock ? ' lk' : ''}" draggable="true" data-ni="${esc(id)}"><label title="${lock ? 'Always shown' : h ? 'Click to show this tab' : 'Click to hide this tab'} &middot; drag to move it"><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled' : ''}><span class="grip" aria-hidden="true">&#8942;&#8942;</span><b>${esc(n)}</b><i>${lock ? 'Always' : h ? 'Off' : 'On'}</i></label></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
     <div class="card sc"><h2>Item display</h2>${pv}
@@ -2553,7 +2576,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="card sc"><h2>Appearance</h2>
       ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       <div class="thh">Interface style</div>
-      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...clList()].map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}"><i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>${clAdmin()}
+      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...clList()].sort((p, q) => uiPos(p[0]) - uiPos(q[0])).map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}" draggable="true" title="Click to use it &middot; drag to move it">${isCl(k) && bgAdmin() && window.gt && gt.lookCustom ? `<span class="uied"><button type="button" data-cle="${k}" title="Edit ${esc(n)}" aria-label="Edit ${esc(n)}">&#9998;</button><button type="button" data-cld="${k}" title="Delete ${esc(n)}" aria-label="Delete ${esc(n)}">&times;</button></span>` : ''}<i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}${bgAdmin() && window.gt && gt.lookCustom ? '<button type="button" class="uic uinew" data-cln="1" title="Owner and founders: make a style for someone"><span>+</span><b>New style</b><small>Pick who can unlock it</small></button>' : ''}</div>${clAdmin()}
       ${lockNote()}<div class="lkw${lookEdit() ? '' : ' on'}${myLook() ? ' mine' : ''}">
       <div class="thh">Colour</div>
       <p class="mute" style="margin:2px 0 6px">The tint of every panel. Mix it with any accent and any background picture.</p>
@@ -2568,7 +2591,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
       ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
         return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon and armor pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), and armor in the same card style (stats, archetype, set bonus, mods). Both have tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + sx('Armor pop-up in Inventory', 'Pathfinder Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. DIM Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
@@ -2727,7 +2750,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
     if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
-    if (e.target.closest('[data-clx]')) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
+    if (e.target.closest('[data-clx]') && (!e.target.closest('.clbox') || e.target.closest('.clbox [data-clx]'))) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
     const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; drawSettings(); return; }
     const cld = e.target.closest('[data-cld]'); if (cld && !CLBUSY) {
       const k = cld.dataset.cld, n = (CLD[k] || {}).n || 'this style';
@@ -2810,6 +2833,18 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (from < 0 || to < 0 || from === to) return;
     window.__gtnav.move(id, from < to ? L[to + 1] || null : L[to]); drawSettings();
   });
+  let udrag = '';
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-uis]'); if (!r) return; udrag = r.dataset.uis; try { e.dataTransfer.setData('text/plain', 'style'); e.dataTransfer.effectAllowed = 'move'; } catch (er) {   } });
+  settingsSec.addEventListener('dragover', (e) => { if (udrag && e.target.closest('[data-uis]')) e.preventDefault(); });
+  settingsSec.addEventListener('drop', (e) => {
+    const r = e.target.closest('[data-uis]'); if (!r || !udrag) return; e.preventDefault();
+    const keys = [...settingsSec.querySelectorAll('.uis [data-uis]')].map((x) => x.dataset.uis), from = keys.indexOf(udrag), to = keys.indexOf(r.dataset.uis); udrag = '';
+    if (from < 0 || to < 0 || from === to) return;
+    const [m] = keys.splice(from, 1); keys.splice(to, 0, m); SET.uiorder = keys; saveSet(); drawSettings();
+  });
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('.ntc,.uic'); if (r) r.classList.add('dragging'); });
+  settingsSec.addEventListener('dragover', (e) => { const r = e.target.closest && e.target.closest('.ntc,.uic'); settingsSec.querySelectorAll('.over').forEach((x) => { if (x !== r) x.classList.remove('over'); }); if (r && (ndrag || udrag) && !r.classList.contains('dragging')) r.classList.add('over'); });
+  settingsSec.addEventListener('dragend', () => { udrag = ''; settingsSec.querySelectorAll('.dragging,.over').forEach((x) => x.classList.remove('dragging', 'over')); });
   const CSSONLY = new Set(['accent', 'bgdim', 'tile', 'scale', 'glow']);
   const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow', 'font', 'fh', 'fb']);
   let cssRaf = 0, cssSave = 0;
@@ -3491,7 +3526,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         const bar = !q.num && q.max !== 0;
         return `<div class="gvs"><span>${esc(q.n)}</span><b>${esc(q.v)}</b>${bar ? `<i><u style="width:${Math.max(0, Math.min(100, (q.v / (q.max || 100)) * 100))}%"></u></i>` : '<i class="nb"></i>'}</div>`;
       }).join('');
-      const wlBtn = exo || !window.gt || !gt.wlAddRoll ? '' : `<button class="${gr === '?' || gr === 'C' ? 'b' : 'g'} gvwl" data-gv="wladd" title="Saves this copy's perks to My wish list, so it gets a thumbs up">&#128077; Add to wish list</button>`;
+      const wlBtn = exo || !window.gt || !gt.wlAddRoll ? '' : `<button class="${gr === '?' || gr === 'C' ? 'b' : 'g'} gvwl" data-gv="wladd" title="Saves this copy's perks to ${esc(window.__gtWlName())}, so it gets a thumbs up">&#128077; Add to wish list</button>`;
       const acts = `<div class="gva">${wlBtn}<button class="b" data-gv="apply"${ch.length && !GV.busy ? '' : ' disabled'}>${GV.busy ? 'Applying…' : ch.length ? '&#10003; Apply ' + ch.length + ' perk' + (ch.length > 1 ? 's' : '') : 'Apply perks'}</button>${best && bestDiff ? '<button class="g" data-gv="wish">&#9733; Pick my wish list perks</button>' : best ? '<span class="gvok">&#10003; This copy already has its wish list perks in.</span>' : ''}${Object.keys(GV.pick).length ? '<button class="g" data-gv="undo">Clear picks</button>' : ''}</div>`;
       const offC = gr === 'R' ? cols.filter((c) => !want(c.on) && (c.name !== 'Origin trait' || c.col.some(want))) : [];
       const noTop = offC.filter((c) => !c.col.some(want)).map((c) => c.name), notIn = offC.filter((c) => c.col.some(want)).map((c) => c.name);
@@ -3577,11 +3612,11 @@ ${body}</div>`;
     if (a === 'wladd' && d) {
       const perks = gvCols(d).filter((c) => !/origin/i.test(c.name)).map((c) => { const i = GV.pick[c.k]; return (i !== undefined && c.col[i]) || c.on; }).filter((p) => p && p.h).map((p) => +p.h);
       if (!perks.length) { GV.msg = 'This weapon has no perks to save.'; GV.bad = 1; gvDraw(); return; }
-      b.disabled = true; GV.msg = 'Adding to My wish list…'; GV.bad = 0; gvDraw();
+      b.disabled = true; GV.msg = 'Adding to ' + window.__gtWlName() + '…'; GV.bad = 0; gvDraw();
       try {
         const o = await gt.wlAddRoll({ h: x.h, perks, note: 'Added from my vault', name: x.n });
         if (o && o.lists && o.lists.length) WL = o; WLV++; window.dispatchEvent(new Event('gtwl'));
-        GV.msg = 'Added to My wish list. It has a thumbs up now; change or remove it in Settings > Wish lists.'; renderGrid(); grRefresh();
+        GV.msg = 'Added to ' + window.__gtWlName() + '. It has a thumbs up now; change or remove it in Settings > Wish lists.'; renderGrid(); grRefresh();
       } catch (er) { GV.msg = 'Could not add it: ' + clean(er); GV.bad = 1; }
       gvDraw(); return;
     }
@@ -4403,7 +4438,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const nm = (h) => { const q = d.stats.find((z) => z.h === h); return q ? q.n : ''; };
     const clr = (p) => (SET.clarity !== 'bungie' && CLAR && p && CLAR[p.h]) || '';
     const prow = [];
-    const SRK = [/super/i, /class_abilit|classabilit/i, /movement|jump/i, /melee/i, /grenade/i, /aspect/i, /fragment/i];
+    const SRK = [/super/i, /class[_ ]?abilit/i, /movement|jump/i, /melee/i, /grenade/i, /aspect|totem/i, /fragment|trinket/i];
     const srk = (col) => { const c = ((col.find((p) => p.on) || col[0] || {}).c) || ''; const i = SRK.findIndex((re) => re.test(c)); return i < 0 ? 9 : i; };
     const order = (cols) => { const a = cols.map((col, ci) => [col, ci]); if (x && WEAPON.has(x.b)) return a.reverse(); if (x && x.b === 3284755031) return a.sort((p, q) => srk(p[0]) - srk(q[0]) || p[1] - q[1]); return a; };
     let subH = '';
@@ -4418,8 +4453,8 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       const pick = (list) => {
         const sk = list.find((q) => pex === 'sb' + q.k); if (!sk) return '';
         const c = cur(sk), isFrag = sk.r === 6;
-        const opts = sk.col.map((p, i) => ({ p, i })).filter((o) => o.p.n && !/^(empty|default)\b/i.test(o.p.n) || o.p === c.on);
-        return `<div class="sbpk"><div class="sbph"><b>${esc((SRK[sk.r] ? ['Super', 'Class ability', 'Jump', 'Melee', 'Grenade', 'Aspect', 'Fragment'][sk.r] : 'Option'))}</b><span class="mute">${opts.length} option${opts.length === 1 ? '' : 's'} &middot; click one to equip it</span></div><div class="sbol">${opts.map(({ p, i }) => {
+        const opts = sk.col.map((p, i) => ({ p, i })).filter((o) => o.p.n && !/^(empty|default)\b/i.test(o.p.n) || o.p === c.on).sort((p, q) => (q.p === c.on) - (p.p === c.on) || (!!q.p.ci - !!p.p.ci) || p.i - q.i);
+        return `<div class="sbpk"><div class="sbph"><b>${esc((SRK[sk.r] ? ['Supers', 'Class abilities', 'Jumps', 'Melees', 'Grenades', 'Aspects', 'Fragments'][sk.r] : 'Options'))}</b><span class="mute">${opts.filter((o) => o.p.ci || o.p === c.on).length} unlocked${isFrag ? ` &middot; ${used.size} in use` : ''}</span></div><div class="sbol">${opts.map(({ p, i }) => {
           const isOn = p === c.on, lock = !p.ci && !isOn, dup = isFrag && !isOn && used.has(p.h);
           return `<div class="sbo${isOn ? ' on' : ''}${lock || dup ? ' off' : ''}"${lock || dup || isOn ? '' : ` data-sbp="${sk.k}" data-pi="${i}"`} data-tiph="${treg(p)}"${lock || dup ? ` aria-label="${esc(p.n)}${lock ? ' (not unlocked)' : ' (already in another fragment slot)'}"` : ''}><span class="sboi">${pimg(p)}</span><div><b>${esc(p.n)}${isOn ? ' <em>Equipped</em>' : lock ? ' <em>Locked</em>' : dup ? ' <em>In use</em>' : ''}</b><small>${esc(clr(p) && SET.clarity === 'clarity' ? clr(p) : p.d || '').slice(0, 220)}</small></div></div>`;
         }).join('')}</div></div>`;
@@ -4640,7 +4675,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   let sbWant = 0;
   function openItemView(id, el) {
     const x = byId(id);
-    if (x && SET.wview === 'gr' && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && (WEAPON.has(x.b) || ARMOR.has(x.b)) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
+    if (x && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && ((WEAPON.has(x.b) && SET.wview === 'gr') || (ARMOR.has(x.b) && (SET.aview || SET.wview) === 'gr')) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
     return openPop(id, el);
   }
   async function openPop(id, el) {
@@ -4653,7 +4688,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (x.ro || noInst(x)) {
       const num = /^\d+$/.test(String(x.id));
       if (!INFO[x.h] && window.gt && gt.itemInfo) { try { INFO[x.h] = await gt.itemInfo({ h: x.h }); } catch (e) { INFO[x.h] = { d: '', fl: '', mx: 1 }; } if (sel === id) renderPop(); }
-      if (num && !DET[id] && !x.pm && x.b !== ENGR) { try { DET[id] = await gt.itemDetail({ id, h: x.h }); } catch (e) { DET[id] = { err: clean(e) }; } if (sel === id) renderPop(); }
+      if (num && !DET[id] && !x.pm && x.b !== ENGR) { try { DET[id] = await gt.itemDetail({ id, h: x.h, char: x.b === 3284755031 && x.loc && x.loc !== 'vault' ? x.loc : undefined }); } catch (e) { DET[id] = { err: clean(e) }; } if (sel === id) renderPop(); }
       return;
     }
     if (DET[id]) return;
@@ -4663,7 +4698,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const PEND = {};
   function fetchDet(x) {
     const id = x.id; if (DET[id]) return Promise.resolve(DET[id]);
-    if (!PEND[id]) PEND[id] = Promise.race([gt.itemDetail({ id, h: x.h }), new Promise((_, no) => setTimeout(() => no(new Error('Bungie is taking too long to answer. Close and open the item to try again.')), 15000))]).then((d) => (DET[id] = d), (e) => (DET[id] = { err: clean(e) })).finally(() => { delete PEND[id]; });
+    if (!PEND[id]) PEND[id] = Promise.race([gt.itemDetail({ id, h: x.h, char: x.b === 3284755031 && x.loc && x.loc !== 'vault' ? x.loc : undefined }), new Promise((_, no) => setTimeout(() => no(new Error('Bungie is taking too long to answer. Close and open the item to try again.')), 15000))]).then((d) => (DET[id] = d), (e) => (DET[id] = { err: clean(e) })).finally(() => { delete PEND[id]; });
     PEND[id].then((d) => { if (d && d.more && !d.obj && gt.itemCounters) { d.more = 0; gt.itemCounters({ id }).then((o) => { if (DET[id] === d && o && o.length) { d.obj = o; if (sel === id) renderPop(); } }).catch(() => {}); } });
     return PEND[id];
   }

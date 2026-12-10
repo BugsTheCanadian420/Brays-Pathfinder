@@ -1221,7 +1221,34 @@ html:has(#exom){overflow:hidden}
 #clm h3{margin:0;color:#fff;font-size:18px}#clm small{color:#9aa1ab}#clm p{color:#c4c9d1;font-size:13.5px;line-height:1.5;margin:12px 0 0}
 #clm .x{position:absolute;right:12px;top:8px;border:0;background:none;color:#9aa1ab;font-size:24px;cursor:pointer}
 #clm .ok{color:#5fd38a;font-weight:700}#clm .no{color:#e8c74a;font-weight:700}
-@media (max-width:560px){#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#collections .clh{padding:16px}}`;
+@media (max-width:560px){#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#collections .clh{padding:16px}}
+/* Redesign: categories down the side, richer cards, less empty space */
+#collections .clh{padding:16px 20px;align-items:center}#collections .clh h2{font-size:22px}
+#collections .clwrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+#collections .clwrap .clcats{position:sticky;top:12px;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0;padding:8px;border:1px solid var(--g-line,#2b2e33);border-radius:14px;background:var(--g-panel,#1a1c20)}
+#collections .clwrap .clcats button{position:relative;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:none;text-align:left;overflow:hidden}
+#collections .clwrap .clcats button img{width:28px;height:28px}
+#collections .clwrap .clcats button small{font-weight:700;color:#cfd2d8;font-size:12px}
+#collections .clwrap .clcats button i{position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:rgba(255,255,255,.07)}#collections .clwrap .clcats button i u{display:block;height:100%;border-radius:2px;background:#5fb0d9}
+#collections .clwrap .clcats button:hover{background:rgba(255,255,255,.04)}
+#collections .clwrap .clcats button.on{background:color-mix(in srgb,#5fb0d9 14%,transparent);border-color:color-mix(in srgb,#5fb0d9 55%,transparent);box-shadow:none}
+#collections .clmain{min-width:0}
+#collections .clsub{display:flex;align-items:center;gap:12px;margin:0 0 10px}#collections .clsub h3{margin:0;font-size:18px;color:#fff}#collections .clsub span{color:#9aa1ab;font-size:13px}
+#collections .clnodes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#collections .clnode{position:relative;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,#5fb0d9 9%,transparent),transparent 55%),var(--g-panel,#1a1c20);transition:border-color .15s,transform .15s}
+#collections .clnode:hover{transform:translateY(-2px)}
+#collections .clnode .cnt{display:flex;gap:12px;align-items:center}
+#collections .clnode .cnt img{width:44px;height:44px;padding:4px;border-radius:10px;background:rgba(0,0,0,.35)}
+#collections .clnode .cnt em{margin-left:auto;font-style:normal;font-weight:800;font-size:18px;color:#fff}#collections .clnode.done .cnt em{color:#5fd38a}
+#collections .clnode .clbar{margin-top:0}#collections .clnode.done .clbar i{background:#5fd38a}
+#collections .clnode.done{border-color:color-mix(in srgb,#5fd38a 45%,transparent)}
+#collections .clpv{display:flex;gap:4px;min-height:34px}#collections .clpv img{width:34px;height:34px;border-radius:5px;background:#0d0f13;object-fit:cover}#collections .clpv img.m{filter:grayscale(1) brightness(.45)}#collections .clpv span{align-self:center;color:#8b929c;font-size:12px;margin-left:2px}
+#collections .clgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#collections .clit{padding:8px 10px 8px 8px;border-radius:12px;background:var(--g-panel,#1a1c20);border-left:3px solid #5fd38a;transition:border-color .15s,transform .15s}
+#collections .clit.miss{border-left-color:#4a4f57;background:rgba(255,255,255,.02)}
+#collections .clit:hover{transform:translateY(-1px)}
+#collections .clit .ci{width:52px;height:52px;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+@media (max-width:820px){#collections .clwrap{grid-template-columns:1fr}#collections .clwrap .clcats{position:static;flex-direction:row;flex-wrap:wrap}#collections .clwrap .clcats button{width:auto;grid-template-columns:22px auto auto}#collections .clwrap .clcats button img{width:22px;height:22px}}`;
   document.head.appendChild(css);
   function cnt(h, depth) {
     if (CNT[h]) return CNT[h];
@@ -1233,6 +1260,7 @@ html:has(#exom){overflow:hidden}
     return (CNT[h] = [t, g]);
   }
   const pct = (r) => (r[0] ? Math.floor((r[1] / r[0]) * 100) : 0);
+  const peek = (h) => { const out = [], walk = (x, d) => { const n = st.D.node[x]; if (!n || d > 4 || out.length >= 24) return; n.k.forEach((k) => { if (st.S.st[k] !== undefined && st.D.col[k] && st.D.col[k].i) out.push(k); }); n.c.forEach((c) => walk(c, d + 1)); }; walk(h, 0); return out.sort((p, q) => (st.S.st[p] || 0) - (st.S.st[q] || 0)); };
   const roots = () => { const R = st.D.node[st.S.root], out = R ? R.c.filter((h) => st.D.node[h] && cnt(h)[0]) : []; if (st.D.node[st.S.badges] && cnt(st.S.badges)[0]) out.push(st.S.badges); return out; };
   const item = (k) => { const c = st.D.col[k]; if (!c) return ''; const got = st.S.st[k] === 1; return `<button type="button" class="clit ${got ? 'got' : 'miss'}" data-ck="${k}" title="${esc(c.n)}${c.f ? ', for ' + esc(c.f) : ''}${c.s ? ': ' + esc(c.s) : ''}"><span class="ci">${img(c.i) ? `<img src="${esc(img(c.i))}" alt="" loading="lazy">` : ''}</span><div><b>${esc(c.n)}</b><small>${c.f ? `For ${esc(c.f)}${c.s ? ', ' + esc(c.s) : ''}` : esc(c.s || (got ? 'Collected' : 'Not collected yet'))}</small></div></button>`; };
   const keep = (k) => st.S.st[k] !== undefined && (st.f === 'all' || (st.f === 'got' ? st.S.st[k] === 1 : st.S.st[k] === 0));
@@ -1249,13 +1277,14 @@ html:has(#exom){overflow:hidden}
     const R = roots(); if (!R.length) return '<div class="clempty">Bungie sent no collections for this account.</div>';
     if (!st.path.length || !R.includes(st.path[0])) st.path = [R[0]];
     const cur = st.path[st.path.length - 1], n = st.D.node[cur] || { c: [], k: [] };
-    const cats = `<div class="clcats">${R.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" data-cr="${h}" class="${st.path[0] === h ? 'on' : ''}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="">` : ''}${esc(x.n || 'Badges')} <small>${pct(r)}%</small></button>`; }).join('')}</div>`;
+    const cats = `<div class="clcats">${R.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" data-cr="${h}" class="${st.path[0] === h ? 'on' : ''}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="">` : '<span></span>'}<span>${esc(x.n || 'Badges')}</span><small>${pct(r)}%</small><i><u style="width:${pct(r)}%"></u></i></button>`; }).join('')}</div>`;
     const crumb = st.path.length > 1 ? `<div class="clcrumb">${st.path.map((h, i) => { const x = st.D.node[h] || {}; return i === st.path.length - 1 ? `<span>${esc(x.n)}</span>` : `<button type="button" data-cp="${i}">${esc(x.n)}</button><span>&rsaquo;</span>`; }).join('')}</div>` : '';
     const kids = n.c.filter((h) => st.D.node[h] && cnt(h)[0]);
-    const nodes = kids.length ? `<div class="clnodes">${kids.map((h) => { const x = st.D.node[h], r = cnt(h); return `<button type="button" class="clnode${r[1] === r[0] ? ' done' : ''}" data-cn="${h}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : ''}<div><b>${esc(x.n)}</b><small>${r[1]} / ${r[0]}${r[1] === r[0] ? ' &middot; complete' : ''}</small><div class="clbar"><i style="width:${pct(r)}%"></i></div></div></button>`; }).join('')}</div>` : '';
+    const nodes = kids.length ? `<div class="clnodes">${kids.map((h) => { const x = st.D.node[h], r = cnt(h); const pv = peek(h); return `<button type="button" class="clnode${r[1] === r[0] ? ' done' : ''}" data-cn="${h}"><div class="cnt">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : ''}<div><b>${esc(x.n)}</b><small>${r[1]} of ${r[0]}${r[1] === r[0] ? ' &middot; complete' : ''}</small></div><em>${pct(r)}%</em></div><div class="clbar"><i style="width:${pct(r)}%"></i></div>${pv.length ? `<div class="clpv">${pv.slice(0, 6).map((k) => { const c = st.D.col[k]; return img(c.i) ? `<img src="${esc(img(c.i))}" alt="" loading="lazy" class="${st.S.st[k] === 1 ? '' : 'm'}">` : ''; }).join('')}${r[0] > 6 ? `<span>+${r[0] - 6}</span>` : ''}</div>` : ''}</button>`; }).join('')}</div>` : '';
     const its = n.k.filter(keep);
     const grid = its.length ? `<div class="clgrid">${its.map(item).join('')}</div>` : (!kids.length ? `<div class="clempty">${st.f === 'miss' ? 'You have everything here.' : st.f === 'got' ? 'Nothing collected here yet.' : 'Nothing here.'}</div>` : '');
-    return cats + crumb + nodes + grid;
+    const rr = cnt(cur), sub = `<div class="clsub"><h3>${esc(n.n || 'Badges')}</h3><span>${rr[1].toLocaleString()} of ${rr[0].toLocaleString()} &middot; ${pct(rr)}%</span></div>`;
+    return `<div class="clwrap">${cats}<div class="clmain">${sub}${crumb}${nodes}${grid}</div></div>`;
   }
   function draw() {
     const tot = st.D && st.S ? cnt(st.S.root) : null;

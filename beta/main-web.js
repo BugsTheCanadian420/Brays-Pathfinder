@@ -1137,13 +1137,19 @@ H('vault:cached', () => {
   } catch (e) { return null; }
 });
 let PLUGS = null;
+let PLUGSAT = 0, PLUGSP = null;
+async function plugsGet() {
+  if (PLUGS && Object.keys(PLUGS.p).length + Object.keys(PLUGS.c).length && Date.now() - PLUGSAT < 600000) return PLUGS;
+  if (!PLUGSP) PLUGSP = (async () => { const m = await memb(); const r = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=125`); PLUGS = { p: (r.profilePlugSets && r.profilePlugSets.data && r.profilePlugSets.data.plugs) || {}, c: (r.characterPlugSets && r.characterPlugSets.data) || {} }; PLUGSAT = Date.now(); return PLUGS; })().catch(() => PLUGS).finally(() => { PLUGSP = null; });
+  return PLUGSP;
+}
 H('vault:load', async () => {
   const m = await memb();
   const ldP = lodefs().catch(() => ({ names: {}, colors: {}, icons: {} }));
   const [df, pr] = await Promise.all([defs(), api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,103,200,201,205,206,300,304,305,310,1000`)]);
   xdLoad(df);
   ICMP = { mid: String(m.membershipId), ic: pr.itemComponents || {} }; IDIRTY = new Set();
-  PLUGS = { p: (pr.profilePlugSets && pr.profilePlugSets.data && pr.profilePlugSets.data.plugs) || {}, c: (pr.characterPlugSets && pr.characterPlugSets.data) || {} };
+  PLUGSAT = 0;
   const d = df.d;
   const ld = await ldP;
   const inst = (pr.itemComponents && pr.itemComponents.instances && pr.itemComponents.instances.data) || {};
@@ -1429,18 +1435,33 @@ H('item:detail', async (e, v) => { await ensureM();
   if (idf && idf.itemType === 3 && idf.sockets && Array.isArray(idf.sockets.socketCategories)) idf.sockets.socketCategories.forEach((c) => { if (c.socketCategoryHash === 4241085061) (c.socketIndexes || []).forEach((i) => perkIdx.add(i)); });
   if (isSub) out.dis = socks.map((s, idx) => (s.isEnabled === false ? idx : -1)).filter((i) => i >= 0);
   if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { n: a.n, i: a.i, d: a.d }; });
+  const subOpts = {};
+  if (isSub && idf && idf.sockets && idf.sockets.socketEntries) {
+    const PL = await plugsGet().catch(() => null), char = v.char ? ID(v.char) : '';
+    socks.forEach((s, idx) => {
+      const se = idf.sockets.socketEntries[idx], sh = se && se.reusablePlugSetHash; if (!sh || !PL) return;
+      const L = [...((PL.p && PL.p[sh]) || [])];
+      for (const c of Object.keys(PL.c || {})) { if (char && c !== char) continue; const q = PL.c[c] && PL.c[c].plugs && PL.c[c].plugs[sh]; if (q) L.push(...q); }
+      const m = new Map(); L.forEach((o) => { const k = o.plugItemHash, ci = o.canInsert !== false && o.enabled !== false; if (k) m.set(k, (m.get(k) || false) || ci); });
+      subOpts[idx] = m;
+    });
+    const miss = new Set(); socks.forEach((s, idx) => { if (s.plugHash && !df.p[s.plugHash]) miss.add(s.plugHash); (subOpts[idx] ? [...subOpts[idx].keys()] : []).forEach((k) => { if (!df.p[k]) miss.add(k); }); });
+    await Promise.all([...miss].slice(0, 120).map(async (k) => { const d = await entDef('DestinyInventoryItemDefinition', k).catch(() => null), dp = d && d.displayProperties; if (dp && dp.name) df.p[k] = { n: dp.name, i: dp.icon || '', d: dp.description || '', c: String(d.itemTypeDisplayName || '').toLowerCase(), s: [] }; }));
+  }
   socks.forEach((s, idx) => {
-    if (!s.isVisible || !s.plugHash) return;
+    if (!s.plugHash) return;
+    if (!s.isVisible && !isSub) return;
     if (isSub && s.isEnabled === false) return;
     const act = df.p[s.plugHash];
     if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { n: act.n, i: act.i, d: act.d };
     if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { n: act.n, i: act.i, d: act.d }; return; }
     if (act && COS.test(act.c || '') && !/memento|tracker/i.test(act.c || '')) { out.cos.push({ h: s.plugHash, si: idx, n: act.n, i: act.i, d: act.d, c: act.c }); return; }
-    if (!act || /intrinsic/i.test(act.c || '') || /^(empty|default)\b/i.test(act.n) || HIDE.test(act.c || '')) return;
+    if (!act || /intrinsic/i.test(act.c || '') || (!isSub && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
     const opts = (rp[idx] || []).map((o) => ({ h: o.plugItemHash, ci: o.canInsert !== false && o.enabled !== false, ...df.p[o.plugItemHash] })).filter((o) => o.n);
+    if (subOpts[idx]) { const have = new Set(opts.map((o) => o.h)); subOpts[idx].forEach((ci, k) => { if (!have.has(k) && df.p[k] && df.p[k].n && !/^(empty|default)\b/i.test(df.p[k].n)) opts.push({ h: k, ci, ...df.p[k] }); }); }
     if (!opts.some((o) => o.h === s.plugHash)) opts.unshift({ h: s.plugHash, ci: false, ...act });
     const col = opts.map((o) => ({ h: o.h, si: idx, ci: !!o.ci, n: o.n, i: o.i, d: o.d, s: o.s || [], c: o.c || '', on: o.h === s.plugHash }));
-    (perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
+    (isSub ? perks : perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
   });
   if (perks.length) out.groups.push({ label: 'Perks', cols: perks });
   if (mods.length) out.groups.push({ label: 'Mods', cols: mods });
@@ -1502,7 +1523,7 @@ H('item:plug', async (e, v) => {
 H('item:modopts', async (e, v) => {
   await ensureM(); OBJ(v);
   const h = HASH(v.h), si = INT(v.si, 0, 200), char = v.char ? ID(v.char) : '';
-  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  const [idf] = await Promise.all([entDef('DestinyInventoryItemDefinition', h), plugsGet()]);
   const se = idf && idf.sockets && idf.sockets.socketEntries && idf.sockets.socketEntries[si];
   const all = new Map(), mark = (k, own, ci) => { const o = all.get(k) || { own: false, ci: false }; o.own = o.own || own; o.ci = o.ci || ci; all.set(k, o); };
   const owned = (sh) => {
@@ -1531,7 +1552,7 @@ H('item:modopts', async (e, v) => {
   const cs = await Promise.all(need.map((o) => entDef('DestinyCollectibleDefinition', o.ch)));
   need.forEach((o, i) => { const c = cs[i]; if (c && c.sourceString) o.src = c.sourceString; });
   opts.forEach((o) => { delete o.ch; });
-  return { opts, known: !!(PLUGS && Object.keys(PLUGS.p).length) };
+  return { opts, known: !!(PLUGS && Object.keys(PLUGS.p).length + Object.keys(PLUGS.c).length) };
 });
 
 async function post(p, body) {
@@ -1971,7 +1992,7 @@ H('wl:get', async (e, v) => {
       .then(() => wlWrite(lists), () => {   }).finally(() => { WLBG = null; });
   }
   if (v && v.wait && WLBG) await WLBG;
-  if (!WLP) WLP = wlPub(wlRead());
+  if (!WLP) { const L = wlRead(); if (wlFoldSmall(L)) { wlWrite(L); wlTouch(); } WLP = wlPub(L); }
   return { ...WLP, bg: WLBG ? 1 : 0 };
 });
 H('wl:set', async (e, v) => {
@@ -1991,6 +2012,7 @@ H('wl:set', async (e, v) => {
   if (t) {
     const o = parseWL(t);
     if (!o.n) errs.push('The pasted text has no wish list rolls (lines starting with dimwishlist:).');
+    else if (o.n <= WL_SMALL) { wlIntoMine(lists, o.rolls); added++; }
     else { lists.push({ id: wlId(), url: '', title: String(name || o.title || 'Pasted wish list').slice(0, 120), desc: o.desc, n: o.n, at: Date.now(), rolls: o.rolls }); added++; }
   }
   if (!added) throw new Error(errs.join(' ') || 'Nothing was added.');
@@ -2004,6 +2026,19 @@ H('wl:refresh', async () => { const lists = wlRead(); await Promise.all(lists.fi
 H('wl:clear', async () => { WLC = null; WLP = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
 
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
+const WL_SMALL = 10;
+function wlIntoMine(lists, rolls) {
+  const l = mineOf(lists);
+  for (const h in rolls || {}) { const dst = (l.rolls[h] = l.rolls[h] || []); for (const r of rolls[h]) { const k = r[0].slice().sort().join(','); if (!dst.some((x) => x[0].slice().sort().join(',') === k && !!x[2] === !!r[2])) dst.push(r); } }
+  mineCount(l);
+}
+function wlFoldSmall(lists) {
+  const small = lists.filter((l) => l.id !== 'mine' && !l.url && (l.n || 0) <= WL_SMALL && !l.err);
+  if (!small.length) return false;
+  for (const l of small) wlIntoMine(lists, l.rolls);
+  for (const l of small) lists.splice(lists.indexOf(l), 1);
+  return true;
+}
 const mineCount = (l) => { l.n = Object.values(l.rolls).reduce((a, r) => a + r.length, 0); l.at = Date.now(); };
 function wlPut(l, v) {
   OBJ(v); const h = HASH(v.h); if (!h) throw bad();

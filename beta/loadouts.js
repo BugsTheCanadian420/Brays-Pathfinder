@@ -1793,11 +1793,7 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
 .dl-tiles{display:flex;gap:4px;flex-wrap:wrap}.dl-tt{display:flex;flex-direction:column;align-items:center;gap:3px}.dl-ne{opacity:.55}
 .dl-miss{display:flex;align-items:center;justify-content:center;color:#ffb74d;font-size:20px;filter:grayscale(1) brightness(.6);border-color:#8a6d1d!important;cursor:default}
 .dl-sp2{display:flex;gap:3px;flex-wrap:wrap;max-width:260px}
-.ap.pfasp{position:relative;overflow:visible;border:0;border-radius:8px;padding:2px;box-sizing:border-box;background:conic-gradient(from 0deg,#ffcc4d 2deg,#ff5a1f 100deg,transparent 100deg 112deg,#67e8f9 112deg,#2f6bff 235deg,transparent 235deg 247deg,#d58cff 247deg,#6a35ee 358deg,transparent 358deg)}
-.ap.pfasp img{border-radius:6px;background:#171830;box-shadow:inset 0 0 0 1px rgba(224,199,154,.5)}
-.ap.pfasp::before{content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:5px;height:5px;background:#ffd272;border:1px solid #b98a3e;transform:rotate(45deg);pointer-events:none}
-.ap.sm.pfasp{padding:1.5px;border-radius:6px}.ap.sm.pfasp img{border-radius:4.5px}.ap.sm.pfasp::before{width:3px;height:3px;top:-2px;left:calc(50% - 2px)}
-.dl-so .ap.pfasp.on{outline:2px solid #6fd36f;outline-offset:1px}
+
 .dl-pm{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:calc(var(--t) + 8px)}
 .ap.sm{width:22px;height:22px;border-width:1px}
 .dl-stats{display:flex;gap:6px;font-size:11px;color:#9aa0a8;flex-wrap:wrap}.dl-stats b{color:#fff;margin-left:2px}.dl-tot{margin-left:4px;color:#f5dc7a}
