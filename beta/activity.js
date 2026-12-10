@@ -12,7 +12,7 @@
   const clock = (ms) => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
   const cap = (t) => String(t).replace(/\b\w/g, (c) => c.toUpperCase());
 
-  const TABS = [['rot', 'Rotations'], ['xur', 'X&ucirc;r'], ['bnt', 'Bounties'], ['ven', 'Vendors'], ['wep', 'Weapon stats'], ['clr', 'Raids and dungeons'], ['cru', 'Crucible'], ['pb', 'Personal bests'], ['time', 'Play time'], ['rec', 'Recap']];
+  const TABS = [['rot', 'Rotations'], ['xur', 'X&ucirc;r'], ['bnt', 'Bounties'], ['ven', 'Vendors'], ['wep', 'Weapon stats'], ['clr', 'Raids and dungeons'], ['pb', 'Personal bests'], ['time', 'Play time'], ['rec', 'Recap']];
   const st = { vopen: new Set(), tab: 'rot', vh: 0, vq: '', char: '', cache: {}, wf: 'All', wq: '', sort: 'kills', busy: 0 };
 
   const s = document.createElement('section'); s.id = 'activity'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
@@ -623,7 +623,7 @@ html:has(#lsm){overflow:hidden}
     vendor: (h, force) => fetchCached('ven' + h + st.char, () => gt().actVendor({ h, ...charArg() }), force),
     wishOf: (x, i) => wishOf(x, i),
     openVendor: (h) => { st.tab = 'ven'; st.vh = +h; st.vq = ''; show('activity'); load(); },
-    open: (t) => { if (t && t.startsWith('clr:')) { st.tab = 'clr'; st.clrOpen = t.slice(4); st.clrF = 'all'; t = 'clr'; } else if (t === 'clr') st.clrOpen = ''; if (t && RENDER[t]) st.tab = t; show('activity'); load(); },
+    open: (t) => { if (t === 'cru' && window.__gtReport && window.__gtReport.me) { window.__gtReport.me('cru'); return; } if (t && t.startsWith('clr:')) { st.tab = 'clr'; st.clrOpen = t.slice(4); st.clrF = 'all'; t = 'clr'; } else if (t === 'clr') st.clrOpen = ''; if (t && RENDER[t]) st.tab = t; show('activity'); load(); },
   };
 
   let tries = 0;
@@ -693,12 +693,12 @@ html:has(#lsm){overflow:hidden}
       if (sh) { const add = document.createElement('style'); add.textContent = [...sh.cssRules].filter((r) => /#activity\b/.test(r.cssText)).map((r) => r.cssText.replace(/#activity\b/g, '#report')).join('\n'); document.head.appendChild(add); }
     } catch (e) {   }
   }
-  const S = { who: null, data: null, open: '', det: null, busy: false, err: '', q: '', found: null, mode: (() => { try { return localStorage.getItem('gt.report.mode') === 'trials' ? 'trials' : 'pve'; } catch (e) { return 'pve'; } })(), tri: null };
+  const S = { who: null, data: null, open: '', det: null, busy: false, err: '', q: '', found: null, mode: (() => { try { const m = localStorage.getItem('gt.report.mode'); return m === 'trials' || m === 'cru' ? m : 'pve'; } catch (e) { return 'pve'; } })(), tri: null, cru: null };
   const tile = (l, v, sub, c) => `<div class="acard"><div class="stat">${l}</div><div class="big ${c || ''}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
   const msg = (t, err) => `<div class="msg${err ? ' err' : ''}">${esc(t)}</div>`;
   function head() {
     const rc = recent();
-    return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears, and Trials of Osiris stats, for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
+    return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears, Crucible and Trials stats, for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
       + (rc.length ? `<div class="rprc">${rc.map((p, i) => `<button class="g" type="button" data-rpr="${i}">${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div>` : '');
   }
   function player(d) {
@@ -740,7 +740,33 @@ html:has(#lsm){overflow:hidden}
     const games = d.games.map((g) => `<div class="ract ${g.win ? 'win' : 'loss'}">${g.img ? `<div class="rimg" style="background-image:url('${esc(img(g.img))}')"></div>` : '<div class="rimg"></div>'}<div class="rmain"><b>${esc(g.map)}</b><div class="sub">${esc(new Date(g.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</div></div><div class="rres ${g.win ? 'w' : 'l'}">${g.win ? 'Win' : 'Loss'}<div class="sub">${f2(g.kd)} K/D, ${num(g.k)} / ${num(g.d)} / ${num(g.a)}</div></div></div>`).join('');
     return banner + tiles + week + `<div class="trg"><div>${load}</div><div style="display:flex;flex-direction:column;gap:12px">${weps}${team}${mets}</div></div>` + `<h3 class="sec">Recent matches</h3><div class="rlist">${games || msg('No Trials matches yet.')}</div><p class="note">From Bungie's public stats for every character on the account. Ratings like Elo come from other services, so they aren't shown here.</p>`;
   }
-  const modeBar = () => (S.who && !S.open ? `<div class="rpmode" role="tablist"><button type="button" role="tab" data-rpmode="pve" class="${S.mode === 'pve' ? 'on' : ''}" aria-selected="${S.mode === 'pve'}">Raids &amp; dungeons</button><button type="button" role="tab" data-rpmode="trials" class="${S.mode === 'trials' ? 'on' : ''}" aria-selected="${S.mode === 'trials'}">Trials</button></div>` : '');
+  const MODES = [['pve', 'Raids &amp; dungeons'], ['cru', 'Crucible'], ['trials', 'Trials']];
+  const modeBar = () => (S.who && !S.open ? `<div class="rpmode" role="tablist">${MODES.map(([k, n]) => `<button type="button" role="tab" data-rpmode="${k}" class="${S.mode === k ? 'on' : ''}" aria-selected="${S.mode === k}">${n}</button>`).join('')}</div>` : '');
+  const pctx = (v) => Math.round((v || 0) * 100) + '%';
+  function crucible(d) {
+    const L = d.load, em = (L && L.em) || ((d.chars || []).find((c) => c.em) || {}).em;
+    const banner = `<div class="cdban">${em ? `<div class="cdbg" style="background-image:url('${esc(img(em))}')"></div>` : ''}<div class="cdt"><small>Crucible</small><h2>${esc(d.n || S.who.n)}<span class="mute" style="font-size:15px">#${esc(d.code || S.who.code)}</span></h2><span>${L ? `${esc(CL[L.cls] || 'Guardian')}, ${num(L.light)} Power${L.last ? ', played ' + esc(ago(L.last)) : ''}` : ''}</span></div></div>`;
+    if (d.priv) return banner + msg('This player\'s Crucible history is private, so Bungie does not share it.');
+    const x = d.life || (d.hist.m ? { m: d.hist.m, w: d.hist.w, k: d.hist.k, d: d.hist.d, a: d.hist.a, kd: d.hist.kd, kda: d.hist.kda, eff: d.hist.d ? (d.hist.k + d.hist.a) / d.hist.d : 0 } : null);
+    if (!x || !x.m) return banner + msg('No Crucible matches on this account yet.');
+    const R = d.last25, W = d.week;
+    const tiles = `<div class="crow">${tile('Matches', num(x.m), num(x.w) + ' wins, ' + num(Math.max(0, x.m - x.w)) + ' losses')}${tile('Win rate', pctx(x.m ? x.w / x.m : 0), 'Last 25: ' + pctx(R.wr), x.m && x.w / x.m >= 0.5 ? 'pos' : '')}${tile('K/D', f2(x.kd), 'Last 25: ' + f2(R.kd), x.kd >= 1 ? 'pos' : '')}${tile('KA/D', f2(x.kda), 'Efficiency ' + f2(x.eff))}${tile('Kills', num(x.k), x.best ? 'Best game ' + num(x.best) + (x.spree ? ', longest spree ' + num(x.spree) : '') : num(x.d) + ' deaths')}</div>`;
+    const week = `<h3 class="sec">This week</h3><div class="crow">${tile('Matches', num(W.m), num(W.w) + ' wins, ' + num(W.m - W.w) + ' losses', W.w > W.m - W.w ? 'pos' : '')}${tile('K/D', W.m ? f2(W.kd) : '-', W.m ? 'KA/D ' + f2(W.kda) : 'No matches since the weekly reset', W.m && W.kd >= 1 ? 'pos' : '')}${tile('Win streak', num(d.streak), 'Wins in a row right now')}</div>`;
+    const mx = Math.max(2, ...d.trend.map((t) => t.kd));
+    const trend = d.trend.length ? `<h3 class="sec">Last ${d.trend.length} matches <small class="mute">K/D per match, oldest to newest; green won, red lost</small></h3><div class="ctrend">${d.trend.map((t) => `<i class="${t.w ? 'w' : 'l'}" style="height:${Math.max(4, Math.round((Math.min(t.kd, mx) / mx) * 100))}%" title="${f2(t.kd)} K/D, ${t.w ? 'win' : 'loss'}"></i>`).join('')}</div>` : '';
+    const tbl = (list, title, first) => (list.length ? `<h3 class="sec">${title}</h3><table class="tbl ctbl"><thead><tr><th>${first}</th><th>Matches</th><th>Win rate</th><th>K/D</th><th>KA/D</th><th>Kills</th></tr></thead><tbody>${list.map((o) => `<tr><td class="n">${o.img ? `<img src="${esc(img(o.img))}" alt="">` : ''}<span>${esc(o.n)}</span></td><td>${num(o.m)}</td><td>${pctx(o.wr)}</td><td>${f2(o.kd)}</td><td>${f2(o.kda)}</td><td>${num(o.k)}</td></tr>`).join('')}</tbody></table>` : '');
+    const wpn = (q) => `<div class="trw">${q.i ? `<img src="${esc(img(q.i))}" alt="">` : '<img alt="">'}<div><b>${esc(q.n)}</b><small>${esc(q.t || '')}</small>${q.perks && q.perks.length ? `<div class="trp">${q.perks.map((p) => `<span>${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}${esc(p.n)}</span>`).join('')}</div>` : ''}</div>${q.k ? `<div class="k">${num(q.k)}<small>kills in ${num(q.g)}</small></div>` : ''}</div>`;
+    const load = L ? `<div class="trc"><h4>Loadout on their last played character</h4>${L.sub ? `<div class="trw">${L.sub.i ? `<img src="${esc(img(L.sub.i))}" alt="">` : '<img alt="">'}<div><b>${esc(L.sub.n)}</b><small>${esc(CL[L.cls] || '')} subclass</small></div></div>` : ''}${(L.w || []).map(wpn).join('')}${L.ex ? `<div class="trw">${L.ex.i ? `<img src="${esc(img(L.ex.i))}" alt="">` : '<img alt="">'}<div><b>${esc(L.ex.n)}</b><small>${esc(L.ex.t || 'Exotic armor')}</small></div></div>` : ''}</div>` : '';
+    const weps = d.weps && d.weps.length ? `<div class="trc"><h4>Most kills, last ${Math.min(10, d.recent.length)} matches</h4>${d.weps.map(wpn).join('')}</div>` : '';
+    const team = d.team && d.team.length ? `<div class="trc"><h4>Their team in the last match</h4><div class="trft">${d.team.map((p, i) => `<button class="g" type="button" data-rpct="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div></div>` : '';
+    const games = d.recent.map((g) => `<div class="ract ${g.win ? 'win' : 'loss'}">${g.img ? `<div class="rimg" style="background-image:url('${esc(img(g.img))}')"></div>` : '<div class="rimg"></div>'}<div class="rmain"><b>${esc(g.map)}</b><div class="sub">${[esc(g.mode), esc(new Date(g.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))].filter(Boolean).join(', ')}</div></div><div class="rres ${g.win ? 'w' : 'l'}">${g.win ? 'Win' : 'Loss'}<div class="sub">${f2(g.kd)} K/D, ${num(g.k)} / ${num(g.d)} / ${num(g.a)}</div></div></div>`).join('');
+    return banner + tiles + week + trend + `<div class="trg"><div>${load}</div><div style="display:flex;flex-direction:column;gap:12px">${weps}${team}</div></div>` + tbl(d.playlists, 'By playlist', 'Playlist') + tbl(d.maps, 'By map', 'Map') + `<h3 class="sec">Recent matches</h3><div class="rlist">${games || msg('No Crucible matches yet.')}</div><p class="note">Lifetime numbers are Bungie's own; playlists, maps, the trend and this week come from the player's last ${num(d.hist.m)} matches on every character. Ratings like Elo come from other services, so they aren't shown here.</p>`;
+  }
+  async function loadCrucible(force) {
+    if (!S.who) return; S.busy = 'cru'; S.err = ''; draw();
+    try { S.cru = await gt.repCrucible({ mt: S.who.mt, mid: S.who.mid, force: !!force }); S.cru._k = S.who.mt + '|' + S.who.mid; remember({ ...S.who, n: S.cru.n || S.who.n, code: S.cru.code || S.who.code }); } catch (e) { S.err = 'Could not load their Crucible stats: ' + clean(e); }
+    S.busy = false; draw();
+  }
   async function loadTrials(force) {
     if (!S.who) return; S.busy = 'trials'; S.err = ''; draw();
     try { S.tri = await gt.repTrials({ mt: S.who.mt, mid: S.who.mid, force: !!force }); S.tri._k = S.who.mt + '|' + S.who.mid; remember({ ...S.who, n: S.tri.n || S.who.n, code: S.tri.code || S.who.code }); } catch (e) { S.err = 'Could not load their Trials stats: ' + clean(e); }
@@ -750,16 +776,18 @@ html:has(#lsm){overflow:hidden}
     style();
     let body = '';
     if (S.err) body = msg(S.err, 1);
-    else if (S.busy) body = window.gtLoader ? window.gtLoader(S.busy === 'find' ? 'Searching for ' + S.q : S.busy === 'trials' ? 'Reading ' + (S.who ? S.who.n : 'their') + '\'s Trials matches' : S.open ? 'Reading ' + (S.open.split('|').slice(1).join('|') || 'the') + ' runs' : 'Looking up ' + (S.q || 'that player')) : msg('Loading…');
+    else if (S.busy) body = window.gtLoader ? window.gtLoader(S.busy === 'find' ? 'Searching for ' + S.q : S.busy === 'trials' ? 'Reading ' + (S.who ? S.who.n : 'their') + '\'s Trials matches' : S.busy === 'cru' ? 'Reading ' + (S.who ? S.who.n : 'their') + '\'s Crucible matches' : S.open ? 'Reading ' + (S.open.split('|').slice(1).join('|') || 'the') + ' runs' : 'Looking up ' + (S.q || 'that player')) : msg('Loading…');
     else if (S.open && S.det) body = detail(S.det);
     else if (S.mode === 'trials' && S.tri && S.who && S.tri._k === S.who.mt + '|' + S.who.mid) body = trials(S.tri);
+    else if (S.mode === 'cru' && S.cru && S.who && S.cru._k === S.who.mt + '|' + S.who.mid) body = crucible(S.cru);
     else if (S.data) body = player(S.data);
     else body = '<p class="note">Type a Bungie name with its four numbers (Name#1234) for an exact match, or part of a name to search.</p>';
     s.innerHTML = head() + (S.busy === 'find' ? '' : modeBar()) + body;
   }
   async function pick(p) {
-    S.who = p; S.found = null; S.open = ''; S.det = null; S.err = ''; S.data = null; S.tri = null; S.q = p.n + '#' + p.code;
+    S.who = p; S.found = null; S.open = ''; S.det = null; S.err = ''; S.data = null; S.tri = null; S.cru = null; S.q = p.n + '#' + p.code;
     if (S.mode === 'trials') return loadTrials();
+    if (S.mode === 'cru') return loadCrucible();
     S.busy = true; draw();
     try { S.data = await gt.repClears({ mt: p.mt, mid: p.mid }); remember({ ...p, n: S.data.n || p.n, code: S.data.code || p.code }); } catch (e) { S.err = 'Could not load that player: ' + clean(e); }
     S.busy = false; draw();
@@ -784,17 +812,19 @@ html:has(#lsm){overflow:hidden}
     const o = e.target.closest('[data-rpo]'); if (o) return openAct(o.dataset.rpo);
     const md = e.target.closest('[data-rpmode]');
     if (md) {
-      S.mode = md.dataset.rpmode === 'trials' ? 'trials' : 'pve'; try { localStorage.setItem('gt.report.mode', S.mode); } catch (er) {   }
+      S.mode = ['trials', 'cru'].includes(md.dataset.rpmode) ? md.dataset.rpmode : 'pve'; try { localStorage.setItem('gt.report.mode', S.mode); } catch (er) {   }
       S.err = '';
       if (S.mode === 'trials' && S.who && !(S.tri && S.tri._k === S.who.mt + '|' + S.who.mid)) return loadTrials();
+      if (S.mode === 'cru' && S.who && !(S.cru && S.cru._k === S.who.mt + '|' + S.who.mid)) return loadCrucible();
       if (S.mode === 'pve' && S.who && !S.data) return pick(S.who);
       return draw();
     }
     const ft = e.target.closest('[data-rpft]'); if (ft && S.tri) { const p = S.tri.team[+ft.dataset.rpft]; if (p) return pick(p); }
+    const ct = e.target.closest('[data-rpct]'); if (ct && S.cru) { const p = S.cru.team[+ct.dataset.rpct]; if (p) return pick(p); }
     if (e.target.closest('[data-rpb]')) { S.open = ''; S.det = null; S.err = ''; return draw(); }
     const m = e.target.closest('[data-rpm]'); if (m) { m.disabled = true; m.textContent = 'Checking…'; return openAct(S.open, true); }
     if (S.found && !e.target.closest('.rpl')) { S.found = null; draw(); }
   });
   b.onclick = () => { show('report'); draw(); };
-  window.__gtReport = { look: (q) => { show('report'); S.q = q; draw(); const f = s.querySelector('[data-rpf]'); if (f) f.requestSubmit(); } };
+  window.__gtReport = { me: async (mode) => { S.mode = mode || S.mode; show('report'); try { const p = await gt.repMe(); if (p && p.mid) return pick(p); } catch (e) {   } draw(); }, look: (q) => { show('report'); S.q = q; draw(); const f = s.querySelector('[data-rpf]'); if (f) f.requestSubmit(); } };
 })();

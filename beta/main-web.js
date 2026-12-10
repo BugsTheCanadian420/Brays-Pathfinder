@@ -3150,6 +3150,77 @@ async function sdName(df, tbl, h) {
   const SD = sdc(df), k = 'nm' + tbl + h; if (SD.e[k] !== undefined) return SD.e[k];
   try { const o = await api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false), dp = o.displayProperties || {}; SD.e[k] = { n: dp.name || '', i: dp.icon || '', img: o.pgcrImage || '' }; sdSave(); return SD.e[k]; } catch (e) { return { n: '', i: '', img: '' }; }
 }
+async function repLoadout(df, pr) {
+  const cd = (pr.characters && pr.characters.data) || {};
+  const lastC = Object.values(cd).sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
+  if (!lastC) return null;
+  const eq = ((((pr.characterEquipment || {}).data || {})[lastC.characterId]) || {}).items || [], socks = ((pr.itemComponents || {}).sockets || {}).data || {};
+  const WB = [1498876634, 2465295065, 953998645], AB = [3448274439, 3551918588, 14239492, 20886954, 1585787867], SUB = 3284755031;
+  const perksOf = (it) => (((socks[it.itemInstanceId] || {}).sockets) || []).map((q) => q.plugHash && df.p[q.plugHash]).filter((p) => p && /^frames$|^barrels$|^magazines|^tubes|^arrows|^batteries|^blades|^guards|^scopes/i.test(p.c || '') && p.n).slice(0, 4).map((p) => ({ n: p.n, i: p.i || '' }));
+  const w = WB.map((b) => eq.find((it) => it.bucketHash === b)).filter(Boolean).map((it) => { const d = df.d[it.itemHash] || {}; return { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', r: d.r || '', perks: perksOf(it) }; });
+  const exo = eq.filter((it) => AB.includes(it.bucketHash)).map((it) => df.d[it.itemHash]).find((d) => d && d.r === 'Exotic');
+  const subIt = eq.find((it) => it.bucketHash === SUB);
+  const sub = subIt ? (df.d[subIt.itemHash] || df.g[subIt.itemHash] || await sdName(df, 'DestinyInventoryItemDefinition', subIt.itemHash)) : null;
+  return { cls: lastC.classType, light: lastC.light || 0, em: bpath(lastC.emblemBackgroundPath), sub: sub ? { n: sub.n || '', i: sub.i || '' } : null, w, ex: exo ? { n: exo.n, i: exo.i || '', t: exo.t || '' } : null, last: Date.parse(lastC.dateLastPlayed) || 0 };
+}
+async function repWeps(df, all, P, mid) {
+  const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
+  const wk2 = {}; let team = [];
+  const ids = new Set(P.chars.map((c) => c.id));
+  await pool(all.slice(0, 10), 5, async (x) => {
+    try {
+      const pg = await pgcr(x.activityDetails.instanceId), ents = pg.entries || [];
+      const me = ents.find((q) => ids.has(String(q.characterId))); if (!me) return;
+      (((me.extended || {}).weapons) || []).forEach((wpn) => { const h = wpn.referenceId, k = val(wpn.values, 'uniqueWeaponKills'); if (!k) return; const d = df.d[h] || {}; const o = (wk2[h] = wk2[h] || { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', k: 0, g: 0 }); o.k += k; o.g++; });
+      if (x === all[0]) {
+        const myTeam = val(me.values, 'team');
+        team = ents.filter((q) => q !== me && val(q.values, 'team') === myTeam).map((q) => { const u = (q.player || {}).destinyUserInfo || {}; return { n: String(u.bungieGlobalDisplayName || u.displayName || '').slice(0, 40), code: pad4(u.bungieGlobalDisplayNameCode), mt: u.membershipType, mid: String(u.membershipId || ''), icon: bpath(u.iconPath) }; }).filter((q) => q.mid && q.mid !== mid).slice(0, 5);
+      }
+    } catch (er) {   }
+  });
+  return { weps: Object.values(wk2).sort((a, b) => b.k - a.k).slice(0, 6), team };
+}
+H('rep:me', async () => { await ensureM(); return { mt: M.membershipType, mid: String(M.membershipId), n: String(M.bungieGlobalDisplayName || M.displayName || ''), code: pad4(M.bungieGlobalDisplayNameCode) }; });
+const REPCR = new Map();
+H('rep:crucible', async (e, v) => {
+  OBJ(v); const mt = INT(v.mt, 0, 300), mid = ID(v.mid), key = mt + '|' + mid, c0 = REPCR.get(key);
+  if (c0 && !v.force && Date.now() - c0.at < 120000) return c0.d;
+  const df = await defs(), P = await repChars(mt, mid);
+  const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
+  let life = null;
+  try { const st = await api(`/Destiny2/${mt}/Account/${mid}/Character/0/Stats/?modes=5&groups=1`, false); const m0 = st && Object.values(st).find((x) => x && x.allTime); if (m0) { const a = m0.allTime; life = { m: val(a, 'activitiesEntered'), w: val(a, 'activitiesWon'), k: val(a, 'kills'), d: val(a, 'deaths'), a: val(a, 'assists'), kd: val(a, 'killsDeathsRatio'), kda: val(a, 'killsDeathsAssists'), eff: val(a, 'efficiency'), best: val(a, 'bestSingleGameKills'), spree: val(a, 'longestKillSpree'), prec: val(a, 'precisionKills'), secs: val(a, 'secondsPlayed'), cr: val(a, 'combatRating') }; } } catch (er) {   }
+  let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200,205,300,305`, false); } catch (er) {   }
+  const load = await repLoadout(df, pr);
+  const all = [];
+  await pool(P.chars, 3, async (c) => {
+    for (let page = 0; page < 12; page++) {
+      let r; try { r = await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/Activities/?mode=5&count=250&page=${page}`, false); } catch (er) { break; }
+      const a = (r && r.activities) || []; a.forEach((x) => { x._c = c.id; all.push(x); }); if (a.length < 250) break;
+    }
+  });
+  all.sort((a, b) => String(b.period).localeCompare(String(a.period)));
+  const won = (x) => !!(x.values && x.values.standing) && val(x.values, 'standing') === 0;
+  const sum = (list) => { const t = { m: list.length, w: 0, k: 0, d: 0, a: 0 }; list.forEach((x) => { if (won(x)) t.w++; t.k += val(x.values, 'kills'); t.d += val(x.values, 'deaths'); t.a += val(x.values, 'assists'); }); t.wr = t.m ? t.w / t.m : 0; t.kd = t.d ? t.k / t.d : t.k; t.kda = t.d ? (t.k + t.a / 2) / t.d : t.k; return t; };
+  const names = {};
+  const nameOf = async (h) => { if (!h) return { n: '', img: '' }; if (!names[h]) names[h] = await sdName(df, 'DestinyActivityDefinition', h); return names[h]; };
+  const groupBy = async (key2) => {
+    const g = {}; all.forEach((x) => { const h = key2(x); if (!h) return; (g[h] = g[h] || []).push(x); });
+    const hs = Object.keys(g).sort((a, b) => g[b].length - g[a].length).slice(0, 20);
+    const infos = await Promise.all(hs.map((h) => nameOf(+h)));
+    return hs.map((h, i) => ({ n: infos[i].n || 'Unknown', img: infos[i].img || '', ...sum(g[h]) }));
+  };
+  const pm = {};
+  (await groupBy((x) => x.activityDetails && x.activityDetails.directorActivityHash)).filter((o) => o.n !== 'Unknown').forEach((o) => { const k = o.n.replace(/\s*:\s*(matchmade|freelance|custom).*$/i, ''); const t = pm[k]; if (!t) pm[k] = { ...o, n: k }; else { ['m', 'w', 'k', 'd', 'a'].forEach((f) => { t[f] += o[f]; }); t.wr = t.m ? t.w / t.m : 0; t.kd = t.d ? t.k / t.d : t.k; t.kda = t.d ? (t.k + t.a / 2) / t.d : t.k; } });
+  const maps = (await groupBy((x) => x.activityDetails && x.activityDetails.referenceId)).slice(0, 12);
+  const recent = await Promise.all(all.slice(0, 25).map(async (x) => { const mp = await nameOf(x.activityDetails.referenceId), pl = await nameOf(x.activityDetails.directorActivityHash); return { id: x.activityDetails.instanceId, map: mp.n || 'Match', mode: (pl.n || '').replace(/\s*:\s*(matchmade|freelance|custom).*$/i, ''), img: mp.img || '', at: Date.parse(x.period) || 0, win: won(x) ? 1 : 0, k: val(x.values, 'kills'), d: val(x.values, 'deaths'), a: val(x.values, 'assists'), kd: val(x.values, 'killsDeathsRatio') }; }));
+  const trend = all.slice(0, 40).reverse().map((x) => ({ kd: val(x.values, 'deaths') ? val(x.values, 'kills') / val(x.values, 'deaths') : val(x.values, 'kills'), w: won(x) ? 1 : 0 }));
+  const since = trialsReset(), week = sum(all.filter((x) => (Date.parse(x.period) || 0) >= since));
+  let streak = 0; for (const x of all) { if (won(x)) streak++; else break; }
+  const { weps, team } = await repWeps(df, all, P, mid);
+  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life, hist: sum(all), last25: sum(all.slice(0, 25)), week, streak, playlists: Object.values(pm).sort((a, b) => b.m - a.m).slice(0, 12), maps, recent, trend, load, weps, team, priv: !life && !all.length };
+  if (REPCR.size > 40) REPCR.clear(); REPCR.set(key, { at: Date.now(), d });
+  return d;
+});
 const REPTR = new Map();
 H('rep:trials', async (e, v) => {
   OBJ(v); const mt = INT(v.mt, 0, 300), mid = ID(v.mid), key = mt + '|' + mid, c0 = REPTR.get(key);
@@ -3157,19 +3228,7 @@ H('rep:trials', async (e, v) => {
   const df = await defs(), P = await repChars(mt, mid), live = P.chars.filter((c) => !c.del);
   const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
   let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200,205,300,305,1100`, false); } catch (er) {   }
-  const cd = (pr.characters && pr.characters.data) || {};
-  const lastC = Object.values(cd).sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
-  let load = null;
-  if (lastC) {
-    const eq = ((((pr.characterEquipment || {}).data || {})[lastC.characterId]) || {}).items || [], socks = ((pr.itemComponents || {}).sockets || {}).data || {};
-    const WB = [1498876634, 2465295065, 953998645], AB = [3448274439, 3551918588, 14239492, 20886954, 1585787867], SUB = 3284755031;
-    const perksOf = (it) => (((socks[it.itemInstanceId] || {}).sockets) || []).map((q) => q.plugHash && df.p[q.plugHash]).filter((p) => p && /^frames$|^barrels$|^magazines|^tubes|^arrows|^batteries|^blades|^guards|^scopes/i.test(p.c || '') && p.n).slice(0, 4).map((p) => ({ n: p.n, i: p.i || '' }));
-    const w = WB.map((b) => eq.find((it) => it.bucketHash === b)).filter(Boolean).map((it) => { const d = df.d[it.itemHash] || {}; return { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', r: d.r || '', perks: perksOf(it) }; });
-    const exo = eq.filter((it) => AB.includes(it.bucketHash)).map((it) => df.d[it.itemHash]).find((d) => d && d.r === 'Exotic');
-    const subIt = eq.find((it) => it.bucketHash === SUB);
-    const sub = subIt ? (df.d[subIt.itemHash] || df.g[subIt.itemHash] || await sdName(df, 'DestinyInventoryItemDefinition', subIt.itemHash)) : null;
-    load = { cls: lastC.classType, light: lastC.light || 0, em: bpath(lastC.emblemBackgroundPath), sub: sub ? { n: sub.n || '', i: sub.i || '' } : null, w, ex: exo ? { n: exo.n, i: exo.i || '', t: exo.t || '' } : null, last: Date.parse(lastC.dateLastPlayed) || 0 };
-  }
+  const load = await repLoadout(df, pr);
   let flaw = [];
   try {
     const mets = ((pr.metrics || {}).data || {}).metrics || {}, defsM = await trialsMetrics(df);
@@ -3195,20 +3254,7 @@ H('rep:trials', async (e, v) => {
   let streak = 0, run = 0; wk.forEach((x) => { if (won(x)) { run++; streak = Math.max(streak, run); } else run = 0; });
   const wkK = wk.reduce((s2, x) => s2 + val(x.values, 'kills'), 0), wkD = wk.reduce((s2, x) => s2 + val(x.values, 'deaths'), 0), wkA = wk.reduce((s2, x) => s2 + val(x.values, 'assists'), 0);
   const week = { m: wk.length, w: wk.filter(won).length, l: wk.filter((x) => !won(x)).length, kd: wkD ? wkK / wkD : wkK, kda: wkD ? (wkK + wkA / 2) / wkD : wkK, streak };
-  const wk2 = {}; let team = [];
-  const ids = new Set(P.chars.map((c) => c.id));
-  await pool(all.slice(0, 10), 5, async (x, i) => {
-    try {
-      const pg = await pgcr(x.activityDetails.instanceId), ents = pg.entries || [];
-      const me = ents.find((q) => ids.has(String(q.characterId))); if (!me) return;
-      (((me.extended || {}).weapons) || []).forEach((wpn) => { const h = wpn.referenceId, k = val(wpn.values, 'uniqueWeaponKills'); if (!k) return; const d = df.d[h] || {}; const o = (wk2[h] = wk2[h] || { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', k: 0, g: 0 }); o.k += k; o.g++; });
-      if (x === all[0]) {
-        const myTeam = val(me.values, 'team');
-        team = ents.filter((q) => q !== me && val(q.values, 'team') === myTeam).map((q) => { const u = (q.player || {}).destinyUserInfo || {}; return { n: String(u.bungieGlobalDisplayName || u.displayName || '').slice(0, 40), code: pad4(u.bungieGlobalDisplayNameCode), mt: u.membershipType, mid: String(u.membershipId || ''), icon: bpath(u.iconPath) }; }).filter((q) => q.mid && q.mid !== mid);
-      }
-    } catch (er) {   }
-  });
-  const weps = Object.values(wk2).sort((a, b) => b.k - a.k).slice(0, 6);
+  const { weps, team } = await repWeps(df, all, P, mid);
   let L = null;
   if (all.length) {
     const sum = (k) => all.reduce((t, x) => t + val(x.values, k), 0), k = sum('kills'), dd = sum('deaths'), a = sum('assists');
