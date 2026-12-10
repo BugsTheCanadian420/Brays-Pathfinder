@@ -98,7 +98,7 @@
   const hidden = (id) => (HID.has(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.toggle('gthide', hidden(b.dataset.t))); }
   applyHide();
-  let nProm = 0;
+  let nProm = (() => { try { return Math.max(0, parseInt(localStorage.getItem('gt.nav.n'), 10) || 0); } catch (e) { return 0; } })();
   const ORDK = 'gt.nav.order', DEF = [...PRIMARY, ...EXTRA];
   const order = () => {
     let a = []; try { const o = JSON.parse(localStorage.getItem(ORDK)); if (Array.isArray(o)) a = o.filter((id, i) => DEF.includes(id) && o.indexOf(id) === i); } catch (e) { a = []; }
@@ -127,9 +127,13 @@
     html.classList.remove('gtwide');
     const fits = () => (!need || slot.getBoundingClientRect().width >= need) && hd.scrollWidth <= hd.clientWidth + 1;
     let best = -1;
-    for (let n = all.length; n >= 1; n--) { applyProm(n); if (fits()) { best = n; break; } }
+    let n = Math.min(Math.max(nProm || all.length, 1), all.length);
+    applyProm(n);
+    if (fits()) { best = n; while (best < all.length) { applyProm(best + 1); if (!fits()) break; best++; } }
+    else { for (n -= 1; n >= 1; n--) { applyProm(n); if (fits()) { best = n; break; } } }
     if (best < 0) { tight = true; setNarrowCls(); applyProm(0); sync(); return; }
     applyProm(best); sync();
+    try { if (localStorage.getItem('gt.nav.n') !== String(best)) localStorage.setItem('gt.nav.n', String(best)); } catch (e) {   }
   }
   let fitq = 0;
   const fitSoon = () => { if (fitq) return; fitq = requestAnimationFrame(() => { fitq = 0; fit(); }); };

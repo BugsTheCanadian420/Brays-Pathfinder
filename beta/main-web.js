@@ -237,9 +237,28 @@ async function api(p, auth = true) {
 let DEFS = null;
 let DEFSP = null;
 let MFQ = null;
+const MFF = () => path.join(app.getPath('userData'), 'mf.json');
+function mfNet() {
+  const p = api('/Destiny2/Manifest/', false).then((m) => {
+    const o = { version: m.version, jsonWorldComponentContentPaths: { en: (m.jsonWorldComponentContentPaths || {}).en || {} } };
+    fs.promises.writeFile(MFF(), JSON.stringify({ at: Date.now(), m: o })).catch(() => {});
+    return o;
+  });
+  return p;
+}
 function manifest() {
   if (MFQ && Date.now() - MFQ.at < 600000) return MFQ.p;
-  const p = api('/Destiny2/Manifest/', false); MFQ = { at: Date.now(), p };
+  if (!MFQ) {
+    try {
+      const o = JSON.parse(fs.readFileSync(MFF(), 'utf8'));
+      if (o && o.m && o.m.version && o.m.jsonWorldComponentContentPaths && Date.now() - o.at < 3 * 3600000) {
+        const p0 = Promise.resolve(o.m); MFQ = { at: Date.now(), p: p0 };
+        mfNet().then((m) => { if (MFQ && MFQ.p === p0) MFQ = { at: Date.now(), p: Promise.resolve(m) }; }, () => {});
+        return p0;
+      }
+    } catch (e) {   }
+  }
+  const p = mfNet(); MFQ = { at: Date.now(), p };
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
@@ -1043,6 +1062,7 @@ H('pfa:delete', async () => { const c = rd(); if (!c.pfa || !c.pfa.sess) throw n
 setInterval(() => { if (rd().pfa) pfaRun().catch(() => {}); }, 6 * 3600e3);
 if (WEB) H('auth:webcode', async (e, v) => { OBJ(v); await tokenReq({ grant_type: 'authorization_code', code: TXT(v.code, 4000) }); const c = rd(); if (c.tok && c.accts && c.accts[c.tok.mid]) { delete c.accts[c.tok.mid]; wr(c); } return true; });
 const PMDEF = {}, TITLES = {}, ENTC = {}, OVR = {};
+let OVRJOB = null;
 const SDF = () => path.join(app.getPath('userData'), 'sdefs.json');
 let SDC = null, sdT = null;
 function sdc(df) {
@@ -1211,10 +1231,12 @@ H('vault:load', async () => {
     const wmi = f.wl && f.wl.length ? f.wl[Math.min(it.versionNumber || 0, f.wl.length - 1)] : f.w, stt = it.state || 0, gti = it.itemInstanceId && inst[it.itemInstanceId] && inst[it.itemInstanceId].gearTier;
     return { wm: wmi >= 0 && df.W ? df.W[wmi] : undefined, bt: f.bt || undefined, fc: f.f || undefined, lk: stt & 1 ? 1 : undefined, mw: stt & 4 ? 1 : undefined, cr: stt & 8 ? 1 : undefined, gt: gti || undefined, id: it.itemInstanceId, h: it.itemHash, n: f.n, i: o ? o.i : f.i, bi: o ? f.i : undefined, orn: o ? o.n : undefined, of: o && o.fg ? 1 : undefined, pk: WB.has(f.b) && it.itemInstanceId ? perks(it.itemInstanceId) : undefined, fr: WB.has(f.b) && it.itemInstanceId ? frI(it.itemInstanceId) : undefined, pc: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? pcol(it.itemInstanceId, it.itemHash) : undefined, og: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ogh(it.itemInstanceId) : undefined, oo: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ooh(it.itemInstanceId) : undefined, ep: WB.has(f.b) && it.itemInstanceId ? epl(it.itemInstanceId) : undefined, ah: WB.has(f.b) && it.itemInstanceId ? ((sk[it.itemInstanceId] && sk[it.itemInstanceId].sockets) || []).map((q) => (q.isEnabled !== false && q.plugHash) || 0).filter(Boolean) : undefined, st: ARB.has(f.b) && it.itemInstanceId ? astats(it.itemInstanceId) : undefined, op: ARB.has(f.b) && it.itemInstanceId ? aopt(it.itemInstanceId, astats(it.itemInstanceId)) : undefined, ap: (ARB.has(f.b) || f.b === SUBB) && it.itemInstanceId ? aplugs(it.itemInstanceId) : undefined, am: f.am || undefined, en: (ARB.has(f.b) && inst[it.itemInstanceId] && inst[it.itemInstanceId].energy && inst[it.itemInstanceId].energy.energyCapacity) || undefined, ds: stt & 16 ? 1 : undefined, r: f.r, t: f.t, b: f.b, c: f.c, p: s ? s.value : 0, el: (inst[it.itemInstanceId] && inst[it.itemInstanceId].damageType) || 0 };
   };
+  const charsP = Promise.all(Object.values(pr.characters.data).map(async (x) => ({ id: x.characterId, cls: x.classType, light: x.light, em: x.emblemBackgroundPath || '', dp: Date.parse(x.dateLastPlayed) || 0, mp: Number(x.minutesPlayedTotal) || 0, tt: await titleOf(x), gl: await isGilded(x) })));
+  charsP.catch(() => {});
   {
     const all = [...((pr.profileInventory.data || {}).items || [])]; for (const k in pr.characterEquipment.data) all.push(...(pr.characterEquipment.data[k].items || [])); for (const k in pr.characterInventories.data) all.push(...(pr.characterInventories.data[k].items || []));
     const miss = [...new Set(all.map((it) => it.itemInstanceId && it.overrideStyleItemHash !== it.itemHash && it.overrideStyleItemHash).filter((h) => h && !OVR[h]))].slice(0, 300);
-    await pool(miss, 8, async (h) => {
+    if (miss.length && !OVRJOB) OVRJOB = pool(miss, 16, async (h) => {
       try {
         const o = await ent('DestinyInventoryItemDefinition', h), dp = o.displayProperties || {};
         if (o.plug && o.plug.isDummyPlug) { OVR[h] = { n: '', i: '' }; return; }
@@ -1222,9 +1244,10 @@ H('vault:load', async () => {
         if (dp.iconHash) { try { const ic = await ent('DestinyIconDefinition', dp.iconHash); fg = (ic && ic.foreground) || ''; } catch (er) {   } }
         OVR[h] = { n: dp.name || '', i: dp.icon || '', fg };
       } catch (er) { OVR[h] = { n: '', i: '' }; }
-    });
+    }).finally(() => { OVRJOB = null; xdSave(df); });
+    if (OVRJOB) await Promise.race([OVRJOB, new Promise((r) => setTimeout(r, 1200))]);
   }
-  const chars = await Promise.all(Object.values(pr.characters.data).map(async (x) => ({ id: x.characterId, cls: x.classType, light: x.light, em: x.emblemBackgroundPath || '', dp: Date.parse(x.dateLastPlayed) || 0, mp: Number(x.minutesPlayedTotal) || 0, tt: await titleOf(x), gl: await isGilded(x) })));
+  const chars = await charsP;
   const items = [], gen = [], gst = {};
   const POSTMASTER = 215593132;
   const pm = {}, pmRaw = [];
@@ -1944,11 +1967,10 @@ H('wl:set', async (e, v) => {
   if (!urls.length && !t) throw new Error('Enter a link or paste the wish list text.');
   if (t.length > WL_MAX) throw new Error('That text is too big to be a wish list.');
   let lists = wlRead(); const errs = []; let added = 0;
-  for (const u of [...new Set(urls)].slice(0, 10)) {
-    const l = { id: wlId(), url: u, title: '', desc: '', n: 0, at: 0, rolls: {} };
-    await wlRefreshOne(l);
-    if (l.err) { errs.push(u + ' - ' + l.err); continue; }
-    lists = lists.filter((x) => x.url !== u); lists.push(l); added++;
+  const got = await Promise.all([...new Set(urls)].slice(0, 10).map(async (u) => { const l = { id: wlId(), url: u, title: '', desc: '', n: 0, at: 0, rolls: {} }; await wlRefreshOne(l); return l; }));
+  for (const l of got) {
+    if (l.err) { errs.push(l.url + ' - ' + l.err); continue; }
+    lists = lists.filter((x) => x.url !== l.url); lists.push(l); added++;
   }
   if (t) {
     const o = parseWL(t);
@@ -2595,24 +2617,50 @@ async function pool(list, n, fn) {
   return out;
 }
 const ITD = {}, ACTD = {}, ATYPE = {}, OBJD = {};
+const IDF = () => path.join(app.getPath('userData'), 'idefs.json');
+let IDCP = null, IDV = '', idT = null;
+function idc() {
+  if (!IDCP) IDCP = manifest().then((m) => m.version, () => '').then((v) => {
+    IDV = v;
+    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); } } catch (e) {   }
+  });
+  return IDCP;
+}
+function idSave() {
+  clearTimeout(idT);
+  idT = setTimeout(() => {
+    if (!IDV) return;
+    const it = {}, ob = {}, ac = {};
+    for (const k in ITD) if (!ITD[k].bad) it[k] = ITD[k];
+    for (const k in OBJD) if (OBJD[k]) ob[k] = OBJD[k];
+    for (const k in ACTD) if (ACTD[k].n || ACTD[k].img) ac[k] = ACTD[k];
+    const on = {}; for (const k in OBJN) if (OBJN[k]) on[k] = OBJN[k];
+    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on })).catch(() => {});
+  }, 1500);
+}
 async function itemInfo(h) {
+  if (!ITD[h]) await idc();
   if (ITD[h] && !ITD[h].bad) return ITD[h];
   for (let t = 0; t < 2; t++) {
     try {
       const x = await ent('DestinyInventoryItemDefinition', h), dp = x.displayProperties || {};
+      idSave();
       return (ITD[h] = { n: dp.name || 'Item', i: dp.icon || '', d: dp.description || '', t: x.itemTypeDisplayName || '', r: (x.inventory && x.inventory.tierTypeName) || '', it: x.itemType || 0, pv: (x.preview && x.preview.previewVendorHash) || 0, ct: x.classType === undefined ? 3 : x.classType, cat: x.itemCategoryHashes || [], ob: (x.objectives && x.objectives.objectiveHashes) || [] });
     } catch (e) {   }
   }
   return (ITD[h] = { n: 'Item', i: '', d: '', t: '', r: '', it: 0, cat: [], ob: [], bad: 1 });
 }
 async function objInfo(h) {
+  if (OBJD[h] === undefined) await idc();
   if (OBJD[h] !== undefined) return OBJD[h];
-  try { const x = await ent('DestinyObjectiveDefinition', h); return (OBJD[h] = x.progressDescription || ''); } catch (e) { return (OBJD[h] = ''); }
+  try { const x = await ent('DestinyObjectiveDefinition', h); idSave(); return (OBJD[h] = x.progressDescription || ''); } catch (e) { return (OBJD[h] = ''); }
 }
 async function actInfo(h) {
+  if (!ACTD[h]) await idc();
   if (ACTD[h]) return ACTD[h];
   try {
     const x = await ent('DestinyActivityDefinition', h), dp = x.displayProperties || {};
+    idSave();
     let tn = '';
     if (x.activityTypeHash) {
       if (ATYPE[x.activityTypeHash] === undefined) { try { const t = await ent('DestinyActivityTypeDefinition', x.activityTypeHash); ATYPE[x.activityTypeHash] = (t.displayProperties && t.displayProperties.name) || ''; } catch (e) { ATYPE[x.activityTypeHash] = ''; } }
@@ -2667,11 +2715,13 @@ H('chk:auto', async () => {
 
 const OBJN = {};
 async function objName(h) {
+  if (OBJN[h] === undefined) await idc();
   if (OBJN[h] !== undefined) return OBJN[h];
-  try { const x = await ent('DestinyObjectiveDefinition', h), dp = x.displayProperties || {}; return (OBJN[h] = String(dp.name || x.progressDescription || '').replace(/\bItem\s*\[?\d{6,}\]?\s*/gi, '').trim()); } catch (e) { return (OBJN[h] = ''); }
+  try { const x = await ent('DestinyObjectiveDefinition', h), dp = x.displayProperties || {}; idSave(); return (OBJN[h] = String(dp.name || x.progressDescription || '').replace(/\bItem\s*\[?\d{6,}\]?\s*/gi, '').trim()); } catch (e) { return (OBJN[h] = ''); }
 }
 const baseName = (n) => String(n).replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|epic|explorer|eternity|ultimatum)\b.*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 H('act:rot', async (e, v) => {
+  const pmP = api('/Destiny2/Milestones/'); pmP.catch(() => {});
   const m = await acct(), c = await pickChar(m, v && v.char ? ID(v.char) : '');
   const pr = await api(pbase(m) + `?components=200,204`);
   const wk = Math.floor((Date.now() - Date.UTC(1970, 0, 6, 17)) / 604800000), resetAt = Date.UTC(1970, 0, 6, 17) + wk * 604800000;
@@ -2682,7 +2732,7 @@ H('act:rot', async (e, v) => {
   const allAv = Object.keys(actD).filter(fresh).flatMap((id) => actD[id].availableActivities || []);
   const withCh = allAv.concat(av).filter((a) => a.activityHash && Array.isArray(a.challenges) && a.challenges.length).slice(0, 120);
   let pubCh = [], pmAll = null;
-  try { const pm = await api('/Destiny2/Milestones/'); pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
+  try { const pm = await pmP; pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
   withCh.push(...pubCh.slice(0, 80));
   const seenA = new Set(); const withCh2 = withCh.filter((a) => (seenA.has(a.activityHash) ? false : seenA.add(a.activityHash)));
   const feat = {}, pubSet = new Set(pubCh.map((a) => a.activityHash));
@@ -3015,9 +3065,18 @@ H('act:wscan', async () => {
   if (batch.length) wsSave();
   return { left: need.length - batch.length, total: seen.size, scanned: seen.size - (need.length - batch.length) };
 });
+const SWRP = {};
+function swr(name, fn) {
+  const f = apath(name); let o = null;
+  try { o = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { o = null; }
+  const run = () => SWRP[f] || (SWRP[f] = fn().then((v) => { if (v) fs.promises.writeFile(f, JSON.stringify({ at: Date.now(), v })).catch(() => {}); return v; }).finally(() => { delete SWRP[f]; }));
+  if (o && o.v && Date.now() - o.at < 12 * 3600000) { if (Date.now() - o.at > 10 * 60000) run().catch(() => {}); return Promise.resolve(o.v); }
+  return run();
+}
 const PT_MODES = [['Story', 2], ['Strikes', 18], ['Patrol', 6], ['Raids', 4], ['Dungeons', 82], ['Lost Sectors', 87], ['Gambit', 63], ['Crucible', 5], ['Private matches', 32], ['PvE', 7]];
 const PT_HIDE = new Set(['PvE', 'Private matches']);
-H('act:playtime', async () => {
+H('act:playtime', () => swr('playtime.json', playtimeNow));
+async function playtimeNow() {
   const m = await acct(), base = `/Destiny2/${m.membershipType}/Account/${m.membershipId}/`;
   const [pr, st] = await Promise.all([api(pbase(m) + '?components=200'), api(base + 'Stats/')]);
   const cd = (pr.characters && pr.characters.data) || {};
@@ -3026,7 +3085,7 @@ H('act:playtime', async () => {
   const ids = [...new Set([...Object.keys(cd), ...(st.characters || []).map((c) => String(c.characterId)).filter((c) => /^\d+$/.test(c))])];
   const first = (r) => { const v = r && Object.values(r).find((q) => q && q.allTime); return v ? sec(v) : 0; };
   const jobs = []; ids.forEach((c) => PT_MODES.forEach(([n, md]) => jobs.push([c, n, md])));
-  const got = await pool(jobs, 6, async ([c, n, md]) => { try { return first(await api(base + `Character/${c}/Stats/?modes=${md}&periodType=2`)); } catch (e) { return -1; } });
+  const got = await pool(jobs, 10, async ([c, n, md]) => { try { return first(await api(base + `Character/${c}/Stats/?modes=${md}&periodType=2`)); } catch (e) { return -1; } });
   const per = {}, tot = {}; let bad = 0;
   jobs.forEach(([c, n], i) => { const v = got[i]; if (v < 0) { bad++; return; } (per[c] = per[c] || {})[n] = v; tot[n] = (tot[n] || 0) + v; });
   const pm = 'Private matches'; tot.Crucible = (tot.Crucible || 0) + (tot[pm] || 0); Object.values(per).forEach((p) => { p.Crucible = (p.Crucible || 0) + (p[pm] || 0); });
@@ -3054,7 +3113,7 @@ H('act:playtime', async () => {
   } catch (e) { days = []; }
   rows.forEach((r) => { r.pve = Math.max(0, Math.min(r.pve, r.act - r.pvp)); });
   return { rows, del: delSec, live, total, acts, idle: Math.max(0, total - acts), pve: Math.max(0, Math.min(tot.PvE || 0, acts - (tot.Crucible || 0))), pvp: tot.Crucible || 0, types, days, bad, at: Date.now() };
-});
+}
 H('act:totals', async () => {
   const m = await acct();
   const r = await api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Stats/`);
@@ -3489,6 +3548,9 @@ const isWin = (x) => !!(x.values && x.values.standing) && hv(x, 'standing') === 
 let PBS = null;
 H('act:pbs', async () => {
   if (PBS && Date.now() - PBS.at < 30 * 60000) return PBS.v;
+  return swr('pbs.json', pbsNow);
+});
+async function pbsNow() {
   const { pve, pvp } = await histBoth();
   const best = (list, f, ok) => { let b = null, bv = -Infinity; for (const x of list) { if (ok && !ok(x)) continue; const v = f(x); if (v > bv) { bv = v; b = x; } } return b ? { x: b, v: bv } : null; };
   const done = (x) => hv(x, 'completed') === 1;
@@ -3524,7 +3586,7 @@ H('act:pbs', async () => {
   const v = { rows, games: { pve: pve.length, pvp: pvp.length, wins } };
   PBS = { at: Date.now(), v };
   return v;
-});
+}
 H('act:crucible', async (e, v) => {
   const force = !!(v && v.force);
   const { pvp } = await histBoth(force);
@@ -3547,8 +3609,9 @@ H('act:crucible', async (e, v) => {
   return { total: sum(L), week: sum(week), last25: sum(L.slice(0, 25)), playlists: Object.values(pm).sort((a, b) => b.m - a.m), maps, recent, trend, streak: curS };
 });
 H('act:recent', async () => {
-  const m = await acct(), ch = await charList(m), c0 = await api(pbase(m) + '?components=200'), cd = (c0.characters && c0.characters.data) || {};
-  const parts = await pool(ch, 3, (c) => api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Character/${c}/Stats/Activities/?mode=0&count=25&page=0`).then((r) => ((r && r.activities) || []).map((x) => ({ ...x, _c: c }))));
+  const m = await acct(), ch = await charList(m);
+  const [c0, parts] = await Promise.all([api(pbase(m) + '?components=200'), pool(ch, 6, (c) => api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Character/${c}/Stats/Activities/?mode=0&count=25&page=0`).then((r) => ((r && r.activities) || []).map((x) => ({ ...x, _c: c }))))]);
+  const cd = (c0.characters && c0.characters.data) || {};
   const seenI = new Set();
   const list = parts.filter(Boolean).flat().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).filter((x) => { const k = x.activityDetails && x.activityDetails.instanceId; if (!k || seenI.has(k)) return !k; seenI.add(k); return true; }).slice(0, 40);
   const infos = await pool(list, 6, (x) => actInfo(x.activityDetails.referenceId || x.activityDetails.directorActivityHash));

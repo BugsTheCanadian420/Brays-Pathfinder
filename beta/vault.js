@@ -1186,7 +1186,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (SET.wlDef || wlDefBusy || !window.gt || !gt.wlSet) return;
     wlDefBusy = true; SET.wlDef = 1; saveSet();
     const have = new Set(((WL && WL.lists) || []).map((l) => wlKey(l.url)));
-    for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
+    const urls = WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1]))).map((q) => q[1]);
+    if (urls.length) { try { const o = await gt.wlSet({ url: urls.join(' ') }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   function vShown() { if (window.__gtVShown) return; window.__gtVShown = 1; setTimeout(() => window.dispatchEvent(new Event('gtvshown')), 60); }
@@ -2924,12 +2925,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   sec.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-act=retryon]')) retryOnline(); });
   async function load() {
+    let liveP = null;
+    const live = () => liveP || (liveP = gt.loadVault());
     if (!D && gt.vaultCached) {
+      live().catch(() => {});
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
         D = c; sel = null; shell(); vShown(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
-          D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]);
+          D = reconcile(await live()); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
           setNote('Vault up to date.'); setTimeout(() => { const v = document.getElementById('vnote'); if (v && /up to date/.test(v.textContent)) setNote(''); }, 2500);
         } catch (e) {
@@ -2941,7 +2945,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     sec.dataset.busy = 1; LOADT = Date.now(); msg('Loading your vault…');
     clearTimeout(slowT); slowT = setTimeout(() => { if (sec.dataset.busy && LOADT && !sec.querySelector('.vt') && !sec.querySelector('.gtwait')) msg(MSGT || 'Loading your vault…'); }, 15500);
-    try { D = reconcile(await gt.loadVault()); sel = null; Object.keys(DET).forEach((k) => delete DET[k]); delete sec.dataset.busy; LOADT = 0; shell(); if (window.__gtl) window.__gtl.reset(); }
+    try { D = reconcile(await live()); sel = null; Object.keys(DET).forEach((k) => delete DET[k]); delete sec.dataset.busy; LOADT = 0; shell(); if (window.__gtl) window.__gtl.reset(); }
     catch (e) { delete sec.dataset.busy; LOADT = 0; msg(clean(e), true); }
   }
 
