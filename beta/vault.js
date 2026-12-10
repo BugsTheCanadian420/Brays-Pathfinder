@@ -506,6 +506,14 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic{border:1px solid var(--g-line,#2b2e33);background:var(--g-btn,#232529);padding:8px;cursor:pointer;border-radius:3px;display:flex;flex-direction:column;gap:2px}
 .uic.on{border-color:var(--g-accent)}.uic b{font-size:13px;color:#fff}.uic small{font-size:11px;color:#9b9ea5;line-height:1.3}
 .uic i{display:block;height:34px;margin-bottom:4px;border-radius:2px}
+.uic.u-cl i{background:linear-gradient(90deg,var(--g-accent) 0 6px,#15171b 6px)}
+:root[data-uin="cl"] body,:root[data-uin="cl"] button,:root[data-uin="cl"] input,:root[data-uin="cl"] select,:root[data-uin="cl"] textarea{font-family:var(--b-font)!important}
+.cladm{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:rgba(0,0,0,.18)}
+.cladm .clr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--g-line,#2b2e33)}.cladm .clr>div{flex:1;min-width:0}.cladm .clr b{display:block;color:#fff;font-size:13px}.cladm .clr small{color:#9b9ea5;font-size:11.5px}
+.cladm .clr span{display:flex;gap:6px;flex:none}.cladm .cldel:hover{border-color:#c0392b!important;color:#ff8a7a!important}
+.cladm .clf{display:grid;gap:8px;margin-top:8px}.cladm .clf label{display:grid;gap:3px;font-size:12px;color:#c8ccd3}.cladm .clf input[type=text]{width:100%;box-sizing:border-box}
+.cladm .clf label.clrl{display:flex;align-items:center;gap:8px}.cladm .clf p{margin:2px 0}
+@media (max-width:640px){.uis{grid-template-columns:repeat(2,1fr)}.cladm .clr{flex-wrap:wrap}}
 .uic.u-pf i{background:linear-gradient(90deg,#1b1c1f 0 30%,#2b4a6b 30% 34%,#1b1c1f 34%),#1b1c1f}
 .uic.u-d2 i{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent),radial-gradient(circle at 50% 0,#3a4656,#0b0e13 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .uic.u-dim i{background:linear-gradient(90deg,#1e222a 0 70%,#d56520 70% 74%,#1e222a 74%)}
@@ -1041,11 +1049,22 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const bgKnown = (id) => isUbg(id) || bgAll().some((b) => b[0] === id);
   const bgUrl = (id, thumb) => (isUbg(id) ? (UBGBASE ? UBGBASE + id.slice(2) : '') : `themes/${id}${thumb ? '_t' : ''}.jpg${bgQ(id)}`);
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
+  const LOCK_BASE = Object.keys(LOCK);
+  const CLFONT = { manrope: ['Manrope', "'Manrope'"], inter: ['Inter Tight', "'Inter Tight'"], barlow: ['Barlow', "'Barlow'"], rajdhani: ['Rajdhani', "'Rajdhani'"], opensans: ['Open Sans', "'Open Sans'"], shantell: ['Shantell Sans', "'Shantell Sans'"], blinker: ['Blinker', "'Blinker'"] };
+  let CLD = (() => { try { const o = JSON.parse(localStorage.getItem('gt.cl.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+  function clSync(cl) {
+    if (cl && typeof cl === 'object') { CLD = cl; try { localStorage.setItem('gt.cl.c', JSON.stringify(cl)); } catch (e) {   } }
+    Object.keys(LOCK).forEach((k) => { if (!LOCK_BASE.includes(k) && !CLD[k]) delete LOCK[k]; });
+    Object.keys(CLD).forEach((k) => { if (!/^c-[a-f0-9]{8}$/.test(k)) return; const v = CLD[k] || {}; LOCK[k] = { theme: 'dim', accent: '#e8b84a', bg: 'topo', n: String(v.n || 'Style'), d: String(v.d || ''), who: Array.isArray(v.who) ? v.who : [], cl: true }; });
+  }
+  clSync();
+  const isCl = (k) => !!(LOCK[k] && LOCK[k].cl);
+  const clWho = (k) => { const w = (LOCK[k] && LOCK[k].who) || []; return w.length ? w.join(' and ') : 'its owner'; };
   const LOOKC = (() => { try { const o = JSON.parse(localStorage.getItem('gt.looks.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
   const pubOf = (k) => { try { if (FLG.looks && Object.keys(FLG.looks).length) return FLG.looks[k] || {}; } catch (e) {   } return LOOKC[k] || {}; };
   const lookBg = (k) => { const v = pubOf(k).bg; return v && bgKnown(v) ? v : LOCK[k].bg; };
-  const lockBgOf = (id) => (id ? Object.keys(LOCK).find((k) => lookBg(k) === id) || '' : '');
-  const myLook = () => { try { return !!(LOCK[SET.ui] && FLG.mylook === SET.ui); } catch (e) { return false; } };
+  const lockBgOf = (id) => (id ? LOCK_BASE.find((k) => lookBg(k) === id) || '' : '');
+  const myLook = () => { try { return !!(LOCK[SET.ui] && (FLG.mylook === SET.ui || (isCl(SET.ui) && (FLG.mycl || []).includes(SET.ui)))); } catch (e) { return false; } };
   const lkDraft = (k) => (myLook() && SET.lkd && SET.lkd[k] && typeof SET.lkd[k] === 'object' ? SET.lkd[k] : null);
   const ANIMS = ['off', 'subtle', 'full'];
   const ownMotion = () => ({ bgdim: +SET.bgdim || 45, anim: ANIMS.includes(SET.anim) ? SET.anim : 'subtle', cardart: SET.cardart !== false, glow: SET.glow === undefined ? 55 : +SET.glow });
@@ -1056,6 +1075,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (/^#[0-9a-f]{6}$/i.test(String(p.accent || ''))) L.accent = p.accent;
     if (Number.isFinite(p.bgdim)) L.bgdim = p.bgdim; if (Number.isFinite(p.glow)) L.glow = p.glow;
     if (ANIMS.includes(p.anim)) L.anim = p.anim; if (typeof p.cardart === 'boolean') L.cardart = p.cardart;
+    if (isCl(k)) L.font = CLFONT[p.font] ? p.font : 'manrope';
     return L;
   }
   const look = () => { const k = SET.ui; if (LOCK[k]) { const d = lkDraft(k); return d ? { ...pubLook(k), ...d } : pubLook(k); } return { theme: SET.theme, accent: SET.accent, bg: SET.bg, ...ownMotion() }; };
@@ -1129,8 +1149,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.setAttribute('data-gx', L.bg ? '1' : '0'); r.setAttribute('data-gan', '0'); r.setAttribute('data-gbg', L.bg || 'none');
     if (L.bg) r.style.setProperty('--g-layers', bgLayers(L)); else r.style.removeProperty('--g-layers');
     r.style.setProperty('--g-dim', String(Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100))));
-    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) ? SET.ui : 'beta';
-    r.setAttribute('data-ui', ui === 'bray' || ui === 'manta' ? 'beta' : ui); r.setAttribute('data-uin', ui);
+    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) || isCl(SET.ui) ? SET.ui : 'beta';
+    r.setAttribute('data-ui', 'beta'); r.setAttribute('data-uin', isCl(ui) ? 'cl' : ui);
+    if (isCl(ui)) r.style.setProperty('--b-font', (CLFONT[L.font] || CLFONT.manrope)[1] + ",'Manrope','Segoe UI',system-ui,sans-serif"); else r.style.removeProperty('--b-font');
     r.setAttribute('data-anim', ANIMS.includes(L.anim) ? L.anim : 'subtle'); r.setAttribute('data-cardart', L.cardart === false ? '0' : '1');
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
@@ -1307,7 +1328,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const LKO = '<svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.8"/></svg>';
   function lockBtn() {
     const k = SET.ui, own = LOCK[k], mine = myLook(), on = !lookEdit();
-    if (own && !mine) return `<button type="button" class="lkb on" disabled title="Only ${own.n} can change the ${own.n} style" aria-label="Locked: only ${own.n} can change this style">${LKI}<span>Locked</span></button>`;
+    if (own && !mine) { const who = own.cl ? clWho(k) : own.n; return `<button type="button" class="lkb on" disabled title="Only ${esc(who)} can change the ${esc(own.n)} style" aria-label="Locked: only ${esc(who)} can change this style">${LKI}<span>Locked</span></button>`; }
     const tip = on ? (own ? 'Unlock to change your style. Only you see the changes until you lock it again.' : 'Unlock to change your look') : (own ? 'Lock to send this look to everyone using the ' + own.n + ' style' : 'Lock to keep this look as it is');
     return `<button type="button" class="lkb${on ? ' on' : ''}${LKBUSY ? ' busy' : ''}" data-lk="1" aria-pressed="${on}" title="${tip}"${LKBUSY ? ' disabled' : ''}>${on ? LKI : LKO}<span>${LKBUSY ? 'Sending…' : on ? 'Locked' : 'Unlocked'}</span></button>`;
   }
@@ -1316,11 +1337,25 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
   let BGMSG = '';
   const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && id && window.gt && gt.bgMeta ? `<span class="bgact"><button type="button" class="bgren" data-bgren="${esc(id)}" title="Rename for everyone" aria-label="Rename ${esc(n)}">&#9998;</button><button type="button" class="bgdel" data-bgdel="${esc(id)}" title="Remove for everyone" aria-label="Remove ${esc(n)}">&times;</button></span>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><button type="button" class="b bgupb" data-bgup="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload a background</button><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone. &#9998; renames and &times; removes a picture for everyone.</span>${BGMETA.hide.length && gt.bgMeta ? `<div class="bgrm"><span class="mute">Removed:</span>${BGMETA.hide.map((h) => { const b0 = BGS.find((b) => b[0] === h); return b0 ? `<button type="button" class="g" data-bgunhide="${esc(h)}" title="Put it back for everyone">&#8634; ${esc(BGMETA.names[h] || b0[1])}</button>` : ''; }).join('')}</div>` : ''}${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
+  const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
+  let CLFORM = null, CLMSG = '', CLBUSY = false;
+  function clAdmin() {
+    if (!bgAdmin() || !window.gt || !gt.lookCustom) return '';
+    const ks = Object.keys(CLD).filter((k) => LOCK[k]);
+    const rows = ks.map((k) => `<div class="clr"><div><b>${esc(CLD[k].n || 'Style')}</b><small>${(CLD[k].who || []).length ? 'Can unlock it: ' + esc(CLD[k].who.join(', ')) : 'Nobody can unlock it yet'}</small></div><span><button type="button" class="g" data-cle="${k}">Edit</button><button type="button" class="g cldel" data-cld="${k}">Delete</button></span></div>`).join('');
+    const F = CLFORM;
+    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : `<p><button type="button" class="b" data-cln="1">+ New style</button></p>`;
+    return `<div class="cladm"><div class="thh">Custom styles</div><p class="mute">Owner and founders only. Make a style for someone and pick the Pathfinder accounts that can unlock it. They change and lock it like Bray and Manta do; everyone else can use it as it is.</p>${rows}${form}${CLMSG ? `<p class="pfam">${esc(CLMSG)}</p>` : ''}</div>`;
+  }
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
     if (own && myLook()) return lkDraft(k)
       ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes, ${own.n}.</b> Change anything below, then lock it to send the look to everyone using the ${own.n} style, on every PC, the website and phones. The picture you lock becomes ${own.n} only.${m}</span></p>`
       : `<p class="lkn">${LKI}<span><b>This is your style, ${own.n}.</b> Unlock it (the lock by the accent colours) to change anything: colour, accent, picture, dimming, animations, card pictures and glow. Locking it again sends the new look to everyone using the ${own.n} style.${m}</span></p>`;
+    if (own && own.cl && myLook()) return lkDraft(k)
+      ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes.</b> Change anything below, lettering included, then lock it to send the look to everyone using ${esc(own.n)}.${m}</span></p>`
+      : `<p class="lkn">${LKI}<span><b>${esc(own.n)} is your style.</b> Unlock it (the lock by the accent colours) to change the colour, accent, picture, dimming, animations, card pictures, glow and lettering. Locking it again sends the new look to everyone using it.${m}</span></p>`;
+    if (own && own.cl) return `<p class="lkn">${LKI}<span><b>${esc(own.n)} has a fixed look.</b> Only ${esc(clWho(k))} can change it, and it updates here when they do. Pick Custom to make your own mix.</span></p>`;
     if (own) return `<p class="lkn">${LKI}<span><b>${own.n} has a fixed look.</b> Only ${own.n} can change it, and it updates here when they do. Pick Custom to make your own mix.</span></p>`;
     return SET.lk && SET.lk[k] ? `<p class="lkn">${LKI}<span><b>Your look is locked.</b> It stays as it is on this device. Unlock it (the lock by the accent colours) to change it.${m}</span></p>` : m ? `<p class="lkn open">${m}</p>` : '';
   }
@@ -1356,7 +1391,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!d) { SET.lkd = { ...(SET.lkd || {}), [k]: { ...pubLook(k) } }; delete SET.lkd[k].n; saveSet(); drawSettings(); return; }
     const L = look(); LKBUSY = true; drawSettings();
     try {
-      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow });
+      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, ...(isCl(k) ? { font: CLFONT[L.font] ? L.font : 'manrope' } : {}) });
       FLG.looks = r.looks || { ...(FLG.looks || {}), [k]: { ...L } };
       try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
       SET.lkd = { ...(SET.lkd || {}) }; delete SET.lkd[k]; LKMSG = 'Locked and sent: everyone using the ' + LOCK[k].n + ' style gets this look.';
@@ -1666,7 +1701,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('[data-vsrf]')) return; const q = ((document.getElementById('vq') || {}).value || '').replace(/\b[a-z]+:\S+/gi, '').replace(/"/g, '').trim(); const nb = document.querySelector('#nav button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { const f = document.getElementById('fdq'); if (f && q) { f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); });
   const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
-    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
+    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '', mycl: (r && Array.isArray(r.mycl)) ? r.mycl : [] };
+    if (r && r.cl && r.looks && Object.keys(r.looks).length) { const w4 = JSON.stringify(CLD); clSync(r.cl); if (SET.ui && /^c-/.test(SET.ui) && !LOCK[SET.ui]) { switchUi('beta'); saveSet(); } if (w4 !== JSON.stringify(CLD)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
     if (r && r.bgmeta) { const w3 = JSON.stringify(BGMETA); bgMetaSet(r.bgmeta); if (w3 !== JSON.stringify(BGMETA)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
@@ -2330,7 +2366,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="card sc"><h2>Appearance</h2>
       ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       <div class="thh">Interface style</div>
-      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.']].map(([k, n, d]) => `<div class="uic u-${k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}"><i></i><b>${n}</b><small>${d}</small></div>`).join('')}</div>
+      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...clList()].map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}"><i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}</div>${clAdmin()}
       ${lockNote()}<div class="lkw${lookEdit() ? '' : ' on'}${myLook() ? ' mine' : ''}">
       <div class="thh">Colour</div>
       <p class="mute" style="margin:2px 0 6px">The tint of every panel. Mix it with any accent and any background picture.</p>
@@ -2343,7 +2379,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="thh">Motion and cards</div>
       ${sx('Animations', 'Page fades, cards easing in and hover lifts. Off turns every animation off.', lopt('anim', [['off', 'Off'], ['subtle', 'Subtle'], ['full', 'Full']]))}
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
-      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}</div>
+      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${isCl(SET.ui) ? sx('Lettering', 'The font this style uses everywhere.', lopt('font', Object.keys(CLFONT).map((f) => [f, CLFONT[f][0]]))) : ''}</div>
       ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab: every perk column, wish list picks, Apply, tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
@@ -2502,6 +2538,28 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
+    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
+    if (e.target.closest('[data-clx]')) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
+    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; drawSettings(); return; }
+    const cld = e.target.closest('[data-cld]'); if (cld && !CLBUSY) {
+      const k = cld.dataset.cld, n = (CLD[k] || {}).n || 'this style';
+      if (!(await pfAsk({ title: 'Delete "' + n + '"?', text: 'Everyone using it goes back to Custom, and its look is gone for good. This cannot be undone.', ok: 'Delete', danger: true }))) return;
+      CLBUSY = true; try { const r = await gt.lookCustom({ op: 'del', id: k }); FLG.looks = r.looks || FLG.looks; clSync(r.cl); if (SET.ui === k) switchUi('beta'); CLMSG = 'Deleted "' + n + '".'; if (CLFORM && CLFORM.id === k) CLFORM = null; } catch (er) { CLMSG = 'Not deleted: ' + clean(er); }
+      CLBUSY = false; applySet(); saveSet(); drawSettings(); return;
+    }
+    if (e.target.closest('[data-cls]') && CLFORM && !CLBUSY) {
+      const F = CLFORM, n = String(F.n || '').trim(); if (!n) { CLMSG = 'Give the style a name.'; drawSettings(); return; }
+      const own = String(F.own || '').split(',').map((x) => x.trim()).filter(Boolean), L = look();
+      CLBUSY = true; CLMSG = ''; drawSettings();
+      try {
+        const r = await gt.lookCustom({ op: 'save', id: F.id || '', n, d: String(F.d || '').trim(), ...(F.id && !F.ownSet ? {} : { own }), relook: !!F.relook, L: { theme: L.theme, accent: L.accent, bg: L.bg || 'topo', bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, font: CLFONT[L.font] ? L.font : 'manrope' } });
+        FLG.looks = r.looks || FLG.looks; try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
+        clSync(r.cl); const who = (CLD[r.id || F.id] || {}).who || [];
+        CLMSG = (F.id ? 'Saved "' + n + '".' : 'Made "' + n + '".') + (who.length ? ' ' + who.join(', ') + ' can unlock it in about a minute.' : ' Nobody can unlock it yet: edit it to add an account.');
+        CLFORM = null; flagsLoad(true);
+      } catch (er) { CLMSG = 'Not saved: ' + clean(er); }
+      CLBUSY = false; applySet(); drawSettings(); return;
+    }
     const uis = e.target.closest('[data-uis]'); if (uis) { switchUi(uis.dataset.uis); applySet(); saveSet(); drawSettings(); return; }
     const th = e.target.closest('[data-th]'); if (th) { pickTheme(th.dataset.th); return; }
     const nm = e.target.closest('[data-navm]'); if (nm && window.__gtnav && !nm.disabled) { const L = window.__gtnav.list().map((x) => x[0]), i = L.indexOf(nm.dataset.navm), d = +nm.dataset.d, j = i + d; if (i >= 0 && j >= 0 && j < L.length) { window.__gtnav.move(L[i], d < 0 ? L[j] : L[j + 1] || null); drawSettings(); const b = settingsSec.querySelector(`[data-navm="${CSS.escape(L[i])}"][data-d="${d}"]`); if (b && !b.disabled) b.focus(); } return; }
@@ -2565,11 +2623,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     window.__gtnav.move(id, from < to ? L[to + 1] || null : L[to]); drawSettings();
   });
   const CSSONLY = new Set(['accent', 'bgdim', 'tile', 'scale', 'glow']);
-  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow']);
+  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow', 'font']);
   let cssRaf = 0, cssSave = 0;
   settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
+    if (CLFORM && /^clf[ndor]$/.test(e.target.id)) { const f = { clfn: 'n', clfd: 'd', clfo: 'own', clfr: 'relook' }[e.target.id]; CLFORM[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (f === 'own') CLFORM.ownSet = true; return; }
     const k = e.target.dataset.sk; if (!k) return;
     if (LOOKK.has(k) && (!lookEdit() || LOCK[SET.ui])) {
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;

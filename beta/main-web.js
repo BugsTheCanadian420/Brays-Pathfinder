@@ -914,7 +914,25 @@ H('desk:claim', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/a
 H('desk:note', async (e, v) => { staffOnly(); OBJ(v); const text = TXT(v.text, 2000).trim(); if (!text) throw new Error('Write the note first.'); return (await helpReq('/acct/help/note', { id: HID(v.id), text }, true)).ticket; });
 H('desk:block', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/block', { id: HID(v.id), on: !!v.on }, true)).ticket; });
 let FLAGS = null, FLAGS_AT = 0;
+let FLAGS_CL = {}, FLAGS_MYCL = [];
 let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}, FLAGS_BGS = [], FLAGS_BGMETA = { hide: [], names: {} };
+function clClean(cl) { const o = {}; if (cl && typeof cl === 'object') Object.keys(cl).filter((k) => /^c-[a-f0-9]{8}$/.test(k)).slice(0, 30).forEach((k) => { const v = cl[k] || {}; o[k] = { n: String(v.n || 'Style').slice(0, 24), d: String(v.d || '').slice(0, 90), who: Array.isArray(v.who) ? v.who.map((x) => String(x).slice(0, 40)).slice(0, 8) : [] }; }); return o; }
+H('look:custom', async (e, v) => {
+  OBJ(v); const op = TXT(v.op, 6); if (!['save', 'del'].includes(op)) throw new Error('Unknown change.');
+  const body = { op, id: TXT(v.id || '', 12) };
+  if (op === 'save') {
+    body.n = TXT(v.n || '', 40); body.d = TXT(v.d || '', 120); body.own = Array.isArray(v.own) ? v.own.slice(0, 8).map((x) => TXT(String(x || ''), 60)) : [];
+    if (v.relook === true) body.relook = true;
+    if (v.L && typeof v.L === 'object') { const L = v.L, o = {}; ['theme', 'accent', 'bg', 'anim', 'font'].forEach((k) => { if (typeof L[k] === 'string') o[k] = TXT(L[k], 40); }); ['bgdim', 'glow'].forEach((k) => { if (Number.isFinite(+L[k])) o[k] = Math.round(+L[k]); }); if (typeof L.cardart === 'boolean') o.cardart = L.cardart; body.L = o; }
+  }
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+  const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
+  const r = await fetch(base + '/look/custom', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: JSON.stringify(body) });
+  const j = await readJson(r).catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
+  FLAGS_CL = clClean(j.cl); FLAGS_LOOKS = j.looks || FLAGS_LOOKS; FLAGS_AT = 0;
+  return { id: typeof j.id === 'string' ? j.id : '', cl: FLAGS_CL, looks: FLAGS_LOOKS || {} };
+});
 H('look:set', async (e, v) => {
   OBJ(v); const look = TXT(v.look, 10), bg = TXT(v.bg, 40);
   const full = { look, bg };
@@ -923,6 +941,7 @@ H('look:set', async (e, v) => {
   ['bgdim', 'glow'].forEach((k) => { if (Number.isFinite(+v[k])) full[k] = Math.round(+v[k]); });
   if (['off', 'subtle', 'full'].includes(v.anim)) full.anim = v.anim;
   if (typeof v.cardart === 'boolean') full.cardart = v.cardart;
+  if (typeof v.font === 'string' && /^[a-z]{1,12}$/.test(v.font)) full.font = v.font;
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
   const r = await fetch(base + '/look', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: JSON.stringify(full) });
@@ -979,7 +998,7 @@ H('flags:get', async (e, v) => {
     try {
       const r = await fetch(base + '/flags', { headers: { Accept: 'application/json', ...(sess ? { Authorization: 'Bearer ' + sess } : {}) }, signal: ac.signal });
       if (r.ok) {
-        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGMETA = bgMetaClean(j && j.bgmeta); FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
+        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGMETA = bgMetaClean(j && j.bgmeta); FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_CL = clClean(j && j.cl); FLAGS_MYCL = j && j.me && Array.isArray(j.me.cl) ? j.me.cl.filter((x) => /^c-[a-f0-9]{8}$/.test(x)).slice(0, 30) : sess ? FLAGS_MYCL : []; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
         if (sess && j && 'me' in j) {
           const c2 = rd();
           if (c2.pfa && c2.pfa.sess === sess) {
@@ -991,7 +1010,7 @@ H('flags:get', async (e, v) => {
     } catch (er) {   } finally { clearTimeout(tm); }
   }
   const st = pfaStatus();
-  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', bgs: FLAGS_BGS, bgmeta: FLAGS_BGMETA, bgBase: base ? base + '/bg/' : '' };
+  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', cl: FLAGS_CL || {}, mycl: st.on ? FLAGS_MYCL : [], bgs: FLAGS_BGS, bgmeta: FLAGS_BGMETA, bgBase: base ? base + '/bg/' : '' };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
