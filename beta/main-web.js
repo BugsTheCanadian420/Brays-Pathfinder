@@ -914,7 +914,7 @@ H('desk:claim', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/a
 H('desk:note', async (e, v) => { staffOnly(); OBJ(v); const text = TXT(v.text, 2000).trim(); if (!text) throw new Error('Write the note first.'); return (await helpReq('/acct/help/note', { id: HID(v.id), text }, true)).ticket; });
 H('desk:block', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/block', { id: HID(v.id), on: !!v.on }, true)).ticket; });
 let FLAGS = null, FLAGS_AT = 0;
-let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {};
+let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}, FLAGS_BGS = [];
 H('look:set', async (e, v) => {
   OBJ(v); const look = TXT(v.look, 10), bg = TXT(v.bg, 40);
   const full = { look, bg };
@@ -930,6 +930,17 @@ H('look:set', async (e, v) => {
   if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
   FLAGS_LOOKS = j.looks || FLAGS_LOOKS; return { looks: FLAGS_LOOKS || {} };
 });
+async function bgCall(method, p, body) {
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+  const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
+  const r = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: body ? JSON.stringify(body) : undefined });
+  const j = await readJson(r).catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
+  FLAGS_BGS = Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : FLAGS_BGS;
+  return { bgs: FLAGS_BGS };
+}
+H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
+H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });
 const usageRnd = () => { try { return globalThis.crypto.randomUUID().replace(/-/g, ''); } catch (e) { return Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); } };
 async function usagePing() {
   try {
@@ -965,7 +976,7 @@ H('flags:get', async (e, v) => {
     try {
       const r = await fetch(base + '/flags', { headers: { Accept: 'application/json', ...(sess ? { Authorization: 'Bearer ' + sess } : {}) }, signal: ac.signal });
       if (r.ok) {
-        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {};
+        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
         if (sess && j && 'me' in j) {
           const c2 = rd();
           if (c2.pfa && c2.pfa.sess === sess) {
@@ -977,7 +988,7 @@ H('flags:get', async (e, v) => {
     } catch (er) {   } finally { clearTimeout(tm); }
   }
   const st = pfaStatus();
-  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '' };
+  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', bgs: FLAGS_BGS, bgBase: base ? base + '/bg/' : '' };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';

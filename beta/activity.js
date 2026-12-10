@@ -192,7 +192,7 @@
   async function load(force) {
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
-    const box = body(); { const tn = (TABS.find((x) => x[0] === st.tab) || [])[1] || ''; box.innerHTML = window.gtLoader ? window.gtLoader(tn ? 'Loading ' + tn.toLowerCase() : 'Loading') : msg('Loading…'); }
+    const box = body(); { const tx = document.createElement('div'); tx.innerHTML = (TABS.find((x) => x[0] === st.tab) || [])[1] || ''; const tn = tx.textContent; box.innerHTML = window.gtLoader ? window.gtLoader(tn ? 'Loading ' + (/^X/.test(tn) ? tn : tn.toLowerCase()) : 'Loading') : msg('Loading…'); }
     const tab = st.tab, ch = st.char;
     try {
       const html = await (RENDER[tab])(force);
