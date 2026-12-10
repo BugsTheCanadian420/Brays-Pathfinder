@@ -548,7 +548,7 @@ ${(() => {
       m.tabIndex = -1; document.body.appendChild(m); document.documentElement.classList.add('gtfdopen'); try { m.focus({ preventScroll: true }); } catch (e) {   } document.addEventListener('keydown', wKey, true); m.addEventListener('animationend', () => m.classList.remove('enter'), { once: true }); }
     else if (fresh) m.className = '';
     const d = WV.d;
-    if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button><div class="fdl">${WV.err ? esc(WV.err) : 'Loading…'}</div></div>`; m.setAttribute('aria-label', 'Weapon'); return; }
+    if (!d) { m.innerHTML = `<div class="fvp"><button type="button" class="fvx" data-fx aria-label="Close" style="position:absolute;right:18px;top:18px">&#10005;</button>${WV.err ? `<div class="fdl">${esc(WV.err)}</div>` : window.gtLoader ? window.gtLoader('Loading this weapon', { wait: 250 }) : '<div class="fdl">Loading…</div>'}</div>`; m.setAttribute('aria-label', 'Weapon'); return; }
     m.setAttribute('aria-label', d.n);
     const n = owned(WV.hs);
     const vers = d.versions.length > 1 ? `<div class="fvv">Versions:${d.versions.map((v, i) => `<button type="button" data-fv="${v.h}" class="${v.h === d.h ? 'on' : ''}" title="${i === 0 ? 'Newest version' : 'Older version'}">${img(v.wm) ? `<img src="${esc(img(v.wm))}" alt="">` : ''}${i === 0 ? 'Newest' : 'Older ' + i}</button>`).join('')}</div>` : '';

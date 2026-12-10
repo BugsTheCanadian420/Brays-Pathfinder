@@ -66,6 +66,11 @@ const SECH = { 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ance
 export default {
   async fetch(request, env, ctx) {
     const r = await SITE.fetch(request, env, ctx);
-    try { const out = new Response(r.body, r); for (const [k, v] of Object.entries(SECH)) if (!out.headers.has(k)) out.headers.set(k, v); return out; } catch (e) { return r; }
+    try {
+      const out = new Response(r.body, r); for (const [k, v] of Object.entries(SECH)) if (!out.headers.has(k)) out.headers.set(k, v);
+      const u = new URL(request.url);
+      if (r.status === 200 && u.searchParams.has('v') && /.(js|css|png|jpe?g|webp|svg|woff2?)$/i.test(u.pathname)) out.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return out;
+    } catch (e) { return r; }
   },
 };

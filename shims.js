@@ -50,6 +50,9 @@
   const FILES = new Map();
   let db = null; const dirty = new Map(); let flushT = 0;
   const norm = (p) => ('/' + String(p).replace(/\\/g, '/')).replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+  const PERF = (window.__GT_PERF = []);
+  function perf(k, n, t0, t1, t2) { const t3 = performance.now(); if (t3 < 60000 && PERF.length < 600) PERF.push([k, n, Math.round(t0), Math.round(t1), Math.round(t2), Math.round(t3)]); }
+  G.perf = perf;
   const enoent = (p) => { const e = new Error('ENOENT: no such file or directory, ' + p); e.code = 'ENOENT'; return e; };
   function persist(p) {
     if (/\/auth-log\.txt$/.test(p)) return;
@@ -94,7 +97,8 @@
       if (old.length) { try { const tx = db.transaction('files', 'readwrite'); old.forEach((k) => tx.objectStore('files').delete(k)); } catch (e) {   } }
       const big = keys.filter((k) => BIG.test(String(k))), small = keys.filter((k) => !OLD.test(String(k)) && !BIG.test(String(k)));
       await getMany(small);
-      getMany(big, true).then(bigRes, bigRes);
+      const b0 = performance.now(); const bigDone = () => { perf('boot', 'big files', b0, b0, performance.now()); bigRes(); };
+      getMany(big, true).then(bigDone, bigDone);
     }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {   }
   }
@@ -184,11 +188,15 @@
     contextBridge: { exposeInMainWorld(name, api) { window[name] = api; } },
     ipcRenderer: {
       async invoke(ch, ...a) {
+        const t0 = performance.now();
         await G.ready;
         const fn = G.handlers[ch]; if (!fn) throw new Error("Error invoking remote method '" + ch + "': Error: Not available in the web version.");
         const args = a.map((x) => (x === undefined ? x : structuredClone(x)));
-        try { const r = await fn({ sender: G.win.webContents, senderFrame: {} }, ...args); return r === undefined ? r : structuredClone(r); }
-        catch (e) { throw new Error("Error invoking remote method '" + ch + "': Error: " + ((e && e.message) || e)); }
+        const t1 = performance.now();
+        try {
+          const r = await fn({ sender: G.win.webContents, senderFrame: {} }, ...args); const t2 = performance.now();
+          const out = r === undefined ? r : structuredClone(r); perf('ipc', ch, t0, t1, t2); return out;
+        } catch (e) { perf('ipc!', ch, t0, t1, performance.now()); throw new Error("Error invoking remote method '" + ch + "': Error: " + ((e && e.message) || e)); }
       },
       on(ch, fn) { (G.listeners[ch] = G.listeners[ch] || []).push(fn); },
       send: noop, removeAllListeners(ch) { delete G.listeners[ch]; },
@@ -201,7 +209,8 @@
   window.fetch = (u, o) => {
     if (o && o.headers && !(o.headers instanceof Headers)) { const h = { ...o.headers }; delete h['User-Agent']; delete h['user-agent']; o = { ...o, headers: h }; }
     if (typeof u === 'string' && /bungie\.net\/Platform\/Destiny2\//.test(u) && (!o || !o.method || o.method === 'GET')) o = { ...(o || {}), cache: 'no-store' };
-    return ofetch(u, o);
+    const t0 = performance.now(), nm = String((u && u.url) || u).replace(/^https?:\/\//, '').split(/[?#]/)[0].replace(/\d{5,}/g, '#').slice(0, 90);
+    const pr = ofetch(u, o); pr.then(() => perf('net', nm, t0, t0, performance.now()), () => perf('net!', nm, t0, t0, performance.now())); return pr;
   };
 
   const BASE_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
@@ -211,13 +220,15 @@
 
   let readyRes; G.ready = new Promise((r) => { readyRes = r; });
   G.start = async function () {
-    await loadFiles();
-    try {
-      const r = await ofetch('web-config.json', { cache: 'no-store' });
-      if (r.ok) FILES.set('/app/app-config.json', { d: Buffer.from(await r.text()), m: Date.now() });
-    } catch (e) {   }
+    const s0 = performance.now();
+    const cfgP = ofetch('web-config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    await loadFiles(); perf('boot', 'saved files', s0, s0, performance.now());
+    const cfg = await cfgP; perf('boot', 'config', s0, s0, performance.now());
+    if (cfg != null) FILES.set('/app/app-config.json', { d: Buffer.from(cfg), m: Date.now() });
     const mod = { exports: {} };
+    const s1 = performance.now();
     try { window.__GT_MAIN__(G.require, mod, mod.exports, '/app', '/app/main.js'); } catch (e) { console.error('Pathfinder failed to start', e); }
+    perf('boot', 'main.js', s1, s1, performance.now());
     const q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state');
     if (code || q.get('error')) {
       let want = ''; try { want = sessionStorage.getItem('gt.oauth.state') || ''; sessionStorage.removeItem('gt.oauth.state'); } catch (e) {   }

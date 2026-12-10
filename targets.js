@@ -246,7 +246,7 @@
     }
     let picker = '';
     if (st.add) {
-      if (!L) picker = `<div class="tpn"><div class="msg">${LERR ? esc(LERR) : 'Loading the weapon and armor lists…'}</div><div class="trow"><button class="tb" data-a="cancel">Cancel</button></div></div>`;
+      if (!L) picker = `<div class="tpn">${LERR ? `<div class="msg">${esc(LERR)}</div>` : window.gtLoader ? window.gtLoader('Loading the weapon and armor lists', { size: 'sm' }) : '<div class="msg">Loading the weapon and armor lists…</div>'}<div class="trow"><button class="tb" data-a="cancel">Cancel</button></div></div>`;
       else picker = st.add === 'w' ? weaponPicker() : armorPicker();
     }
     let list;

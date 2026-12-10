@@ -1,5 +1,33 @@
 var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
 (() => {
+  const css = document.createElement('style'); css.id = 'gtld-css';
+  css.textContent = `
+.gtld{--gtld:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:56px 16px;min-height:280px;text-align:center;opacity:0;animation:gtld-in .35s cubic-bezier(.2,.7,.2,1) var(--gtld-wait,.45s) forwards}
+.gtld.sm{--gtld:56px;flex-direction:row;gap:14px;padding:14px 4px;min-height:0;justify-content:flex-start;text-align:left}
+.gtld-mark{position:relative;width:var(--gtld);height:var(--gtld);flex:none}
+.gtld-mark::before{content:"";position:absolute;inset:14%;border-radius:50%;background:conic-gradient(from 210deg,#7b4dff,#ffb23e,#ff6a2b,#3a7bff,#5cd6f5,#7b4dff);filter:blur(calc(var(--gtld) * .2));opacity:.28;animation:gtld-glow 3s ease-in-out infinite}
+.gtld-mark img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.gtld-ring{animation:gtld-spin 1.5s linear infinite;will-change:transform}
+.gtld-t{margin:0;font-size:18.5px;font-weight:700;letter-spacing:.01em;color:#fff;max-width:520px;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75)}
+.gtld.sm .gtld-t{font-size:15.5px;font-weight:600}
+.gtld-slow{margin:-8px 0 0;font-size:14.5px;color:#c9d0db;max-width:440px;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7);opacity:0;animation:gtld-in .5s ease 8s forwards}
+.gtld.sm .gtld-slow{display:none}
+@keyframes gtld-in{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes gtld-spin{to{transform:rotate(360deg)}}
+@keyframes gtld-glow{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.gtld-ring{animation:gtld-calm 2.4s ease-in-out infinite}.gtld-mark::before{animation:none}@keyframes gtld-calm{50%{opacity:.55}}}
+:root[data-anim="off"] .gtld-ring{animation:gtld-calm 2.4s ease-in-out infinite}`;
+  document.head.appendChild(css);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  window.gtLoader = (text, o) => {
+    o = o || {}; const t = String(text || 'Loading').replace(/\s*(…|\.\.\.)\s*$/, '');
+    const wait = o.wait != null ? `style="--gtld-wait:${Math.max(0, +o.wait || 0) / 1000}s"` : '';
+    return `<div class="gtld${o.size === 'sm' ? ' sm' : ''}" role="status" aria-live="polite" ${wait}><div class="gtld-mark" aria-hidden="true"><img class="gtld-ring" src="loader-ring.png" alt="" draggable="false"><img src="loader-core.png" alt="" draggable="false"></div><p class="gtld-t">${esc(t)}</p>${o.size === 'sm' ? '' : `<p class="gtld-slow">${esc(o.slow || 'Still working on it. Bungie can take a little longer for big accounts.')}</p>`}</div>`;
+  };
+  window.gtLoaderText = (root, text) => { const el = root && root.querySelector('.gtld-t'); if (!el) return false; el.textContent = String(text || '').replace(/\s*(…|\.\.\.)\s*$/, ''); return true; };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { ['loader-ring.png', 'loader-core.png'].forEach((u) => { const i = new Image(); i.src = u; }); });
+})();
+(() => {
   const nav = document.getElementById('nav'), sec = document.getElementById('vault');
   document.querySelectorAll('section').forEach((x) => x.classList.add('gdark'));
   const g = (id) => document.getElementById(id);
@@ -300,6 +328,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #gtkeys .kyl.off{opacity:.45;pointer-events:none}
 :root header #gtpfn .gtav img{display:block!important}
 #gtcrop{position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#gtcrop.wide .gcm{width:min(620px,100%)}#gtcrop.wide canvas{aspect-ratio:16/9}#gtcrop .gcn{display:flex;align-items:center;gap:10px;margin:12px 4px 0;font-size:13px;color:var(--mute,#9aa0a8)}#gtcrop .gcn input{flex:1;min-width:0;padding:7px 10px;border-radius:7px;border:1px solid var(--g-line,#33363c);background:rgba(0,0,0,.3);color:#fff;font:inherit}
+.bgs .bgo{position:relative}.bgs .bgdel{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:rgba(0,0,0,.65)!important;color:#fff!important;font-size:15px;line-height:1;cursor:pointer;opacity:.85}.bgs .bgdel:hover{opacity:1;background:#c0392b!important}.bgup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}.bgup label{cursor:pointer}.bgup .mute{font-size:12.5px}.bgup .pfam{flex-basis:100%;margin:2px 0 0}
 #gtcrop .gcm{width:min(380px,100%);background:var(--g-solid,#16181d);border:1px solid var(--g-line,#33363c);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:16px 18px 16px}
 #gtcrop .gch{display:flex;align-items:center;margin-bottom:12px}#gtcrop .gch b{font-size:17px;color:#fff;flex:1}
 #gtcrop .gcx{background:none!important;border:0!important;color:#cfd5de!important;font-size:24px!important;line-height:1;padding:0 4px!important;cursor:pointer}
@@ -946,12 +976,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'classic', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
   let SET = fresh();
   try { SET = { ...fresh(), ...(JSON.parse(localStorage.getItem('gt_settings')) || {}) }; } catch (e) {   }
+  if (!SET.wv2) { SET.wview = 'gr'; SET.wv2 = 1; try { localStorage.setItem('gt_settings', JSON.stringify(SET)); } catch (e) {   } }
   const fixSort = () => {
     const ok = Array.isArray(SET.sortkeys) && SET.sortkeys.every((q) => q && SORTK.some((z) => z[0] === q.k));
     if (!ok) SET.sortkeys = sortFromOld(SET.sort);
@@ -1000,15 +1031,23 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const BGREN = { 'rust-yard': 'cosmodrome-wall' };
   const BGS = [['', 'None'], ['topo', 'Contour lines'], ['blossom-tower', 'Blossom Tower'], ['memorial-garden', 'Memorial Garden'], ['europa-frost', 'Lunar Frost'], ['crimson-spire', 'Crimson Spire'], ['cube-mist', 'Cube Mist'], ['aurora-grove', 'Aurora Grove'], ['vortex', 'Vortex'], ['emerald-lake', 'Emerald Lake'], ['hanging-gardens', 'Hanging Gardens'], ['jupiter-rise', 'Jupiter Rise'], ['cosmodrome-wall', 'Cosmodrome Wall'], ['throne-marsh', 'Nessus'], ['shrouded-statue', 'Shrouded Statue'], ['frozen-array', 'Frozen Array'], ['europa-pyramid', 'Europa Pyramid'], ['tower-sunrise', 'Tower Sunrise'], ['open-valley', 'Open Valley'], ['traveler', 'The Traveler'], ['lantern-gate', 'Lantern Gate'], ['galaxy-pools', 'Galaxy Pools']];
   const BGV = { 'galaxy-pools': 2 }, bgQ = (id) => (BGV[id] ? '?v=' + BGV[id] : '');
+  const isUbg = (id) => /^u-[a-f0-9]{12}$/.test(String(id || ''));
+  let UBG = (() => { try { const a = JSON.parse(localStorage.getItem('gt.bgs.c') || '[]'); return Array.isArray(a) ? a.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)) : []; } catch (e) { return []; } })();
+  let UBGBASE = (() => { try { const b = localStorage.getItem('gt.bgs.b') || ''; return /^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(b) ? b : ''; } catch (e) { return ''; } })();
+  const bgAll = () => [...BGS, ...UBG.map((x) => ['u-' + x.id, x.n])];
+  const bgKnown = (id) => isUbg(id) || bgAll().some((b) => b[0] === id);
+  const bgUrl = (id, thumb) => (isUbg(id) ? (UBGBASE ? UBGBASE + id.slice(2) : '') : `themes/${id}${thumb ? '_t' : ''}.jpg${bgQ(id)}`);
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
-  const lookBg = (k) => { let v = ''; try { v = FLG.looks[k].bg; } catch (e) {   } return v && BGS.some((b) => b[0] === v) ? v : LOCK[k].bg; };
+  const LOOKC = (() => { try { const o = JSON.parse(localStorage.getItem('gt.looks.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+  const pubOf = (k) => { try { if (FLG.looks && Object.keys(FLG.looks).length) return FLG.looks[k] || {}; } catch (e) {   } return LOOKC[k] || {}; };
+  const lookBg = (k) => { const v = pubOf(k).bg; return v && bgKnown(v) ? v : LOCK[k].bg; };
   const lockBgOf = (id) => (id ? Object.keys(LOCK).find((k) => lookBg(k) === id) || '' : '');
   const myLook = () => { try { return !!(LOCK[SET.ui] && FLG.mylook === SET.ui); } catch (e) { return false; } };
   const lkDraft = (k) => (myLook() && SET.lkd && SET.lkd[k] && typeof SET.lkd[k] === 'object' ? SET.lkd[k] : null);
   const ANIMS = ['off', 'subtle', 'full'];
   const ownMotion = () => ({ bgdim: +SET.bgdim || 45, anim: ANIMS.includes(SET.anim) ? SET.anim : 'subtle', cardart: SET.cardart !== false, glow: SET.glow === undefined ? 55 : +SET.glow });
   function pubLook(k) {
-    let p = {}; try { p = (FLG.looks && FLG.looks[k]) || {}; } catch (e) {   }
+    const p = pubOf(k);
     const L = { ...LOCK[k], ...ownMotion(), bg: lookBg(k) };
     if (p.theme && COLS.some((t) => t.id === p.theme)) L.theme = p.theme;
     if (/^#[0-9a-f]{6}$/i.test(String(p.accent || ''))) L.accent = p.accent;
@@ -1041,7 +1080,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (m) { if (Array.isArray(m)) { SET.theme = m[0]; if (!SET.bg) SET.bg = m[1]; } else SET.theme = m; }
     if (!tById(SET.theme)) SET.theme = 'dim';
     if (BGREN[SET.bg]) SET.bg = BGREN[SET.bg];
-    if (SET.bg === undefined || !BGS.some((b) => b[0] === SET.bg)) SET.bg = '';
+    if (SET.bg === undefined || !bgKnown(SET.bg)) SET.bg = '';
     if (SET.ui === 'd2') SET.ui = 'bray';
     if (SET.ui === 'dim' || SET.ui === 'pf' || !SET.ui) SET.ui = 'beta';
   }
@@ -1076,7 +1115,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const veil = t.id === 'black' ? [`rgba(0,0,0,${(d - .12).toFixed(2)})`, `rgba(0,0,0,${Math.min(.97, d + .12).toFixed(2)})`] : t.id === 'beta' ? [`rgba(6,8,12,${(d - .12).toFixed(2)})`, `rgba(6,8,12,${Math.min(.97, d + .12).toFixed(2)})`] : [hs(t, 4, (d - .12).toFixed(2)), hs(t, 4, Math.min(.97, d + .12).toFixed(2))];
     const glow = `radial-gradient(1400px 800px at 50% -10%,hsl(${t.h} ${Math.max(t.s, 40)}% 45% / .22),transparent 70%)`;
     if (L.bg === 'topo') return `url(topo.svg),${glow},${t.id === 'beta' ? '#06080c' : t.id === 'black' ? '#000' : hs(t, 4)}`;
-    return `linear-gradient(180deg,${veil[0]},${veil[1]}),url("themes/${L.bg}.jpg${bgQ(L.bg)}"),${glow},${hs(t, 4)}`;
+    const u = bgUrl(L.bg); if (!u) return `${glow},${hs(t, 4)}`;
+    return `linear-gradient(180deg,${veil[0]},${veil[1]}),url("${u}"),${glow},${hs(t, 4)}`;
   }
   function applySet() {
     migTheme();
@@ -1125,8 +1165,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
+  function vShown() { if (window.__gtVShown) return; window.__gtVShown = 1; setTimeout(() => window.dispatchEvent(new Event('gtvshown')), 60); }
+  setTimeout(vShown, 4000);
+  function afterVault(f) { const go = () => (window.requestIdleCallback || ((g) => setTimeout(g, 300)))(f, { timeout: 1500 }); if (window.__gtVShown) setTimeout(go, 60); else window.addEventListener('gtvshown', go, { once: true }); }
+  window.__gtAfterVault = afterVault;
   const wlClean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
-  const wlLoad = () => { if (window.gt && window.gt.wlGet) window.gt.wlGet().then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); wlDefaults(); }).catch(() => {}); };
+  const wlLoad = (wait) => { if (window.gt && window.gt.wlGet) window.gt.wlGet(wait ? { wait: 1 } : {}).then((o) => { WL = o && o.lists && o.lists.length ? o : null; WLV++; drawSettings(); if (window.__gtRender) window.__gtRender(); if (!wait) wlDefaults(); if (o && o.bg && !wait) wlLoad(true); }).catch(() => {}); };
   const wcache = {};
   function unrated(x) {
     if (!WL || !x || !x.pk || x.r !== 'Legendary' || !WEAPON.has(x.b) || x.pm) return false;
@@ -1266,7 +1310,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   let LKBUSY = false, LKMSG = '';
   const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
-  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : ''; return `<div class="bgs">${BGS.map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id ? ` style="background-image:url(themes/${id}_t.jpg${bgQ(id)})"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : ''}</span></div>`; }).join('')}</div>`; };
+  const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
+  let BGMSG = '';
+  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && isUbg(id) ? `<button type="button" class="bgdel" data-bgdel="${esc(id.slice(2))}" title="Remove this background for everyone" aria-label="Remove ${esc(n)}">&times;</button>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><label class="g btn" for="bgfile">Upload a background</label><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone.</span>${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
     if (own && myLook()) return lkDraft(k)
@@ -1309,6 +1355,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     try {
       const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow });
       FLG.looks = r.looks || { ...(FLG.looks || {}), [k]: { ...L } };
+      try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
       SET.lkd = { ...(SET.lkd || {}) }; delete SET.lkd[k]; LKMSG = 'Locked and sent: everyone using the ' + LOCK[k].n + ' style gets this look.';
     } catch (e) { LKMSG = 'Still unlocked: the look could not be sent (' + clean(e) + '). Try locking again.'; }
     LKBUSY = false; saveSet(); applySet(); drawSettings();
@@ -1362,6 +1409,50 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         else if (a === 'rot') { st.rot = (st.rot + 1) % 4; const t = st.x; st.x = -st.y; st.y = t; draw(); }
         else if (a === 'reset') { Object.assign(st, { z: 1, x: 0, y: 0, rot: 0 }); zr.value = '100'; draw(); }
         else if (a === 'ok') { const o = document.createElement('canvas'); o.width = o.height = 192; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d0f13'; g.fillRect(0, 0, 192, 192); paint(g, 192, 192 / (2 * R)); try { close(picOut(o)); } catch (er) { close({ err: er }); } }
+      });
+      draw(); setTimeout(() => cv.focus(), 30);
+    });
+  }
+  function bgEdit(bm, fname) {
+    return new Promise((done) => {
+      const VW = 560, VH = 315, st = { z: 1, x: 0, y: 0, rot: 0 };
+      const nm0 = String(fname || '').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w .'&-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 32);
+      const ov = document.createElement('div'); ov.id = 'gtcrop'; ov.className = 'wide'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Crop background');
+      ov.innerHTML = `<div class="gcm"><div class="gch"><b>Crop background</b><button type="button" class="gcx" data-cr="x" aria-label="Close">&times;</button></div>
+        <div class="gcs"><canvas width="${VW * 2}" height="${VH * 2}" tabindex="0" aria-label="Drag to move the picture, arrow keys move it too"></canvas></div>
+        <div class="gcz"><svg viewBox="0 0 24 24" aria-hidden="true" class="sm"><rect x="5" y="6" width="14" height="12" rx="2"/><path d="M5 15l4-4 4 4 2-2 4 4"/></svg><input type="range" min="100" max="400" value="100" aria-label="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg><button type="button" class="gcr" data-cr="rot" title="Turn" aria-label="Turn the picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+        <label class="gcn">Name <input type="text" maxlength="32" value="${esc(nm0)}" placeholder="Background name"></label>
+        <div class="gcb"><button type="button" class="gcrs" data-cr="reset">Reset</button><span></span><button type="button" class="g" data-cr="x">Cancel</button><button type="button" class="b" data-cr="ok">Upload</button></div></div>`;
+      document.body.appendChild(ov);
+      const cv = ov.querySelector('canvas'), x = cv.getContext('2d'), zr = ov.querySelector('input[type=range]'), nmIn = ov.querySelector('.gcn input');
+      const dims = () => (st.rot % 2 ? [bm.height, bm.width] : [bm.width, bm.height]);
+      const scale = () => { const [w, h] = dims(); return Math.max(VW / w, VH / h) * st.z; };
+      const clamp = () => { const [w, h] = dims(), sc = scale(), mx = Math.max(0, (w * sc - VW) / 2), my = Math.max(0, (h * sc - VH) / 2); st.x = Math.max(-mx, Math.min(mx, st.x)); st.y = Math.max(-my, Math.min(my, st.y)); };
+      const paint = (g, W, H, k) => { const sc = scale() * k; g.save(); g.translate(W / 2 + st.x * k, H / 2 + st.y * k); g.rotate(st.rot * Math.PI / 2); g.drawImage(bm, -bm.width * sc / 2, -bm.height * sc / 2, bm.width * sc, bm.height * sc); g.restore(); };
+      const draw = () => { clamp(); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, VW, VH); x.fillStyle = '#0d0f13'; x.fillRect(0, 0, VW, VH); x.imageSmoothingQuality = 'high'; paint(x, VW, VH, 1); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2; x.strokeRect(1, 1, VW - 2, VH - 2); };
+      const close = (v) => { ov.remove(); document.removeEventListener('keydown', onKey, true); done(v); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } else if (document.activeElement === cv && /^Arrow/.test(e.key)) { e.preventDefault(); const d = e.shiftKey ? 20 : 4; if (e.key === 'ArrowLeft') st.x += d; if (e.key === 'ArrowRight') st.x -= d; if (e.key === 'ArrowUp') st.y += d; if (e.key === 'ArrowDown') st.y -= d; draw(); } };
+      document.addEventListener('keydown', onKey, true);
+      let drag = null;
+      cv.addEventListener('pointerdown', (e) => { drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y, k: VW / cv.getBoundingClientRect().width }; try { cv.setPointerCapture(e.pointerId); } catch (er) {   } cv.classList.add('dr'); });
+      cv.addEventListener('pointermove', (e) => { if (!drag) return; st.x = drag.x + (e.clientX - drag.px) * drag.k; st.y = drag.y + (e.clientY - drag.py) * drag.k; draw(); });
+      const up = () => { drag = null; cv.classList.remove('dr'); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      const zoomTo = (z) => { const z2 = Math.max(1, Math.min(4, z)), f = z2 / st.z; st.x *= f; st.y *= f; st.z = z2; zr.value = String(Math.round(z2 * 100)); draw(); };
+      zr.addEventListener('input', () => zoomTo(+zr.value / 100));
+      cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomTo(st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) { close(null); return; }
+        const b = e.target.closest('[data-cr]'); if (!b) return; const a = b.dataset.cr;
+        if (a === 'x') close(null);
+        else if (a === 'rot') { st.rot = (st.rot + 1) % 4; st.x = 0; st.y = 0; draw(); }
+        else if (a === 'reset') { Object.assign(st, { z: 1, x: 0, y: 0, rot: 0 }); zr.value = '100'; draw(); }
+        else if (a === 'ok') {
+          const o = document.createElement('canvas'); o.width = 1920; o.height = 1080; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d0f13'; g.fillRect(0, 0, 1920, 1080); paint(g, 1920, 1080, 1920 / VW);
+          let img = '';
+          for (const [ty, q] of [['image/webp', 0.86], ['image/webp', 0.76], ['image/jpeg', 0.84], ['image/jpeg', 0.7], ['image/jpeg', 0.55]]) { const d = o.toDataURL(ty, q); if (d.startsWith('data:' + ty) && d.length < 1300000) { img = d; break; } }
+          const n = String(nmIn.value || '').replace(/[^\w .'&-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 32) || 'Background';
+          close(img ? { img, n } : { err: new Error('That picture is too detailed to upload. Try another one.') });
+        }
       });
       draw(); setTimeout(() => cv.focus(), 30);
     });
@@ -1558,6 +1649,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
     const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
+    if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
+    if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
   }).catch(() => {}); };
@@ -2232,7 +2325,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Animations', 'Page fades, cards easing in and hover lifts. Off turns every animation off.', lopt('anim', [['off', 'Off'], ['subtle', 'Subtle'], ['full', 'Full']]))}
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
       ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons</div>` + sx('Weapon pop-up in Inventory', 'Classic is the full pop-up. Pathfinder Style opens weapons in the same view as the God rolls tab: every perk column, wish list picks, Apply, tag, move and equip. Its Classic details button still opens the full pop-up.', opt('wview', [['classic', 'Classic'], ['gr', 'Pathfinder Style']])) + '</div>'}
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab: every perk column, wish list picks, Apply, tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
@@ -2309,6 +2402,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     WLV++; drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   settingsSec.addEventListener('change', async (e) => {
+    if (e.target.id !== 'bgfile' || !e.target.files || !e.target.files[0] || !gt.bgAdd) return;
+    const f = e.target.files[0]; e.target.value = '';
+    let bm; try { bm = await createImageBitmap(f); if (!bm.width || !bm.height) throw new Error('empty'); } catch (er) { BGMSG = 'Could not open that picture. Try a PNG, JPG or WebP.'; drawSettings(); return; }
+    const out = await bgEdit(bm, f.name); if (!out) return;
+    if (out.err) { BGMSG = clean(out.err); drawSettings(); return; }
+    BGMSG = 'Uploading the background…'; drawSettings();
+    try { const r = await gt.bgAdd({ img: out.img, n: out.n }); UBG = r.bgs || UBG; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } BGMSG = 'Added "' + out.n + '". It is in the list above for everyone.'; } catch (er) { BGMSG = 'Could not upload it: ' + clean(er); }
+    drawSettings();
+  });
+  settingsSec.addEventListener('change', async (e) => {
     if (e.target.id !== 'pfapic' || !e.target.files || !e.target.files[0] || !gt.pfaAvatar) return;
     const f = e.target.files[0]; e.target.value = '';
     let bm; try { bm = await createImageBitmap(f); if (!bm.width || !bm.height) throw new Error('empty'); } catch (er) { PFAMSG = 'Could not open that picture. Try a PNG, JPG, WebP or GIF.'; drawSettings(); return; }
@@ -2351,6 +2454,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const cs = e.target.closest('[data-cst]');
     if (cs) { const [c, i] = cs.dataset.cst.split(':').map(Number); SET.cst[c][i] = SET.cst[c][i] ? 0 : 1; saveSet(); drawSettings(); if (window.__gtRender) window.__gtRender(); return; }
     if (e.target.closest('[data-lk]')) { lockToggle(); return; }
+    const bgd = e.target.closest('[data-bgdel]');
+    if (bgd) {
+      e.stopPropagation(); const id = bgd.dataset.bgdel, it = UBG.find((x) => x.id === id);
+      if (!confirm('Remove the background "' + ((it && it.n) || 'this one') + '" for everyone? Anyone using it goes back to no picture.')) return;
+      BGMSG = 'Removing…'; drawSettings();
+      gt.bgDel({ id }).then((r) => { UBG = r.bgs || []; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } BGMSG = 'Removed.'; applySet(); drawSettings(); }).catch((er) => { BGMSG = 'Could not remove it: ' + clean(er); drawSettings(); });
+      return;
+    }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
     const uis = e.target.closest('[data-uis]'); if (uis) { switchUi(uis.dataset.uis); applySet(); saveSet(); drawSettings(); return; }
@@ -2530,7 +2641,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const noBar = () => { const sl = document.getElementById('gtsrch'); if (sl) sl.replaceChildren(); };
   let LOADT = 0, MSGT = '', slowT = 0;
   const slowHTML = () => (LOADT && Date.now() - LOADT > 15000 ? `<div class="gtslow" style="margin-top:14px"><p class="mute" style="font-size:13px">Taking a while? Bungie is probably slow right now. Keep waiting, or:</p><p><button class="b" data-act="presetlogin">Sign in with Bungie</button> ${PFA && PFA.on ? '<button class="g" data-act="pfapull" title="Bring in the Bungie accounts saved in your Pathfinder account">Get my accounts</button> ' : ''}<button class="g" data-act="retry">Start over</button></p></div>` : '');
-  const msg = (t, err) => { if (t && err && MAINT_RE.test(t)) maintShow(); noBar(); MSGT = t; if (err) LOADT = 0; sec.innerHTML = `<div class="card"><h2>Vault</h2><p class="${err ? '' : 'mute'}">${esc(t)}</p>${err ? (/sign-?in|session expired|not signed|authoriz|token/i.test(t) ? '<button class="b" data-act="out">Sign in again</button> ' : '') + '<button class="g" data-act="retry">Try again</button>' : slowHTML()}</div>`; };
+  const msg = (t, err) => {
+    if (!err && sec.dataset.busy && window.gtLoader) {
+      noBar(); MSGT = t;
+      if (sec.querySelector('.gtld') && window.gtLoaderText(sec, t)) { const x = sec.querySelector('.gtld-x'); if (x) x.innerHTML = slowHTML(); return; }
+      sec.innerHTML = `<div class="card gtld-card">${window.gtLoader(t)}<div class="gtld-x">${slowHTML()}</div></div>`; return;
+    }
+    if (t && err && MAINT_RE.test(t)) maintShow(); noBar(); MSGT = t; if (err) LOADT = 0; sec.innerHTML = `<div class="card"><h2>Vault</h2><p class="${err ? '' : 'mute'}">${esc(t)}</p>${err ? (/sign-?in|session expired|not signed|authoriz|token/i.test(t) ? '<button class="b" data-act="out">Sign in again</button> ' : '') + '<button class="g" data-act="retry">Try again</button>' : slowHTML()}</div>`; };
   let noteT = 0;
   const MAINT_RE = /maintenance|systemdisabled|temporarily disabled|offline for/i;
   const BMON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -2651,7 +2768,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!D && gt.vaultCached) {
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
-        D = c; sel = null; shell(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
+        D = c; sel = null; shell(); vShown(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
           D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
@@ -3085,7 +3202,8 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         const bar = !q.num && q.max !== 0;
         return `<div class="gvs"><span>${esc(q.n)}</span><b>${esc(q.v)}</b>${bar ? `<i><u style="width:${Math.max(0, Math.min(100, (q.v / (q.max || 100)) * 100))}%"></u></i>` : '<i class="nb"></i>'}</div>`;
       }).join('');
-      const acts = `<div class="gva"><button class="b" data-gv="apply"${ch.length && !GV.busy ? '' : ' disabled'}>${GV.busy ? 'Applying…' : ch.length ? '&#10003; Apply ' + ch.length + ' perk' + (ch.length > 1 ? 's' : '') : 'Apply perks'}</button>${best && bestDiff ? '<button class="g" data-gv="wish">&#9733; Pick my wish list perks</button>' : best ? '<span class="gvok">&#10003; This copy already has its wish list perks in.</span>' : ''}${Object.keys(GV.pick).length ? '<button class="g" data-gv="undo">Clear picks</button>' : ''}</div>`;
+      const wlBtn = exo || !window.gt || !gt.wlAddRoll ? '' : `<button class="${gr === '?' || gr === 'C' ? 'b' : 'g'} gvwl" data-gv="wladd" title="Saves this copy's perks to My wish list, so it gets a thumbs up">&#128077; Add to wish list</button>`;
+      const acts = `<div class="gva">${wlBtn}<button class="b" data-gv="apply"${ch.length && !GV.busy ? '' : ' disabled'}>${GV.busy ? 'Applying…' : ch.length ? '&#10003; Apply ' + ch.length + ' perk' + (ch.length > 1 ? 's' : '') : 'Apply perks'}</button>${best && bestDiff ? '<button class="g" data-gv="wish">&#9733; Pick my wish list perks</button>' : best ? '<span class="gvok">&#10003; This copy already has its wish list perks in.</span>' : ''}${Object.keys(GV.pick).length ? '<button class="g" data-gv="undo">Clear picks</button>' : ''}</div>`;
       const offC = gr === 'R' ? cols.filter((c) => !want(c.on) && (c.name !== 'Origin trait' || c.col.some(want))) : [];
       const noTop = offC.filter((c) => !c.col.some(want)).map((c) => c.name), notIn = offC.filter((c) => c.col.some(want)).map((c) => c.name);
       const lst = (a) => esc(a.join(', '));
@@ -3097,7 +3215,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
 <h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
 <h5>Move to</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
 <h5>Equip on</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
-<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">${GV.from === 'inv' ? 'Classic details' : 'Open in Inventory'}</button></div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">${GV.from === 'inv' ? 'DIM Style details' : 'Open in Inventory'}</button></div>
 </div></div>`;
     }
     const fr = d && !d.err && d.frame ? `<span class="gvfr">${esc(d.frame.n)}</span>` : '';
@@ -3126,6 +3244,17 @@ ${body}</div>`;
     if (a === 'undo') { GV.pick = {}; GV.msg = ''; gvDraw(); return; }
     if (a === 'wish' && d) { const best = bestRoll(x, d); if (best) { GV.pick = Object.assign({}, best.pick); const n = gvChanges(d).length; GV.msg = n ? 'Picked your wish list perks. Press Apply to put them in.' : 'This copy cannot switch to its wish list perks (they are not on this roll).'; GV.bad = 0; } gvDraw(); return; }
     if (a === 'apply' && d) { await gvApply(x, d); return; }
+    if (a === 'wladd' && d) {
+      const perks = gvCols(d).filter((c) => !/origin/i.test(c.name)).map((c) => { const i = GV.pick[c.k]; return (i !== undefined && c.col[i]) || c.on; }).filter((p) => p && p.h).map((p) => +p.h);
+      if (!perks.length) { GV.msg = 'This weapon has no perks to save.'; GV.bad = 1; gvDraw(); return; }
+      b.disabled = true; GV.msg = 'Adding to My wish list…'; GV.bad = 0; gvDraw();
+      try {
+        const o = await gt.wlAddRoll({ h: x.h, perks, note: 'Added from my vault', name: x.n });
+        if (o && o.lists && o.lists.length) WL = o; WLV++; window.dispatchEvent(new Event('gtwl'));
+        GV.msg = 'Added to My wish list. It has a thumbs up now; change or remove it in Settings > Wish lists.'; renderGrid(); grRefresh();
+      } catch (er) { GV.msg = 'Could not add it: ' + clean(er); GV.bad = 1; }
+      gvDraw(); return;
+    }
     if (a === 'tag') { const t = TAGS(), v = b.dataset.v; if (t[x.id] === v) delete t[x.id]; else t[x.id] = v; saveTAGS(t); renderGrid(); grRefresh(); gvDraw(); return; }
     if (a === 'lock') { await toggleLock(x); GV.msg = PMSG || ''; GV.bad = /^Failed/.test(GV.msg) ? 1 : 0; grRefresh(); gvDraw(); return; }
     if (a === 'mv') { doMove(x, b.dataset.t); GV.msg = 'Moving…'; GV.bad = 0; gvDraw(); setTimeout(() => { if (GV.id === x.id) { GV.msg = ''; grRefresh(); gvDraw(); } }, 2500); return; }
@@ -4431,7 +4560,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (ka === 'lock' && !x.pm && !x.ro) { e.preventDefault(); toggleLock(x); }
     else if (TAGKEYS.includes(ka) && !x.pm && !x.ro) { e.preventDefault(); setTag(x, ka); }
   });
-  drawSettings(); wlLoad();
+  drawSettings(); afterVault(() => wlLoad());
   if (window.gt && gt.farmSet && SET.farmspaces !== 3) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
   init();
   { const st0 = SET.starttab === 'last' || (window.__gtReload && window.__gtLastTab) ? window.__gtLastTab : SET.starttab; show(st0 && /^[a-z]{2,20}$/.test(st0) ? st0 : 'vault'); }
