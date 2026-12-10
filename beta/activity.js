@@ -764,13 +764,15 @@ html:has(#lsm){overflow:hidden}
   }
   async function loadCrucible(force) {
     if (!S.who) return; S.busy = 'cru'; S.err = ''; draw();
-    try { S.cru = await gt.repCrucible({ mt: S.who.mt, mid: S.who.mid, force: !!force }); S.cru._k = S.who.mt + '|' + S.who.mid; remember({ ...S.who, n: S.cru.n || S.who.n, code: S.cru.code || S.who.code }); } catch (e) { S.err = 'Could not load their Crucible stats: ' + clean(e); }
-    S.busy = false; draw();
+    const who = S.who;
+    try { const d = await gt.repCrucible({ mt: who.mt, mid: who.mid, force: !!force }); d._k = who.mt + '|' + who.mid; S.cru = d; remember({ ...who, n: d.n || who.n, code: d.code || who.code }); } catch (e) { if (S.mode === 'cru') S.err = 'Could not load their Crucible stats: ' + clean(e); }
+    if (S.busy === 'cru') S.busy = false; draw();
   }
   async function loadTrials(force) {
     if (!S.who) return; S.busy = 'trials'; S.err = ''; draw();
-    try { S.tri = await gt.repTrials({ mt: S.who.mt, mid: S.who.mid, force: !!force }); S.tri._k = S.who.mt + '|' + S.who.mid; remember({ ...S.who, n: S.tri.n || S.who.n, code: S.tri.code || S.who.code }); } catch (e) { S.err = 'Could not load their Trials stats: ' + clean(e); }
-    S.busy = false; draw();
+    const who = S.who;
+    try { const d = await gt.repTrials({ mt: who.mt, mid: who.mid, force: !!force }); d._k = who.mt + '|' + who.mid; S.tri = d; remember({ ...who, n: d.n || who.n, code: d.code || who.code }); } catch (e) { if (S.mode === 'trials') S.err = 'Could not load their Trials stats: ' + clean(e); }
+    if (S.busy === 'trials') S.busy = false; draw();
   }
   function draw() {
     style();
@@ -780,6 +782,7 @@ html:has(#lsm){overflow:hidden}
     else if (S.open && S.det) body = detail(S.det);
     else if (S.mode === 'trials' && S.tri && S.who && S.tri._k === S.who.mt + '|' + S.who.mid) body = trials(S.tri);
     else if (S.mode === 'cru' && S.cru && S.who && S.cru._k === S.who.mt + '|' + S.who.mid) body = crucible(S.cru);
+    else if (S.who && S.mode !== 'pve' && window.gtLoader) body = window.gtLoader('Reading ' + S.who.n + '\'s ' + (S.mode === 'cru' ? 'Crucible' : 'Trials') + ' matches');
     else if (S.data) body = player(S.data);
     else body = '<p class="note">Type a Bungie name with its four numbers (Name#1234) for an exact match, or part of a name to search.</p>';
     s.innerHTML = head() + (S.busy === 'find' ? '' : modeBar()) + body;
