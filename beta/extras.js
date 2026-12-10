@@ -1513,20 +1513,64 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   window.addEventListener('gtflags', () => { draw(); if (allowed() && !M.at) load(); });
 
   const UP = []; let upBusy = false;
+  const picType = (b) => (b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0x47 && b[1] === 0x49 ? 'image/gif' : b[0] === 0x52 && b[8] === 0x57 ? 'image/webp' : b[0] === 0x42 && b[1] === 0x4D ? 'image/bmp' : '');
+  const pic = (b) => { const t = picType(b); return t && b.length > 64 ? new Blob([b], { type: t }) : null; };
+  const unsync = (b) => { const o = new Uint8Array(b.length); let n = 0; for (let i = 0; i < b.length; i++) { o[n++] = b[i]; if (b[i] === 0xFF && b[i + 1] === 0x00) i++; } return o.subarray(0, n); };
   function id3(u) {
     const out = {}; if (u.length < 10 || u[0] !== 0x49 || u[1] !== 0x44 || u[2] !== 0x33) return out;
-    const ver = u[3], ss = (i) => (u[i] << 21) | (u[i + 1] << 14) | (u[i + 2] << 7) | u[i + 3], end = Math.min(u.length, 10 + ss(6));
-    const txt = (a, b) => { const e = u[a], d = u.subarray(a + 1, b); try { if (e === 1 || e === 2) return new TextDecoder(e === 2 ? 'utf-16be' : 'utf-16').decode(d).replace(/\0+$/, ''); return new TextDecoder(e === 3 ? 'utf-8' : 'latin1').decode(d).replace(/\0+$/, ''); } catch (er) { return ''; } };
-    let i = 10; if (u[5] & 0x40) i += ver === 4 ? ss(10) : ((u[10] << 24) | (u[11] << 16) | (u[12] << 8) | u[13]) + 4;
-    while (i + 10 < end) {
-      const id = String.fromCharCode(u[i], u[i + 1], u[i + 2], u[i + 3]); if (!/^[A-Z0-9]{4}$/.test(id)) break;
-      const sz = ver === 4 ? ss(i + 4) : (u[i + 4] << 24) | (u[i + 5] << 16) | (u[i + 6] << 8) | u[i + 7], a = i + 10, b = Math.min(end, a + sz);
-      if (id === 'TIT2' && !out.t) out.t = txt(a, b).trim(); else if (id === 'TPE1' && !out.a) out.a = txt(a, b).trim();
-      else if (id === 'APIC' && !out.pic) { const enc = u[a]; let j = a + 1; while (j < b && u[j]) j++; const mime = new TextDecoder('latin1').decode(u.subarray(a + 1, j)) || 'image/jpeg'; j += 2; if (enc === 1 || enc === 2) { while (j + 1 < b && (u[j] || u[j + 1])) j += 2; j += 2; } else { while (j < b && u[j]) j++; j++; } if (j < b) out.pic = new Blob([u.slice(j, b)], { type: /png/.test(mime) ? 'image/png' : 'image/jpeg' }); }
-      i = b;
+    const ver = u[3], ss = (b, i) => ((b[i] & 0x7f) << 21) | ((b[i + 1] & 0x7f) << 14) | ((b[i + 2] & 0x7f) << 7) | (b[i + 3] & 0x7f);
+    let body = u.subarray(10, Math.min(u.length, 10 + ss(u, 6)));
+    if ((u[5] & 0x80) && ver < 4) body = unsync(body);
+    const dec = (e, d) => { try { let t; if (e === 1) t = new TextDecoder(d[0] === 0xFE && d[1] === 0xFF ? 'utf-16be' : 'utf-16le').decode(d[0] === 0xFE || d[0] === 0xFF ? d.subarray(2) : d); else if (e === 2) t = new TextDecoder('utf-16be').decode(d); else t = new TextDecoder(e === 3 ? 'utf-8' : 'latin1').decode(d); return t.split('\0').filter(Boolean)[0] || ''; } catch (er) { return ''; } };
+    const skipStr = (d, i, e) => { if (e === 1 || e === 2) { while (i + 1 < d.length && (d[i] || d[i + 1])) i += 2; return i + 2; } while (i < d.length && d[i]) i++; return i + 1; };
+    let i = 0;
+    if ((u[5] & 0x40) && ver >= 3) i = ver === 4 ? ss(body, 0) : ((body[0] << 24) | (body[1] << 16) | (body[2] << 8) | body[3]) + 4;
+    const pics = [];
+    while (i + (ver === 2 ? 6 : 10) < body.length) {
+      let id, sz, fl = 0, h;
+      if (ver === 2) { id = String.fromCharCode(body[i], body[i + 1], body[i + 2]); sz = (body[i + 3] << 16) | (body[i + 4] << 8) | body[i + 5]; h = 6; }
+      else { id = String.fromCharCode(body[i], body[i + 1], body[i + 2], body[i + 3]); sz = ver === 4 ? ss(body, i + 4) : ((body[i + 4] << 24) | (body[i + 5] << 16) | (body[i + 6] << 8) | body[i + 7]) >>> 0; fl = body[i + 9]; h = 10; }
+      if (!/^[A-Z0-9]{3,4}$/.test(id) || !sz) break;
+      let d = body.subarray(i + h, Math.min(body.length, i + h + sz)); i += h + sz;
+      if (ver === 4) { if (fl & 0x0C) continue; if (fl & 0x01) d = d.subarray(4); if (fl & 0x02) d = unsync(d); }
+      else if (ver === 3) { if (fl & 0xC0) continue; if (fl & 0x20) d = d.subarray(1); }
+      if (!d.length) continue;
+      if ((id === 'TIT2' || id === 'TT2') && !out.t) out.t = dec(d[0], d.subarray(1)).trim();
+      else if ((id === 'TPE1' || id === 'TP1') && !out.a) out.a = dec(d[0], d.subarray(1)).trim();
+      else if ((id === 'TPE2' || id === 'TP2') && !out.a2) out.a2 = dec(d[0], d.subarray(1)).trim();
+      else if (id === 'APIC' || id === 'PIC') {
+        const e = d[0]; let j;
+        if (id === 'PIC') j = 4; else { j = 1; while (j < d.length && d[j]) j++; j++; }
+        const type = d[j]; j = skipStr(d, j + 1, e);
+        let data = d.subarray(j); if (!picType(data)) { const k = data.findIndex((x, n) => x === 0xFF && data[n + 1] === 0xD8 && data[n + 2] === 0xFF); if (k > 0 && k < 64) data = data.subarray(k); }
+        const b = pic(data); if (b) pics.push([type === 3 ? 0 : 1, b]);
+      }
     }
+    if (pics.length) out.pic = pics.sort((p, q) => p[0] - q[0])[0][1];
+    if (!out.a && out.a2) out.a = out.a2;
     return out;
   }
+  const find = (u, s, from) => { const c = [...s].map((x) => x.charCodeAt(0)); outer: for (let i = from || 0; i <= u.length - c.length; i++) { for (let k = 0; k < c.length; k++) if (u[i + k] !== c[k]) continue outer; return i; } return -1; };
+  function mp4tags(u) {
+    const out = {}; if (u.length < 12 || String.fromCharCode(u[4], u[5], u[6], u[7]) !== 'ftyp') return out;
+    const atom = (name) => { const i = find(u, name); if (i < 4) return null; const d = find(u, 'data', i); if (d < 0 || d - i > 16) return null; const len = ((u[d - 4] << 24) | (u[d - 3] << 16) | (u[d - 2] << 8) | u[d - 1]) >>> 0; return u.subarray(d + 12, Math.min(u.length, d - 4 + len)); };
+    const txt = (n) => { const d = atom(n); try { return d ? new TextDecoder('utf-8').decode(d).trim() : ''; } catch (e) { return ''; } };
+    out.t = txt('©nam'); out.a = txt('©ART') || txt('aART'); const c = atom('covr'); if (c) out.pic = pic(c);
+    return out;
+  }
+  function flactags(u) {
+    const out = {}; if (u.length < 8 || String.fromCharCode(u[0], u[1], u[2], u[3]) !== 'fLaC') return out;
+    let i = 4; const be = (k) => ((u[k] << 24) | (u[k + 1] << 16) | (u[k + 2] << 8) | u[k + 3]) >>> 0, le = (k) => (u[k] | (u[k + 1] << 8) | (u[k + 2] << 16) | (u[k + 3] << 24)) >>> 0;
+    for (let n = 0; n < 64 && i + 4 <= u.length; n++) {
+      const last = u[i] & 0x80, type = u[i] & 0x7f, len = (u[i + 1] << 16) | (u[i + 2] << 8) | u[i + 3], d = u.subarray(i + 4, i + 4 + len);
+      if (type === 4) { let k = 4 + le(0 + i + 4); const cnt = le(i + 4 + k); k += 4; for (let c = 0; c < cnt && k + 4 <= len; c++) { const l = le(i + 4 + k); const s = new TextDecoder('utf-8').decode(d.subarray(k + 4, k + 4 + l)); k += 4 + l; const m = /^(TITLE|ARTIST|ALBUMARTIST)=(.*)$/i.exec(s); if (m) { const key = m[1].toUpperCase(); if (key === 'TITLE' && !out.t) out.t = m[2].trim(); else if (key === 'ARTIST' && !out.a) out.a = m[2].trim(); else if (!out.a2) out.a2 = m[2].trim(); } } }
+      if (type === 6 && !out.pic) { let k = 4; const ml = be(i + 4 + k); k += 4 + ml; const dl = be(i + 4 + k); k += 4 + dl + 16; const pl = be(i + 4 + k); k += 4; out.pic = pic(d.subarray(k, k + pl)); }
+      i += 4 + len; if (last) break;
+    }
+    if (!out.a && out.a2) out.a = out.a2;
+    return out;
+  }
+  const readTags = (u) => (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33 ? id3(u) : u[0] === 0x66 && u[1] === 0x4C ? flactags(u) : mp4tags(u));
   async function coverFrom(blob) { const bm = await createImageBitmap(blob); const n = Math.min(400, bm.width, bm.height), c = document.createElement('canvas'); c.width = n; c.height = n; const s = Math.min(bm.width, bm.height); c.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); let d = c.toDataURL('image/webp', 0.85); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', 0.85); return d; }
   const dur = (blob) => new Promise((ok) => { const u = URL.createObjectURL(blob), a = new Audio(); a.preload = 'metadata'; const done = (v) => { URL.revokeObjectURL(u); ok(v); }; a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0); a.onerror = () => done(0); setTimeout(() => done(0), 8000); a.src = u; });
   async function addFiles(files) {
@@ -1539,12 +1583,13 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
       if (f.size > (M.per || 15728640)) { it.st = 'Too big (songs can be up to ' + mb(M.per || 15728640) + ')'; it.cls = 'bad'; admFill(); continue; }
       it.st = 'Uploading…'; admFill();
       try {
-        const buf = await f.arrayBuffer(), tag = id3(new Uint8Array(buf, 0, Math.min(buf.byteLength, 2 * 1048576)));
+        const buf = await f.arrayBuffer(); let tag = {}; try { tag = readTags(new Uint8Array(buf)); } catch (er) { tag = {}; }
         const base = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim(), m = /^(.+?)\s+-\s+(.+)$/.exec(base);
         const t = (tag.t || (m ? m[2] : base) || 'Untitled').slice(0, 80), a = (tag.a || (m ? m[1] : '')).slice(0, 60), d = await dur(f);
         const r = await gt.muAdd({ buf, t, a, d }); Object.assign(M, r, { at: Date.now(), err: '' });
-        if (tag.pic) { try { const ns = r.songs[r.songs.length - 1]; Object.assign(M, await gt.muCover({ id: ns.id, img: await coverFrom(tag.pic) })); } catch (er) {   } }
-        it.st = 'Added'; it.cls = 'ok';
+        let cv = tag.pic ? 'cover from the file' : 'no cover in the file: add one with Change cover';
+        if (tag.pic) { try { const ns = r.songs[r.songs.length - 1]; Object.assign(M, await gt.muCover({ id: ns.id, img: await coverFrom(tag.pic) })); } catch (er) { cv = 'the cover in the file could not be used (' + clean(er) + ')'; } }
+        it.st = 'Added (' + cv + ')'; it.cls = 'ok';
       } catch (e) { it.st = clean(e); it.cls = 'bad'; }
       admFill(); draw();
     }
@@ -1571,7 +1616,20 @@ ${UP.length ? `<div class="muup">${UP.slice(-12).map((u) => `<div class="${u.cls
 ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
   }
   function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
-  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(); } }).observe(document.body, { childList: true, subtree: true });
+  let bfBusy = false;
+  async function backfill() {
+    if (bfBusy || !gt.muRaw || !M.tk) return; bfBusy = true;
+    let tried = []; try { tried = JSON.parse(ls('gt.mu.cv') || '[]'); } catch (e) { tried = []; }
+    for (const s of M.songs.filter((x) => !x.c && !tried.includes(x.id)).slice(0, 10)) {
+      tried.push(s.id); ls('gt.mu.cv', JSON.stringify(tried.slice(-200)));
+      MUOK = 'Looking for a cover in "' + s.t + '"…'; admFill();
+      try { const buf = await gt.muRaw({ id: s.id, tk: M.tk }), tag = readTags(new Uint8Array(buf)); if (tag.pic) { Object.assign(M, await gt.muCover({ id: s.id, img: await coverFrom(tag.pic) })); MUOK = 'Used the cover from the file of "' + s.t + '".'; } else MUOK = '"' + s.t + '" has no cover in its file: add one with Change cover.'; }
+      catch (er) { MUOK = ''; }
+      admFill(); draw();
+    }
+    bfBusy = false;
+  }
+  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(backfill); } }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', async (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtmuadm')) return;
     if (t.dataset.mufile !== undefined && t.files.length) { addFiles([...t.files]); t.value = ''; return; }
