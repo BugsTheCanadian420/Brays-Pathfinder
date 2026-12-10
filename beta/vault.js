@@ -2103,7 +2103,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .uch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.uch>b{font-size:13.5px;color:#fff;margin-right:auto}
 .uchartw .ulegend{margin:0}.ulegend span>b.dot{width:7px;height:7px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
 .uchartw .uchart{height:170px;gap:6px}.uchartw .udays{gap:6px}
-.ubar{position:relative}.ubar .ubt{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3px -3.5px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.ubar{position:relative;gap:2px;background:transparent!important;overflow:visible!important}.ubar span{border-radius:4px!important}.ubar:empty,.ubar:not(:has(span)){background:rgba(255,255,255,.06)!important;border-radius:4px}.ubar .ubt{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3px -3.5px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
 .uvers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:12px}.uvers .mute{margin-right:4px}
 .uver{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--g-line,#2b2e33);color:var(--mute,#9aa1ab)}.uver b{color:#e8eaed;font-weight:600}.uver.bt{border-color:rgba(255,138,92,.45)}
 @media (max-width:640px){.admuse2{padding:14px}.uhero b{font-size:24px}.uchartw .uchart{height:140px}}
