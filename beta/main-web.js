@@ -980,6 +980,25 @@ async function bgCall(method, p, body) {
   if (j && j.meta) FLAGS_BGMETA = bgMetaClean(j.meta);
   return { bgs: FLAGS_BGS, meta: FLAGS_BGMETA };
 }
+async function muCall(method, p, body, raw) {
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+  const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
+  const r = await fetch(base + p, { method, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: raw || (body ? JSON.stringify(body) : undefined) });
+  const j = await readJson(r).catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || (r.status === 404 ? 'The music player is not set up on the token service yet.' : 'The token service said no (' + r.status + ').'));
+  return { ...j, base };
+}
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: /^\d+\.[a-f0-9]{24}$/.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0 });
+H('mu:list', async () => muSongs(await muCall('GET', '/music')));
+H('mu:add', async (e, v) => {
+  OBJ(v); const buf = v.buf instanceof ArrayBuffer ? Buffer.from(v.buf) : ArrayBuffer.isView(v.buf) ? Buffer.from(v.buf.buffer, v.buf.byteOffset, v.buf.byteLength) : null;
+  if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > 15 * 1048576) throw new Error('Songs can be up to 15 MB.');
+  const q = new URLSearchParams({ t: TXT(v.t || '', 80), a: TXT(v.a || '', 60), d: String(Math.max(0, Math.min(36000, Math.round(Number(v.d) || 0)))) });
+  return muSongs(await muCall('POST', '/music?' + q.toString(), null, buf));
+});
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muSongs(await muCall('POST', '/music/meta', { order: ARR(v.order, 100).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) })); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) })); });
+H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muSongs(await muCall('POST', '/music/c/' + id, { img })); });
+H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('DELETE', '/music/' + id)); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
 H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });

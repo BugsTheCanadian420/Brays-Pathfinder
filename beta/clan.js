@@ -32,7 +32,7 @@
   css.textContent = `
 :root[data-gsec="clan"] main > #clan{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
 #clan{--cl-line:var(--g-line,#2b2e33);--cl-panel:var(--g-panel,#1a1c20);--cl-acc:var(--g-accent,#7ab8e8);color:#e6e7ea}
-#clan .clw{max-width:1500px;margin:0 auto}
+#clan .clw{max-width:none;margin:0} /* full width like the other tabs (it left big empty sides on wide screens) */
 #clan button{font:inherit;font-size:13px;border-radius:4px;border:1px solid #3a3d43;color:#d6d8dc;background:var(--g-btn,#202226);padding:6px 12px;cursor:pointer;min-height:32px;white-space:nowrap;letter-spacing:0;text-transform:none}
 #clan a.btn{display:inline-flex;align-items:center;font-size:13px;border-radius:4px;border:1px solid #3a3d43;color:#d6d8dc;background:var(--g-btn,#202226);padding:6px 12px;min-height:32px;box-sizing:border-box;white-space:nowrap;text-decoration:none}#clan a.btn:hover{border-color:var(--cl-acc);color:#fff}
 #clan button:hover:not(:disabled){border-color:var(--cl-acc);color:#fff}#clan button:disabled{opacity:.5;cursor:default}
