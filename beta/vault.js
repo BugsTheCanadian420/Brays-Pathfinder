@@ -1846,6 +1846,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   window.__gtRole = () => FLG.role || '';
   window.__gtFlag = (name, dflt) => { const l = FLG.flags[name]; if (!l) return dflt === undefined ? true : !!dflt; return seesLv(l, name); };
   window.__gtDev = () => !!FLG.dev;
+  window.__gtPfaOn = () => { try { return !!(PFA && PFA.on); } catch (e) { return false; } };
   window.addEventListener('gtflags', () => { document.querySelectorAll('[data-fl]').forEach((el) => { el.hidden = !window.__gtFlag(el.dataset.fl, true); }); });
   window.__gtTabLocked = (id) => !['vault', 'home', 'settings'].includes(id) && !window.__gtFlag('tab-' + id, true);
   const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab' };
@@ -2659,6 +2660,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   };
   const sico = (t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SICO[t] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
   let balT = 0, SSEC = (() => { try { return localStorage.getItem('gt_setsec') || 'Accounts'; } catch (e) { return 'Accounts'; } })();
+  let SWANT = SSEC;
   function balanceSettings(force) {
     const root = settingsSec; if (!root || !root.isConnected || !root.classList.contains('on')) return;
     let wrap = root.querySelector(':scope > .sset');
@@ -2680,6 +2682,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const names = [...new Set(cards.map(sect).filter(Boolean))];
     if (SSEC === 'Help') SSEC = 'About & help';
     if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts';
+    if (SWANT === 'Help') SWANT = 'About & help'; if (SWANT === 'Founder panel') SWANT = 'Founder'; if (SWANT === 'Keyboard shortcuts') SWANT = 'Shortcuts';
+    if (names.includes(SWANT)) SSEC = SWANT;
     if (!names.includes(SSEC)) SSEC = names[0] || 'Accounts';
     cards.forEach((c) => { c.classList.toggle('son', sect(c) === SSEC); });
     const navH = names.map((n) => `<div role="button" tabindex="0" class="sni${n === SSEC ? ' on' : ''}" data-ssec="${esc(n)}"${n === SSEC ? ' aria-current="page"' : ''}>${sico(n)}<span>${esc(n)}</span>${secBadge(n)}</div>`).join('');
@@ -2691,7 +2695,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.sni,.acw,[data-wp]')) { e.preventDefault(); e.target.click(); } });
   settingsSec.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ssec]'); if (!b) return;
-    SSEC = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) {   }
+    SSEC = SWANT = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) {   }
     balanceSettings(true); const p = settingsSec.querySelector('.spane'); if (p && p.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
   });
   new MutationObserver(() => { clearTimeout(balT); balT = setTimeout(() => balanceSettings(false), 30); }).observe(settingsSec, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

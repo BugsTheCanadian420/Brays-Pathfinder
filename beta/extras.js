@@ -1333,7 +1333,7 @@ html:has(#exom){overflow:hidden}
   const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const mb = (b) => (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB';
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) { return null; } return null; };
-  const allowed = () => !!(window.__gtFlag && window.__gtFlag('opt-music', false));
+  const allowed = () => !!(window.__gtFlag && window.__gtFlag('opt-music', false)) && (!window.__gtPfaOn || window.__gtPfaOn());
   const M = { songs: [], tk: '', base: '', used: 0, max: 0, per: 0, at: 0, err: '', busy: 0, cur: '', open: false, shuffle: ls('gt.mu.sh') === '1', rep: ls('gt.mu.rp') || 'off', hist: [], seek: false };
   const A = new Audio(); A.preload = 'metadata';
   A.volume = Math.max(0, Math.min(1, Number(ls('gt.mu.vol') || 0.6)));
@@ -1385,7 +1385,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
 #gtmumini .mumv{display:flex;align-items:center;gap:4px;width:110px}
 #gtmumini .mumprog{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:#1ed760;width:0}
-#gtmumini{overflow:hidden}
+#gtmumini{overflow:hidden;cursor:grab;touch-action:none;user-select:none}#gtmumini.mudrag{cursor:grabbing;box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini button,#gtmumini input{cursor:pointer}
 @media (max-width:760px){#gtmu .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}#gtmu .munow{flex-direction:row;flex-wrap:wrap;padding:16px}#gtmu .munow .mubig{width:96px}#gtmu .muvol{display:none}#gtmumini .mumv{display:none}}
 :root[data-anim="off"] .mub:hover{transform:none}
 /* Founder > Music player */
@@ -1477,10 +1477,39 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; }
     else if (p) p.remove();
     let m = document.getElementById('gtmumini');
-    if (!M.open && song() && allowed()) { if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; document.body.appendChild(m); } m.innerHTML = mini(); }
+    if (!M.open && song() && allowed()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
     else if (m) m.remove();
     if (!allowed() && !A.paused) A.pause();
     prog();
+  }
+  function mPlace(m) {
+    let p = null; try { p = JSON.parse(localStorage.getItem('gt.mu.pos') || 'null'); } catch (er) {   }
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) { m.style.left = m.style.top = m.style.bottom = ''; return; }
+    const w = m.offsetWidth || 420, h = m.offsetHeight || 60;
+    m.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, p.x * innerWidth))) + 'px';
+    m.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, p.y * innerHeight))) + 'px'; m.style.bottom = 'auto';
+  }
+  { let drag = null, moved = false;
+    document.addEventListener('pointerdown', (e) => {
+      const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || e.button !== 0 || e.target.closest('button,input')) return;
+      const r = m.getBoundingClientRect(); drag = { m, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY }; moved = false;
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+      if (!moved) { moved = true; drag.m.classList.add('mudrag'); try { drag.m.setPointerCapture(drag.id); } catch (er) {   } }
+      const w = drag.m.offsetWidth, h = drag.m.offsetHeight;
+      drag.m.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - drag.dx)) + 'px';
+      drag.m.style.top = Math.max(6, Math.min(innerHeight - h - 6, e.clientY - drag.dy)) + 'px'; drag.m.style.bottom = 'auto';
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return; const m = drag.m; drag = null; m.classList.remove('mudrag');
+      if (moved) { const r = m.getBoundingClientRect(); try { localStorage.setItem('gt.mu.pos', JSON.stringify({ x: +(r.left / innerWidth).toFixed(4), y: +(r.top / innerHeight).toFixed(4) })); } catch (er) {   } }
+    };
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    document.addEventListener('click', (e) => { if (moved && e.target.closest && e.target.closest('#gtmumini')) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('dblclick', (e) => { const m = e.target.closest && e.target.closest('#gtmumini'); if (m && !e.target.closest('button,input')) { try { localStorage.removeItem('gt.mu.pos'); } catch (er) {   } mPlace(m); } });
+    window.addEventListener('resize', () => { const m = document.getElementById('gtmumini'); if (m) mPlace(m); });
   }
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; draw(); }
