@@ -3137,13 +3137,14 @@ H('rep:runs', async (e, v) => {
 const TRIALS_MODE = 84;
 const trialsReset = () => { const d = new Date(); const day = d.getUTCDay(); let back = (day - 2 + 7) % 7; const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back, 17)); if (r > d) r.setUTCDate(r.getUTCDate() - 7); return r.getTime(); };
 async function trialsMetrics(df) {
-  const SD = sdc(df); if (SD.e.trmet) return SD.e.trmet;
+  const SD = sdc(df); if (SD.e.trmet2) return SD.e.trmet2;
   const m = await manifest(), P = m.jsonWorldComponentContentPaths.en, out = [];
   if (P.DestinyMetricDefinition) await table(P.DestinyMetricDefinition, (k, x) => {
     const n = ((x.displayProperties || {}).name || '').trim(), tr = (x.traitIds || []).join(' ');
-    if (n && (/trials/i.test(tr) || /trials|flawless|osiris/i.test(n))) out.push({ h: +k, n, d: ((x.displayProperties || {}).description || '').slice(0, 160), i: (x.displayProperties || {}).icon || '' });
+    const ds = (x.displayProperties || {}).description || '';
+    if (n && (/trials/i.test(tr) || /trials|osiris|lighthouse/i.test(n + ' ' + ds))) out.push({ h: +k, n, d: ds.slice(0, 160), i: (x.displayProperties || {}).icon || '', t: tr });
   });
-  SD.e.trmet = out; sdSave(); return out;
+  SD.e.trmet2 = out; sdSave(); return out;
 }
 async function sdName(df, tbl, h) {
   const SD = sdc(df), k = 'nm' + tbl + h; if (SD.e[k] !== undefined) return SD.e[k];
@@ -3155,8 +3156,8 @@ H('rep:trials', async (e, v) => {
   if (c0 && !v.force && Date.now() - c0.at < 120000) return c0.d;
   const df = await defs(), P = await repChars(mt, mid), live = P.chars.filter((c) => !c.del);
   const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
-  let life = null;
-  try { const st = await api(`/Destiny2/${mt}/Account/${mid}/Character/0/Stats/?modes=${TRIALS_MODE}&groups=1,2`, false); const m0 = st && Object.values(st).find((x) => x && x.allTime); life = m0 ? m0.allTime : null; } catch (er) {   }
+  let life = null; const dbg = {};
+  try { const st = await api(`/Destiny2/${mt}/Account/${mid}/Character/0/Stats/?modes=${TRIALS_MODE}&groups=1,2`, false); dbg.lk = st ? Object.keys(st).map((k) => k + ':' + Object.keys(st[k] || {}).join('+')) : 'none'; const m0 = st && Object.values(st).find((x) => x && x.allTime); life = m0 ? m0.allTime : null; } catch (er) { dbg.le = String(er && er.message); }
   let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200,205,300,305,1100`, false); } catch (er) {   }
   const cd = (pr.characters && pr.characters.data) || {};
   const lastC = Object.values(cd).sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
@@ -3204,7 +3205,8 @@ H('rep:trials', async (e, v) => {
   });
   const weps = Object.values(wk2).sort((a, b) => b.k - a.k).slice(0, 6);
   const L = life ? { m: val(life, 'activitiesEntered'), w: val(life, 'activitiesWon'), k: val(life, 'kills'), d: val(life, 'deaths'), a: val(life, 'assists'), kd: val(life, 'killsDeathsRatio'), kda: val(life, 'killsDeathsAssists'), eff: val(life, 'efficiency'), best: val(life, 'bestSingleGameKills'), spree: val(life, 'longestKillSpree'), secs: val(life, 'secondsPlayed') } : null;
-  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life: L, flaw, week, load, games, weps, team, priv: !L && !all.length };
+  try { dbg.mets = (await trialsMetrics(df)).map((q) => q.n + ' [' + q.t + '] ' + ((((pr.metrics || {}).data || {}).metrics || {})[q.h] ? (((pr.metrics.data.metrics[q.h]).objectiveProgress || {}).progress) : '-')); } catch (er) { dbg.me = String(er && er.message); }
+  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life: L, flaw, week, load, games, weps, team, priv: !L && !all.length, dbg };
   if (REPTR.size > 40) REPTR.clear(); REPTR.set(key, { at: Date.now(), d });
   return d;
 });
