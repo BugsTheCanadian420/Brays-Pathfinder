@@ -3156,8 +3156,6 @@ H('rep:trials', async (e, v) => {
   if (c0 && !v.force && Date.now() - c0.at < 120000) return c0.d;
   const df = await defs(), P = await repChars(mt, mid), live = P.chars.filter((c) => !c.del);
   const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
-  let life = null; const dbg = {};
-  try { const st = await api(`/Destiny2/${mt}/Account/${mid}/Character/0/Stats/?modes=${TRIALS_MODE}&groups=1,2`, false); dbg.lk = st ? Object.keys(st).map((k) => k + ':' + Object.keys(st[k] || {}).join('+')) : 'none'; const m0 = st && Object.values(st).find((x) => x && x.allTime); life = m0 ? m0.allTime : null; } catch (er) { dbg.le = String(er && er.message); }
   let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200,205,300,305,1100`, false); } catch (er) {   }
   const cd = (pr.characters && pr.characters.data) || {};
   const lastC = Object.values(cd).sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
@@ -3175,11 +3173,18 @@ H('rep:trials', async (e, v) => {
   let flaw = [];
   try {
     const mets = ((pr.metrics || {}).data || {}).metrics || {}, defsM = await trialsMetrics(df);
-    flaw = defsM.map((d) => { const m0 = mets[d.h]; const p = m0 && m0.objectiveProgress; return p && !m0.invisible ? { n: d.n, d: d.d, v: p.progress || 0 } : null; }).filter((x) => x && x.v > 0).sort((a, b) => (/flawless/i.test(b.n) ? 1 : 0) - (/flawless/i.test(a.n) ? 1 : 0) || b.v - a.v).slice(0, 6);
+    const scope = (q) => (/this week|weekly/i.test(q.d) ? 'week' : /this season|seasonal/i.test(q.d) ? 'season' : 'life');
+    const SC = { life: 0, season: 1, week: 2 }, seen = new Set();
+    flaw = defsM.filter((q) => !/nine/i.test(q.n)).map((q) => { const m0 = mets[q.h], p = m0 && m0.objectiveProgress; return p && !m0.invisible ? { n: q.n, d: q.d, v: p.progress || 0, sc: scope(q) } : null; })
+      .filter(Boolean).sort((a, b) => SC[a.sc] - SC[b.sc] || b.v - a.v)
+      .filter((q) => { const k = q.n + '|' + q.sc; if (seen.has(k)) return false; seen.add(k); return q.v > 0 || (q.sc === 'life' && /flawless lighthouse/i.test(q.n)); }).slice(0, 10);
   } catch (er) {   }
   const all = [];
-  await pool(live, 3, async (c) => {
-    try { const r = await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/Activities/?mode=${TRIALS_MODE}&count=60&page=0`, false); ((r && r.activities) || []).forEach((x) => { x._c = c.id; all.push(x); }); } catch (er) {   }
+  await pool(P.chars, 3, async (c) => {
+    for (let page = 0; page < 16; page++) {
+      let r; try { r = await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/Activities/?mode=${TRIALS_MODE}&count=250&page=${page}`, false); } catch (er) { break; }
+      const a = (r && r.activities) || []; a.forEach((x) => { x._c = c.id; all.push(x); }); if (a.length < 250) break;
+    }
   });
   all.sort((a, b) => String(b.period).localeCompare(String(a.period)));
   const maps = {};
@@ -3204,9 +3209,12 @@ H('rep:trials', async (e, v) => {
     } catch (er) {   }
   });
   const weps = Object.values(wk2).sort((a, b) => b.k - a.k).slice(0, 6);
-  const L = life ? { m: val(life, 'activitiesEntered'), w: val(life, 'activitiesWon'), k: val(life, 'kills'), d: val(life, 'deaths'), a: val(life, 'assists'), kd: val(life, 'killsDeathsRatio'), kda: val(life, 'killsDeathsAssists'), eff: val(life, 'efficiency'), best: val(life, 'bestSingleGameKills'), spree: val(life, 'longestKillSpree'), secs: val(life, 'secondsPlayed') } : null;
-  try { dbg.mets = (await trialsMetrics(df)).map((q) => q.n + ' [' + q.t + '] ' + ((((pr.metrics || {}).data || {}).metrics || {})[q.h] ? (((pr.metrics.data.metrics[q.h]).objectiveProgress || {}).progress) : '-')); } catch (er) { dbg.me = String(er && er.message); }
-  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life: L, flaw, week, load, games, weps, team, priv: !L && !all.length, dbg };
+  let L = null;
+  if (all.length) {
+    const sum = (k) => all.reduce((t, x) => t + val(x.values, k), 0), k = sum('kills'), dd = sum('deaths'), a = sum('assists');
+    L = { m: all.length, w: all.filter(won).length, k, d: dd, a, kd: dd ? k / dd : k, kda: dd ? (k + a / 2) / dd : k, eff: dd ? (k + a) / dd : k + a, best: Math.max(0, ...all.map((x) => val(x.values, 'kills'))), secs: sum('timePlayedSeconds'), first: Date.parse(all[all.length - 1].period) || 0 };
+  }
+  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life: L, flaw, week, load, games, weps, team, priv: !all.length && !load };
   if (REPTR.size > 40) REPTR.clear(); REPTR.set(key, { at: Date.now(), d });
   return d;
 });
