@@ -1570,7 +1570,8 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     if (!out.a && out.a2) out.a = out.a2;
     return out;
   }
-  const readTags = (u) => (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33 ? id3(u) : u[0] === 0x66 && u[1] === 0x4C ? flactags(u) : mp4tags(u));
+  const tailId3 = (u) => { for (const end of [u.length, u.length - 128]) { const f = end - 10; if (f > 10 && u[f] === 0x33 && u[f + 1] === 0x44 && u[f + 2] === 0x49) { const n = ((u[f + 6] & 0x7f) << 21) | ((u[f + 7] & 0x7f) << 14) | ((u[f + 8] & 0x7f) << 7) | (u[f + 9] & 0x7f), st = f - n - 10; if (st >= 0) return id3(u.subarray(st, end)); } } return {}; };
+  const readTags = (u) => (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33 ? id3(u) : u[0] === 0x66 && u[1] === 0x4C ? flactags(u) : u[4] === 0x66 && u[5] === 0x74 ? mp4tags(u) : tailId3(u));
   async function coverFrom(blob) { const bm = await createImageBitmap(blob); const n = Math.min(400, bm.width, bm.height), c = document.createElement('canvas'); c.width = n; c.height = n; const s = Math.min(bm.width, bm.height); c.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); let d = c.toDataURL('image/webp', 0.85); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', 0.85); return d; }
   const dur = (blob) => new Promise((ok) => { const u = URL.createObjectURL(blob), a = new Audio(); a.preload = 'metadata'; const done = (v) => { URL.revokeObjectURL(u); ok(v); }; a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0); a.onerror = () => done(0); setTimeout(() => done(0), 8000); a.src = u; });
   async function addFiles(files) {
