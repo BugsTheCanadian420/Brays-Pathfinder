@@ -2021,7 +2021,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       (navigator.clipboard ? navigator.clipboard.writeText(d) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy diagnostics'; }, 1500); }).catch(() => prompt('Diagnostics', d));
     }
   });
-  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
+  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false, ur: (() => { try { return localStorage.getItem('gt.adm.ur') || '7'; } catch (e) { return '7'; } })() };
   const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
   const fixCat = (c) => {
     if (!Array.isArray(c)) return null;
@@ -2074,9 +2074,37 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admst .stx{display:flex;flex-direction:column;min-width:0}
 #settings .admst .stx b{font-size:26px;color:#fff!important}#settings .admst .stx span{line-height:1.3}
 #settings .admst.hot{--sc:#ef6b6b}#settings .admst.hot b{color:#ff8a8a}
-#settings .admuse2{margin:4px 0 12px;padding:16px 18px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:rgba(255,255,255,.025)}
-#settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings .admuse2 .uh b{font-size:15px}
-#settings .upills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+#settings .admuse2{margin:4px 0 14px;padding:18px 20px;border:1px solid var(--g-line,#2b2e33);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.admuse2 .uh>b{font-size:16px;margin-right:auto}
+.admuse2 .urng{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--g-line,#2b2e33)}
+.admuse2 .urng button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mute,#9aa1ab)}
+.admuse2 .urng button.on{background:var(--g-accent,#e8b84a);color:#111}.admuse2 .urng button:focus-visible{outline:2px solid var(--g-accent,#e8b84a)}
+.uheros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.uhero{position:relative;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--g-line,#2b2e33);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.uhero b{font-size:30px;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}.uhero span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+.uhero.main{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--g-accent,#e8b84a) 16%,transparent),rgba(0,0,0,.28))}
+.uhero .ud{position:absolute;top:12px;right:12px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#c8ccd3}
+.uhero .ud.up{background:rgba(95,211,138,.16);color:#7fe0a3}.uhero .ud.dn{background:rgba(239,107,107,.16);color:#ff9a9a}
+.uhero .ubarmini{display:block;height:4px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.uhero .ubarmini i{display:block;height:100%;background:#5fd38a;border-radius:4px}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
+.ucard{padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--g-line,#2b2e33)}
+.ucardh{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.ucardh b{font-size:13.5px;color:#fff}.ucardh span{font-size:12px;color:var(--mute,#9aa1ab);margin-left:auto}
+.usplit{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden;margin-bottom:12px;background:rgba(255,255,255,.06)}.usplit span{display:block;min-width:4px}.usplit span.none{flex:1;background:transparent}
+.uline{display:flex;align-items:center;gap:10px;padding:5px 0}
+.uico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.uico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ulx{flex:1;min-width:0}.ult{display:flex;align-items:baseline;gap:8px}.ult b{font-size:13px;color:#e8eaed;font-weight:600}.ult span{margin-left:auto;font-size:12.5px;color:var(--mute,#9aa1ab);font-variant-numeric:tabular-nums}.ult strong{color:#fff;font-size:14px}
+.utrack{display:block;height:5px;margin-top:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.utrack i{display:block;height:100%;border-radius:5px;transition:width .4s ease}
+.uchartw{padding:14px 16px 10px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
+.uch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.uch>b{font-size:13.5px;color:#fff;margin-right:auto}
+.uchartw .ulegend{margin:0}.ulegend span>b.dot{width:7px;height:7px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.uchartw .uchart{height:170px;gap:6px}.uchartw .udays{gap:6px}
+.ubar{position:relative}.ubar .ubt{position:absolute;left:50%;width:7px;height:7px;margin:0 0 -3px -3.5px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.uvers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:12px}.uvers .mute{margin-right:4px}
+.uver{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--g-line,#2b2e33);color:var(--mute,#9aa1ab)}.uver b{color:#e8eaed;font-weight:600}.uver.bt{border-color:rgba(255,138,92,.45)}
+@media (max-width:640px){.admuse2{padding:14px}.uhero b{font-size:24px}.uchartw .uchart{height:140px}}
+@media (prefers-reduced-motion:reduce){.utrack i{transition:none}}
+#settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings #settings .upills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 #settings .upill{padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--g-line,#2b2e33)}#settings .upill b{display:block;font-size:20px;line-height:1.1}#settings .upill span{font-size:12px;color:var(--mute,#9aa1ab)}
 #settings .uchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:190px;padding:0 2px;border-bottom:1px solid var(--g-line,#2b2e33)}
 #settings .ucol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
@@ -2120,26 +2148,51 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'usageopt' && window.gt && window.gt.usageSet) { window.__gtUsage = !!e.target.checked; window.gt.usageSet(!!e.target.checked); } });
   function useH() {
     const u = ADM.use; if (!u || u.off) return '';
+    const R = ['1', '7', '30'].includes(ADM.ur) ? ADM.ur : '7';
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
-    const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }));
+    const dk = (i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' });
+    const fmt = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString([], o || { weekday: 'short', month: 'short', day: 'numeric' });
+    const N = (v) => (+v || 0).toLocaleString();
+    const pc = (a, b) => (+b ? Math.round(((+a || 0) / +b) * 100) : 0);
     const has = (u.days || []).some((x) => x.a !== undefined);
-    const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
-    const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
-    const daysL = D7.slice().reverse(), vals = daysL.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph }; });
+    const rows = (u.seg && u.seg[R]) || (R === '7' ? u.kinds : null) || [];
+    const sum = (f) => rows.filter(f).reduce((a, x) => a + (+x.n || 0), 0);
+    const P = [['pc', 'PC app', sum((x) => x.k === 'app'), '#7ab8e8', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+      ['wb', 'Website', sum((x) => x.k === 'web' && x.d !== 'phone'), '#b98cf0', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/>'],
+      ['ph', 'Website (Mobile)', sum((x) => x.k === 'web' && x.d === 'phone'), '#4fd1b5', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>']];
+    const C = [['st', 'Stable', sum((x) => x.c !== 'beta'), '#e8b84a', '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
+      ['bt', 'Beta', sum((x) => x.c === 'beta'), '#ff8a5c', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>']];
+    const pT = P.reduce((a, x) => a + x[2], 0), cT = C.reduce((a, x) => a + x[2], 0);
+    const ico = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const total = R === '1' ? u.today : R === '7' ? u.week : u.month, acc = R === '1' ? u.todayAcc : R === '7' ? u.weekAcc : u.monthAcc;
+    const rl = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days' }[R];
+    const wd = u.prevWeek ? Math.round(((u.week - u.prevWeek) / u.prevWeek) * 100) : null;
+    const chip = wd === null ? '' : `<i class="ud ${wd > 0 ? 'up' : wd < 0 ? 'dn' : ''}" title="Against the 7 days before (${N(u.prevWeek)} people)">${wd > 0 ? '&#9650;' : wd < 0 ? '&#9660;' : '&#9644;'} ${Math.abs(wd)}%</i>`;
+    const hero = (n, l, x, cls) => `<div class="uhero${cls ? ' ' + cls : ''}"><b>${n}</b><span>${l}</span>${x || ''}</div>`;
+    const heroH = `<div class="uheros">${hero(N(per[dk(0)] ? per[dk(0)].n : u.today), 'today so far', '', 'main')}${hero(N(u.week), 'this week', chip)}${hero(N(u.month), 'this month')}${hero(pc(acc, total) + '%', 'signed in ' + rl, `<em class="ubarmini"><i style="width:${pc(acc, total)}%"></i></em>`)}</div>`;
+    const split = (L, T) => `<div class="usplit" role="img" aria-label="${esc(L.map((x) => x[1] + ' ' + pc(x[2], T) + '%').join(', '))}">${L.map((x) => (x[2] ? `<span style="flex:${x[2]};background:${x[3]}" title="${esc(x[1])}: ${N(x[2])} (${pc(x[2], T)}%)"></span>` : '')).join('') || '<span class="none"></span>'}</div>`;
+    const lines = (L, T) => L.map((x) => `<div class="uline"><i class="uico" style="--c:${x[3]}">${ico(x[4])}</i><div class="ulx"><div class="ult"><b>${esc(x[1])}</b><span><strong>${N(x[2])}</strong> &middot; ${pc(x[2], T)}%</span></div><em class="utrack"><i style="width:${pc(x[2], T)}%;background:${x[3]}"></i></em></div></div>`).join('');
+    const card = (h, sub, L, T) => `<div class="ucard"><div class="ucardh"><b>${h}</b><span>${sub}</span></div>${split(L, T)}${lines(L, T)}</div>`;
+    const noSplit = !rows.length && total;
+    const cardsH = noSplit ? `<p class="mute">The platform and beta split for this range needs the newest token service.</p>` : `<div class="ucards">${card('Where they use it', N(pT) + ' ' + rl, P, pT)}${card('Beta vs Stable', N(cT) + ' ' + rl, C, cT)}</div>`;
+    const nD = R === '30' ? 30 : 7, D = Array.from({ length: nD }, (_, i) => dk(nD - 1 - i));
+    const vals = D.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph, bt: x.beta || 0 }; });
     const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
-    const pct = (v) => (v / top * 100).toFixed(1) + '%';
-    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people, ${v.app} PC app, ${v.wb} website, ${v.ph} phone${has ? ', ' + v.a + ' with an account' : ''}"><em>${v.n}</em><div class="ubar" style="height:${pct(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}</div></div>`; }).join('');
-    const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : esc(new Date(v.d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short' }))}</span>`).join('');
-    const s7 = vals.reduce((a, v) => a + v.n, 0), a7 = vals.reduce((a, v) => a + v.a, 0), p7 = vals.reduce((a, v) => a + v.ph, 0), w7 = vals.reduce((a, v) => a + v.ph + v.wb, 0);
-    const pill = (n, l) => `<div class="upill"><b>${n}</b><span>${l}</span></div>`;
-    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
-      <div class="upills">${pill(vals[vals.length - 1].n, 'today so far')}${pill(u.week, 'this week')}${pill(u.month, 'this month')}${has && s7 ? pill(Math.round(a7 / s7 * 100) + '%', 'signed in to an account') : ''}${w7 ? pill(Math.round(p7 / w7 * 100) + '%', 'of website visits on a phone') : ''}</div>
-      <div class="uchart">${cols}</div><div class="udays">${dayl}</div>
-      <div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website on a phone</span></div>
-      <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Counted anonymously, days start at midnight Edmonton time. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
+    const H = (v) => ((v / top) * 100).toFixed(1) + '%';
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD === 7 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="bottom:${((v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
+    const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD === 7 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
+    const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
+    const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
+    const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
+    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
+      ${heroH}${cardsH}
+      <div class="uchartw"><div class="uch"><b>${nD === 7 ? 'Last 7 days' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
+      <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
+      ${vers ? `<div class="uvers"><span class="mute">Versions this week</span>${vers}</div>` : ''}
+      <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>Signed in</th><th>PC app</th><th>Website</th><th>Mobile</th><th>Beta</th></tr></thead><tbody>${rowsU}</tbody></table></div>
+      <p class="mute admusel">Each copy of Pathfinder checks in once a day, anonymously. Someone signed in to a Pathfinder account counts once across their devices; without an account, once per device. Days start at midnight Edmonton time${u.since ? ', counted since ' + esc(fmt(u.since, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
+
   function admCard() {
     if (!PFA || !PFA.founder) return '';
     if (!ADM.on && !ADM.busy && !ADM.remTried && gt.admRemHas) { ADM.remTried = true; gt.admRemHas().then((h) => { if (h && !ADM.on) { ADM.key = ''; ADM.msg = ''; admLoad(); } }).catch(() => {}); }
@@ -2191,8 +2244,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
-    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
-      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>${useH()}`;
+    const homeH = `${useH()}<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>`;
     const bodies = {
       home: homeH,
       acc: `${rfH}
@@ -2224,6 +2277,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'unlock') { ADM.key = (document.getElementById('admkey') || {}).value || ''; if (!ADM.key) return; ADM.rem = !!(document.getElementById('admremember') || {}).checked; ADM.remOff = !ADM.rem; ADM.msg = ''; admLoad(); return; }
     if (a === 'lock') { if (gt.admRem) gt.admRem({ forget: true }).catch(() => {}); ADM.key = ''; ADM.on = false; ADM.code = ''; ADM.msg = ''; ADM.newKey = null; ADM.keys = []; aDraw(); return; }
     if (a === 'reload') { ADM.code = ''; admLoad(); return; }
+    if (a === 'urange') { ADM.ur = b.dataset.v || '7'; try { localStorage.setItem('gt.adm.ur', ADM.ur); } catch (er) {   } aDraw(); return; }
     if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) {   } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
     if (a === 'flim') { ADM.flim = !ADM.flim; aDraw(); return; }
     if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; }
