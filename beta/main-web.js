@@ -1796,6 +1796,14 @@ if (IS_DEV) {
       fs.writeFileSync(mark, new Date().toISOString());
     }
   } catch (e) {   }
+  try {
+    const ud = app.getPath('userData'), from = path.join(app.getPath('appData'), 'guardian-toolkit'), mark = path.join(ud, '.copied-wishlists');
+    if (!fs.existsSync(mark)) {
+      for (const f of ['wishlist.dat', 'wishlist.json']) { const src = path.join(from, f), dst = path.join(ud, f); if (fs.existsSync(src) && !fs.existsSync(dst)) fs.copyFileSync(src, dst); }
+      const sp = path.join(ud, 'wlsync.json'); if (fs.existsSync(sp)) { try { const o = JSON.parse(fs.readFileSync(sp, 'utf8')); fs.writeFileSync(sp, JSON.stringify({ ...o, s: 0 })); } catch (e) {   } }
+      fs.writeFileSync(mark, new Date().toISOString());
+    }
+  } catch (e) {   }
 }
 const AUMID = IS_BETA ? 'local.guardian.toolkit.beta' : IS_DEV ? 'local.guardian.toolkit.dev' : 'local.guardian.toolkit';
 if (process.platform === 'win32' && !WEB) { try { app.setAppUserModelId(AUMID); } catch (e) {   } }
@@ -2269,7 +2277,7 @@ $('sk').addEventListener('pointerup',(e)=>{if(skd===e.pointerId){skd=null;$('sk'
 <\/script>`;
 function muClose() { muHid = false; if (muWin && !muWin.isDestroyed()) muWin.destroy(); muWin = null; }
 function muOpen() {
-  if (WEB || !MUS || muHid || (muWin && !muWin.isDestroyed())) return;
+  if (WEB || !MUS || !MUS.p || muHid || (muWin && !muWin.isDestroyed())) return;
   const { screen } = require('electron');
   const c = rd(), b = c.muWin && typeof c.muWin === 'object' ? c.muWin : null, wa = screen.getPrimaryDisplay().workArea;
   let W = 420, Ht = 68, x = wa.x + 16, y = wa.y + wa.height - 68 - 16;

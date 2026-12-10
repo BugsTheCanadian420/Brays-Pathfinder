@@ -1411,6 +1411,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
 #mupop b{display:block;margin:2px 4px 8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mupop p{margin:4px;color:#8b929c}
 #mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:#1ed760}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mupop form{display:flex;gap:6px;margin-top:8px}#mupop input{flex:1;min-width:0;height:32px;margin:0!important}#mupop .g{height:32px}
+#gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
@@ -1601,11 +1602,42 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; }
     else if (p) p.remove();
     let m = document.getElementById('gtmumini');
-    if (!M.open && !tabOn() && song() && allowed()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
+    if (!M.open && !tabOn() && song() && allowed() && miniOn()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
     else if (m) m.remove();
     if (!allowed() && !A.paused) A.pause();
-    prog();
+    prog(); muFab();
   }
+  const muSS = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, String(v)); } catch (e) {   } return null; };
+  try { localStorage.removeItem('gt.mu.mini'); } catch (e) {   }
+  function miniOn() { return muSS('gt.mu.mini') === '1'; }
+  function muFab() {
+    let f = document.getElementById('gtmufab');
+    if (!allowed()) { if (f) { f.remove(); const n = document.getElementById('gtnfab'); if (n) n.style.right = ''; } return; }
+    if (!f) {
+      f = document.createElement('button'); f.id = 'gtmufab'; f.type = 'button'; f.innerHTML = ic('note', 17);
+      f.onclick = () => {
+        const on = !miniOn(); muSS('gt.mu.mini', on ? '1' : '0');
+        if (on && !song() && !tabOn()) M.open = true;
+        draw();
+      };
+      document.body.appendChild(f);
+    }
+    const on = miniOn(), t = on ? 'Hide the mini player' : 'Show the mini player';
+    f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on));
+    if (f.title !== t) { f.title = t; f.setAttribute('aria-label', t); }
+    fabSpot(f);
+  }
+  function fabSpot(f) {
+    const gap = 8;
+    const edge = (id) => { const b = document.getElementById(id); if (!b || b.hidden) return 0; const cs = getComputedStyle(b); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; return (parseFloat(cs.right) || 0) + b.offsetWidth; };
+    const used = Math.max(edge('gthfab'), edge('gtfnfab'));
+    const right = used ? used + gap : 14;
+    if (f.style.right !== right + 'px') f.style.right = right + 'px';
+    const n = document.getElementById('gtnfab'), nr = right + f.offsetWidth + gap;
+    if (n && n.style.right !== nr + 'px') n.style.right = nr + 'px';
+  }
+  setInterval(() => { const f = document.getElementById('gtmufab'); if (f) fabSpot(f); else if (allowed()) muFab(); }, 1500);
+  window.addEventListener('resize', () => { const f = document.getElementById('gtmufab'); if (f) fabSpot(f); });
   const MSZ = 'gt.mu.size', MINW = 300, MAXW = 900, MINH = 56, MAXH = 150;
   function mSize(m) {
     let z = null; try { z = JSON.parse(localStorage.getItem(MSZ) || 'null'); } catch (er) {   }

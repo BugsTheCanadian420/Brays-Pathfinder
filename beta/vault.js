@@ -2232,6 +2232,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     keys: AIC('<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14.5 8.5l2 2"/>'),
     log: AIC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
     music: AIC('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+    tabn: AIC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/>'),
   };
   { const ac = document.createElement('style'); ac.textContent = `
 #settings .admtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
@@ -2321,7 +2322,81 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admcards>.admr,#settings .admpane .adml>.admr[data-kid]{padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.02)}
 #settings .admpane .adml:has(>.admr[data-kid]){gap:6px}
 @media (max-width:640px){#settings .admfc .admseg{flex-wrap:wrap;width:100%}#settings .admnav{grid-template-columns:1fr 1fr}#settings button.admtile{min-height:0;padding:9px 10px}#settings .admtop{flex-direction:column}}
+
+/* ---- Founder overhaul: header, sidebar, condensed rows ---- */
+#settings .admcard{--fa:var(--g-accent,#e8b84a);padding:0!important}#settings .admcard>.admhead{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#settings .admhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--g-line,#2b2e33);background:linear-gradient(120deg,color-mix(in srgb,var(--fa) 14%,transparent),transparent 60%)}
+#settings .admid{display:flex;align-items:center;gap:12px;min-width:0}
+#settings .admlogo{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--fa) 18%,rgba(0,0,0,.3));border:1px solid color-mix(in srgb,var(--fa) 40%,transparent)}
+#settings .admlogo .admi{color:var(--fa)}
+#settings .admhead h2{margin:0!important;padding:0!important;font-size:20px;line-height:1.15;border:0!important}
+#settings .admhead p{margin:3px 0 0;font-size:13px;color:var(--mute,#9aa1ab);display:flex;align-items:center;gap:8px}
+#settings .admrole{display:inline-flex;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,#35e3cf 18%,transparent);color:#35e3cf;cursor:help}
+#settings .admrole.own{background:color-mix(in srgb,#f2b441 18%,transparent);color:#f2b441}
+#settings .admhb{display:flex;gap:6px;flex:none}
+#settings .admhb button{margin:0;padding:6px 12px;font-size:13px}
+#settings .admcard>.admmsg{margin:10px 18px 0}
+#settings .admlay{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:520px}
+#settings .admnav{display:flex!important;flex-direction:column;gap:2px;margin:0!important;padding:12px 10px;border-right:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.16);grid-template-columns:none!important}
+#settings .admng{margin:12px 8px 4px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute,#9aa1ab);opacity:.75}
+#settings button.admtile{position:relative;min-height:0!important;padding:7px 10px!important;gap:10px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important}
+#settings button.admtile:hover{background:rgba(255,255,255,.05)!important}
+#settings button.admtile.on{background:color-mix(in srgb,var(--fa) 13%,transparent)!important;border-color:color-mix(in srgb,var(--fa) 35%,transparent)!important;box-shadow:none!important}
+#settings button.admtile.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--fa)}
+#settings button.admtile .admi{width:18px;height:18px;color:var(--mute,#9aa1ab)}
+#settings button.admtile.on .admi,#settings button.admtile:hover .admi{color:var(--fa)!important}
+#settings button.admtile span{flex:1;gap:0!important}
+#settings button.admtile b{font-size:13.5px!important;font-weight:600!important}
+#settings button.admtile small{font-size:11.5px!important;-webkit-line-clamp:1!important;opacity:.85}
+#settings button.admtile .admbadge{flex:none}
+#settings .admpane{margin:0!important;padding:16px 20px 20px!important;border-top:0!important;min-width:0}
+#settings .admph{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--g-line,#2b2e33)}
+#settings .admph h3.admh{margin:0!important;font-size:18px!important}
+#settings .admph h3.admh small{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mute,#9aa1ab)}
+#settings .admph>span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+#settings .admpane>p.mute:first-of-type{margin-top:0}
+#settings .admpane .admswg{margin:16px 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#9aa1ab)}
+#settings .admpane .admswg:first-child{margin-top:4px}
+#settings .admfg{gap:4px!important}
+#settings .admfc{padding:7px 10px!important;gap:6px 12px!important}
+#settings .admfc .admn b{font-size:13.5px}
+#settings .admfc .admn small{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#settings .admfc:hover .admn small{-webkit-line-clamp:unset}
+#settings .admfc .admseg button{padding:4px 9px!important;font-size:12px!important}
+#settings .admfbar{position:sticky;top:0;z-index:2;padding:6px 0;background:var(--g-solid,#16181d)}
+#settings .admcards>.admr{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:8px 12px!important}
+#settings .admcards>.admr .admn{flex:1 1 260px;min-width:0}
+#settings .admcards>.admr .admn small{font-size:12px}
+#settings .admcards>.admr .admc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+#settings .admcards>.admr .admc select{padding:4px 8px;font-size:12.5px}
+#settings .admcards>.admr .admc>button{padding:4px 10px;font-size:12.5px;margin:0}
+#settings details.admmore{position:relative}
+#settings details.admmore>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:32px;height:30px;padding:0;border-radius:8px;font-size:18px;line-height:1;user-select:none}
+#settings details.admmore>summary::-webkit-details-marker{display:none}
+#settings details.admmore[open]>summary{border-color:var(--fa);color:var(--fa)}
+#settings .admmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:210px;padding:6px;border-radius:12px;border:1px solid var(--g-line,#33363c);background:var(--g-solid,#16181d);box-shadow:0 16px 36px rgba(0,0,0,.55)}
+#settings .admmenu button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--text,#e8ecf2)}
+#settings .admmenu button:hover,#settings .admmenu button:focus-visible{background:rgba(255,255,255,.07)}
+#settings .admmenu button.admdel{color:#ff8a8a;margin-top:4px;border-top:1px solid var(--g-line,#2b2e33);border-radius:0 0 8px 8px}
+#settings .admlog{padding:7px 2px!important}
+#settings .admlog small{min-width:150px;color:var(--mute,#9aa1ab)}
+@media (max-width:820px){#settings .admlay{grid-template-columns:1fr;min-height:0}#settings .admnav{flex-direction:row!important;overflow-x:auto;border-right:0;border-bottom:1px solid var(--g-line,#2b2e33);padding:8px}#settings .admng{display:none}#settings button.admtile{flex:none}#settings button.admtile small{display:none!important}#settings button.admtile.on::before{display:none}#settings .admpane{padding:14px!important}#settings .admhead{flex-wrap:wrap}}
+
+/* sidebar fixes: plain text, top-aligned, no wrapping, no extra rings */
+#settings .admlay{align-items:start}
+#settings .admnav{align-self:stretch;justify-content:flex-start!important;overflow:hidden!important;min-width:0}
+#settings .admnav button.admtile{width:100%;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;letter-spacing:0!important;text-transform:none!important;font:inherit;white-space:nowrap;outline:none;transform:none!important;margin:0!important}
+#settings .admnav button.admtile::after{display:none!important;content:none!important}
+#settings .admnav button.admtile:focus-visible{box-shadow:0 0 0 2px var(--fa)!important}
+#settings .admnav button.admtile span{min-width:0;overflow:hidden}
+#settings .admnav button.admtile b,#settings .admnav button.admtile small{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0!important;text-transform:none!important}
+#settings .admnav button.admtile b{font-size:13.5px!important}
+#settings .admnav button.admtile small{font-size:11.5px!important;font-weight:400}
+#settings .admnav .admng{text-transform:uppercase}
+#settings .admpane .admstats2{margin:0 0 10px!important}
+#settings .admpane .admqa{margin:0 0 16px!important}
 `; document.head.appendChild(ac); }
+  document.addEventListener('click', (e) => { document.querySelectorAll('#settings details.admmore[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.admmenu button')) d.open = false; }); });
   const admWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
   async function admCall(method, path, body) {
     const r = await gt.admCall({ method, path, body, key: ADM.key });
@@ -2378,7 +2453,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
     const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
-    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
+    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div></div>
       ${heroH}${cardsH}
       <div class="uchartw"><div class="uch"><b>${R !== '30' ? 'Last 7 days' : nD < 30 ? 'Since counting began (' + nD + ' days)' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
       <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
@@ -2404,7 +2479,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}">
       <div class="admn"><b>${esc(a.display || a.name || '') || '<span class="mute">(name not saved yet)</span>'}</b><small>${a.name ? `Login: <span class="admlg">${ADM.eye ? esc(a.name) : DOTS}</span> &middot; ` : ''}Created ${esc(admWhen(a.created))} &middot; last sign-in ${esc(admWhen(a.lastLogin))}${a.locked ? ' &middot; <span class="bad">locked 15 min</span>' : ''}${a.tmp ? ' &middot; password 123456' : ''}${a.suspended ? ' &middot; <span class="bad">suspended</span>' : ''}</small></div>
       <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${RL[a.role] || 'User'}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.role || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
-      ${may(a.role) ? '<button class="g" data-adm="quick" title="Set the password to 123456">Reset to 123456</button><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button>' : ''}${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete</button>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
+      ${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<details class="admmore"><summary class="g" title="More actions" aria-label="More actions">&#8943;</summary><div class="admmenu"><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="quick" title="Set the password to 123456">Reset password to 123456</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button><button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete account</button></div></details>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
     const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
     const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || (OFFDEF.has(k) ? 'off' : 'on'), fq = (ADM.fq || '').trim().toLowerCase();
     const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
@@ -2431,16 +2506,18 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ['sw', 'Feature switches', limN ? limN + ' not for everyone' : 'Everything is on for everyone'],
       ['help', 'Help requests', helpN === null ? 'Answered in Help desk' : helpN ? helpN + ' waiting' : 'Nothing waiting', helpN],
       ['ann', 'Announcement', ADM.ann ? 'Showing now' : 'Nothing showing'],
+      ['tabn', 'Tab notes', (() => { const n = Object.values(TABN || {}).filter((v) => v && v.text).length; return n ? n + ' showing' : 'None showing'; })()],
       window.gt && gt.muList ? ['music', 'Music player', (ADM.fl['opt-music'] && ADM.fl['opt-music'].level ? LVNAME[ADM.fl['opt-music'].level] || 'Set' : 'Not switched on yet')] : null,
       PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
-    const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
+    const NGRP = [['', ['home']], ['People', ['acc', 'help', 'keys']], ['App', ['sw', 'music']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
+    const navH = `<nav class="admnav" role="tablist" aria-label="Founder">${NGRP.map(([gn, ids]) => { const its = ids.map((id) => VIEWS.find((v) => v[0] === id)).filter(Boolean); if (!its.length) return ''; return `${gn ? `<div class="admng">${gn}</div>` : ''}${its.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}" title="${esc(sub)}">${AICO[v] || AICO.ann}<span><b>${l}</b><small>${esc(sub)}</small></span>${badge ? `<i class="admbadge">${badge}</i>` : ''}</button>`).join('')}`; }).join('')}</nav>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
-    const homeH = `${useH()}<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
-      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>`;
+    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${useH()}`;
     const bodies = {
       home: homeH,
       acc: `${rfH}
@@ -2452,7 +2529,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
       <textarea id="admanntext" maxlength="300" rows="2" placeholder="For example: Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
       <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>
-      <div class="admswg" style="margin-top:22px">Tab notes</div>
+      `,
+      tabn: `
       <p class="mute">A note at the top of one tab only, for everyone who opens it (for example how God rolls gets its data). Players can close it. Posting again on the same tab replaces its note.</p>
       ${(() => { const L = Object.entries(TABN || {}).filter(([, v]) => v && v.text); return L.length ? `<div class="adml admcards">${L.map(([k, v]) => `<div class="admr" data-tnk="${esc(k)}"><div class="admn"><b>${esc((window.__gtnav && window.__gtnav.name(k)) || k)}</b><small>${v.level === 'warn' ? 'Warning' : 'Info'} &middot; ${esc(admWhen(v.at))}</small><p style="margin:4px 0 0">${esc(v.text)}</p></div><div class="admc"><button class="g admdel" data-adm="tnclear">Remove</button></div></div>`).join('')}</div>` : '<p class="mute">No tab notes yet.</p>'; })()}
       <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -2462,9 +2540,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       keys: keysH,
       log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
     };
-    return `<div class="card sc admcard"><h2>Founder</h2><div class="admtop"><p class="mute">Signed in as ${PFA.owner ? 'the owner' : 'founder'} ${esc(pdn() || '')}. Passwords are never shown here. ${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'}</p><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div>
+    const who = esc(pdn() || ''), roleN = PFA.owner ? 'Owner' : 'Founder';
+    return `<div class="card sc admcard"><div class="admhead"><div class="admid"><span class="admlogo">${AICO.keys}</span><div><h2>Founder</h2><p><span class="admrole${PFA.owner ? ' own' : ''}" title="${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'} Passwords are never shown here.">${roleN}</span>${who ? ` ${who}` : ''}</p></div></div><div class="admhb"><button class="g" data-adm="reload" title="Load everything again">${ADM.busy ? 'Refreshing…' : 'Refresh'}</button><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div></div>
       ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
-      ${navH}<div class="admpane" role="tabpanel"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3>${bodies[view] || ''}</div></div>`;
+      <div class="admlay">${navH}<div class="admpane" role="tabpanel"><div class="admph"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3><span>${esc(curV[2] || '')}</span></div>${bodies[view] || ''}</div></div></div>`;
   }
   settingsSec.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-adm]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;

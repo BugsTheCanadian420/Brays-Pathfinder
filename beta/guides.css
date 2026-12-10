@@ -164,3 +164,24 @@
 .gx-wish span b{color:var(--text,#e8ecf2);margin-right:4px}
 .gx-sub{color:var(--mute);font-size:13px;margin:4px 0 0}
 @media (max-width:560px){.gx-wishes{grid-template-columns:1fr 1fr;gap:8px}}
+#guides,#gx-lb{--cl:#e06b8f}
+#guides .gx-hero .gx-hfull{position:absolute;right:14px;bottom:16px;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,10,14,.55);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:0}
+#guides .gx-hero .gx-hfull:hover{border-color:var(--cat);background:color-mix(in srgb,var(--cat) 22%,rgba(8,10,14,.7))}
+#guides .gx-lmrules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:14px 0 4px}
+#guides .gx-lmrules>div{display:flex;flex-direction:column;gap:3px;padding:11px 14px;border-radius:var(--gx-r);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--cat);font-size:14px;line-height:1.45;color:var(--mute);font-weight:400}
+#guides .gx-lmrules b{color:var(--text);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+#guides .gx-page.gx-lm .gx-intro{font-size:16px;color:var(--text);opacity:.92}
+#guides .gx-page.gx-lm .gx-wp .gx-steps li{font-weight:400}
+#guides .gx-page.gx-lm .gx-goal{color:var(--cat);font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+#guides .gx-page.gx-lm .gx-call{font-weight:400}
+@media (max-width:760px){#guides .gx-hero .gx-hfull{position:static;margin-top:12px}}
+
+@media (min-width:1500px){
+  #guides .gx-route{display:grid;grid-template-columns:repeat(auto-fill,minmax(600px,1fr));gap:12px;padding-left:0;align-items:start}
+  #guides .gx-route::before,#guides .gx-wp::before{display:none}
+  #guides .gx-wp{margin:0}
+  #guides .gx-wp>.gx-in{height:100%;box-sizing:border-box;border-top:3px solid var(--cat,var(--gold))}
+  #guides .gx-wp.t>.gx-in{border-top-style:dashed}
+  #guides .gx-intro{max-width:110ch}
+  #guides .gx-hero{min-height:280px}
+}
