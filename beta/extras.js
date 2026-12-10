@@ -1348,45 +1348,79 @@ html:has(#exom){overflow:hidden}
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    up: '<path d="M7 14l5-5 5 5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    up: '<path d="M7 14l5-5 5 5"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   };
   const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
   const css = document.createElement('style');
   css.textContent = `
 #gtmu{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,6,10,.6);backdrop-filter:blur(3px);padding:16px}
-#gtmu .mup{position:relative;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);width:min(980px,100%);height:min(620px,calc(100vh - 32px));border-radius:18px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#gtmu .munow{position:relative;display:flex;flex-direction:column;gap:14px;padding:24px;background:linear-gradient(180deg,hsla(var(--h,210),55%,32%,.85),#121418 85%);overflow:hidden}
-#gtmu .mucovl{position:relative;display:block;cursor:pointer}#gtmu .mucovl span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .15s;white-space:nowrap}#gtmu .mucovl:hover span,#gtmu .mucovl:focus-within span{opacity:1}
-#gtmu .munow .mubig{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5);display:block}
-#gtmu .munow h3{margin:2px 0 0;font-size:20px;line-height:1.2;color:#fff;border:0!important;padding:0!important}#gtmu .munow small{color:#c9cdd4;font-size:13.5px}
-#gtmu .mubar{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:#aeb4bd;font-variant-numeric:tabular-nums}#gtmu .mubar span:last-child{text-align:right}
+:is(#gtmu,#music) .mup{position:relative;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);width:min(980px,100%);height:min(620px,calc(100vh - 32px));border-radius:18px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+:is(#gtmu,#music) .munow{position:relative;display:flex;flex-direction:column;gap:14px;padding:24px;background:linear-gradient(180deg,hsla(var(--h,210),55%,32%,.85),#121418 85%);overflow:hidden}
+:is(#gtmu,#music) .mucovl{position:relative;display:block;cursor:pointer}:is(#gtmu,#music) .mucovl span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .15s;white-space:nowrap}:is(#gtmu,#music) .mucovl:hover span,:is(#gtmu,#music) .mucovl:focus-within span{opacity:1}
+:is(#gtmu,#music) .munow .mubig{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5);display:block}
+:is(#gtmu,#music) .munow h3{margin:2px 0 0;font-size:20px;line-height:1.2;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .munow small{color:#c9cdd4;font-size:13.5px}
+:is(#gtmu,#music) .mubar{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:#aeb4bd;font-variant-numeric:tabular-nums}:is(#gtmu,#music) .mubar span:last-child{text-align:right}
 input.mu-rng{background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important;height:4px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:4px!important;box-shadow:none!important;margin:0!important;flex:1 1 auto}
 .mu-rng{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%));outline:none;margin:0;cursor:pointer}
 .mu-rng::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .12s}.mu-rng:hover::-webkit-slider-thumb,.mu-rng:focus-visible::-webkit-slider-thumb{opacity:1}
 input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
-#gtmu .muctl{display:flex;align-items:center;justify-content:center;gap:14px}
+:is(#gtmu,#music) .muctl{display:flex;align-items:center;justify-content:center;gap:14px}
 .mub{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#c9cdd4}.mub:hover{color:#fff;transform:scale(1.06)}.mub:focus-visible{outline:2px solid #1ed760}.mub.on{color:#1ed760}.mub.on1::after{content:"1";position:absolute;font-size:8px;font-weight:800;margin:14px 0 0 14px}
 .mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
-#gtmu .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}#gtmu .muvol .mu-rng{max-width:160px}
-#gtmu .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-#gtmu .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}#gtmu .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}#gtmu .muhd small{color:#8b929c}#gtmu .muhd .mub{margin-left:auto}
-#gtmu .muq{padding:0 12px 16px;overflow:auto;flex:1}
-#gtmu .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
-#gtmu .mur:hover{background:rgba(255,255,255,.06)}#gtmu .mur.on{background:rgba(30,215,96,.08)}#gtmu .mur.on b{color:#1ed760}
-#gtmu .mur i{font-style:normal;text-align:right;font-size:13px;color:#8b929c;font-variant-numeric:tabular-nums}#gtmu .mur em{font-style:normal;text-align:right;font-size:12.5px;color:#8b929c;font-variant-numeric:tabular-nums}
-#gtmu .mur .muth{width:40px;height:40px;border-radius:5px;object-fit:cover}#gtmu .mur b{display:block;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmu .mur small{display:block;font-size:12.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gtmu .mur:hover i span{display:none}#gtmu .mur i svg{display:none}#gtmu .mur:hover i svg,#gtmu .mur.on.pl i svg{display:inline}#gtmu .mur.on.pl i span{display:none}
-#gtmu .muempty{padding:40px 20px;text-align:center;color:#8b929c}
+:is(#gtmu,#music) .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}:is(#gtmu,#music) .muvol .mu-rng{max-width:160px}
+:is(#gtmu,#music) .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
+:is(#gtmu,#music) .muq{padding:0 12px 16px;overflow:auto;flex:1}
+:is(#gtmu,#music) .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
+:is(#gtmu,#music) .mur:hover{background:rgba(255,255,255,.06)}:is(#gtmu,#music) .mur.on{background:rgba(30,215,96,.08)}:is(#gtmu,#music) .mur.on b{color:#1ed760}
+:is(#gtmu,#music) .mur i{font-style:normal;text-align:right;font-size:13px;color:#8b929c;font-variant-numeric:tabular-nums}:is(#gtmu,#music) .mur em{font-style:normal;text-align:right;font-size:12.5px;color:#8b929c;font-variant-numeric:tabular-nums}
+:is(#gtmu,#music) .mur .muth{width:40px;height:40px;border-radius:5px;object-fit:cover}:is(#gtmu,#music) .mur b{display:block;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#gtmu,#music) .mur small{display:block;font-size:12.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#gtmu,#music) .mur:hover i span{display:none}:is(#gtmu,#music) .mur i svg{display:none}:is(#gtmu,#music) .mur:hover i svg,:is(#gtmu,#music) .mur.on.pl i svg{display:inline}:is(#gtmu,#music) .mur.on.pl i span{display:none}
+:is(#gtmu,#music) .muempty{padding:40px 20px;text-align:center;color:#8b929c}
 .mufake{display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h),55%,38%),hsl(calc(var(--h) + 50),60%,22%));color:rgba(255,255,255,.75)}.mufake svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.6}
 #gtmumini{position:fixed;left:14px;bottom:14px;z-index:9300;display:flex;align-items:center;gap:10px;width:min(420px,calc(100vw - 150px));padding:8px 10px 8px 8px;border-radius:14px;background:rgba(18,20,24,.96);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff}
+/* row buttons (heart, add to playlist, remove): shown on hover; a heart that is on always shows */
+.muacts{display:flex;align-items:center;gap:2px}.muacts .mub{width:30px;height:30px;opacity:0;transition:opacity .12s}.mur:hover .muacts .mub,.mur:focus-within .muacts .mub,.muacts .mub.muhf.on{opacity:1}
+.mub.muhf.on{color:#1ed760}
+/* up next, under the controls */
+.muup2{flex:1 1 auto;min-height:0;overflow:auto;margin:2px -6px 0;padding:0 6px}.muup2 h4{margin:4px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#aeb4bd}.muup2 h4 small{text-transform:none;letter-spacing:0;color:#7d8590;font-size:12px;margin-left:4px}.muup2 p{margin:0;color:#8b929c;font-size:13px}
+.muupr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}.muupr:hover{background:rgba(255,255,255,.06)}.muupr .muth{width:36px;height:36px;border-radius:5px;object-fit:cover}.muupr b{display:block;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muupr small{display:block;color:#8b929c;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the Music tab: now playing | list | your library, filling the page */
+#music{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 16px;box-sizing:border-box}
+#music .mut{display:grid;grid-template-columns:var(--mul,26%) 14px minmax(360px,1fr) 14px var(--mur,22%);gap:0;width:100%;height:calc(100vh - 108px);min-height:520px;box-sizing:border-box}
+#music .mut>div{border-radius:16px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);min-height:0}
+#music .mutn{display:flex;flex-direction:column;gap:14px;padding:22px}
+#music .mutn .mubig{width:min(100%,58vh);max-width:100%;height:auto;align-self:center}
+#music .musplit{position:relative;cursor:col-resize;touch-action:none}#music .musplit::after{content:'';position:absolute;top:50%;left:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:rgba(255,255,255,.14);transition:background .12s,height .12s}#music .musplit:hover::after,#music .musplit.on::after{background:#1ed760;height:80px;margin-top:-40px}#music .mut.musz{user-select:none;cursor:col-resize}
+#music .mutc{display:flex;flex-direction:column}
+#music .mutlh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px 10px}
+#music .mutlt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;min-width:0}#music .mutlt h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}#music .mutlt small{color:#8b929c}
+#music .mutlb{display:flex;gap:6px;flex-wrap:wrap}#music .mutlb .g{display:inline-flex;align-items:center;gap:6px;height:32px}#music .mutlb .g.bad{border-color:#ff6b61;color:#ff9b93}
+#music .muqs{width:220px;max-width:100%;height:34px;margin:0!important}
+#music .mutl{flex:1;overflow:auto;padding:0 12px 16px}
+#music .mutsd{display:flex;flex-direction:column;gap:6px;padding:18px 14px}#music .mutsd h3{margin:0 6px 6px;font-size:16px;color:#fff;border:0!important;padding:0!important}
+#music .mutsdl{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;flex:0 1 auto}
+.mulib{all:unset;box-sizing:border-box;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;color:#c9cdd4;font-size:14px}.mulib:hover{background:rgba(255,255,255,.06)}.mulib.on{background:rgba(30,215,96,.1);color:#fff}.mulib.pl svg{color:#1ed760}.mulib span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mulib small{color:#7d8590;font-size:12px}.mulib:focus-visible{outline:2px solid #1ed760}
+.mulibh{margin:12px 10px 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7d8590}.mulibn{margin:6px 10px;font-size:12.5px;color:#7d8590;line-height:1.45}
+.mupf{display:flex;gap:6px;margin:10px 4px 0}.mupf input{flex:1;min-width:0;height:34px;margin:0!important}.mupf .g{height:34px}
+@media (max-width:1180px){#music .musplit{display:none}#music .mut{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:14px;height:auto}#music .mutn,#music .mutc{height:calc(100vh - 110px)}#music .mutsd{grid-column:1/-1}}
+@media (max-width:760px){#music .mut{grid-template-columns:1fr!important}#music .mutn{height:auto}#music .mutn .mubig{max-height:200px}#music .mutc{height:70vh}#music .muqs{width:100%}}
+/* add to a playlist */
+#mupop{position:fixed;z-index:9700;width:240px;max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#171a1f;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#c9cdd4;font-size:13.5px}
+#mupop b{display:block;margin:2px 4px 8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mupop p{margin:4px;color:#8b929c}
+#mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:#1ed760}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mupop form{display:flex;gap:6px;margin-top:8px}#mupop input{flex:1;min-width:0;height:32px;margin:0!important}#mupop .g{height:32px}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
 #gtmumini .mumv{display:flex;align-items:center;gap:4px;width:110px}
-#gtmumini .mumprog{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:#1ed760;width:0}
-#gtmumini{overflow:hidden;cursor:grab;touch-action:none;user-select:none}#gtmumini.mudrag{cursor:grabbing;box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini button,#gtmumini input{cursor:pointer}
-@media (max-width:760px){#gtmu .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}#gtmu .munow{flex-direction:row;flex-wrap:wrap;padding:16px}#gtmu .munow .mubig{width:96px}#gtmu .muvol{display:none}#gtmumini .mumv{display:none}}
+#gtmumini .mumprog::before{content:'';position:absolute;left:0;right:0;bottom:-4px;height:14px}#gtmumini .mumprog{cursor:pointer;touch-action:none;z-index:1;transition:height .1s}#gtmumini .mumprog:hover,#gtmumini .mumprog.on{height:5px!important}#gtmumini .mumprog{position:absolute;left:12px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:#1ed760;width:0}
+#gtmumini{overflow:hidden;user-select:none;padding-left:4px!important;box-sizing:border-box}#gtmumini.mudrag,#gtmumini.muresz{box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini.mudrag .mumgrip{cursor:grabbing}
+#gtmumini .mumgrip{flex:none;display:grid;place-items:center;width:18px;align-self:stretch;cursor:grab;color:#6f7680;touch-action:none;border-radius:6px}#gtmumini .mumgrip:hover{color:#fff;background:rgba(255,255,255,.06)}
+#gtmumini .mumrs{position:absolute;touch-action:none;z-index:2}#gtmumini .mumrs.e{top:0;right:0;width:7px;height:100%;cursor:ew-resize}#gtmumini .mumrs.c{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.28) 60%,transparent 60%,transparent 72%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.28) 82%,transparent 82%)}
+#gtmumini.sized .mumart{width:calc(var(--mh,60px) - 16px);height:calc(var(--mh,60px) - 16px)}#gtmumini.sized .mumt b{font-size:clamp(13px,calc(var(--mh,60px) / 4.2),18px)}#gtmumini.tight .mumv{display:none}
+@media (max-width:760px){:is(#gtmu,#music) .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}:is(#gtmu,#music) .munow{flex-direction:row;flex-wrap:wrap;padding:16px}:is(#gtmu,#music) .munow .mubig{width:96px}:is(#gtmu,#music) .muvol{display:none}#gtmumini .mumv{display:none}}
 :root[data-anim="off"] .mub:hover{transform:none}
 /* Founder > Music player */
 #gtmuadm .mudz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px;border:2px dashed rgba(255,255,255,.18);border-radius:14px;text-align:center;cursor:pointer;color:#c9cdd4;transition:border-color .15s,background .15s}
@@ -1418,9 +1452,9 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     M.cur = id; A.src = src(s); A.play().catch((e) => { M.err = 'Could not play it: ' + clean(e); draw(); });
     ls('gt.mu.last', id); media(); draw();
   }
-  function toggle() { if (!song()) { const ids = order(); if (ids.length) play(M.shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[0]); return; } if (A.paused) A.play().catch(() => {}); else A.pause(); }
+  function toggle() { if (!song()) { const ids = playOrder(); if (ids.length) play(M.shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[0]); return; } if (A.paused) A.play().catch(() => {}); else A.pause(); }
   function next(auto) {
-    const ids = order(); if (!ids.length) return;
+    const ids = playOrder(); if (!ids.length) return;
     if (auto && M.rep === 'one') { A.currentTime = 0; A.play().catch(() => {}); return; }
     let i = ids.indexOf(M.cur);
     if (M.shuffle && ids.length > 1) { let j; do { j = Math.floor(Math.random() * ids.length); } while (j === i); play(ids[j]); return; }
@@ -1430,7 +1464,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   function prev() {
     if (A.currentTime > 3) { A.currentTime = 0; return; }
     const h = M.hist.pop(); if (h && M.songs.some((x) => x.id === h)) { M.cur = ''; play(h); M.hist.pop(); return; }
-    const ids = order(), i = ids.indexOf(M.cur); if (ids.length) play(ids[(i - 1 + ids.length) % ids.length]);
+    const ids = playOrder(), i = ids.indexOf(M.cur); if (ids.length) play(ids[(i - 1 + ids.length) % ids.length]);
   }
   function setVol(v) { A.volume = Math.max(0, Math.min(1, v)); muted = A.volume === 0; ls('gt.mu.vol', A.volume); A.muted = false; draw(); }
   A.addEventListener('ended', () => next(true));
@@ -1453,71 +1487,235 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     document.querySelectorAll('[data-mud]').forEach((x) => { x.textContent = fmt(d); });
     const mp = document.querySelector('#gtmumini .mumprog i'); if (mp) mp.style.width = p + '%';
   }
+  const LIBK = 'gt.mu.lib', SID = /^[a-f0-9]{12}$/;
+  const rid = () => Math.random().toString(36).slice(2, 10);
+  function lib() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LIBK) || '{}') || {};
+      return {
+        fav: Array.isArray(o.fav) ? o.fav.filter((x) => SID.test(x)) : [],
+        pl: Array.isArray(o.pl) ? o.pl.filter((p) => p && typeof p.n === 'string' && Array.isArray(p.s)).slice(0, 50).map((p) => ({ id: /^[a-z0-9]{4,12}$/.test(p.id) ? p.id : rid(), n: p.n.slice(0, 40), s: p.s.filter((x) => SID.test(x)) })) : [],
+      };
+    } catch (e) { return { fav: [], pl: [] }; }
+  }
+  const saveLib = (L) => { try { localStorage.setItem(LIBK, JSON.stringify(L)); } catch (e) {   } };
+  const isFav = (id) => lib().fav.includes(id);
+  function viewIds(v) {
+    const L = lib(), have = new Set(M.songs.map((x) => x.id));
+    if (v === 'fav') return L.fav.filter((id) => have.has(id));
+    if (v && v.startsWith('pl:')) { const p = L.pl.find((x) => x.id === v.slice(3)); return p ? p.s.filter((id) => have.has(id)) : []; }
+    return M.songs.map((x) => x.id);
+  }
+  const viewName = (v) => (v === 'fav' ? 'Favourites' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
+  function playOrder() { const ids = viewIds(M.ctx || 'all'); return ids.length && (!M.cur || ids.includes(M.cur)) ? ids : order(); }
+  M.view = 'all'; M.ctx = 'all'; M.q = '';
   const volH = () => `<button type="button" class="mub" data-mua="mute" aria-label="${muted || A.volume === 0 ? 'Unmute' : 'Mute'}">${ic(muted || A.volume === 0 ? 'mute' : 'vol')}</button><input type="range" class="mu-rng" data-muvol min="0" max="1" step="0.01" value="${muted ? 0 : A.volume}" style="--p:${(muted ? 0 : A.volume) * 100}%" aria-label="Volume">`;
   const ppH = (big) => `<button type="button" class="mub mupp" data-mua="pp" aria-label="${A.paused ? 'Play' : 'Pause'}">${ic(A.paused ? 'play' : 'pause', big ? 22 : 16)}</button>`;
-  function panel() {
-    const s = song(), playing = !A.paused;
-    const list = M.err && !M.songs.length ? `<div class="muempty">${esc(M.err)}</div>` : !M.songs.length ? `<div class="muempty">${M.busy || !M.at ? 'Loading…' : 'No songs yet.' + (window.__gtFlag && ['owner', 'founder'].includes((window.__gtRole && window.__gtRole()) || '') ? ' Add some in Settings > Founder > Music player.' : '')}</div>`
-      : M.songs.map((x, i) => `<div class="mur${x.id === M.cur ? ' on' + (playing ? ' pl' : '') : ''}" data-mup="${x.id}" role="button" tabindex="0"><i><span>${i + 1}</span>${ic(x.id === M.cur && playing ? 'pause' : 'play', 14)}</i>${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div><em>${x.d ? fmt(x.d) : ''}</em></div>`).join('');
-    const d = A.duration || (s && s.d) || 0;
-    const canEd = s && ['owner', 'founder'].includes(window.__gtRole ? window.__gtRole() : '');
-    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${s ? (canEd ? `<label class="mucovl" title="Change the cover (founders and owner)">${art(s, 'mubig')}<span>Change cover</span><input type="file" accept="image/*" data-mucov2="${s.id}" hidden></label>` : art(s, 'mubig')) : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
+  const emptyH = () => (M.err && !M.songs.length ? `<div class="muempty">${esc(M.err)}</div>` : `<div class="muempty">${M.busy || !M.at ? 'Loading…' : 'No songs yet.' + (['owner', 'founder'].includes((window.__gtRole && window.__gtRole()) || '') ? ' Add some in Settings > Founder > Music player.' : '')}</div>`);
+  function rowH(x, i, v) {
+    const playing = !A.paused, on = x.id === M.cur, fav = isFav(x.id);
+    return `<div class="mur${on ? ' on' + (playing ? ' pl' : '') : ''}" data-mup="${x.id}" data-muv0="${esc(v)}" role="button" tabindex="0"><i><span>${i + 1}</span>${ic(on && playing ? 'pause' : 'play', 14)}</i>${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div>`
+      + `<span class="muacts"><button type="button" class="mub muhf${fav ? ' on' : ''}" data-mufav="${x.id}" aria-pressed="${fav}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ic(fav ? 'heartf' : 'heart', 16)}</button><button type="button" class="mub" data-muadd="${x.id}" aria-label="Add to a playlist" title="Add to a playlist">${ic('plus', 16)}</button>${v.startsWith('pl:') ? `<button type="button" class="mub" data-murm="${x.id}" aria-label="Remove from this playlist" title="Remove from this playlist">${ic('minus', 16)}</button>` : ''}</span><em>${x.d ? fmt(x.d) : ''}</em></div>`;
+  }
+  function upNextH() {
+    const s = song(); if (!s) return '';
+    if (M.rep === 'one') return `<div class="muup2"><h4>Up next</h4><p>Repeating this song.</p></div>`;
+    if (M.shuffle) return `<div class="muup2"><h4>Up next</h4><p>Shuffle is on: a random song from ${esc(viewName(M.ctx))} plays next.</p></div>`;
+    const ids = playOrder(), i = ids.indexOf(M.cur), nx = [];
+    for (let k = 1; k <= Math.min(5, ids.length - 1); k++) { const j = i + k; if (j >= ids.length && M.rep !== 'all') break; nx.push(ids[j % ids.length]); }
+    const rows = nx.map((id) => { const x = M.songs.find((y) => y.id === id); return x ? `<div class="muupr" data-mup="${x.id}" data-muv0="${esc(M.ctx)}" role="button" tabindex="0">${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div></div>` : ''; }).join('');
+    return `<div class="muup2"><h4>Up next <small>from ${esc(viewName(M.ctx))}</small></h4>${rows || '<p>Nothing after this song.</p>'}</div>`;
+  }
+  function nowH() {
+    const s = song(), d = A.duration || (s && s.d) || 0;
+    return `${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
 <div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
-<div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button></div>
-<div class="muvol">${volH()}</div></div>
+<div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}</div>
+${upNextH()}<div class="muvol">${volH()}</div>`;
+  }
+  function panel() {
+    const s = song();
+    const list = !M.songs.length ? emptyH() : M.songs.map((x, i) => rowH(x, i, 'all')).join('');
+    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
 <div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div></div>`;
+  }
+  function tabListH() {
+    if (!M.songs.length) return emptyH();
+    const v = M.view, q = M.q.trim().toLowerCase(), ids = viewIds(v);
+    let xs = ids.map((id) => M.songs.find((x) => x.id === id)).filter(Boolean);
+    if (q) xs = xs.filter((x) => (x.t + ' ' + (x.a || '')).toLowerCase().includes(q));
+    if (!ids.length) return `<div class="muempty">${v === 'fav' ? 'No favourites yet. Press the heart on a song to add it here.' : 'This playlist is empty. Press + on any song to add it.'}</div>`;
+    if (!xs.length) return `<div class="muempty">No songs match "${esc(M.q.trim())}".</div>`;
+    return xs.map((x, i) => rowH(x, i, v)).join('');
+  }
+  function tabHeadH() {
+    const v = M.view, n = viewIds(v).length, pl = v.startsWith('pl:');
+    return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
+  }
+  function tabSideH() {
+    const L = lib(), item = (v, name, n, icon) => `<button type="button" class="mulib${M.view === v ? ' on' : ''}${M.ctx === v && song() ? ' pl' : ''}" data-muv="${esc(v)}">${ic(icon, 16)}<span>${esc(name)}</span><small>${n}</small></button>`;
+    return item('all', 'All songs', M.songs.length, 'note') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
+      + (L.pl.length ? '<div class="mulibh">Playlists</div>' + L.pl.map((p) => item('pl:' + p.id, p.n, viewIds('pl:' + p.id).length, 'list')).join('') : '<p class="mulibn">No playlists yet. Make one below, then add songs with +.</p>');
+  }
+  function tabHTML() {
+    const s = song();
+    let cw = null; try { cw = JSON.parse(localStorage.getItem('gt.mu.cols') || 'null'); } catch (e) {   }
+    const cst = cw && cw.l && cw.r ? ` style="--mul:${Math.round(cw.l)}px;--mur:${Math.round(cw.r)}px"` : '';
+    return `<div class="mut"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div></div>`;
+  }
+  function tabDraw(tb) {
+    const s = song(), root = tb.querySelector('.mut');
+    if (!root) { tb.innerHTML = tabHTML(); return; }
+    const n = root.querySelector('.mutn'); if (n) { n.style.setProperty('--h', hue(s)); n.innerHTML = nowH(); }
+    const h = root.querySelector('.mutlt'); if (h) h.innerHTML = tabHeadH();
+    const l = root.querySelector('.mutl'); if (l) { const y = l.scrollTop; l.innerHTML = tabListH(); l.scrollTop = y; }
+    const sd = root.querySelector('.mutsdl'); if (sd) sd.innerHTML = tabSideH();
+  }
+  let popFor = '', popAt = null;
+  function popClose() { const p = document.getElementById('mupop'); if (p) p.remove(); popFor = ''; }
+  function popDraw() {
+    if (!popFor) return; let p = document.getElementById('mupop');
+    if (!p) { p = document.createElement('div'); p.id = 'mupop'; p.setAttribute('role', 'menu'); document.body.appendChild(p); }
+    const L = lib(), x = M.songs.find((y) => y.id === popFor);
+    p.innerHTML = `<b>Add "${esc(x ? x.t : '')}" to</b>${L.pl.map((q) => { const has = q.s.includes(popFor); return `<button type="button" role="menuitemcheckbox" aria-checked="${has}" class="${has ? 'on' : ''}" data-mupt="${esc(q.id)}">${ic(has ? 'check' : 'plus', 14)}<span>${esc(q.n)}</span></button>`; }).join('') || '<p>No playlists yet.</p>'}<form data-mupnew><input type="text" maxlength="40" placeholder="New playlist" aria-label="New playlist name"><button type="submit" class="g">Add</button></form>`;
+    if (popAt) { const w = 240, h = p.offsetHeight || 200; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, popAt.x - w + 20)) + 'px'; p.style.top = Math.max(8, Math.min(innerHeight - h - 8, popAt.y + 14)) + 'px'; }
+  }
+  function newList(name, withSong) {
+    const n = String(name || '').trim().slice(0, 40); if (!n) return null;
+    const L = lib(); if (L.pl.length >= 50) return null;
+    const p = { id: rid(), n, s: withSong ? [withSong] : [] }; L.pl.push(p); saveLib(L); return p;
   }
   function mini() {
     const s = song();
-    return `${s ? art(s, 'mumart') : ''}<div class="mumt" data-mua="open" title="Open the player"><b>${esc(s ? s.t : '')}</b><small>${esc(s ? s.a || 'Unknown artist' : '')}</small></div><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next', 16)}</button><div class="mumv">${volH()}</div><button type="button" class="mub" data-mua="stop" aria-label="Stop and close the mini player" title="Stop">${ic('x', 15)}</button><div class="mumprog"><i></i></div>`;
+    return `<span class="mumgrip" title="Drag to move (double-click: back to the corner, normal size)" aria-hidden="true">${ic('grip', 16)}</span>${s ? art(s, 'mumart') : ''}<div class="mumt" data-mua="open" title="Open the player"><b>${esc(s ? s.t : '')}</b><small>${esc(s ? s.a || 'Unknown artist' : '')}</small></div><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next', 16)}</button><div class="mumv">${volH()}</div><button type="button" class="mub" data-mua="stop" aria-label="Stop and close the mini player" title="Stop">${ic('x', 15)}</button><div class="mumprog" data-museek2 title="Click or drag to jump"><i></i></div><span class="mumrs e" data-murs="e" title="Drag to resize" aria-hidden="true"></span><span class="mumrs c" data-murs="c" title="Drag to resize" aria-hidden="true"></span>`;
   }
+  const tabOn = () => { const t = document.getElementById('music'); return !!(t && t.classList.contains('on')); };
   function draw() {
+    pushState(true);
+    const tb = document.getElementById('music');
+    if (tb && tabOn() && allowed()) tabDraw(tb);
     let p = document.getElementById('gtmu');
     if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; }
     else if (p) p.remove();
     let m = document.getElementById('gtmumini');
-    if (!M.open && song() && allowed()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
+    if (!M.open && !tabOn() && song() && allowed()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
     else if (m) m.remove();
     if (!allowed() && !A.paused) A.pause();
     prog();
   }
+  const MSZ = 'gt.mu.size', MINW = 300, MAXW = 900, MINH = 56, MAXH = 150;
+  function mSize(m) {
+    let z = null; try { z = JSON.parse(localStorage.getItem(MSZ) || 'null'); } catch (er) {   }
+    if (!z || !Number.isFinite(z.w)) { m.style.width = ''; m.style.height = ''; m.classList.remove('sized', 'tight'); return; }
+    const w = Math.max(MINW, Math.min(Math.min(MAXW, innerWidth - 12), z.w)), h = Math.max(MINH, Math.min(MAXH, z.h || 60));
+    m.style.width = w + 'px'; m.style.height = h + 'px'; m.style.setProperty('--mh', h + 'px'); m.classList.add('sized'); m.classList.toggle('tight', w < 380);
+  }
   function mPlace(m) {
+    mSize(m);
     let p = null; try { p = JSON.parse(localStorage.getItem('gt.mu.pos') || 'null'); } catch (er) {   }
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) { m.style.left = m.style.top = m.style.bottom = ''; return; }
     const w = m.offsetWidth || 420, h = m.offsetHeight || 60;
     m.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, p.x * innerWidth))) + 'px';
     m.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, p.y * innerHeight))) + 'px'; m.style.bottom = 'auto';
   }
-  { let drag = null, moved = false;
+  { let drag = null;
     document.addEventListener('pointerdown', (e) => {
-      const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || e.button !== 0 || e.target.closest('button,input')) return;
-      const r = m.getBoundingClientRect(); drag = { m, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY }; moved = false;
+      const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || e.button !== 0) return;
+      const rs = e.target.closest('[data-murs]'), gp = e.target.closest('.mumgrip'); if (!rs && !gp) return;
+      e.preventDefault();
+      const r = m.getBoundingClientRect();
+      drag = { m, id: e.pointerId, mode: rs ? rs.dataset.murs : 'move', dx: e.clientX - r.left, dy: e.clientY - r.top, w0: r.width, h0: r.height, sx: e.clientX, sy: e.clientY };
+      m.classList.add(rs ? 'muresz' : 'mudrag'); try { m.setPointerCapture(e.pointerId); } catch (er) {   }
+      if (rs) { m.style.left = r.left + 'px'; m.style.top = r.top + 'px'; m.style.bottom = 'auto'; }
     });
     document.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (!moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
-      if (!moved) { moved = true; drag.m.classList.add('mudrag'); try { drag.m.setPointerCapture(drag.id); } catch (er) {   } }
-      const w = drag.m.offsetWidth, h = drag.m.offsetHeight;
-      drag.m.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - drag.dx)) + 'px';
-      drag.m.style.top = Math.max(6, Math.min(innerHeight - h - 6, e.clientY - drag.dy)) + 'px'; drag.m.style.bottom = 'auto';
+      if (!drag || e.pointerId !== drag.id) return; const m = drag.m;
+      if (drag.mode === 'move') {
+        const w = m.offsetWidth, h = m.offsetHeight;
+        m.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - drag.dx)) + 'px';
+        m.style.top = Math.max(6, Math.min(innerHeight - h - 6, e.clientY - drag.dy)) + 'px'; m.style.bottom = 'auto';
+        return;
+      }
+      const left = parseFloat(m.style.left) || 0, top = parseFloat(m.style.top) || 0;
+      const w = Math.max(MINW, Math.min(Math.min(MAXW, innerWidth - left - 6), drag.w0 + e.clientX - drag.sx));
+      m.style.width = w + 'px'; m.classList.add('sized'); m.classList.toggle('tight', w < 380);
+      if (drag.mode === 'c') { const h = Math.max(MINH, Math.min(Math.min(MAXH, innerHeight - top - 6), drag.h0 + e.clientY - drag.sy)); m.style.height = h + 'px'; m.style.setProperty('--mh', h + 'px'); }
     });
     const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return; const m = drag.m; drag = null; m.classList.remove('mudrag');
-      if (moved) { const r = m.getBoundingClientRect(); try { localStorage.setItem('gt.mu.pos', JSON.stringify({ x: +(r.left / innerWidth).toFixed(4), y: +(r.top / innerHeight).toFixed(4) })); } catch (er) {   } }
+      if (!drag || e.pointerId !== drag.id) return; const m = drag.m, mode = drag.mode; drag = null; m.classList.remove('mudrag', 'muresz');
+      const r = m.getBoundingClientRect();
+      try {
+        localStorage.setItem('gt.mu.pos', JSON.stringify({ x: +(r.left / innerWidth).toFixed(4), y: +(r.top / innerHeight).toFixed(4) }));
+        if (mode !== 'move') localStorage.setItem(MSZ, JSON.stringify({ w: Math.round(r.width), h: Math.round(r.height) }));
+      } catch (er) {   }
     };
     document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-    document.addEventListener('click', (e) => { if (moved && e.target.closest && e.target.closest('#gtmumini')) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
-    document.addEventListener('dblclick', (e) => { const m = e.target.closest && e.target.closest('#gtmumini'); if (m && !e.target.closest('button,input')) { try { localStorage.removeItem('gt.mu.pos'); } catch (er) {   } mPlace(m); } });
+    document.addEventListener('dblclick', (e) => { const g = e.target.closest && e.target.closest('#gtmumini .mumgrip'); if (!g) return; try { localStorage.removeItem('gt.mu.pos'); localStorage.removeItem(MSZ); } catch (er) {   } mPlace(g.closest('#gtmumini')); });
     window.addEventListener('resize', () => { const m = document.getElementById('gtmumini'); if (m) mPlace(m); });
   }
+  const seekTo = (f) => { const d = A.duration || (song() && song().d) || 0; if (!d || !song()) return; A.currentTime = Math.max(0, Math.min(d - 0.25, f * d)); prog(); pushState(true); };
+  { let sk = null;
+    const at = (e) => { const r = sk.b.getBoundingClientRect(); return (e.clientX - r.left) / Math.max(1, r.width); };
+    document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('#gtmumini [data-museek2]'); if (!b || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); sk = { b, id: e.pointerId }; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (er) {   } seekTo(at(e)); }, true);
+    document.addEventListener('pointermove', (e) => { if (sk && e.pointerId === sk.id) seekTo(at(e)); });
+    const skEnd = (e) => { if (sk && e.pointerId === sk.id) { sk.b.classList.remove('on'); sk = null; } };
+    document.addEventListener('pointerup', skEnd); document.addEventListener('pointercancel', skEnd);
+  }
+  var stT = 0, stK = '';
+  function pushState(force) {
+    if (window.__GT_WEB__ || !gt.muState) return;
+    const s = allowed() ? song() : null;
+    const st = s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), h: hue(s), p: !A.paused, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null;
+    const k = st ? st.t + '|' + st.c + '|' + st.p : '';
+    if (!force && k === stK && Date.now() - stT < 1000) return;
+    stK = k; stT = Date.now(); try { gt.muState(st); } catch (e) {   }
+  }
+  if (!window.__GT_WEB__ && gt.onMuCmd) gt.onMuCmd((a) => { if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev(); else if (/^seek:(0|1|0\.\d{1,6})$/.test(a)) seekTo(Number(a.slice(5))); });
+  A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; draw(); }
   window.__gtMusic = { open, can: allowed };
+  {
+    const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
+    if (nav && vsec) {
+      const sec = document.createElement('section'); sec.id = 'music'; sec.className = 'gdark'; vsec.parentNode.appendChild(sec);
+      const tb = document.createElement('button'); tb.textContent = 'Music'; tb.dataset.t = 'music'; nav.appendChild(tb);
+      tb.onclick = () => { window.show('music'); draw(); load(); };
+      new MutationObserver(() => draw()).observe(sec, { attributes: true, attributeFilter: ['class'] });
+      let sp = null;
+      sec.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest('.musplit'); if (!b || e.button !== 0) return; e.preventDefault();
+        const g = sec.querySelector('.mut'); if (!g) return; const kids = g.children;
+        sp = { b, g, side: b.dataset.musp, id: e.pointerId, L: kids[0].getBoundingClientRect().width, R: kids[4].getBoundingClientRect().width };
+        b.classList.add('on'); g.classList.add('musz'); try { b.setPointerCapture(e.pointerId); } catch (er) {   }
+      });
+      sec.addEventListener('pointermove', (e) => {
+        if (!sp || e.pointerId !== sp.id) return; const r = sp.g.getBoundingClientRect(), room = r.width - 28 - 360;
+        if (sp.side === 'l') sp.L = Math.max(260, Math.min(room - sp.R, e.clientX - r.left - 7)); else sp.R = Math.max(220, Math.min(room - sp.L, r.right - e.clientX - 7));
+        sp.g.style.setProperty('--mul', Math.round(sp.L) + 'px'); sp.g.style.setProperty('--mur', Math.round(sp.R) + 'px');
+      });
+      const spEnd = (e) => { if (!sp || e.pointerId !== sp.id) return; sp.b.classList.remove('on'); sp.g.classList.remove('musz'); try { localStorage.setItem('gt.mu.cols', JSON.stringify({ l: Math.round(sp.L), r: Math.round(sp.R) })); } catch (er) {   } sp = null; };
+      sec.addEventListener('pointerup', spEnd); sec.addEventListener('pointercancel', spEnd);
+      sec.addEventListener('dblclick', (e) => { if (!e.target.closest('.musplit')) return; try { localStorage.removeItem('gt.mu.cols'); } catch (er) {   } const g = sec.querySelector('.mut'); if (g) { g.style.removeProperty('--mul'); g.style.removeProperty('--mur'); } });
+      const prevLock = window.__gtTabLocked;
+      window.__gtTabLocked = (id) => (id === 'music' ? !allowed() : !!(prevLock && prevLock(id)));
+    }
+  }
   document.addEventListener('click', (e) => {
-    const r = e.target.closest('#gtmu,#gtmumini'); if (!r) return;
+    if (popFor && !e.target.closest('#mupop,[data-muadd]')) popClose();
+    const r = e.target.closest('#gtmu,#gtmumini,#music,#mupop'); if (!r) return;
     if (e.target.id === 'gtmu') { close(); return; }
-    const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.mup === M.cur) toggle(); else play(p.dataset.mup); return; }
+    const fv = e.target.closest('[data-mufav]'); if (fv) { const id = fv.dataset.mufav, L = lib(), k = L.fav.indexOf(id); if (k < 0) L.fav.unshift(id); else L.fav.splice(k, 1); saveLib(L); draw(); return; }
+    const ad = e.target.closest('[data-muadd]'); if (ad) { if (popFor === ad.dataset.muadd) { popClose(); return; } popFor = ad.dataset.muadd; const b = ad.getBoundingClientRect(); popAt = { x: b.right, y: b.bottom }; popDraw(); popDraw(); return; }
+    const pt = e.target.closest('[data-mupt]'); if (pt) { const L = lib(), p = L.pl.find((x) => x.id === pt.dataset.mupt); if (p) { const k = p.s.indexOf(popFor); if (k < 0) p.s.push(popFor); else p.s.splice(k, 1); saveLib(L); } popDraw(); draw(); return; }
+    const rm = e.target.closest('[data-murm]'); if (rm) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p) { p.s = p.s.filter((x) => x !== rm.dataset.murm); saveLib(L); } draw(); return; }
+    const lv = e.target.closest('[data-muv]'); if (lv) { M.view = lv.dataset.muv; M.delArm = ''; const l = document.querySelector('#music .mutl'); if (l) l.scrollTop = 0; draw(); return; }
+    const pd = e.target.closest('[data-mupdel]'); if (pd) { const v = 'pl:' + pd.dataset.mupdel; if (M.delArm !== v) { M.delArm = v; draw(); return; } const L = lib(); L.pl = L.pl.filter((x) => x.id !== pd.dataset.mupdel); saveLib(L); M.delArm = ''; if (M.ctx === v) M.ctx = 'all'; M.view = 'all'; draw(); return; }
+    const pa = e.target.closest('[data-muplay]'); if (pa) { const ids = viewIds(M.view); if (!ids.length) return; M.ctx = M.view; if (pa.dataset.muplay === 'shuffle') { M.shuffle = true; ls('gt.mu.sh', 1); play(ids[Math.floor(Math.random() * ids.length)]); } else { if (M.shuffle) { M.shuffle = false; ls('gt.mu.sh', 0); } play(ids[0]); } return; }
+    const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) toggle(); else play(p.dataset.mup); return; }
     const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
     if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
     else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
@@ -1527,11 +1725,20 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     else if (a === 'stop') { A.pause(); A.removeAttribute('src'); A.load(); M.cur = ''; draw(); }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popFor) { popClose(); return; }
     if (e.key === 'Escape' && M.open) { close(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#gtmu [data-mup]')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest(':is(#gtmu,#music) [data-mup]') && e.target.matches('[data-mup]')) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest && e.target.closest('[data-muplnew],[data-mupnew]'); if (!f) return; e.preventDefault();
+    const inp = f.querySelector('input'), p = newList(inp && inp.value, f.hasAttribute('data-mupnew') ? popFor : '');
+    if (!p) return; if (inp) inp.value = '';
+    if (f.hasAttribute('data-mupnew')) popDraw(); else M.view = 'pl:' + p.id;
+    draw();
   });
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.muq !== undefined) { M.q = t.value; const l = document.querySelector('#music .mutl'); if (l) l.innerHTML = tabListH(); return; }
     if (t.dataset && t.dataset.muvol !== undefined) { A.volume = Number(t.value); muted = false; A.muted = false; ls('gt.mu.vol', A.volume); document.querySelectorAll('[data-muvol]').forEach((x) => { if (x !== t) x.value = t.value; x.style.setProperty('--p', Number(t.value) * 100 + '%'); }); return; }
     if (t.dataset && t.dataset.museek !== undefined) { M.seek = true; t.style.setProperty('--p', (Number(t.value) / Number(t.max || 1)) * 100 + '%'); document.querySelectorAll('[data-mut]').forEach((x) => { x.textContent = fmt(Number(t.value)); }); }
   });

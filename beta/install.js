@@ -91,7 +91,7 @@
 
   function betaChip() {
     if (document.getElementById('gtbeta')) return;
-    const on = !!window.__GT_BETA__, info = window.__gtbetaInfo;
+    const on = !!window.__GT_BETA__, info = window.__gtbetaInfo, dev = !!window.__GT_DEV__;
     if (!on && !info) return;
     const hd = document.querySelector('header.gtbar') || document.querySelector('header'); if (!hd) return;
     if (!document.getElementById('gtbeta-css')) {
@@ -105,16 +105,19 @@
         + '#gtbetap a{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:8px;padding:9px 12px;background:#e8b84a;color:#16130a}#gtbetap a.alt{background:transparent;color:#e6e7ea;border:1px solid #3a3d43}';
       document.head.appendChild(st);
     }
-    const b = document.createElement('button'); b.id = 'gtbeta'; b.type = 'button'; b.className = on ? 'on' : '';
+    if (dev && !document.getElementById('gtdev-css')) { const sd = document.createElement('style'); sd.id = 'gtdev-css'; sd.textContent = '#gtbeta.dev{border-color:#4ad3c3;background:#4ad3c3;color:#06201d}#gtbeta.dev i{background:rgba(6,32,29,.35)}#gtbeta.dev i::after{background:#06201d}#gtbetap a.dv{background:#4ad3c3;color:#06201d}#gtbetap a+a{margin-top:8px}'; document.head.appendChild(sd); }
+    const b = document.createElement('button'); b.id = 'gtbeta'; b.type = 'button'; b.className = on ? (dev ? 'on dev' : 'on') : '';
     b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on ? 'true' : 'false');
-    b.title = on ? 'You are on the beta. Click to go back to the regular site.' : 'Try the beta: the next version of Pathfinder, early';
-    b.innerHTML = 'Beta<i aria-hidden="true"></i>';
+    b.title = dev ? 'You are on the dev copy. Click for options.' : on ? 'You are on the beta. Click to go back to the regular site.' : 'Try the beta: the next version of Pathfinder, early';
+    b.innerHTML = (dev ? 'Dev' : 'Beta') + '<i aria-hidden="true"></i>';
     b.addEventListener('click', () => {
       let p = document.getElementById('gtbetap'); if (p) { p.remove(); return; }
       p = document.createElement('div'); p.id = 'gtbetap';
       const r = b.getBoundingClientRect(); p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 308, r.right - 300)) + 'px';
       const v = on ? (window.__GT_BETA_V__ || '') : (info && info.v) || '';
-      p.innerHTML = on
+      p.innerHTML = dev
+        ? '<b>Dev copy</b><p>The work-in-progress copy of Pathfinder: every change lands here first, before the beta. Same sign-in and settings as the regular site; things here may break.</p>' + (v ? '<small>' + v + '</small>' : '') + '<a class="alt" href="../">Back to the regular site</a><a class="alt" href="../beta/">Go to the beta</a><a class="alt" href="__lock">Lock dev in this browser</a>'
+        : on
         ? '<b>Beta is on</b><p>You are on the next version of Pathfinder, published early to try out. Same sign-in and settings as the regular site; things here may still change or break.</p>' + (v ? '<small>' + v + '</small>' : '') + '<a class="alt" href="../">Turn beta off (back to the regular site)</a>'
         : '<b>Try the beta</b><p>The next version of Pathfinder, published early. Same sign-in and settings; you can come back any time from this same switch.</p>' + (v ? '<small>' + v + '</small>' : '') + '<a href="beta/">Turn beta on</a>';
       document.body.appendChild(p);
