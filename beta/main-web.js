@@ -1935,17 +1935,25 @@ function wlUnpack(j) {
     return { ...l, rolls };
   });
 }
-let WLWARM = null;
+let WLWARM = null, WLJ = null;
 function wlWarm() {
-  if (WLC) return Promise.resolve();
+  if (WLC || WLJ) return Promise.resolve();
   if (!WLWARM) WLWARM = fs.promises.readFile(wlPath2()).then((buf) => new Promise((ok) => zlib.gunzip(buf, (er, out) => {
-    try { if (!er && !WLC) { const j = JSON.parse(out.toString('utf8')); if (j && Array.isArray(j.lists)) WLC = wlUnpack(j); } } catch (e) {   }
+    try { if (!er && !WLC) { const j = JSON.parse(out.toString('utf8')); if (j && Array.isArray(j.lists)) WLJ = j; } } catch (e) {   }
     ok();
   }))).catch(() => {}).finally(() => { WLWARM = null; });
   return WLWARM;
 }
+function wlPubPacked(j) {
+  const nt = j.notes || [], rolls = {}, notes = [], ix = new Map(); let n = 0;
+  const ni = (s) => { s = s || ''; let i = ix.get(s); if (i === undefined) { i = notes.length; notes.push(s); ix.set(s, i); } return i; };
+  const ppc = (l) => { const m = String(l.desc || '').match(/PPC\s*=\s*(\d)/i) || String(l.url || '').match(/_PPC(\d)\b/i); return m ? +m[1] : 0; };
+  for (const l of j.lists) { const q = ppc(l); for (const k in l.rolls || {}) { const dst = (rolls[k] = rolls[k] || []); for (const o of l.rolls[k]) { const r = [String(o[0] || ''), ni(nt[o[1]]), o[2] ? 1 : 0, o[3] || '']; if (q) r.push(q); dst.push(r); } n += l.rolls[k].length; } }
+  return { n, rolls, notes, lists: j.lists.map(({ rolls: _r, ...meta }) => meta) };
+}
 function wlRead() {
   if (WLC) return WLC.slice();
+  if (WLJ) { WLC = wlUnpack(WLJ); WLJ = null; return WLC.slice(); }
   try {
     const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(wlPath2())).toString('utf8'));
     if (j && Array.isArray(j.lists)) { WLC = wlUnpack(j); return WLC.slice(); }
@@ -1965,7 +1973,7 @@ function wlRead() {
 }
 let wlQ = Promise.resolve();
 function wlWrite(lists, dropOld) {
-  WLC = lists.slice(); WLP = null;
+  WLC = lists.slice(); WLP = null; WLJ = null;
   const data = JSON.stringify(wlPack(lists));
   wlQ = wlQ.then(() => new Promise((res) => zlib.gzip(data, { level: 6 }, async (er, buf) => {
     if (!er) {
@@ -2002,6 +2010,7 @@ H('wl:get', async (e, v) => {
   }
   if (v && v.wait && WLBG) await WLBG;
   if (!WLC) await wlWarm();
+  if (!WLP && WLJ && !WLJ.lists.some((l) => l.id !== 'mine' && !l.url && (l.n || 0) <= WL_SMALL && !l.err)) WLP = wlPubPacked(WLJ);
   if (!WLP) { const L = wlRead(); if (wlFoldSmall(L)) { wlWrite(L); wlTouch(); } WLP = wlPub(L); }
   return { ...WLP, bg: WLBG ? 1 : 0 };
 });
@@ -2033,7 +2042,7 @@ H('wl:set', async (e, v) => {
 });
 H('wl:remove', (e, v) => { const id = TXT(OBJ(v).id, 20); const lists = wlRead().filter((l) => l.id !== id); wlWrite(lists); wlTouch(); return wlPub(lists); });
 H('wl:refresh', async () => { const lists = wlRead(); await Promise.all(lists.filter((l) => l.url).map(wlRefreshOne)); wlWrite(lists); return wlPub(lists); });
-H('wl:clear', async () => { WLC = null; WLP = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
+H('wl:clear', async () => { WLC = null; WLP = null; WLJ = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
 
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
 const WL_SMALL = 10;
