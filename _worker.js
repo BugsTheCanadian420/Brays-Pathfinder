@@ -1,4 +1,4 @@
-const API = "https://api.d2pathfinder.com", REPO = "BugsTheCanadian420/Brays-Pathfinder", DOMAIN = "d2pathfinder.com", VER = "0.3.66";
+const API = "https://api.d2pathfinder.com", REPO = "BugsTheCanadian420/Brays-Pathfinder", DOMAIN = "d2pathfinder.com", VER = "0.3.67";
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const api = (env, p) => (env.TOKEN && env.TOKEN.fetch ? env.TOKEN.fetch(new Request(API + p, { headers: { Accept: 'application/json' } })) : fetch(API + p, { headers: { Accept: 'application/json' } }));
 let REL = null;

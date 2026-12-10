@@ -237,9 +237,28 @@ async function api(p, auth = true) {
 let DEFS = null;
 let DEFSP = null;
 let MFQ = null;
+const MFF = () => path.join(app.getPath('userData'), 'mf.json');
+function mfNet() {
+  const p = api('/Destiny2/Manifest/', false).then((m) => {
+    const o = { version: m.version, jsonWorldComponentContentPaths: { en: (m.jsonWorldComponentContentPaths || {}).en || {} } };
+    fs.promises.writeFile(MFF(), JSON.stringify({ at: Date.now(), m: o })).catch(() => {});
+    return o;
+  });
+  return p;
+}
 function manifest() {
   if (MFQ && Date.now() - MFQ.at < 600000) return MFQ.p;
-  const p = api('/Destiny2/Manifest/', false); MFQ = { at: Date.now(), p };
+  if (!MFQ) {
+    try {
+      const o = JSON.parse(fs.readFileSync(MFF(), 'utf8'));
+      if (o && o.m && o.m.version && o.m.jsonWorldComponentContentPaths && Date.now() - o.at < 3 * 3600000) {
+        const p0 = Promise.resolve(o.m); MFQ = { at: Date.now(), p: p0 };
+        mfNet().then((m) => { if (MFQ && MFQ.p === p0) MFQ = { at: Date.now(), p: Promise.resolve(m) }; }, () => {});
+        return p0;
+      }
+    } catch (e) {   }
+  }
+  const p = mfNet(); MFQ = { at: Date.now(), p };
   p.catch(() => { if (MFQ && MFQ.p === p) MFQ = null; });
   return p;
 }
@@ -914,7 +933,25 @@ H('desk:claim', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/a
 H('desk:note', async (e, v) => { staffOnly(); OBJ(v); const text = TXT(v.text, 2000).trim(); if (!text) throw new Error('Write the note first.'); return (await helpReq('/acct/help/note', { id: HID(v.id), text }, true)).ticket; });
 H('desk:block', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/block', { id: HID(v.id), on: !!v.on }, true)).ticket; });
 let FLAGS = null, FLAGS_AT = 0;
-let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}, FLAGS_BGS = [];
+let FLAGS_CL = {}, FLAGS_MYCL = [];
+let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}, FLAGS_BGS = [], FLAGS_BGMETA = { hide: [], names: {} };
+function clClean(cl) { const o = {}; if (cl && typeof cl === 'object') Object.keys(cl).filter((k) => /^c-[a-f0-9]{8}$/.test(k)).slice(0, 30).forEach((k) => { const v = cl[k] || {}; o[k] = { n: String(v.n || 'Style').slice(0, 24), d: String(v.d || '').slice(0, 90), who: Array.isArray(v.who) ? v.who.map((x) => String(x).slice(0, 40)).slice(0, 8) : [] }; }); return o; }
+H('look:custom', async (e, v) => {
+  OBJ(v); const op = TXT(v.op, 6); if (!['save', 'del'].includes(op)) throw new Error('Unknown change.');
+  const body = { op, id: TXT(v.id || '', 12) };
+  if (op === 'save') {
+    body.n = TXT(v.n || '', 40); body.d = TXT(v.d || '', 120); body.own = Array.isArray(v.own) ? v.own.slice(0, 8).map((x) => TXT(String(x || ''), 60)) : [];
+    if (v.relook === true) body.relook = true;
+    if (v.L && typeof v.L === 'object') { const L = v.L, o = {}; ['theme', 'accent', 'bg', 'anim', 'font'].forEach((k) => { if (typeof L[k] === 'string') o[k] = TXT(L[k], 40); }); ['bgdim', 'glow'].forEach((k) => { if (Number.isFinite(+L[k])) o[k] = Math.round(+L[k]); }); if (typeof L.cardart === 'boolean') o.cardart = L.cardart; body.L = o; }
+  }
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+  const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
+  const r = await fetch(base + '/look/custom', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: JSON.stringify(body) });
+  const j = await readJson(r).catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
+  FLAGS_CL = clClean(j.cl); FLAGS_LOOKS = j.looks || FLAGS_LOOKS; FLAGS_AT = 0;
+  return { id: typeof j.id === 'string' ? j.id : '', cl: FLAGS_CL, looks: FLAGS_LOOKS || {} };
+});
 H('look:set', async (e, v) => {
   OBJ(v); const look = TXT(v.look, 10), bg = TXT(v.bg, 40);
   const full = { look, bg };
@@ -923,6 +960,8 @@ H('look:set', async (e, v) => {
   ['bgdim', 'glow'].forEach((k) => { if (Number.isFinite(+v[k])) full[k] = Math.round(+v[k]); });
   if (['off', 'subtle', 'full'].includes(v.anim)) full.anim = v.anim;
   if (typeof v.cardart === 'boolean') full.cardart = v.cardart;
+  if (typeof v.font === 'string' && /^[a-z]{1,12}$/.test(v.font)) full.font = v.font;
+  ['fh', 'fb'].forEach((k) => { if (typeof v[k] === 'string' && /^[a-z0-9]{2,24}$/.test(v[k])) full[k] = v[k]; });
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
   const r = await fetch(base + '/look', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: JSON.stringify(full) });
@@ -930,6 +969,7 @@ H('look:set', async (e, v) => {
   if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
   FLAGS_LOOKS = j.looks || FLAGS_LOOKS; return { looks: FLAGS_LOOKS || {} };
 });
+function bgMetaClean(m) { m = m && typeof m === 'object' ? m : {}; const names = {}; Object.entries(m.names && typeof m.names === 'object' ? m.names : {}).slice(0, 80).forEach(([k, v]) => { if (/^[a-z0-9-]{1,40}$/.test(k) && typeof v === 'string') names[k] = v.slice(0, 32); }); return { hide: (Array.isArray(m.hide) ? m.hide : []).filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60), names }; }
 async function bgCall(method, p, body) {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
   const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
@@ -937,9 +977,11 @@ async function bgCall(method, p, body) {
   const j = await readJson(r).catch(() => ({}));
   if (!r.ok) throw new Error((j && j.message) || 'The token service said no (' + r.status + ').');
   FLAGS_BGS = Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : FLAGS_BGS;
-  return { bgs: FLAGS_BGS };
+  if (j && j.meta) FLAGS_BGMETA = bgMetaClean(j.meta);
+  return { bgs: FLAGS_BGS, meta: FLAGS_BGMETA };
 }
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
+H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
 H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });
 const usageRnd = () => { try { return globalThis.crypto.randomUUID().replace(/-/g, ''); } catch (e) { return Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); } };
 async function usagePing() {
@@ -976,7 +1018,7 @@ H('flags:get', async (e, v) => {
     try {
       const r = await fetch(base + '/flags', { headers: { Accept: 'application/json', ...(sess ? { Authorization: 'Bearer ' + sess } : {}) }, signal: ac.signal });
       if (r.ok) {
-        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
+        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGMETA = bgMetaClean(j && j.bgmeta); FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_CL = clClean(j && j.cl); FLAGS_MYCL = j && j.me && Array.isArray(j.me.cl) ? j.me.cl.filter((x) => /^c-[a-f0-9]{8}$/.test(x)).slice(0, 30) : sess ? FLAGS_MYCL : []; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
         if (sess && j && 'me' in j) {
           const c2 = rd();
           if (c2.pfa && c2.pfa.sess === sess) {
@@ -988,7 +1030,7 @@ H('flags:get', async (e, v) => {
     } catch (er) {   } finally { clearTimeout(tm); }
   }
   const st = pfaStatus();
-  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', bgs: FLAGS_BGS, bgBase: base ? base + '/bg/' : '' };
+  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', cl: FLAGS_CL || {}, mycl: st.on ? FLAGS_MYCL : [], bgs: FLAGS_BGS, bgmeta: FLAGS_BGMETA, bgBase: base ? base + '/bg/' : '' };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
@@ -1021,6 +1063,7 @@ H('pfa:delete', async () => { const c = rd(); if (!c.pfa || !c.pfa.sess) throw n
 setInterval(() => { if (rd().pfa) pfaRun().catch(() => {}); }, 6 * 3600e3);
 if (WEB) H('auth:webcode', async (e, v) => { OBJ(v); await tokenReq({ grant_type: 'authorization_code', code: TXT(v.code, 4000) }); const c = rd(); if (c.tok && c.accts && c.accts[c.tok.mid]) { delete c.accts[c.tok.mid]; wr(c); } return true; });
 const PMDEF = {}, TITLES = {}, ENTC = {}, OVR = {};
+let OVRJOB = null;
 const SDF = () => path.join(app.getPath('userData'), 'sdefs.json');
 let SDC = null, sdT = null;
 function sdc(df) {
@@ -1036,15 +1079,17 @@ const SDTRIM = {
   DestinySandboxPerkDefinition: (o) => { const d = o.displayProperties || {}; return { displayProperties: { name: d.name || '', description: d.description || '', icon: d.icon || '' } }; },
   DestinyStatDefinition: (o) => ({ displayProperties: { icon: (o.displayProperties || {}).icon || '' } }),
 };
-let GILD = { at: 0, v: {} };
+let GILD = { at: 0, v: {} }, GILDP = null;
 async function gildedSet() {
   if (Date.now() - GILD.at < 600000) return GILD.v;
-  try {
+  if (GILDP) return GILDP;
+  GILDP = (async () => { try {
     await ensureM();
     const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=900`);
     GILD = { at: Date.now(), v: (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {} };
   } catch (e) { GILD.at = Date.now() - 540000; }
-  return GILD.v;
+  return GILD.v; })().finally(() => { GILDP = null; });
+  return GILDP;
 }
 async function titleOf(x) {
   const h = x.titleRecordHash; if (!h) return '';
@@ -1061,7 +1106,7 @@ async function isGilded(x) {
   if (!GLC) { try { GLC = JSON.parse(fs.readFileSync(apath('gild.json'), 'utf8')) || {}; } catch (e) { GLC = {}; } }
   const val = () => { const r = GILD.v[t.g]; return r && r.completedCount > 0 ? 1 : 0; };
   const fresh1 = GILD.at && Date.now() - GILD.at < 600000;
-  if (!fresh1 && GLC[t.g] !== undefined) { gildedSet().then(() => { const v2 = val(); if (GLC[t.g] !== v2) { GLC[t.g] = v2; glcSave(); } }).catch(() => {}); return GLC[t.g]; }
+  if (!fresh1 && GLC[t.g] !== undefined) { setTimeout(() => gildedSet().then(() => { const v2 = val(); if (GLC[t.g] !== v2) { GLC[t.g] = v2; glcSave(); } }).catch(() => {}), 20000); return GLC[t.g]; }
   await gildedSet(); const v = val(); if (GLC[t.g] !== v) { GLC[t.g] = v; glcSave(); } return v;
 }
 async function ent(type, h) { return api('/Destiny2/Manifest/' + type + '/' + h + '/', false); }
@@ -1092,13 +1137,19 @@ H('vault:cached', () => {
   } catch (e) { return null; }
 });
 let PLUGS = null;
+let PLUGSAT = 0, PLUGSP = null;
+async function plugsGet() {
+  if (PLUGS && Object.keys(PLUGS.p).length + Object.keys(PLUGS.c).length && Date.now() - PLUGSAT < 600000) return PLUGS;
+  if (!PLUGSP) PLUGSP = (async () => { const m = await memb(); const r = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=125`); PLUGS = { p: (r.profilePlugSets && r.profilePlugSets.data && r.profilePlugSets.data.plugs) || {}, c: (r.characterPlugSets && r.characterPlugSets.data) || {} }; PLUGSAT = Date.now(); return PLUGS; })().catch(() => PLUGS).finally(() => { PLUGSP = null; });
+  return PLUGSP;
+}
 H('vault:load', async () => {
   const m = await memb();
   const ldP = lodefs().catch(() => ({ names: {}, colors: {}, icons: {} }));
   const [df, pr] = await Promise.all([defs(), api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,103,200,201,205,206,300,304,305,310,1000`)]);
   xdLoad(df);
   ICMP = { mid: String(m.membershipId), ic: pr.itemComponents || {} }; IDIRTY = new Set();
-  PLUGS = { p: (pr.profilePlugSets && pr.profilePlugSets.data && pr.profilePlugSets.data.plugs) || {}, c: (pr.characterPlugSets && pr.characterPlugSets.data) || {} };
+  PLUGSAT = 0;
   const d = df.d;
   const ld = await ldP;
   const inst = (pr.itemComponents && pr.itemComponents.instances && pr.itemComponents.instances.data) || {};
@@ -1187,10 +1238,12 @@ H('vault:load', async () => {
     const wmi = f.wl && f.wl.length ? f.wl[Math.min(it.versionNumber || 0, f.wl.length - 1)] : f.w, stt = it.state || 0, gti = it.itemInstanceId && inst[it.itemInstanceId] && inst[it.itemInstanceId].gearTier;
     return { wm: wmi >= 0 && df.W ? df.W[wmi] : undefined, bt: f.bt || undefined, fc: f.f || undefined, lk: stt & 1 ? 1 : undefined, mw: stt & 4 ? 1 : undefined, cr: stt & 8 ? 1 : undefined, gt: gti || undefined, id: it.itemInstanceId, h: it.itemHash, n: f.n, i: o ? o.i : f.i, bi: o ? f.i : undefined, orn: o ? o.n : undefined, of: o && o.fg ? 1 : undefined, pk: WB.has(f.b) && it.itemInstanceId ? perks(it.itemInstanceId) : undefined, fr: WB.has(f.b) && it.itemInstanceId ? frI(it.itemInstanceId) : undefined, pc: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? pcol(it.itemInstanceId, it.itemHash) : undefined, og: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ogh(it.itemInstanceId) : undefined, oo: WB.has(f.b) && it.itemInstanceId && f.r === 'Legendary' ? ooh(it.itemInstanceId) : undefined, ep: WB.has(f.b) && it.itemInstanceId ? epl(it.itemInstanceId) : undefined, ah: WB.has(f.b) && it.itemInstanceId ? ((sk[it.itemInstanceId] && sk[it.itemInstanceId].sockets) || []).map((q) => (q.isEnabled !== false && q.plugHash) || 0).filter(Boolean) : undefined, st: ARB.has(f.b) && it.itemInstanceId ? astats(it.itemInstanceId) : undefined, op: ARB.has(f.b) && it.itemInstanceId ? aopt(it.itemInstanceId, astats(it.itemInstanceId)) : undefined, ap: (ARB.has(f.b) || f.b === SUBB) && it.itemInstanceId ? aplugs(it.itemInstanceId) : undefined, am: f.am || undefined, en: (ARB.has(f.b) && inst[it.itemInstanceId] && inst[it.itemInstanceId].energy && inst[it.itemInstanceId].energy.energyCapacity) || undefined, ds: stt & 16 ? 1 : undefined, r: f.r, t: f.t, b: f.b, c: f.c, p: s ? s.value : 0, el: (inst[it.itemInstanceId] && inst[it.itemInstanceId].damageType) || 0 };
   };
+  const charsP = Promise.all(Object.values(pr.characters.data).map(async (x) => ({ id: x.characterId, cls: x.classType, light: x.light, em: x.emblemBackgroundPath || '', dp: Date.parse(x.dateLastPlayed) || 0, mp: Number(x.minutesPlayedTotal) || 0, tt: await titleOf(x), gl: await isGilded(x) })));
+  charsP.catch(() => {});
   {
     const all = [...((pr.profileInventory.data || {}).items || [])]; for (const k in pr.characterEquipment.data) all.push(...(pr.characterEquipment.data[k].items || [])); for (const k in pr.characterInventories.data) all.push(...(pr.characterInventories.data[k].items || []));
     const miss = [...new Set(all.map((it) => it.itemInstanceId && it.overrideStyleItemHash !== it.itemHash && it.overrideStyleItemHash).filter((h) => h && !OVR[h]))].slice(0, 300);
-    await pool(miss, 8, async (h) => {
+    if (miss.length && !OVRJOB) OVRJOB = pool(miss, 16, async (h) => {
       try {
         const o = await ent('DestinyInventoryItemDefinition', h), dp = o.displayProperties || {};
         if (o.plug && o.plug.isDummyPlug) { OVR[h] = { n: '', i: '' }; return; }
@@ -1198,9 +1251,10 @@ H('vault:load', async () => {
         if (dp.iconHash) { try { const ic = await ent('DestinyIconDefinition', dp.iconHash); fg = (ic && ic.foreground) || ''; } catch (er) {   } }
         OVR[h] = { n: dp.name || '', i: dp.icon || '', fg };
       } catch (er) { OVR[h] = { n: '', i: '' }; }
-    });
+    }).finally(() => { OVRJOB = null; xdSave(df); });
+    if (OVRJOB) await Promise.race([OVRJOB, new Promise((r) => setTimeout(r, 1200))]);
   }
-  const chars = await Promise.all(Object.values(pr.characters.data).map(async (x) => ({ id: x.characterId, cls: x.classType, light: x.light, em: x.emblemBackgroundPath || '', dp: Date.parse(x.dateLastPlayed) || 0, mp: Number(x.minutesPlayedTotal) || 0, tt: await titleOf(x), gl: await isGilded(x) })));
+  const chars = await charsP;
   const items = [], gen = [], gst = {};
   const POSTMASTER = 215593132;
   const pm = {}, pmRaw = [];
@@ -1293,7 +1347,7 @@ H('vault:load', async () => {
   return res;
 });
 
-const ENTF = () => path.join(app.getPath('userData'), 'entdefs2.json');
+const ENTF = () => path.join(app.getPath('userData'), 'entdefs3.json');
 let ENTD = null, ENTW = 0;
 const entLoad = () => { if (ENTD) return ENTD; try { ENTD = JSON.parse(fs.readFileSync(ENTF(), 'utf8')) || {}; } catch (e) { ENTD = {}; } return ENTD; };
 const entSave = () => { clearTimeout(ENTW); ENTW = setTimeout(() => { try { fs.writeFileSync(ENTF(), JSON.stringify(ENTD)); } catch (e) {   } }, 1500); };
@@ -1301,7 +1355,8 @@ const entTrim = (tbl, o) => {
   if (!o) return null;
   if (tbl === 'DestinyInventoryItemDefinition') {
     const dp = o.displayProperties || {};
-    return { itemType: o.itemType, itemTypeDisplayName: o.itemTypeDisplayName || '', collectibleHash: o.collectibleHash || 0, displayProperties: { name: dp.name || '', icon: dp.icon || '', description: String(dp.description || '').slice(0, 500) },
+    const rel = (o.traitIds || []).map((q) => /^releases\.v(\d+)/.exec(q)).find(Boolean);
+    return { itemType: o.itemType, rv: rel ? +rel[1] : 0, itemTypeDisplayName: o.itemTypeDisplayName || '', collectibleHash: o.collectibleHash || 0, displayProperties: { name: dp.name || '', icon: dp.icon || '', description: String(dp.description || '').slice(0, 500) },
       sockets: o.sockets && { socketCategories: o.sockets.socketCategories, socketEntries: (o.sockets.socketEntries || []).map((e) => ({ socketTypeHash: e.socketTypeHash, reusablePlugSetHash: e.reusablePlugSetHash || 0, randomizedPlugSetHash: e.randomizedPlugSetHash || 0, singleInitialItemHash: e.singleInitialItemHash || 0 })) },
       equippingBlock: o.equippingBlock && { equipableItemSetHash: o.equippingBlock.equipableItemSetHash } };
   }
@@ -1380,18 +1435,33 @@ H('item:detail', async (e, v) => { await ensureM();
   if (idf && idf.itemType === 3 && idf.sockets && Array.isArray(idf.sockets.socketCategories)) idf.sockets.socketCategories.forEach((c) => { if (c.socketCategoryHash === 4241085061) (c.socketIndexes || []).forEach((i) => perkIdx.add(i)); });
   if (isSub) out.dis = socks.map((s, idx) => (s.isEnabled === false ? idx : -1)).filter((i) => i >= 0);
   if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { n: a.n, i: a.i, d: a.d }; });
+  const subOpts = {};
+  if (isSub && idf && idf.sockets && idf.sockets.socketEntries) {
+    const PL = await plugsGet().catch(() => null), char = v.char ? ID(v.char) : '';
+    socks.forEach((s, idx) => {
+      const se = idf.sockets.socketEntries[idx], sh = se && se.reusablePlugSetHash; if (!sh || !PL) return;
+      const L = [...((PL.p && PL.p[sh]) || [])];
+      for (const c of Object.keys(PL.c || {})) { if (char && c !== char) continue; const q = PL.c[c] && PL.c[c].plugs && PL.c[c].plugs[sh]; if (q) L.push(...q); }
+      const m = new Map(); L.forEach((o) => { const k = o.plugItemHash, ci = o.canInsert !== false && o.enabled !== false; if (k) m.set(k, (m.get(k) || false) || ci); });
+      subOpts[idx] = m;
+    });
+    const miss = new Set(); socks.forEach((s, idx) => { if (s.plugHash && !df.p[s.plugHash]) miss.add(s.plugHash); (subOpts[idx] ? [...subOpts[idx].keys()] : []).forEach((k) => { if (!df.p[k]) miss.add(k); }); });
+    await Promise.all([...miss].slice(0, 120).map(async (k) => { const d = await entDef('DestinyInventoryItemDefinition', k).catch(() => null), dp = d && d.displayProperties; if (dp && dp.name) df.p[k] = { n: dp.name, i: dp.icon || '', d: dp.description || '', c: String(d.itemTypeDisplayName || '').toLowerCase(), s: [] }; }));
+  }
   socks.forEach((s, idx) => {
-    if (!s.isVisible || !s.plugHash) return;
+    if (!s.plugHash) return;
+    if (!s.isVisible && !isSub) return;
     if (isSub && s.isEnabled === false) return;
     const act = df.p[s.plugHash];
     if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { n: act.n, i: act.i, d: act.d };
     if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { n: act.n, i: act.i, d: act.d }; return; }
     if (act && COS.test(act.c || '') && !/memento|tracker/i.test(act.c || '')) { out.cos.push({ h: s.plugHash, si: idx, n: act.n, i: act.i, d: act.d, c: act.c }); return; }
-    if (!act || /intrinsic/i.test(act.c || '') || /^(empty|default)\b/i.test(act.n) || HIDE.test(act.c || '')) return;
+    if (!act || /intrinsic/i.test(act.c || '') || (!isSub && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
     const opts = (rp[idx] || []).map((o) => ({ h: o.plugItemHash, ci: o.canInsert !== false && o.enabled !== false, ...df.p[o.plugItemHash] })).filter((o) => o.n);
+    if (subOpts[idx]) { const have = new Set(opts.map((o) => o.h)); subOpts[idx].forEach((ci, k) => { if (!have.has(k) && df.p[k] && df.p[k].n && !/^(empty|default)\b/i.test(df.p[k].n)) opts.push({ h: k, ci, ...df.p[k] }); }); }
     if (!opts.some((o) => o.h === s.plugHash)) opts.unshift({ h: s.plugHash, ci: false, ...act });
     const col = opts.map((o) => ({ h: o.h, si: idx, ci: !!o.ci, n: o.n, i: o.i, d: o.d, s: o.s || [], c: o.c || '', on: o.h === s.plugHash }));
-    (perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
+    (isSub ? perks : perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
   });
   if (perks.length) out.groups.push({ label: 'Perks', cols: perks });
   if (mods.length) out.groups.push({ label: 'Mods', cols: mods });
@@ -1410,12 +1480,26 @@ H('item:detail', async (e, v) => { await ensureM();
 });
 
 const INFO = {};
+const SUBPLUG = /\.(aspects|fragments|supers|grenades|melee|class_abilities|movement|transcendence)\b|artifact/i;
+function plugType(c) {
+  c = String(c || ''); if (/artifact/i.test(c)) return 'Artifact Mod';
+  const k = [[/fragment/i, 'Fragment'], [/aspect/i, 'Aspect'], [/super/i, 'Super'], [/grenade/i, 'Grenade'], [/melee/i, 'Melee'], [/class_abilit/i, 'Class Ability'], [/movement/i, 'Jump'], [/transcend/i, 'Transcendence']].find((x) => x[0].test(c));
+  const e = [[/prism/i, 'Prismatic'], [/arc/i, 'Arc'], [/solar|thermal/i, 'Solar'], [/void/i, 'Void'], [/stasis/i, 'Stasis'], [/strand/i, 'Strand']].find((x) => x[0].test(c));
+  return k ? (e ? e[1] + ' ' : '') + k[1] : '';
+}
 H('item:info', async (e, v) => {
   OBJ(v); const h = HASH(v.h);
   if (INFO[h]) return INFO[h];
+  const q0 = DEFS && DEFS.p && DEFS.p[h];
+  if (q0 && q0.n && q0.d && SUBPLUG.test(q0.c || '')) return (INFO[h] = { n: q0.n, i: q0.i || '', d: String(q0.d || '').slice(0, 1200), fl: '', mx: 1, ty: plugType(q0.c), ti: '', c: q0.c || '', s: q0.s || [] });
   try {
     const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {};
-    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || '', ti: o.itemTypeAndTierDisplayName || '' });
+    let pd = '';
+    if (!dp.description && Array.isArray(o.perks) && o.perks.length) {
+      const ps = await Promise.all(o.perks.slice(0, 3).map((q) => api('/Destiny2/Manifest/DestinySandboxPerkDefinition/' + q.perkHash + '/', false).catch(() => null)));
+      pd = ps.filter((q) => q && q.isDisplayable !== false && q.displayProperties && q.displayProperties.description).map((q) => q.displayProperties.description).join('\n\n');
+    }
+    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || pd || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || plugType(o.plug && o.plug.plugCategoryIdentifier), ti: o.itemTypeAndTierDisplayName || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '', s: (o.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) });
   } catch (er) { return { n: '', i: '', d: '', fl: '', mx: 1, ty: '', ti: '' }; }
 });
 const xferStack = (h, char, toVault, q) => post('/Destiny2/Actions/Items/TransferItem/', { itemReferenceHash: h, stackSize: q, transferToVault: toVault, itemId: '0', characterId: char });
@@ -1439,7 +1523,7 @@ H('item:plug', async (e, v) => {
 H('item:modopts', async (e, v) => {
   await ensureM(); OBJ(v);
   const h = HASH(v.h), si = INT(v.si, 0, 200), char = v.char ? ID(v.char) : '';
-  const idf = await entDef('DestinyInventoryItemDefinition', h);
+  const [idf] = await Promise.all([entDef('DestinyInventoryItemDefinition', h), plugsGet()]);
   const se = idf && idf.sockets && idf.sockets.socketEntries && idf.sockets.socketEntries[si];
   const all = new Map(), mark = (k, own, ci) => { const o = all.get(k) || { own: false, ci: false }; o.own = o.own || own; o.ci = o.ci || ci; all.set(k, o); };
   const owned = (sh) => {
@@ -1468,7 +1552,7 @@ H('item:modopts', async (e, v) => {
   const cs = await Promise.all(need.map((o) => entDef('DestinyCollectibleDefinition', o.ch)));
   need.forEach((o, i) => { const c = cs[i]; if (c && c.sourceString) o.src = c.sourceString; });
   opts.forEach((o) => { delete o.ch; });
-  return { opts, known: !!(PLUGS && Object.keys(PLUGS.p).length) };
+  return { opts, known: !!(PLUGS && Object.keys(PLUGS.p).length + Object.keys(PLUGS.c).length) };
 });
 
 async function post(p, body) {
@@ -1851,8 +1935,25 @@ function wlUnpack(j) {
     return { ...l, rolls };
   });
 }
+let WLWARM = null, WLJ = null;
+function wlWarm() {
+  if (WLC || WLJ) return Promise.resolve();
+  if (!WLWARM) WLWARM = fs.promises.readFile(wlPath2()).then((buf) => new Promise((ok) => zlib.gunzip(buf, (er, out) => {
+    try { if (!er && !WLC) { const j = JSON.parse(out.toString('utf8')); if (j && Array.isArray(j.lists)) WLJ = j; } } catch (e) {   }
+    ok();
+  }))).catch(() => {}).finally(() => { WLWARM = null; });
+  return WLWARM;
+}
+function wlPubPacked(j) {
+  const nt = j.notes || [], rolls = {}, notes = [], ix = new Map(); let n = 0;
+  const ni = (s) => { s = s || ''; let i = ix.get(s); if (i === undefined) { i = notes.length; notes.push(s); ix.set(s, i); } return i; };
+  const ppc = (l) => { const m = String(l.desc || '').match(/PPC\s*=\s*(\d)/i) || String(l.url || '').match(/_PPC(\d)\b/i); return m ? +m[1] : 0; };
+  for (const l of j.lists) { const q = ppc(l); for (const k in l.rolls || {}) { const dst = (rolls[k] = rolls[k] || []); for (const o of l.rolls[k]) { const r = [String(o[0] || ''), ni(nt[o[1]]), o[2] ? 1 : 0, o[3] || '']; if (q) r.push(q); dst.push(r); } n += l.rolls[k].length; } }
+  return { n, rolls, notes, lists: j.lists.map(({ rolls: _r, ...meta }) => meta) };
+}
 function wlRead() {
   if (WLC) return WLC.slice();
+  if (WLJ) { WLC = wlUnpack(WLJ); WLJ = null; return WLC.slice(); }
   try {
     const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(wlPath2())).toString('utf8'));
     if (j && Array.isArray(j.lists)) { WLC = wlUnpack(j); return WLC.slice(); }
@@ -1872,7 +1973,7 @@ function wlRead() {
 }
 let wlQ = Promise.resolve();
 function wlWrite(lists, dropOld) {
-  WLC = lists.slice(); WLP = null;
+  WLC = lists.slice(); WLP = null; WLJ = null;
   const data = JSON.stringify(wlPack(lists));
   wlQ = wlQ.then(() => new Promise((res) => zlib.gzip(data, { level: 6 }, async (er, buf) => {
     if (!er) {
@@ -1908,7 +2009,9 @@ H('wl:get', async (e, v) => {
       .then(() => wlWrite(lists), () => {   }).finally(() => { WLBG = null; });
   }
   if (v && v.wait && WLBG) await WLBG;
-  if (!WLP) WLP = wlPub(wlRead());
+  if (!WLC) await wlWarm();
+  if (!WLP && WLJ && !WLJ.lists.some((l) => l.id !== 'mine' && !l.url && (l.n || 0) <= WL_SMALL && !l.err)) WLP = wlPubPacked(WLJ);
+  if (!WLP) { const L = wlRead(); if (wlFoldSmall(L)) { wlWrite(L); wlTouch(); } WLP = wlPub(L); }
   return { ...WLP, bg: WLBG ? 1 : 0 };
 });
 H('wl:set', async (e, v) => {
@@ -1920,15 +2023,15 @@ H('wl:set', async (e, v) => {
   if (!urls.length && !t) throw new Error('Enter a link or paste the wish list text.');
   if (t.length > WL_MAX) throw new Error('That text is too big to be a wish list.');
   let lists = wlRead(); const errs = []; let added = 0;
-  for (const u of [...new Set(urls)].slice(0, 10)) {
-    const l = { id: wlId(), url: u, title: '', desc: '', n: 0, at: 0, rolls: {} };
-    await wlRefreshOne(l);
-    if (l.err) { errs.push(u + ' - ' + l.err); continue; }
-    lists = lists.filter((x) => x.url !== u); lists.push(l); added++;
+  const got = await Promise.all([...new Set(urls)].slice(0, 10).map(async (u) => { const l = { id: wlId(), url: u, title: '', desc: '', n: 0, at: 0, rolls: {} }; await wlRefreshOne(l); return l; }));
+  for (const l of got) {
+    if (l.err) { errs.push(l.url + ' - ' + l.err); continue; }
+    lists = lists.filter((x) => x.url !== l.url); lists.push(l); added++;
   }
   if (t) {
     const o = parseWL(t);
     if (!o.n) errs.push('The pasted text has no wish list rolls (lines starting with dimwishlist:).');
+    else if (o.n <= WL_SMALL) { wlIntoMine(lists, o.rolls); added++; }
     else { lists.push({ id: wlId(), url: '', title: String(name || o.title || 'Pasted wish list').slice(0, 120), desc: o.desc, n: o.n, at: Date.now(), rolls: o.rolls }); added++; }
   }
   if (!added) throw new Error(errs.join(' ') || 'Nothing was added.');
@@ -1939,9 +2042,22 @@ H('wl:set', async (e, v) => {
 });
 H('wl:remove', (e, v) => { const id = TXT(OBJ(v).id, 20); const lists = wlRead().filter((l) => l.id !== id); wlWrite(lists); wlTouch(); return wlPub(lists); });
 H('wl:refresh', async () => { const lists = wlRead(); await Promise.all(lists.filter((l) => l.url).map(wlRefreshOne)); wlWrite(lists); return wlPub(lists); });
-H('wl:clear', async () => { WLC = null; WLP = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
+H('wl:clear', async () => { WLC = null; WLP = null; WLJ = null; wlTouch(); wlQ = wlQ.then(() => Promise.all([wlPath(), wlPath2()].map((f) => fs.promises.unlink(f).catch(() => {})))); await wlQ; return true; });
 
 const mineOf = (lists) => { let l = lists.find((x) => x.id === 'mine'); if (!l) { l = { id: 'mine', url: '', title: 'My wish list', desc: 'Rolls you picked in the item popup', n: 0, at: Date.now(), rolls: {} }; lists.push(l); } return l; };
+const WL_SMALL = 10;
+function wlIntoMine(lists, rolls) {
+  const l = mineOf(lists);
+  for (const h in rolls || {}) { const dst = (l.rolls[h] = l.rolls[h] || []); for (const r of rolls[h]) { const k = r[0].slice().sort().join(','); if (!dst.some((x) => x[0].slice().sort().join(',') === k && !!x[2] === !!r[2])) dst.push(r); } }
+  mineCount(l);
+}
+function wlFoldSmall(lists) {
+  const small = lists.filter((l) => l.id !== 'mine' && !l.url && (l.n || 0) <= WL_SMALL && !l.err);
+  if (!small.length) return false;
+  for (const l of small) wlIntoMine(lists, l.rolls);
+  for (const l of small) lists.splice(lists.indexOf(l), 1);
+  return true;
+}
 const mineCount = (l) => { l.n = Object.values(l.rolls).reduce((a, r) => a + r.length, 0); l.at = Date.now(); };
 function wlPut(l, v) {
   OBJ(v); const h = HASH(v.h); if (!h) throw bad();
@@ -2432,9 +2548,17 @@ H('tr:who', async (e, v) => {
 const ARTP = {};
 async function artCache() { const SD = sdc(await defs()); for (const h in SD.ap) if (!ARTP[h]) ARTP[h] = SD.ap[h]; for (const h in SD.ps) if (!PSETS[h]) PSETS[h] = SD.ps[h]; return SD; }
 async function plugInfo(hs) {
-  const SD = await artCache(), need = hs.filter((h) => h && !ARTP[h]);
+  const SD = await artCache(), need = hs.filter((h) => h && (!ARTP[h] || (!ARTP[h].d && !ARTP[h].dz && ARTP[h].n !== 'Perk')));
   await Promise.all(need.map(async (h) => {
-    try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {}; ARTP[h] = { n: dp.name || 'Perk', i: dp.icon || '', d: dp.description || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '' }; }
+    try {
+      const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {};
+      let d = dp.description || '';
+      if (!d && Array.isArray(o.perks) && o.perks.length) {
+        const ps = await Promise.all(o.perks.slice(0, 3).map((q) => api('/Destiny2/Manifest/DestinySandboxPerkDefinition/' + q.perkHash + '/', false).catch(() => null)));
+        d = ps.filter((q) => q && q.isDisplayable !== false && q.displayProperties && q.displayProperties.description).map((q) => q.displayProperties.description).join('\n\n');
+      }
+      ARTP[h] = { n: dp.name || 'Perk', i: dp.icon || '', d: String(d).slice(0, 600), c: (o.plug && o.plug.plugCategoryIdentifier) || '', ...(d ? {} : { dz: 1 }) };
+    }
     catch (e) { ARTP[h] = { n: 'Perk', i: '', d: '', c: '' }; }
   }));
   need.forEach((h) => { const a = ARTP[h]; if (a && (a.i || a.n !== 'Perk')) SD.ap[h] = a; }); if (need.length) sdSave();
@@ -2512,7 +2636,9 @@ H('art:item', async (e, v) => {
   const f = { id: ID(v.id), h: HASH(v.h), ch: ID(v.ch) };
   const o = await artOne(f);
   const hs = new Set(); o.ps.forEach((q) => { if (q.cur) hs.add(q.cur); q.opts.forEach((h) => hs.add(h)); });
-  const plugs = {}; hs.forEach((h) => { plugs[h] = ARTP[h]; });
+  const tier = {}; let tn = 0;
+  [...o.ps].sort((a, b) => a.opts.length - b.opts.length).forEach((q) => { let added = 0; q.opts.forEach((h) => { if (tier[h] === undefined && !/^empty\b/i.test((ARTP[h] || {}).n || '')) { if (!added) tn++; tier[h] = { t: tn, o: added++ }; } }); });
+  const plugs = {}; hs.forEach((h) => { plugs[h] = tier[h] ? { ...ARTP[h], t: tier[h].t, o: tier[h].o } : ARTP[h]; });
   ALOG(f.ch.slice(-4) + ' ' + ((ARTP[f.h] || {}).n || f.h) + ': ' + o.dbg + '; current: ' + o.ps.map((q) => (ARTP[q.cur] || {}).n).join(', '));
   return { item: { id: f.id, h: f.h, n: (ARTP[f.h] || {}).n || 'Artifact', i: (ARTP[f.h] || {}).i || '' }, socks: o.ps, plugs };
 });
@@ -2571,24 +2697,50 @@ async function pool(list, n, fn) {
   return out;
 }
 const ITD = {}, ACTD = {}, ATYPE = {}, OBJD = {};
+const IDF = () => path.join(app.getPath('userData'), 'idefs.json');
+let IDCP = null, IDV = '', idT = null;
+function idc() {
+  if (!IDCP) IDCP = manifest().then((m) => m.version, () => '').then((v) => {
+    IDV = v;
+    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); } } catch (e) {   }
+  });
+  return IDCP;
+}
+function idSave() {
+  clearTimeout(idT);
+  idT = setTimeout(() => {
+    if (!IDV) return;
+    const it = {}, ob = {}, ac = {};
+    for (const k in ITD) if (!ITD[k].bad) it[k] = ITD[k];
+    for (const k in OBJD) if (OBJD[k]) ob[k] = OBJD[k];
+    for (const k in ACTD) if (ACTD[k].n || ACTD[k].img) ac[k] = ACTD[k];
+    const on = {}; for (const k in OBJN) if (OBJN[k]) on[k] = OBJN[k];
+    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on })).catch(() => {});
+  }, 1500);
+}
 async function itemInfo(h) {
+  if (!ITD[h]) await idc();
   if (ITD[h] && !ITD[h].bad) return ITD[h];
   for (let t = 0; t < 2; t++) {
     try {
       const x = await ent('DestinyInventoryItemDefinition', h), dp = x.displayProperties || {};
+      idSave();
       return (ITD[h] = { n: dp.name || 'Item', i: dp.icon || '', d: dp.description || '', t: x.itemTypeDisplayName || '', r: (x.inventory && x.inventory.tierTypeName) || '', it: x.itemType || 0, pv: (x.preview && x.preview.previewVendorHash) || 0, ct: x.classType === undefined ? 3 : x.classType, cat: x.itemCategoryHashes || [], ob: (x.objectives && x.objectives.objectiveHashes) || [] });
     } catch (e) {   }
   }
   return (ITD[h] = { n: 'Item', i: '', d: '', t: '', r: '', it: 0, cat: [], ob: [], bad: 1 });
 }
 async function objInfo(h) {
+  if (OBJD[h] === undefined) await idc();
   if (OBJD[h] !== undefined) return OBJD[h];
-  try { const x = await ent('DestinyObjectiveDefinition', h); return (OBJD[h] = x.progressDescription || ''); } catch (e) { return (OBJD[h] = ''); }
+  try { const x = await ent('DestinyObjectiveDefinition', h); idSave(); return (OBJD[h] = x.progressDescription || ''); } catch (e) { return (OBJD[h] = ''); }
 }
 async function actInfo(h) {
+  if (!ACTD[h]) await idc();
   if (ACTD[h]) return ACTD[h];
   try {
     const x = await ent('DestinyActivityDefinition', h), dp = x.displayProperties || {};
+    idSave();
     let tn = '';
     if (x.activityTypeHash) {
       if (ATYPE[x.activityTypeHash] === undefined) { try { const t = await ent('DestinyActivityTypeDefinition', x.activityTypeHash); ATYPE[x.activityTypeHash] = (t.displayProperties && t.displayProperties.name) || ''; } catch (e) { ATYPE[x.activityTypeHash] = ''; } }
@@ -2643,11 +2795,13 @@ H('chk:auto', async () => {
 
 const OBJN = {};
 async function objName(h) {
+  if (OBJN[h] === undefined) await idc();
   if (OBJN[h] !== undefined) return OBJN[h];
-  try { const x = await ent('DestinyObjectiveDefinition', h), dp = x.displayProperties || {}; return (OBJN[h] = String(dp.name || x.progressDescription || '').replace(/\bItem\s*\[?\d{6,}\]?\s*/gi, '').trim()); } catch (e) { return (OBJN[h] = ''); }
+  try { const x = await ent('DestinyObjectiveDefinition', h), dp = x.displayProperties || {}; idSave(); return (OBJN[h] = String(dp.name || x.progressDescription || '').replace(/\bItem\s*\[?\d{6,}\]?\s*/gi, '').trim()); } catch (e) { return (OBJN[h] = ''); }
 }
 const baseName = (n) => String(n).replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|epic|explorer|eternity|ultimatum)\b.*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 H('act:rot', async (e, v) => {
+  const pmP = api('/Destiny2/Milestones/'); pmP.catch(() => {});
   const m = await acct(), c = await pickChar(m, v && v.char ? ID(v.char) : '');
   const pr = await api(pbase(m) + `?components=200,204`);
   const wk = Math.floor((Date.now() - Date.UTC(1970, 0, 6, 17)) / 604800000), resetAt = Date.UTC(1970, 0, 6, 17) + wk * 604800000;
@@ -2658,7 +2812,7 @@ H('act:rot', async (e, v) => {
   const allAv = Object.keys(actD).filter(fresh).flatMap((id) => actD[id].availableActivities || []);
   const withCh = allAv.concat(av).filter((a) => a.activityHash && Array.isArray(a.challenges) && a.challenges.length).slice(0, 120);
   let pubCh = [], pmAll = null;
-  try { const pm = await api('/Destiny2/Milestones/'); pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
+  try { const pm = await pmP; pmAll = pm; Object.values(pm || {}).forEach((ms) => (ms.activities || []).forEach((a) => { if (a.activityHash && (a.challengeObjectiveHashes || []).length) pubCh.push({ activityHash: a.activityHash, challenges: a.challengeObjectiveHashes.map((h) => ({ objective: { objectiveHash: h } })) }); })); } catch (e) { pubCh = []; }
   withCh.push(...pubCh.slice(0, 80));
   const seenA = new Set(); const withCh2 = withCh.filter((a) => (seenA.has(a.activityHash) ? false : seenA.add(a.activityHash)));
   const feat = {}, pubSet = new Set(pubCh.map((a) => a.activityHash));
@@ -2991,9 +3145,18 @@ H('act:wscan', async () => {
   if (batch.length) wsSave();
   return { left: need.length - batch.length, total: seen.size, scanned: seen.size - (need.length - batch.length) };
 });
+const SWRP = {};
+function swr(name, fn) {
+  const f = apath(name); let o = null;
+  try { o = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { o = null; }
+  const run = () => SWRP[f] || (SWRP[f] = fn().then((v) => { if (v) fs.promises.writeFile(f, JSON.stringify({ at: Date.now(), v })).catch(() => {}); return v; }).finally(() => { delete SWRP[f]; }));
+  if (o && o.v && Date.now() - o.at < 12 * 3600000) { if (Date.now() - o.at > 10 * 60000) run().catch(() => {}); return Promise.resolve(o.v); }
+  return run();
+}
 const PT_MODES = [['Story', 2], ['Strikes', 18], ['Patrol', 6], ['Raids', 4], ['Dungeons', 82], ['Lost Sectors', 87], ['Gambit', 63], ['Crucible', 5], ['Private matches', 32], ['PvE', 7]];
 const PT_HIDE = new Set(['PvE', 'Private matches']);
-H('act:playtime', async () => {
+H('act:playtime', () => swr('playtime.json', playtimeNow));
+async function playtimeNow() {
   const m = await acct(), base = `/Destiny2/${m.membershipType}/Account/${m.membershipId}/`;
   const [pr, st] = await Promise.all([api(pbase(m) + '?components=200'), api(base + 'Stats/')]);
   const cd = (pr.characters && pr.characters.data) || {};
@@ -3002,7 +3165,7 @@ H('act:playtime', async () => {
   const ids = [...new Set([...Object.keys(cd), ...(st.characters || []).map((c) => String(c.characterId)).filter((c) => /^\d+$/.test(c))])];
   const first = (r) => { const v = r && Object.values(r).find((q) => q && q.allTime); return v ? sec(v) : 0; };
   const jobs = []; ids.forEach((c) => PT_MODES.forEach(([n, md]) => jobs.push([c, n, md])));
-  const got = await pool(jobs, 6, async ([c, n, md]) => { try { return first(await api(base + `Character/${c}/Stats/?modes=${md}&periodType=2`)); } catch (e) { return -1; } });
+  const got = await pool(jobs, 10, async ([c, n, md]) => { try { return first(await api(base + `Character/${c}/Stats/?modes=${md}&periodType=2`)); } catch (e) { return -1; } });
   const per = {}, tot = {}; let bad = 0;
   jobs.forEach(([c, n], i) => { const v = got[i]; if (v < 0) { bad++; return; } (per[c] = per[c] || {})[n] = v; tot[n] = (tot[n] || 0) + v; });
   const pm = 'Private matches'; tot.Crucible = (tot.Crucible || 0) + (tot[pm] || 0); Object.values(per).forEach((p) => { p.Crucible = (p.Crucible || 0) + (p[pm] || 0); });
@@ -3030,7 +3193,7 @@ H('act:playtime', async () => {
   } catch (e) { days = []; }
   rows.forEach((r) => { r.pve = Math.max(0, Math.min(r.pve, r.act - r.pvp)); });
   return { rows, del: delSec, live, total, acts, idle: Math.max(0, total - acts), pve: Math.max(0, Math.min(tot.PvE || 0, acts - (tot.Crucible || 0))), pvp: tot.Crucible || 0, types, days, bad, at: Date.now() };
-});
+}
 H('act:totals', async () => {
   const m = await acct();
   const r = await api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Stats/`);
@@ -3465,6 +3628,9 @@ const isWin = (x) => !!(x.values && x.values.standing) && hv(x, 'standing') === 
 let PBS = null;
 H('act:pbs', async () => {
   if (PBS && Date.now() - PBS.at < 30 * 60000) return PBS.v;
+  return swr('pbs.json', pbsNow);
+});
+async function pbsNow() {
   const { pve, pvp } = await histBoth();
   const best = (list, f, ok) => { let b = null, bv = -Infinity; for (const x of list) { if (ok && !ok(x)) continue; const v = f(x); if (v > bv) { bv = v; b = x; } } return b ? { x: b, v: bv } : null; };
   const done = (x) => hv(x, 'completed') === 1;
@@ -3500,7 +3666,7 @@ H('act:pbs', async () => {
   const v = { rows, games: { pve: pve.length, pvp: pvp.length, wins } };
   PBS = { at: Date.now(), v };
   return v;
-});
+}
 H('act:crucible', async (e, v) => {
   const force = !!(v && v.force);
   const { pvp } = await histBoth(force);
@@ -3523,8 +3689,9 @@ H('act:crucible', async (e, v) => {
   return { total: sum(L), week: sum(week), last25: sum(L.slice(0, 25)), playlists: Object.values(pm).sort((a, b) => b.m - a.m), maps, recent, trend, streak: curS };
 });
 H('act:recent', async () => {
-  const m = await acct(), ch = await charList(m), c0 = await api(pbase(m) + '?components=200'), cd = (c0.characters && c0.characters.data) || {};
-  const parts = await pool(ch, 3, (c) => api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Character/${c}/Stats/Activities/?mode=0&count=25&page=0`).then((r) => ((r && r.activities) || []).map((x) => ({ ...x, _c: c }))));
+  const m = await acct(), ch = await charList(m);
+  const [c0, parts] = await Promise.all([api(pbase(m) + '?components=200'), pool(ch, 6, (c) => api(`/Destiny2/${m.membershipType}/Account/${m.membershipId}/Character/${c}/Stats/Activities/?mode=0&count=25&page=0`).then((r) => ((r && r.activities) || []).map((x) => ({ ...x, _c: c }))))]);
+  const cd = (c0.characters && c0.characters.data) || {};
   const seenI = new Set();
   const list = parts.filter(Boolean).flat().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).filter((x) => { const k = x.activityDetails && x.activityDetails.instanceId; if (!k || seenI.has(k)) return !k; seenI.add(k); return true; }).slice(0, 40);
   const infos = await pool(list, 6, (x) => actInfo(x.activityDetails.referenceId || x.activityDetails.directorActivityHash));
@@ -3780,6 +3947,7 @@ const fdCols = (df, h) => {
   out.forEach((c) => { cnt[c.c] = (cnt[c.c] || 0) + 1; const l = WMLBL[c.c] || (c.c ? c.c.replace(/[_-]+/g, ' ').replace(/^./, (m) => m.toUpperCase()).replace(/s$/, '') : 'Perk'); c.label = tot[c.c] > 1 ? l + ' ' + cnt[c.c] : l; });
   return out;
 };
+const FD_DUMMY = new Set('101dic2 109cv32 109f06e 10cbxof 10fkans 10hc823 10nimcu 10pcbm2 10rsbzf 10tyy45 1121b7z 118m3va 11c6cgi 11i5cb0 11tfdl9 11ujh8x 122yg0l 129b2rh 129e3sc 12cob6x 12hpmhr 12hvkim 12ix361 12m1a0v 12ngqjo 12sp9ph 12xrpph 130fkef 130sdlb 134qvok 13czr22 13ifu31 13itfix 13j0t0b 13kmat3 13kme6f 13rbhrf 14298jh 142sxas 143gb1m 143jc5f 146tdon 149wrpu 14a6pnp 14a6pnq 14fer0n 14hdi6g 14hpfke 14s1hno 14wdr7t 151c3b7 15215iu 152gmmz 155gbtp 155ttyq 15985xj 15bcssd 15hrihs 15o7u35 15q0qbb 15qwp8z 15r31ri 15rbfih 16an37e 16g4i8c 16icos7 16ijbf3 16j5a4l 16jk838 16mnklu 16pvqrk 16tmfwx 1719ohi 178cfog 17ao1ej 17ax4y 17lip96 17nmv1g 17q4vts 17uaxyc 188u51t 18hvs8u 18pk8yh 18tha53 18tzeza 18w1zlw 195igmi 196vey7 19hid80 19qljz7 19wwtly 1a0hryt 1a5hey7 1aduk2q 1af5mbn 1afrept 1ahp1j2 1aju08p 1aqg40c 1atnicz 1b0gx2v 1b1m82z 1b7xwmq 1bciiio 1bfsgkg 1bgo9xe 1bj4112 1brh2tf 1bt07kr 1btc3zq 1bwhbps 1byodt9 1c2u2uq 1cdnaqu 1cibtfr 1ckki5v 1cm8svo 1d91812 1dcs485 1djxn9o 1dotrlg 1du1t35 1e7mj7q 1ebebm0 1ecdcor 1eh9x3d 1ermcpm 1f8nbyb 1fdw49z 1ffuomc 1fi1u0y 1fofn6q 1fseehw 1fzjo9y 1g7d995 1gijjtq 1gmjrum 1gtppr 1gy5tzn 1h200hd 1h2xliz 1h5joae 1hemigr 1hm8g1z 1htcqyi 1huri40 1hxi7bw 1hxjb8o 1i0gc8s 1i10ajg 1i4hh0w 1i4v5ks 1i6401v 1i64bul 1ibcwcx 1id454l 1id4a6f 1iflif7 1ip110b 1is2lr8 1isidpx 1j1hdfw 1jkcvr4 1jti6nr 1jxzs9l 1k4an68 1k68owo 1kaqrbi 1kf2l2d 1kf8lqc 1kinm4s 1kl0pus 1ko2idm 1kq4311 1krkn8z 1krp6j5 1ksfeuq 1ku5hm7 1kuj7xz 1l311r2 1lcmj7x 1lso3t2 1lzve3x 1m8reuf 1mgmmfs 1mhaln1 1mqt8ha 1ms4y8r 1mvayoe 1nc5psu 1nuo3f 1nwn9qj 1nx0bwi 1o0yqyv 1oavu6v 1odxs4e 1ojc2u3 1or00ok 1p2a7dt 1p7o9t3 1p8773n 1pdf29g 1pdilgk 1pn0p1d 1pnpiez 1ps8rm0 1pxv55y 1q160za 1q5v2cn 1q6sqm8 1q7hnu1 1q9kqb8 1q9t1vd 1qbwmt0 1qj0bnn 1qozfau 1qq4tth 1qqtwb0 1qwcpp3 1r7qs8r 1rd1lv5 1rsbme7 1rza57l 1s1s0l9 1sgznvf 1skbrnd 1sqo2l6 1svuh26 1sxkvv1 1t6n9hd 1t6xcr0 1tf36hr 1tgtyof 1toqbch 1uajy0q 1uc98cx 1ugn9wa 1ulpys3 1usyi1o 1utu7bq 1uua4fx 1uwm7sz 1uxgj09 1uxqllo 1v0vyv2 1vbmlq0 1vjyh4v 1vkxl74 1vs909l 1vwkz15 1vycaxs 1w723dd 1wfdy4t 1wmi6fd 1wodat5 1wwuptq 1wyfkqm 1x0h28s 1x7slf4 1xgj5ql 1xgygaa 1xpdfll 1xqslsk 1y0esxx 1y5o2ld 1yekx2k 1yh6cvr 1yiqe10 23anf4 2eqj5s 2nnmdx 2rrfdm 2um4rs 2wuu7s 2wuu7t 2yybab 324zf6 3bcvcn 3fa1fz 3mqgag 3wtzm7 48ydf5 4fwvad 4ofj87 595blw 5gdxvi 5goo4g 5nyzda 5ovveu 5t240g 5v752z 5wue6a 5x33lx 669a37 66irkm 6cml7j 6ecj39 6j25eu 6pbkoi 6wgt38 7076hs 76u0wt 7d940w 7max0s 7nb1yj 7qfqfy 7t0dki 7u1vi5 7wqb3n 7x04fq 7ysybs 7z6qwl 7zn449 88dplt 89h3bo 8bl5wf 8d2aq5 8da8w2 8dgv20 8fnnn4 8hng0f 8jla0l 8yzlvn 91ankd 9eqpvn 9qoenc 9u4er3 9vucij aka5y0 anbevc areqtc ari521 aszkoq azkbhq b3c8se bavdc9 bg4zjc bhbise bi9ptg bmo2p5 butc8j bz53k0 c1ye8i c68f0j c8anvp caa11m cf6bql cfdikn cj6ns4 ckr7an crzgiz cwsqsk d4voc7 d5udty d915eg dcx4w2 dfzc4m dhw55t diwhdl dksrc0 dmmatj dn2w9t ds4709 dulnmn e5ilvi e7u00t efdfp8 eine9f ejnx6x emvylo eo3m9 equjnm es0kj6 evkl78 ezyobd f252iy f2z0cw f859zo fbgps7 fh754l fvziuk g0wxds g1m60k g1s7lt g4op3v gbmy8b ggf105 gh947j gm9lms h1ebm9 h5dcum held8m hiezhn hj2l24 hjd381 hnkzaw hxfze6 hy5pzu i0e97u i80jiq inkv5e j8odq5 jaqdei jbb1es jd49kd jkedo8 jpwoji k01row k6wsnq kcjktl ke4w1y kqd61r l4gksr l4vrsq lkqx3z lprfem lqomxi m6x5mo m77ma6 m7iiui mf6beh mh8h7g mhg961 mxbwd3 mz4rjt n5fh n5kn2h n7saoz n8ktjv ni9i6z nrznok oe25sj oegav4 ogx206 oo451k opkc19 osdj1i ov5c89 p1j3kh p3heyz p92d3k pbc8pi pftvx6 pg9etb phxr0j psbbwg puykw4 pzgb4t q828ac qld3hl qnli1k qo1s8h qsb1zu qw2q9z r64a80 r9f60s rft2vh rgjbpr rjei09 rjo66z rqlrx ru7ir9 rxbczs s1gj8v s5p0nc sczni4 sey3wk sgo9r5 sirw4m sqrxuk sr5r6r ssqj1p t5z6e6 tf88zs tfl27b thvh26 tjp644 tjv18a tp7dky twuo6z u2dgxf ubrigf unbfn5 uq1fq6 uul3ce uwrzk4 uwxbbo v6zddb v8omi8 vguulz vhq3hk voze4v vsdxbw vtw7xu vu3uag vuk4bf vyz0u4 w0ja2r w1clmb whrtah wnp7c0 wqv6lk x5u66a xl5efq xljsyo xloerf xmnu3s xnzydl xo5r68 xucrj5 xxi1pt y0fwaw y1ba2w y4p7jp y82ok6 y9w209 yvjhxg z1ihmf z53txp z54w1v z7gcb6 z9lmhe zaii5q zf45xn zi25sh zkrain zrfles ztc99p zupf11 zv1fzy'.split(' ').map((x) => parseInt(x, 36)));
 const fdIsWeapon = (d) => d && d.pp && TF_WB0.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n;
 const fdWi = (d) => (d.wl ? d.wl[d.wl.length - 1] : d.w !== undefined ? d.w : -1);
 const fdRand = (df, d) => (d.pp || []).reduce((a, [ps]) => a + (ps && df.psd && df.psd[ps] && df.psd[ps].length > 1 ? 1 : 0), 0);
@@ -3873,17 +4041,17 @@ H('fd:find', async (e, v) => {
   await fdAddVs(df, weapons);
   return { weapons, perks: perks.slice(0, 40), armor, orn: orn.slice(0, 30) };
 });
-const fdIsArmor = (d) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n);
+const fdIsArmor = (d, k) => d && TF_ARB.has(d.b) && /legendary|exotic/i.test(d.r || '') && d.n && !/^(prototype|classified|redacted)\b/i.test(d.n) && !(k && FD_DUMMY.has(+k));
 const FD_CLS = ['Titan', 'Hunter', 'Warlock'];
 function fdArmor(df, test) {
   const by = {};
   for (const k in df.d) {
-    const d = df.d[k]; if (!fdIsArmor(d) || (test && !test(d, +k))) continue;
+    const d = df.d[k]; if (!fdIsArmor(d, k) || (test && !test(d, +k))) continue;
     const key = d.n + '|' + d.c + '|' + d.b, g = by[key], sc = (d.rv || 0) * 2 + (d.so !== undefined ? 1 : 0);
     if (!g) by[key] = { h: +k, hs: [+k], n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', sc };
     else { g.hs.push(+k); if (sc >= g.sc) { g.h = +k; g.i = d.i || g.i; g.sc = sc; } }
   }
-  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-12), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
+  return Object.values(by).map((g) => ({ h: g.h, hs: g.hs.slice(-24), n: g.n, i: g.i, t: g.t, r: g.r, cl: g.cl }));
 }
 H('fd:orn', async (e, v) => {
   OBJ(v); const h = HASH(v.h), o = await entDef('DestinyInventoryItemDefinition', h); if (!o) throw new Error('That ornament is not in the game data.');
@@ -3892,9 +4060,12 @@ H('fd:orn', async (e, v) => {
   return { h, n: dp.name || '', i: dp.icon || '', f: m ? m[1] : '', t: o.itemTypeAndTierDisplayName || o.itemTypeDisplayName || 'Ornament', src };
 });
 H('fd:armor', async (e, v) => {
-  OBJ(v); const h = HASH(v.h), df = await defs(), d = df.d[h]; if (!d || !TF_ARB.has(d.b)) throw new Error('That armor piece is not in the item data.');
+  OBJ(v); const h0 = HASH(v.h), df = await defs(); if (!df.d[h0] || !TF_ARB.has(df.d[h0].b)) throw new Error('That armor piece is not in the item data.');
   const clean = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\[([^\]]{1,40})\]/g, '$1').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
-  const hs = v.hs === undefined ? [h] : [h].concat(ARR(v.hs, 12).map(HASH)).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x]);
+  const hs = (v.hs === undefined ? [h0] : [h0].concat(ARR(v.hs, 24).map(HASH))).filter((x, i, a) => x > 0 && a.indexOf(x) === i && df.d[x] && !FD_DUMMY.has(x));
+  const defsAll = await Promise.all(hs.map((x) => entDef('DestinyInventoryItemDefinition', x).catch(() => null)));
+  let h = hs[0] || h0, bestRv = -1; hs.forEach((x, i) => { const q = defsAll[i]; if (q && (q.itemType === undefined || q.itemType === 2) && (q.rv || 0) > bestRv) { bestRv = q.rv || 0; h = x; } });
+  const d = df.d[h];
   const srcOf = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
   let src = srcOf(d); if (!src) { const alt = hs.find((x) => srcOf(df.d[x])); if (alt) src = srcOf(df.d[alt]); }
   const out = { h, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', cl: FD_CLS[d.c] || 'Any class', src: String(src).replace(/^Source:\s*/i, ''), d: '', perks: [], set: null };
@@ -3924,7 +4095,7 @@ H('fd:armor', async (e, v) => {
     let sh = idf && idf.equippingBlock && idf.equippingBlock.equipableItemSetHash;
     if (!sh) for (const x of hs) { if (x === h) continue; const q = await entDef('DestinyInventoryItemDefinition', x); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; }
     const tag = /\(([^)]{2,30})\)\s*$/.exec(d.n || '');
-    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
+    if (!sh && tag) { const tl = '(' + tag[1].toLowerCase() + ')'; let tries = 0; for (const k in df.d) { const q0 = df.d[k]; if (+k === h || !fdIsArmor(q0, k) || !q0.n.toLowerCase().endsWith(tl)) continue; if (++tries > 10) break; const q = await entDef('DestinyInventoryItemDefinition', +k); sh = q && q.equippingBlock && q.equippingBlock.equipableItemSetHash; if (sh) break; } }
     const sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
     if (sd) {
       const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
@@ -4097,7 +4268,7 @@ H('bk:import', async () => {
 });
 let TFD = null;
 async function tfdefs() {
-  const df = await defs(), m = await manifest(), v = m.version + '.f2';
+  const df = await defs(), m = await manifest(), v = m.version + '.f3';
   if (TFD && TFD.v === v) return TFD;
   const f = path.join(app.getPath('userData'), 'tfdefs.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v) return (TFD = o); } catch (e) {   }
@@ -4108,14 +4279,14 @@ async function tfdefs() {
   await get('DestinyEquipableItemSetDefinition', (k, x) => { sets[k] = { displayProperties: { name: (x.displayProperties || {}).name }, setItems: x.setItems }; });
   const wmap = {};
   for (const k in df.d) {
-    const x = df.d[k]; if (!TF_WB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || !x.n) continue;
+    const x = df.d[k]; if (!TF_WB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || !x.n || !x.e || FD_DUMMY.has(+k)) continue;
     const key = x.n.toLowerCase() + '|' + x.b;
     const w = (wmap[key] = wmap[key] || { n: x.n, i: x.i, t: x.t, r: x.r, b: x.b, hs: [] });
     w.hs.push(+k); w.i = x.i;
   }
   const weapons = Object.values(wmap).map((w) => ({ ...w, hs: w.hs.slice(-8) })).sort((a, b) => a.n.localeCompare(b.n));
   const gmap = {};
-  const add = (key, n, kind, h) => { const x = df.d[h]; if (!x || !TF_ARB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic')) return; const g = (gmap[key] = gmap[key] || { k: key, n, kind, hs: [] }); g.hs.push(h); };
+  const add = (key, n, kind, h) => { const x = df.d[h]; if (!x || !TF_ARB.has(x.b) || (x.r !== 'Legendary' && x.r !== 'Exotic') || FD_DUMMY.has(+h)) return; const g = (gmap[key] = gmap[key] || { k: key, n, kind, hs: [] }); g.hs.push(h); };
   for (const k in col) {
     const c = col[k]; if (!c.sourceString || !c.itemHash) continue;
     let s = String(c.sourceString).split('\n')[0].replace(/^Source:\s*/i, '').replace(/["“”]/g, '').replace(/\.$/, '').trim();
@@ -4129,7 +4300,7 @@ async function tfdefs() {
   const groups = Object.values(gmap).filter((g) => g.hs.length >= 3).map((g) => ({ ...g, hs: [...new Set(g.hs)] })).sort((a, b) => a.n.localeCompare(b.n));
   const emap = {};
   for (const k in df.d) {
-    const x = df.d[k]; if (!TF_ARB.has(x.b) || x.r !== 'Exotic' || !x.n || /ornament/i.test(x.t || '')) continue;
+    const x = df.d[k]; if (!TF_ARB.has(x.b) || x.r !== 'Exotic' || !x.n || /ornament/i.test(x.t || '') || FD_DUMMY.has(+k)) continue;
     const key = 'exo:' + x.n.toLowerCase() + '|' + (x.c == null ? 3 : x.c);
     const e = (emap[key] = emap[key] || { k: key, n: x.n, i: x.i, c: x.c == null ? 3 : x.c, b: x.b, hs: [] });
     e.hs.push(+k); e.i = x.i;

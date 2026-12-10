@@ -223,34 +223,138 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
   }, 2500);
 
 
-  const STOPS = [
-    ['header.gtbar', 'Your tabs', 'Inventory is your vault and characters. Loadouts, Builds, God rolls, Activity, Finder, Collections and the rest live up here. Drag a tab to move it, or hide the ones you don\'t use in Settings > Appearance.'],
-    ['#vq', 'Search', 'Search like you would in DIM: item names, perks, or filters such as is:handcannon, is:godroll and tag:junk.'],
-    [['#vgrid .eq [data-id]', '#vgrid [data-id]'], 'Your gear', 'Click an item to see its perks, stats and wish list grade. Drag it onto a character or the vault to move it.'],
-    ['#nav button[data-t=hub]', 'Hub', 'Every Pathfinder tool in one place, with reset timers and Xûr. Any tab you hide from the top bar waits for you here.'],
-    ['#gtpfn', 'Settings and your account', 'Settings (accounts, appearance, wish lists, shortcuts), help from the Pathfinder team, and signing in or out.'],
-    ['#gtnfab', 'Notes', 'A notepad that stays open on any tab. Shift+N opens it too.'],
+  const TABS = {
+    home: ['Home', 'Resets, goals and your season at a glance, with cards you can pin.'],
+    vault: ['Inventory', 'Your characters and vault: move, equip, tag and search your gear.'],
+    loadouts: ['Loadouts', 'Save sets of gear and equip a whole set in one go.'],
+    builds: ['Builds', 'Community builds you can browse, vote on and import.'],
+    triumphs: ['Triumphs', 'Records, seals and titles, and what is left for each.'],
+    collections: ['Collections', 'Every weapon, armor piece, ship and emblem you have collected.'],
+    activity: ['Activity', 'What you have played lately.'],
+    report: ['Report', 'Anyone\'s raids and dungeons, Crucible and Trials, by Bungie name.'],
+    targets: ['Shopping', 'Lists of the weapon rolls, exotics and armor stats you are after.'],
+    clan: ['Clan', 'Your clan\'s roster, ranks, who is online, clan XP and admin tools.'],
+    guides: ['Guides', 'How-to guides for activities.'],
+    hub: ['Hub', 'Light.gg, DIM and other Destiny sites inside Pathfinder. Any tab you hide waits for you here too.'],
+    check: ['Checklist', 'Your weekly and daily to-do list.'],
+    notes: ['Notes', 'Your own notes, kept with your account.'],
+    organizer: ['Organizer', 'Sort and compare every weapon and armor piece you own.'],
+    optimizer: ['Optimizer', 'Find the best armor for a build.'],
+    godrolls: ['God rolls', 'Your weapons graded with your wish lists. A thumbs up means keep it.'],
+    finder: ['Finder', 'Every perk a weapon can roll, every weapon that can roll a perk, and where to get it.'],
+    wishmaker: ['Wish list maker', 'Make wish list rolls for any weapon.'],
+  };
+  const SETS = [
+    ['Accounts', 'Your Bungie accounts and alts, switching between them, and sync across devices.'],
+    ['Appearance', 'Start tab, interface style, colour, accent, background picture, animations, glow, weapon pop-up and which tabs show.'],
+    ['Item display', 'Interface scale, item size, power level, ornaments and perk insights.'],
+    ['Inventory display', 'How characters and the vault are laid out, sorted and spaced, and the postmaster.'],
+    ['Wish lists', 'Ready-made lists, your own rolls, marks for unrated weapons and new drop alerts.'],
+    ['Farming', 'Farming mode (moves spare gear to the vault every 20 seconds) and the postmaster warning.'],
+    ['Reminders', 'Alerts for the weekly reset, Xûr and the daily reset.'],
+    ['Shortcuts', 'Keyboard shortcuts. Click one to change its key.'],
+    ['Stream overlay', 'Your subclass, weapons, perks and exotic on stream, updated live.'],
+    ['Backup', 'Save loadouts, tags, notes, settings and wish list rolls to a file and restore them anywhere.'],
+    ['About & help', 'Version and updates, this tour, What\'s new, the beta, status and the problem log.'],
   ];
-  const pick = (q) => [].concat(q).map((x) => document.querySelector(x)).find((el) => seenEl(el)) || null;
-  const seenEl = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; };
+  const vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
+  const one = (...qs) => () => { for (const q of qs) { const el = [...document.querySelectorAll(q)].find(vis); if (el) return [el]; } return []; };
+  const all = (q) => () => [...document.querySelectorAll(q)].filter(vis);
+  const byText = (q, re) => () => { const el = [...document.querySelectorAll(q)].find((x) => vis(x) && re.test(x.textContent || '')); return el ? [el] : []; };
+  const tabList = (ids) => ids.filter((id) => document.querySelector(`#nav button[data-t="${id}"]`) && TABS[id]);
+  const STOPS = [
+    { c: 'Welcome', t: 'Welcome to Pathfinder', b: 'A quick look around: your tabs, your gear, the tools and where every setting lives. It takes about two minutes. Use Next and Back, or the arrow keys. Esc ends it, and you can take it again any time from Settings > About &amp; help.' },
+    { c: 'Getting around', t: 'Your tabs', q: one('#gtmore', '#gtw-tabs', '#nav'), b: 'Every tab starts here. On a wide window the main tabs sit on the bar and the rest are under More. On a narrower window, click the tab name for the whole list, and on a phone the tabs run along the bottom of the screen. Drag a tab to move it, and hide the ones you don\'t use in Settings > Appearance > Tabs.' },
+    { c: 'Getting around', t: 'Search', q: one('#vq', '#gtsrch', '#gtsq'), b: 'Search like you would in DIM: item names, perks, or filters such as <code>is:handcannon</code>, <code>is:godroll</code> and <code>tag:junk</code>. The star keeps searches you use a lot. On a phone, the magnifier opens it.' },
+    { c: 'Inventory', t: 'Inventory tools', q: () => { const a = all('header.gtbar button.ib')(); return a.length ? a : one('#gtvm')(); }, b: 'Quick actions for your vault. On a phone they live under the ⋯ button.', list: [['Saved searches', 'The searches you starred.'], ['Farming mode', 'Keeps moving spare weapons and armor to the vault.'], ['Vault cleanup', 'Trash rolls, duplicates and low-stat gear you can let go.'], ['Select several', 'Pick many items at once. Ctrl+click works any time.'], ['Loadouts', 'Your saved sets of gear.'], ['Help', 'Every search filter and keyboard shortcut.'], ['Reload', 'Fresh data from Bungie.']] },
+    { c: 'Inventory', t: 'Characters and vault', q: all('#vault .cht'), b: 'Each column is one of your characters, with the vault on the right. The headers show Power and stats, and the vault\'s shows your currencies and how full it is.' },
+    { c: 'Inventory', t: 'Your gear', q: one('#vgrid .eq [data-id]', '#vgrid [data-id]'), b: 'Click an item to see its perks, stats and wish list grade, and to tag, move or equip it. Drag it onto a character or the vault to move it. A thumbs up means one of your wish lists likes the roll.' },
+    { c: 'Inventory', t: 'Postmaster', q: byText('#vault button', /Collect Postmaster/), b: 'Items you missed wait in the postmaster. Collect Postmaster pulls them out for that character. Settings > Farming can warn you before it fills up.' },
+    { c: 'The tabs', t: 'Gear and loadouts', tabs: ['home', 'vault', 'loadouts', 'builds'], b: 'Click any tab to go there now.' },
+    { c: 'The tabs', t: 'Progress', tabs: ['triumphs', 'collections', 'activity', 'report', 'targets'] },
+    { c: 'The tabs', t: 'Clan, guides and the Hub', tabs: ['clan', 'guides', 'hub', 'check', 'notes'] },
+    { c: 'The tabs', t: 'Gear tools', tabs: ['organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker'] },
+    { c: 'Settings', t: 'Your account menu', q: one('#gtpfn'), b: 'Settings, help from the Pathfinder team, the PC app, and signing in or out of Bungie and your Pathfinder account. A Pathfinder account keeps your settings, tags and loadouts on every device.' },
+    { c: 'Settings', t: 'Everything you can change', sets: true, b: 'Settings has a list of sections on the left. Here is what each one covers:' },
+    { c: 'Help', t: 'Notepad and help', q: all('#gtnfab, #gthfab'), b: 'The Notepad stays open on any tab (Shift+N opens it too). The headset button asks the Pathfinder team a question, reports a bug or suggests an idea, and the answer comes back right here.' },
+    { c: 'Help', t: 'The beta', q: one('#gtbeta'), b: 'Try the next version of Pathfinder early, with the same sign-in and settings. Click it again to go back to the regular site.' },
+    { c: 'Done', t: 'You\'re all set', b: 'That\'s the tour. Take it again any time from Settings > About &amp; help, and send questions or ideas with the help button or to ' + HELP + '.', end: true },
+  ];
+  const seenEl = (el) => vis(el);
+  const shown = () => STOPS.filter((s) => !s.q || s.q().length);
+  let TT = null;
+  function tourEnd() {
+    lsSet('gt_tour_done', 1);
+    if (TT) { TT.cleanup(); TT = null; }
+    const t = document.getElementById('gttour'); if (t) t.remove();
+  }
   function tour(i) {
-    let t = document.getElementById('gttour'); if (t) t.remove();
-    while (i < STOPS.length && !pick(STOPS[i][0])) i++;
-    if (i >= STOPS.length) { lsSet('gt_tour_done', 1); return; }
-    const el = pick(STOPS[i][0]), left = STOPS.slice(i + 1).filter((x) => pick(x[0])).length;
-    el.scrollIntoView({ block: 'nearest' });
-    const r = el.getBoundingClientRect(), pad = 6;
-    t = document.createElement('div'); t.id = 'gttour';
-    t.innerHTML = `<div class="gtth" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div><div class="gttc" role="dialog" aria-label="Tour: ${esc(STOPS[i][1])}"><b>${esc(STOPS[i][1])}</b><p>${esc(STOPS[i][2])}</p><div class="gttb"><button class="g" data-tt="skip">${left ? 'Skip the tour' : 'Close'}</button><button class="b" data-tt="next">${left ? 'Next' : 'Done'}</button></div></div>`;
+    if (TT) { TT.cleanup(); TT = null; }
+    const old = document.getElementById('gttour'); if (old) old.remove();
+    const list = shown(); i = Math.max(0, Math.min(i, list.length - 1));
+    const S = list[i], last = i === list.length - 1;
+    const t = document.createElement('div'); t.id = 'gttour';
+    const tabs = S.tabs ? tabList(S.tabs) : [];
+    const body = (S.b ? `<p>${S.b}</p>` : '')
+      + (S.list ? `<ul class="gttl">${S.list.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ul>` : '')
+      + (tabs.length ? `<div class="gttg">${tabs.map((id) => `<button type="button" class="gtti" data-tgo="${id}"><b>${esc(TABS[id][0])}</b><span>${esc(TABS[id][1])}</span></button>`).join('')}</div>${S.b ? '' : '<p class="gttm">Click any tab to go there now.</p>'}` : '')
+      + (S.sets ? `<ul class="gttl gtts">${SETS.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ul><p class="gttm">The team's own sections (Help desk, Developer, Founder) only show for team accounts.</p>` : '');
+    const pct = Math.round(((i + 1) / list.length) * 100);
+    t.innerHTML = `<div class="gtth"></div><div class="gttc${S.q ? '' : ' mid'}" role="dialog" aria-modal="true" aria-labelledby="gttt"><div class="gttp"><span>${esc(S.c)}</span><span>${i + 1} of ${list.length}</span></div><div class="gttbar"><i style="width:${pct}%"></i></div><b id="gttt">${esc(S.t)}</b><div class="gttx">${body}</div><div class="gttb"><button type="button" class="g" data-tt="skip">${last ? 'Close' : 'Skip'}</button><span></span>${i ? '<button type="button" class="g" data-tt="back">Back</button>' : ''}${S.sets || S.end ? '<button type="button" class="g" data-tt="set">Open Settings</button>' : ''}<button type="button" class="b" data-tt="next">${last ? 'Done' : 'Next'}</button></div></div>`;
     document.body.appendChild(t);
-    const c = t.querySelector('.gttc'), cr = c.getBoundingClientRect(), below = r.bottom + 12 + cr.height < innerHeight;
-    c.style.top = Math.max(8, below ? r.bottom + 12 : r.top - cr.height - 12) + 'px';
-    c.style.left = Math.max(8, Math.min(innerWidth - cr.width - 8, r.left + r.width / 2 - cr.width / 2)) + 'px';
-    const end = () => { lsSet('gt_tour_done', 1); t.remove(); document.removeEventListener('keydown', key, true); };
-    const key = (e) => { if (!document.getElementById('gttour')) { document.removeEventListener('keydown', key, true); return; } if (e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'Enter') { e.preventDefault(); document.removeEventListener('keydown', key, true); left ? tour(i + 1) : end(); } };
-    document.addEventListener('keydown', key, true);
-    t.onclick = (e) => { const b = e.target.closest('[data-tt]'); if (!b) return; document.removeEventListener('keydown', key, true); if (b.dataset.tt === 'next' && left) tour(i + 1); else end(); };
-    setTimeout(() => { const n = t.querySelector('[data-tt=next]'); if (n) n.focus(); }, 0);
+    const hl = t.querySelector('.gtth'), card = t.querySelector('.gttc');
+    const box = () => {
+      if (!S.q) return null;
+      const els = S.q(); if (!els.length) return null;
+      const rs = els.map((e) => e.getBoundingClientRect());
+      const r = { left: Math.min(...rs.map((x) => x.left)), top: Math.min(...rs.map((x) => x.top)), right: Math.max(...rs.map((x) => x.right)), bottom: Math.max(...rs.map((x) => x.bottom)) };
+      r.width = r.right - r.left; r.height = r.bottom - r.top; return r;
+    };
+    if (S.q) { const els = S.q(); if (els[0]) { const r0 = box(); if (r0 && (r0.top < 0 || r0.bottom > innerHeight)) els[0].scrollIntoView({ block: 'center' }); } }
+    const place = () => {
+      const W = innerWidth, H = innerHeight, m = 10, pad = 6, r = box();
+      const narrow = W <= 640;
+      if (!r) { hl.style.cssText = 'display:none'; t.classList.add('dim'); } else {
+        t.classList.remove('dim');
+        const L = Math.max(4, r.left - pad), T = Math.max(4, r.top - pad);
+        hl.style.cssText = `display:block;left:${L}px;top:${T}px;width:${Math.min(W - 8, r.right + pad) - L}px;height:${Math.min(H - 8, r.bottom + pad) - T}px`;
+      }
+      card.style.maxHeight = (H - m * 2) + 'px';
+      if (!r) { card.style.left = card.style.top = card.style.right = card.style.bottom = ''; card.classList.remove('sheet'); card.classList.add('mid'); return; }
+      if (S.q) card.classList.remove('mid');
+      if (narrow) {
+        card.classList.add('sheet'); card.style.left = m + 'px'; card.style.right = m + 'px';
+        const low = r.top + r.height / 2 > H / 2; card.style.top = low ? m + 'px' : ''; card.style.bottom = low ? '' : m + 'px'; return;
+      }
+      card.classList.remove('sheet'); card.style.right = card.style.bottom = '';
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      const spots = [['below', r.bottom + 14, r.left + r.width / 2 - cw / 2], ['above', r.top - 14 - ch, r.left + r.width / 2 - cw / 2], ['right', r.top + r.height / 2 - ch / 2, r.right + 14], ['left', r.top + r.height / 2 - ch / 2, r.left - 14 - cw]];
+      const fits = ([s, y, x]) => (s === 'below' ? y + ch <= H - m : s === 'above' ? y >= m : s === 'right' ? x + cw <= W - m : x >= m);
+      const pick = spots.find(fits) || spots[r.top > H / 2 ? 1 : 0];
+      card.style.top = Math.max(m, Math.min(H - ch - m, pick[1])) + 'px';
+      card.style.left = Math.max(m, Math.min(W - cw - m, pick[2])) + 'px';
+    };
+    let raf = 0; const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+    place(); requestAnimationFrame(place); setTimeout(place, 250);
+    const ro = window.ResizeObserver ? new ResizeObserver(soon) : null; if (ro) { ro.observe(card); ro.observe(document.body); }
+    const key = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); }
+      else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('[data-tgo],[data-tt]')))) { e.preventDefault(); last ? tourEnd() : tour(i + 1); }
+      else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); tour(i - 1); }
+    };
+    addEventListener('resize', soon); addEventListener('scroll', soon, true); document.addEventListener('keydown', key, true);
+    TT = { cleanup: () => { cancelAnimationFrame(raf); if (ro) ro.disconnect(); removeEventListener('resize', soon); removeEventListener('scroll', soon, true); document.removeEventListener('keydown', key, true); } };
+    t.onclick = (e) => {
+      const g = e.target.closest('[data-tgo]');
+      if (g) { tourEnd(); const nb = document.querySelector(`#nav button[data-t="${g.dataset.tgo}"]`); if (nb) nb.click(); else if (window.show) window.show(g.dataset.tgo); return; }
+      const b = e.target.closest('[data-tt]'); if (!b) return;
+      const a = b.dataset.tt;
+      if (a === 'next') { if (last) tourEnd(); else tour(i + 1); }
+      else if (a === 'back') tour(i - 1);
+      else if (a === 'set') { tourEnd(); const sb = document.querySelector('#nav button[data-t="settings"]'); if (sb) sb.click(); else if (window.show) window.show('settings'); }
+      else tourEnd();
+    };
+    setTimeout(() => { const n = t.querySelector('[data-tt=next]'); if (n) n.focus({ preventScroll: true }); }, 0);
   }
   window.__gttour = () => tour(0);
   if (!lsGet('gt_tour_done', 0)) {
@@ -268,7 +372,7 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
 <h3 class="gth">Updates</h3><p class="mute">${esc(updLine())}</p>${!isWeb() && UPD.canUpdate ? `<p>${UPD.state === 'ready' ? '<button class="b" data-ab="install">Restart to install</button>' : '<button class="g" data-ab="check">Check for updates</button>'}</p>` : ''}
 <h3 class="gth">About Pathfinder</h3>
 <p class="gtabout">Hey, I'm Bray, the owner of Pathfinder. We built this as Destiny players, for Destiny players: the companion we wanted for our own vaults, loadouts and god rolls, kept free and shaped by the people who use it.</p>
-<p class="gtabout">A big thank you to <b>Frosty</b> (Founder), <b>Manta</b> (Founder), <b>Zeb</b> (Dev), <b>BabyJosephSayer</b> (Feedback and Ideas), <b>Ryu</b> (Feedback and Ideas) and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p>
+<p class="gtabout">A big thank you to <b>Frosty</b> (Founder), <b>Manta</b> (Founder), <b>Zeb</b> (Dev), <b>Aman</b> (Feedback/Ideas, Testing), <b>Ryu</b> (Feedback/Ideas) and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p>
 <p><a class="gtdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener" data-ab="discord">Join our Discord</a></p>
 <h3 class="gth">Help</h3><p class="mute">Questions, bugs or ideas: <a href="mailto:${HELP}" data-ab="mail">${HELP}</a></p>
 <p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new${(+lsGet('gt_news_seen', 0) || 0) < LATEST ? ' <em class="gtnd">new</em>' : ''}</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>
@@ -318,9 +422,22 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     + '#gtprob .gtl div{font-size:12.5px;color:#d7dae0;border-left:2px solid #d9534f;padding:2px 8px;word-break:break-word}#gtprob .gtl small{display:block;color:#9aa0a8;font-size:11px}'
     + '#gtab .gtabout{color:#cfd3da;font-size:13.5px;line-height:1.6;margin:6px 0;max-width:720px}#gtab .gtabout b{color:#fff}#gtab a.gtdisc{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#5865f2;color:#fff;font-weight:700;font-size:13.5px;text-decoration:none}#gtab a.gtdisc:hover{background:#4752c4}'
     + ':is(#gtab,#gtprob) button[disabled]{opacity:.4;pointer-events:none}#gtab .gtnd{font-style:normal;font-size:10.5px;font-weight:700;color:#111;background:var(--g-accent,#e8b84a);border-radius:8px;padding:1px 6px;margin-left:4px}#gtab .sx.gtna{margin:8px 0 2px}'
-    + '#gttour{position:fixed;inset:0;z-index:9650}#gttour .gtth{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 0 2px var(--g-accent,#e8b84a);pointer-events:none;transition:all .2s}'
-    + '#gttour .gttc{position:fixed;width:min(340px,calc(100vw - 16px));background:var(--g-panel,#1a1c20);border:1px solid var(--g-accent,#e8b84a);border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}#gttour .gttc b{color:#fff;font-size:15px}#gttour .gttc p{margin:6px 0 12px;color:#d7dae0;font-size:13.5px;line-height:1.5}#gttour .gttb{display:flex;justify-content:space-between;gap:8px}'
-    + '@media (prefers-reduced-motion:reduce){#gttour .gtth{transition:none}}'
+    + '#gttour{position:fixed;inset:0;z-index:9650;font-size:clamp(13px,.35vw + 11.5px,14.5px)}#gttour.dim{background:rgba(4,6,10,.62);backdrop-filter:blur(2px)}'
+    + '#gttour .gtth{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(4,6,10,.62),0 0 0 2px var(--g-accent,#e8b84a),0 0 24px color-mix(in srgb,var(--g-accent,#e8b84a) 45%,transparent);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}'
+    + '#gttour .gttc{position:fixed;box-sizing:border-box;width:min(380px,calc(100vw - 20px));overflow:auto;background:var(--g-panel,#16181c);border:1px solid color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent);border-radius:14px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.65);animation:gttin .2s ease-out}'
+    + '#gttour .gttc.mid{left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100vw - 20px));animation:gttmid .22s ease-out}'
+    + '#gttour .gttc.sheet{width:auto;border-radius:14px}'
+    + '#gttour .gttp{display:flex;justify-content:space-between;gap:8px;font-size:.78em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g-accent,#e8b84a)}#gttour .gttp span:last-child{color:#9aa0a8;letter-spacing:.02em}'
+    + '#gttour .gttbar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin:7px 0 10px;overflow:hidden}#gttour .gttbar i{display:block;height:100%;background:var(--g-accent,#e8b84a);border-radius:3px;transition:width .25s}'
+    + '#gttour #gttt{display:block;color:#fff;font-size:1.2em;line-height:1.25;margin-bottom:4px}'
+    + '#gttour .gttx p{margin:6px 0 10px;color:#d7dae0;line-height:1.55}#gttour .gttx code{background:rgba(255,255,255,.08);border-radius:4px;padding:1px 5px;font-size:.92em;color:#fff}#gttour .gttx .gttm{color:#9aa0a8;font-size:.9em;margin:8px 0 4px}'
+    + '#gttour .gttl{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:6px}#gttour .gttl li{display:grid;gap:1px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.04)}#gttour .gttl b{color:#fff;font-size:.95em}#gttour .gttl span{color:#b9bec6;font-size:.88em;line-height:1.4}'
+    + '#gttour .gttc.mid .gtts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}'
+    + '#gttour .gttg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0 4px}#gttour .gtti{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;padding:9px 11px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.035);transition:border-color .15s,background .15s}#gttour .gtti:hover,#gttour .gtti:focus-visible{border-color:var(--g-accent,#e8b84a);background:color-mix(in srgb,var(--g-accent,#e8b84a) 10%,transparent)}#gttour .gtti b{color:#fff;font-size:.98em}#gttour .gtti span{color:#b9bec6;font-size:.86em;line-height:1.4}'
+    + '#gttour .gttb{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}#gttour .gttb span{flex:1}'
+    + '@keyframes gttin{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}@keyframes gttmid{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}'
+    + '@media (prefers-reduced-motion:reduce){#gttour .gtth,#gttour .gttbar i{transition:none}#gttour .gttc,#gttour .gttc.mid{animation:none}}'
+    + '@media (max-width:640px){#gttour .gttc.mid{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#gttour .gttg,#gttour .gttc.mid .gtts{grid-template-columns:1fr}#gttour .gttb button{flex:1 1 auto}#gttour .gttb span{display:none}}'
     + '@media (max-width:640px){#gtnews{padding:12px 8px}#gtnews .gtn{max-height:calc(100dvh - 110px);padding:14px}}';
   document.head.appendChild(css);
   window.__gtnews = { show: showNews, log, report, CHANGES };

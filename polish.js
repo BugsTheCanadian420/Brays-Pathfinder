@@ -140,7 +140,7 @@ ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `:root[data-anim="full"] :i
         const was = document.querySelector('main>section.on');
         const r = sh0.apply(this, arguments);
         const now = document.getElementById(id);
-        if (booted && now && now !== was && now.tagName === 'SECTION') { now.classList.remove('gtin'); void now.offsetWidth; now.classList.add('gtin'); }
+        if (booted && now && now !== was && now.tagName === 'SECTION') now.classList.add('gtin');
         return r;
       };
       document.addEventListener('animationend', (e) => { if (e.animationName === 'gtfade' && e.target.classList && e.target.classList.contains('gtin')) e.target.classList.remove('gtin'); }, true);

@@ -632,9 +632,9 @@ html:has(#lsm){overflow:hidden}
     const d = V().D && V().D();
     if (!d) { if (tries++ < 20) setTimeout(boot, 3000); return; }
     await pollTotals();
-    setInterval(() => { pollTotals(); }, 300000);
+    setInterval(() => { if (!document.hidden) pollTotals(); }, 300000);
   };
-  setTimeout(boot, 6000);
+  setTimeout(boot, 20000);
 })();
 
 (() => {
@@ -650,9 +650,13 @@ html:has(#lsm){overflow:hidden}
   const clock = (ms) => { const t = Math.round(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
   const clean = (er) => String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
   const CL = ['Titan', 'Hunter', 'Warlock'];
-  const RK = 'gt.report.recent';
+  const RK = 'gt.report.fav';
+  try { localStorage.removeItem('gt.report.recent'); } catch (e) {   }
   const recent = () => { try { const a = JSON.parse(localStorage.getItem(RK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-  const remember = (p) => { try { const a = recent().filter((x) => x.mid !== p.mid); a.unshift({ mt: p.mt, mid: p.mid, n: p.n, code: p.code }); localStorage.setItem(RK, JSON.stringify(a.slice(0, 8))); } catch (e) {   } };
+  const favSave = (a) => { try { localStorage.setItem(RK, JSON.stringify(a.slice(0, 16))); } catch (e) {   } };
+  const isFav = (p) => !!p && recent().some((x) => x.mid === p.mid);
+  const favToggle = (p) => { if (!p) return; const a = recent(); if (a.some((x) => x.mid === p.mid)) favSave(a.filter((x) => x.mid !== p.mid)); else favSave([...a, { mt: p.mt, mid: p.mid, n: p.n, code: p.code }]); };
+  const remember = (p) => { const a = recent(), i = a.findIndex((x) => x.mid === p.mid); if (i < 0) return; a[i] = { mt: p.mt, mid: p.mid, n: p.n || a[i].n, code: p.code || a[i].code }; favSave(a); };
   let styled = false;
   function style() {
     if (styled) return; styled = true;
@@ -668,7 +672,7 @@ html:has(#lsm){overflow:hidden}
 #report .rpl{position:absolute;left:0;right:90px;top:calc(100% + 4px);z-index:20;background:#16181d;border:1px solid var(--g-line,#2b2e33);border-radius:6px;max-height:320px;overflow:auto}
 #report .rpl button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;background:none;color:#e6e7ea;text-align:left;cursor:pointer;font:inherit}
 #report .rpl button:hover,#report .rpl button:focus{background:rgba(255,255,255,.06)}#report .rpl img{width:24px;height:24px;border-radius:3px}#report .rpl small{color:var(--mute,#9aa0a8)}
-#report .rprc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}#report .rprc button{font-size:12.5px}
+#report .rprc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}#report .rprc button{font-size:12.5px}#report .rprc{align-items:center}#report .rpfl{color:#fbd174;font-size:13px}#report .rpfc{display:inline-flex;align-items:stretch}#report .rpfc>button[data-rpr]{border-top-right-radius:0;border-bottom-right-radius:0}#report .rpfx{border:1px solid rgba(255,255,255,.12);border-left:0;background:rgba(255,255,255,.04);color:#aaa;padding:0 8px;border-radius:0 8px 8px 0;cursor:pointer;font-size:14px;line-height:1}#report .rpfx:hover{color:#fff;background:rgba(255,90,31,.25)}#report .rpfav{margin-left:auto}#report .rpfav.on{color:#fbd174;border-color:rgba(251,209,116,.45)}
 #report .cdban .cdbg{filter:none;opacity:.55}
 #report .rptags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
 #report .tagx{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(229,193,88,.14);color:#e5c158;margin-left:6px}
@@ -699,7 +703,7 @@ html:has(#lsm){overflow:hidden}
   function head() {
     const rc = recent();
     return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears, Crucible and Trials stats, for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
-      + (rc.length ? `<div class="rprc">${rc.map((p, i) => `<button class="g" type="button" data-rpr="${i}">${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div>` : '');
+      + (rc.length || S.who ? `<div class="rprc">${rc.length ? '<span class="rpfl" aria-hidden="true">&#9733;</span>' : ''}${rc.map((p, i) => `<span class="rpfc"><button class="g" type="button" data-rpr="${i}" title="Look up ${esc(p.n)}">${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button><button class="rpfx" type="button" data-rpx="${i}" title="Remove from favorites" aria-label="Remove ${esc(p.n)} from favorites">&#215;</button></span>`).join('')}${S.who ? `<button class="g rpfav${isFav(S.who) ? ' on' : ''}" type="button" data-rpfav="1" aria-pressed="${isFav(S.who) ? 'true' : 'false'}">${isFav(S.who) ? '&#9733; Favorite' : '&#9734; Add ' + esc(S.who.n || 'this player') + ' to favorites'}</button>` : ''}</div>` : '');
   }
   function player(d) {
     const live = d.chars.filter((c) => !c.del), gone = d.chars.length - live.length, em = (live.find((c) => c.em) || {}).em;
@@ -811,6 +815,8 @@ html:has(#lsm){overflow:hidden}
   });
   s.addEventListener('click', (e) => {
     const p = e.target.closest('[data-rpp]'); if (p) return pick(S.found[+p.dataset.rpp]);
+    const x = e.target.closest('[data-rpx]'); if (x) { const a = recent(); a.splice(+x.dataset.rpx, 1); favSave(a); return draw(); }
+    if (e.target.closest('[data-rpfav]')) { favToggle(S.who); return draw(); }
     const r = e.target.closest('[data-rpr]'); if (r) return pick(recent()[+r.dataset.rpr]);
     const o = e.target.closest('[data-rpo]'); if (o) return openAct(o.dataset.rpo);
     const md = e.target.closest('[data-rpmode]');

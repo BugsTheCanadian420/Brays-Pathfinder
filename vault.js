@@ -28,6 +28,90 @@ var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { ['loader-ring.png', 'loader-core.png'].forEach((u) => { const i = new Image(); i.src = u; }); });
 })();
 (() => {
+  const css = document.createElement('style'); css.id = 'pftip-css';
+  css.textContent = `
+#pftip{position:fixed;left:0;top:0;z-index:2147483000;width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:2px;border-radius:10px;pointer-events:none;text-align:left;
+background:conic-gradient(from 0deg,#ffcc4d 2deg,#ff5a1f 100deg,transparent 100deg 112deg,#67e8f9 112deg,#2f6bff 235deg,transparent 235deg 247deg,#d58cff 247deg,#6a35ee 358deg,transparent 358deg);
+box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translate3d(var(--x,0),calc(var(--y,0) - 6px),0);transition:opacity .14s,transform .14s,visibility 0s .14s;contain:layout paint style}
+#pftip.on{opacity:1;visibility:visible;transform:translate3d(var(--x,0),var(--y,0),0);transition:opacity .14s,transform .14s,visibility 0s}
+#pftip .pf-inner{display:block;padding:9px 12px;border-radius:8px;background:#171830;color:#eeeaf7;font:13px/1.4 var(--b-font,inherit);outline:1px dotted #e0c79a;outline-offset:-4px}
+#pftip .pf-title{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#fbd174}
+#pftip::before,#pftip::after,#pftip .pf-inner::after{content:"";position:absolute;width:7px;height:7px;background:#ffd272;border:1px solid #b98a3e;transform:rotate(45deg)}
+#pftip::before{top:-4px;left:calc(var(--ax,50%) - 4.5px)}#pftip.up::before{top:auto;bottom:-4px}
+#pftip::after{bottom:-2px;left:-2px}#pftip .pf-inner::after{bottom:-2px;right:-2px}#pftip.up::after{bottom:auto;top:-2px}#pftip.up .pf-inner::after{bottom:auto;top:-2px}
+#pftip .pf-sub{display:block;color:#ffab5c;font-size:12px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid #4a4663}
+#pftip .pf-text{display:block;white-space:pre-line}#pftip .pf-text+.pf-text{margin-top:6px}
+#pftip .pf-stat{display:block;margin-top:5px}#pftip .pf-stat b{color:#fff}
+#pftip .pf-insight{display:block;margin-top:8px;padding-top:7px;border-top:1px solid #4a4663;color:#cfe3ff;font-size:12px}
+#pftip .pf-insight b{color:#fff}#pftip .pf-head{display:block;color:#67e8f9;margin-bottom:2px}
+#pftip .pf-wait{color:#9a98ad;font-style:italic}
+@media (prefers-reduced-motion:reduce){#pftip,#pftip.on{transition:none}}
+:root[data-anim="off"] #pftip,:root[data-anim="off"] #pftip.on{transition:none}`;
+  document.head.appendChild(css);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const STAT = { 392767087: 'Health', 4244567218: 'Melee', 1735777505: 'Grenade', 144602215: 'Super', 1943323491: 'Class', 2996146975: 'Weapons' };
+  const EL = [[/prism/i, 'Prismatic'], [/arc/i, 'Arc'], [/solar|thermal/i, 'Solar'], [/void/i, 'Void'], [/stasis/i, 'Stasis'], [/strand/i, 'Strand']];
+  const KIND = [[/fragment/i, 'Fragment'], [/aspect/i, 'Aspect'], [/super/i, 'Super'], [/grenade/i, 'Grenade'], [/melee/i, 'Melee'], [/class_abilit|classabilit/i, 'Class Ability'], [/movement|jump/i, 'Jump'], [/transcend/i, 'Transcendence'], [/artifact/i, 'Artifact Mod']];
+  const typeOf = (c) => { c = String(c || ''); const k = KIND.find((q) => q[0].test(c)); if (!k) return ''; if (k[1] === 'Artifact Mod') return k[1]; const e = EL.find((q) => q[0].test(c)); return (e ? e[1] + ' ' : '') + k[1]; };
+  const bold = (t) => esc(t).replace(/(^|[\s(+\-x×])(\d+(?:\.\d+)?(?:x|%|s)?)(?=[\s).,;:!?%x]|$)/g, '$1<b>$2</b>');
+  const paras = (t, cls) => String(t || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<span class="${cls || 'pf-text'}">${bold(p)}</span>`).join('');
+  const REG = new Map(), SRC = [], ASK = new Map();
+  const info = (h) => { if (REG.has(h)) return REG.get(h); for (const f of SRC) { try { const o = f(h); if (o && o.n) return o; } catch (e) {   } } return null; };
+  const ask = (h) => {
+    if (ASK.has(h) || !window.gt || !gt.itemInfo || !(h > 0)) return ASK.get(h);
+    const p = gt.itemInfo({ h }).then((o) => { if (o && o.n) REG.set(h, { n: o.n, ty: o.ty || typeOf(o.c), d: o.d || '', s: o.s || [] }); return o; }, () => null);
+    ASK.set(h, p); return p;
+  };
+  const clar = (h) => { try { const c = window.__gtClarGet && window.__gtClarGet(); return (c && c[h]) || ''; } catch (e) { return ''; } };
+  function html(h, fb) {
+    const o = info(h) || fb;
+    if (!o || !o.n) return `<span class="pf-inner"><span class="pf-title">${esc((fb && fb.n) || 'Loading…')}</span><span class="pf-text pf-wait">Looking it up…</span></span>`;
+    const ty = o.ty || typeOf(o.c), st = (o.s || []).map(([k, v]) => (STAT[k] && v ? `<span class="pf-stat"><b>${v > 0 ? '+' : ''}${v}</b> ${STAT[k]}</span>` : '')).join('');
+    const cl = clar(h);
+    return `<span class="pf-inner"><span class="pf-title">${esc(o.n)}</span>${ty ? `<span class="pf-sub">${esc(ty)}</span>` : ''}${o.d ? paras(o.d) : ''}${st}${cl ? `<span class="pf-insight"><span class="pf-head">Community Insight</span>${paras(cl)}</span>` : ''}</span>`;
+  }
+  let tip = null, cur = null, showT = 0;
+  const box = () => { if (!tip) { tip = document.createElement('div'); tip.id = 'pftip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); } return tip; };
+  const hashOf = (el) => +(el.dataset.tiph || el.dataset.ph || 0);
+  function place(el) {
+    const t = box(), r = el.getBoundingClientRect(), w = t.offsetWidth, hgt = t.offsetHeight, gap = 12;
+    let x = Math.round(r.left + r.width / 2 - w / 2); x = Math.max(8, Math.min(innerWidth - w - 8, x));
+    const up = r.bottom + gap + hgt > innerHeight - 8 && r.top - gap - hgt > 8;
+    const y = Math.round(up ? r.top - gap - hgt : r.bottom + gap);
+    t.classList.toggle('up', up); t.style.setProperty('--x', x + 'px'); t.style.setProperty('--y', y + 'px');
+    t.style.setProperty('--ax', Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + 'px');
+  }
+  function fill(el) {
+    const h = hashOf(el), t = box(), fb = el.dataset.ttl ? { n: el.dataset.ttl.split('\n')[0] } : null;
+    t.innerHTML = html(h, fb); place(el);
+    if (!info(h)) { const p = ask(h); if (p) p.then(() => { if (cur === el) { t.innerHTML = html(h, fb); place(el); } }); }
+  }
+  let watchT = 0;
+  const watch = () => { clearInterval(watchT); watchT = setInterval(() => { if (!cur || !cur.isConnected || !cur.matches(':hover, :focus-visible')) hide(); }, 250); };
+  function show(el) {
+    if (el.title) { el.dataset.ttl = el.title; el.removeAttribute('title'); }
+    cur = el; fill(el); box().classList.add('on'); watch();
+  }
+  function hide() {
+    clearTimeout(showT); showT = 0; clearInterval(watchT); watchT = 0;
+    if (cur && cur.dataset.ttl && !cur.title) cur.title = cur.dataset.ttl;
+    cur = null; if (tip) tip.classList.remove('on');
+  }
+  const TSEL = '[data-tiph],.ap[data-ph]';
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest(TSEL);
+    if (el === cur) return;
+    if (!el) { if (cur) hide(); return; }
+    clearTimeout(showT); if (cur) hide();
+    showT = setTimeout(() => { if (el.isConnected && el.matches(':hover')) show(el); }, 90);
+  }, { passive: true });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest(TSEL); if (el && el.matches(':focus-visible')) show(el); else if (cur) hide(); });
+  ['scroll', 'pointerdown', 'blur'].forEach((ev) => window.addEventListener(ev, () => { if (cur) hide(); }, { passive: true, capture: true }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) hide(); });
+  window.__gtTip = { reg: (h, o) => { if (h && o) REG.set(+h, o); }, src: SRC, typeOf, hide, html, refresh: () => { if (cur && cur.isConnected) fill(cur); } };
+})();
+(() => {
   const nav = document.getElementById('nav'), sec = document.getElementById('vault');
   document.querySelectorAll('section').forEach((x) => x.classList.add('gdark'));
   const g = (id) => document.getElementById(id);
@@ -316,6 +400,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #apm .apc{border:1px solid #2d3139;padding:10px;cursor:pointer;opacity:.55;display:grid;grid-template-columns:46px 1fr;gap:2px 10px}#apm .apc:hover{opacity:.85}#apm .apc.on{opacity:1;border-color:#d9502f}
 #apm .apc .ap{grid-row:span 2;width:44px;height:44px}#apm .apc b{color:#fff;font-size:14px}#apm .apc .d{font-size:12px;color:#aab0ba;line-height:1.3}
 #apm .apb{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #2b2d31;background:#0e1013}#apm .apb .arow{margin:0}
+#apm .apg.aprows{display:block}#apm .aptr{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #1fd3e033}#apm .aptr:last-child{border-bottom:0}#apm .aptd{color:#9aa3ad;font-size:9px;letter-spacing:1px;align-self:center;text-align:right;border-right:3px solid #8a8f98;padding-right:6px;min-height:44px;display:flex;align-items:center;justify-content:flex-end}#apm .aptg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .amn{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px 0;font-size:12px;color:#cfd2d8}
 .artg{display:flex;flex-direction:column;gap:4px;margin:4px 0}.art{display:flex;gap:4px}.am{width:38px;height:38px;border-radius:50%;padding:3px;background:#1d2026;border:2px solid #2d3139;opacity:.55;cursor:pointer}.am img{width:100%;height:100%;border-radius:50%;display:block}.am.on{opacity:1;border-color:#9aa4b2}.am.pick{opacity:1;border-color:var(--g-acc,#e8b84a);box-shadow:0 0 6px var(--g-acc,#e8b84a)}
 .ltiles{display:flex;gap:4px;flex-wrap:wrap}
@@ -329,7 +414,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 :root header #gtpfn .gtav img{display:block!important}
 #gtcrop{position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 #gtcrop.wide .gcm{width:min(620px,100%)}#gtcrop.wide canvas{aspect-ratio:16/9}#gtcrop .gcn{display:flex;align-items:center;gap:10px;margin:12px 4px 0;font-size:13px;color:var(--mute,#9aa0a8)}#gtcrop .gcn input{flex:1;min-width:0;padding:7px 10px;border-radius:7px;border:1px solid var(--g-line,#33363c);background:rgba(0,0,0,.3);color:#fff;font:inherit}
-.bgs .bgo{position:relative}.bgs .bgdel{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:rgba(0,0,0,.65)!important;color:#fff!important;font-size:15px;line-height:1;cursor:pointer;opacity:.85}.bgs .bgdel:hover{opacity:1;background:#c0392b!important}.bgup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}.bgup label{cursor:pointer}.bgup .mute{font-size:12.5px}.bgup .pfam{flex-basis:100%;margin:2px 0 0}
+.bgs .bgo{position:relative}.bgs .bgact{position:absolute;top:4px;right:4px;display:flex;gap:4px;opacity:0;transition:opacity .12s}.bgs .bgo:hover .bgact,.bgs .bgo:focus-within .bgact{opacity:1}@media (hover:none){.bgs .bgact{opacity:1}}.bgs .bgact button{width:24px;height:24px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:rgba(0,0,0,.72)!important;color:#fff!important;font-size:14px;line-height:1;cursor:pointer}.bgs .bgdel:hover{background:#c0392b!important}.bgs .bgren:hover{background:#2f6fd6!important}.bgup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}.bgup .bgupb{display:inline-flex;align-items:center;gap:8px;padding:8px 14px!important}.bgup .mute{font-size:12.5px}.bgup .pfam{flex-basis:100%;margin:2px 0 0}.bgrm{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.bgrm button{font-size:12.5px;padding:4px 10px!important}
+#gtcrop.ask .gcm{width:min(400px,100%)}#gtcrop .gca{margin:0 2px 12px;color:var(--mute,#aab1bc);font-size:14px;line-height:1.45}#gtcrop .gci{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid var(--g-line,#33363c);background:rgba(0,0,0,.3);color:#fff;font:inherit;margin-bottom:4px}#gtcrop .gcd{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 #gtcrop .gcm{width:min(380px,100%);background:var(--g-solid,#16181d);border:1px solid var(--g-line,#33363c);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:16px 18px 16px}
 #gtcrop .gch{display:flex;align-items:center;margin-bottom:12px}#gtcrop .gch b{font-size:17px;color:#fff;flex:1}
 #gtcrop .gcx{background:none!important;border:0!important;color:#cfd5de!important;font-size:24px!important;line-height:1;padding:0 4px!important;cursor:pointer}
@@ -430,7 +516,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 /* the footer (champion, element, power) used to overflow narrow tiles and cut the champion icon off; keep it all inside */
 .vt .ft{gap:calc(var(--t)*.02);padding:0 calc(var(--t)*.04) 0 calc(var(--t)*.03);font-size:calc(var(--t)*.19);letter-spacing:-.04em;overflow:hidden}.vt .ft .wl svg{width:calc(var(--t)*.16);height:calc(var(--t)*.16)}
 .vt .tp.cr{background:linear-gradient(90deg,rgba(214,64,56,.5),rgba(214,64,56,.18))}.vt .tp .crf{display:block;flex:none;width:calc(var(--t)*.17);height:calc(var(--t)*.17);color:#ff8a80;filter:drop-shadow(0 0 1px #000)}.vt .tp .crf svg{display:block;width:100%;height:100%}
-.vt .fr{position:absolute;top:calc(var(--t)*.03);right:calc(var(--t)*.03);width:calc(var(--t)*.26);height:calc(var(--t)*.26);box-sizing:border-box;padding:calc(var(--t)*.02);background:#fff;border-radius:calc(var(--t)*.045);pointer-events:none;z-index:1}.vt .fr img{display:block;width:100%;height:100%;object-fit:contain;filter:url(#gtfr)}
+#vault .dgrid>div{content-visibility:auto;contain-intrinsic-size:auto 120px} /* only the Inventory groups on screen are laid out and drawn: coming back to Inventory went from ~160 ms to ~65 ms */
+.vt .fr{position:absolute;top:calc(var(--t)*.03);right:calc(var(--t)*.03);width:calc(var(--t)*.26);height:calc(var(--t)*.26);box-sizing:border-box;padding:calc(var(--t)*.02);background:#fff;border-radius:calc(var(--t)*.045);pointer-events:none;z-index:1}.vt .fr img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) invert(1) contrast(2.2)}
 .vt .ft .elv{display:block;flex:none;width:calc(var(--t)*.16);height:calc(var(--t)*.16)}.vt .ft .elv svg{display:block;width:100%;height:100%;color:inherit}
 .vt.mw .ft .elv[style],.vt.Exotic .ft .elv[style]{filter:drop-shadow(0 0 1px rgba(0,0,0,.85))}
 .vt .ft img.bkf,.vt .ft img.el{width:calc(var(--t)*.16);height:calc(var(--t)*.16);flex:none;object-fit:contain}
@@ -505,6 +592,24 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic{border:1px solid var(--g-line,#2b2e33);background:var(--g-btn,#232529);padding:8px;cursor:pointer;border-radius:3px;display:flex;flex-direction:column;gap:2px}
 .uic.on{border-color:var(--g-accent)}.uic b{font-size:13px;color:#fff}.uic small{font-size:11px;color:#9b9ea5;line-height:1.3}
 .uic i{display:block;height:34px;margin-bottom:4px;border-radius:2px}
+.uic.u-cl i{background:linear-gradient(90deg,var(--g-accent) 0 6px,#15171b 6px)}
+.uic{position:relative}.uic .uied{position:absolute;top:5px;right:5px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2}.uic:hover .uied,.uic:focus-within .uied{opacity:1}
+.uic .uied button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:rgba(10,12,16,.82);border:1px solid var(--g-line,#2b2e33);color:#e8eaed;font-size:12px;line-height:1}
+.uic .uied button:hover{border-color:var(--g-accent,#e8b84a);color:var(--g-accent,#e8b84a)}.uic .uied button[data-cld]:hover{border-color:#c0392b;color:#ff8a7a}.uic .uied button:focus-visible{outline:2px solid var(--g-accent,#e8b84a)}
+.uic.uinew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;border-radius:8px;border:1px dashed var(--g-line,#3a3d43);color:var(--mute,#9aa1ab);text-align:center;min-height:100%}
+.uic.uinew span{font-size:26px;line-height:1;color:var(--g-accent,#e8b84a)}.uic.uinew b{color:#e8eaed;font-size:13px}.uic.uinew small{font-size:11px}.uic.uinew:hover,.uic.uinew:focus-visible{border-color:var(--g-accent,#e8b84a);color:#fff}
+.uic[draggable=true]{cursor:pointer}.uic.dragging{opacity:.35}.uic.over{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:2px}
+.clmod{position:fixed;inset:0;z-index:9600;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);display:grid;place-items:center;padding:16px}
+.clmod .clbox{width:min(480px,100%);margin:0;background:var(--g-solid,#161a20);box-shadow:0 18px 50px rgba(0,0,0,.6);border-radius:14px;padding:16px 18px}
+.clbox .clbh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.clbox .clbh b{flex:1;font-size:15px;color:#fff}.clmsg{margin:8px 0 0}
+:root[data-uin="cl"] body,:root[data-uin="cl"] button,:root[data-uin="cl"] input,:root[data-uin="cl"] select,:root[data-uin="cl"] textarea{font-family:var(--b-font)!important}
+:root[data-gfh][data-uin] header.gtbar,:root[data-gfh][data-uin] header.gtbar :is(button,input,a,span,b,div,small),:root[data-gfh][data-uin] header.gtbar nav#nav button[data-t]:not(.gtset),:root[data-gfh][data-uin] header.gtbar nav#nav #gtmore,:root[data-gfh][data-uin] #gtw-tabs button,:root[data-gfh][data-uin] #gtw-tabs [data-t],:root[data-gfh][data-uin] #gtmp .gi b{font-family:var(--h-font)!important}
+.cladm{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:rgba(0,0,0,.18)}
+.cladm .clr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--g-line,#2b2e33)}.cladm .clr>div{flex:1;min-width:0}.cladm .clr b{display:block;color:#fff;font-size:13px}.cladm .clr small{color:#9b9ea5;font-size:11.5px}
+.cladm .clr span{display:flex;gap:6px;flex:none}.cladm .cldel:hover{border-color:#c0392b!important;color:#ff8a7a!important}
+.cladm .clf{display:grid;gap:8px;margin-top:8px}.cladm .clf label{display:grid;gap:3px;font-size:12px;color:#c8ccd3}.cladm .clf input[type=text]{width:100%;box-sizing:border-box}
+.cladm .clf label.clrl{display:flex;align-items:center;gap:8px}.cladm .clf p{margin:2px 0}
+@media (max-width:640px){.uis{grid-template-columns:repeat(2,1fr)}.cladm .clr{flex-wrap:wrap}}
 .uic.u-pf i{background:linear-gradient(90deg,#1b1c1f 0 30%,#2b4a6b 30% 34%,#1b1c1f 34%),#1b1c1f}
 .uic.u-d2 i{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent),radial-gradient(circle at 50% 0,#3a4656,#0b0e13 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .uic.u-dim i{background:linear-gradient(90deg,#1e222a 0 70%,#d56520 70% 74%,#1e222a 74%)}
@@ -749,7 +854,13 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .sri .grip{color:#5f636b;letter-spacing:-3px;font-size:13px;user-select:none}
 .sri label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer}
 .sri input{width:16px;height:16px;margin:0;accent-color:var(--g-accent)}
-.sri button{padding:0 8px!important;font-size:11px;height:22px}.navl .sri button[disabled]{opacity:.28;pointer-events:none}.navl .sri input[disabled]{opacity:.5}
+.sri button{padding:0 8px!important;font-size:11px;height:22px}
+.navg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.ntc{position:relative}.ntc label{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.025);cursor:pointer;opacity:.45;filter:grayscale(.6);transition:opacity .15s,border-color .15s,background .15s,filter .15s;user-select:none}
+.ntc label:hover{opacity:.75}.ntc.on label{opacity:1;filter:none;border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 60%,transparent);background:color-mix(in srgb,var(--g-accent,#e8b84a) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g-accent,#e8b84a) 25%,transparent)}
+.ntc input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.ntc:focus-within label{outline:2px solid var(--g-accent,#e8b84a);outline-offset:1px}
+.ntc .grip{cursor:grab;color:var(--mute,#9aa1ab);font-size:11px;letter-spacing:-2px}.ntc b{flex:1;min-width:0;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntc i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute,#9aa1ab)}.ntc.on i{color:var(--g-accent,#e8b84a)}
+.ntc.lk label{cursor:grab}.ntc.dragging label{opacity:.3}.ntc.over label{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:1px}.navl .sri button[disabled]{opacity:.28;pointer-events:none}.navl .sri input[disabled]{opacity:.5}
 .cstr{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .cstr .chip{padding:2px 7px;font-size:11.5px}.cstr{flex-wrap:nowrap!important}@media (max-width:520px){.cstr{flex-wrap:wrap!important}.cstr b{width:100%}}.cstr b{width:72px;flex:none;font-size:12px;letter-spacing:0;text-transform:none;color:#cfd2d8}
 .chip{padding:3px 9px;font-size:12px;border:1px solid #3a3d43;background:var(--g-btn);color:#9da1a8;border-radius:11px;cursor:pointer;font-family:inherit}
@@ -847,6 +958,24 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 #gvm .gvtags button,#gvm .gvbtns button{display:inline-flex;align-items:center;gap:6px;border-radius:10px!important;padding:6px 11px!important;font-size:12.5px;min-height:32px}
 #gvm .gvtags button svg{width:14px;height:14px;color:var(--tc)}#gvm .gvtags button.on{border-color:var(--tc)!important;background:color-mix(in srgb,var(--tc) 16%,transparent)!important;color:#fff!important}
 #gvm .gvl{padding:28px;text-align:center;color:#a3aab4}
+#gvm .avtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin:16px 0 0}
+#gvm .avst,#gvm .avinfo>*{padding:14px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
+#gvm .avinfo{display:flex;flex-direction:column;gap:12px;min-width:0}
+#gvm .avtop h5{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:#9aa1ab}
+#gvm .avs{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.3fr);align-items:center;gap:10px;padding:4px 0;font-size:13.5px;color:#c9cfd8}
+#gvm .avs span{display:flex;align-items:center;gap:7px;min-width:0}#gvm .avs span img{width:18px;height:18px;flex:none;opacity:.9}
+#gvm .avs.pri span{color:#fff;font-weight:700}#gvm .avs.pri b{color:var(--gc)}
+#gvm .avs b{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+#gvm .avs i{display:flex;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}#gvm .avs i u{display:block;height:100%;background:#e8ecf2}#gvm .avs i u.mw{background:#f2b441}
+#gvm .avs.tot{margin-top:6px;padding-top:9px;border-top:1px solid var(--g-line,#2b2e33)}#gvm .avs.tot span{color:#fff;font-weight:700}
+#gvm .avs i.avtb{background:none;height:auto;font-style:normal;font-size:12px;color:#a3aab4;display:block}#gvm .avs i.avtb u{text-decoration:none;color:#f2b441}
+#gvm .avp{display:flex;gap:12px;align-items:flex-start;min-width:0}#gvm .avp img,#gvm .avp>i{width:40px;height:40px;flex:none;border-radius:8px;background:#0d0f13;border:1px solid rgba(255,255,255,.14)}
+#gvm .avp div{display:flex;flex-direction:column;gap:2px;min-width:0}#gvm .avp b{color:#fff;font-size:14px}#gvm .avp small{color:#9aa1ab;font-size:11.5px}#gvm .avp span{color:#c4cad3;font-size:12.5px;line-height:1.4}
+#gvm .avsp{display:flex;gap:10px;align-items:flex-start;padding:5px 0}#gvm .avsp em{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;color:var(--gc);background:color-mix(in srgb,var(--gc) 15%,transparent);border:1px solid color-mix(in srgb,var(--gc) 40%,transparent)}
+#gvm .avsp div{display:flex;flex-direction:column;gap:2px}#gvm .avsp b{color:#fff;font-size:13.5px}#gvm .avsp span{color:#c4cad3;font-size:12.5px;line-height:1.4}
+#gvm .aven{margin:0 0 10px}#gvm .aven b{display:block;font-size:12px;color:#cfd5de;margin-bottom:5px}#gvm .aven div{display:flex;gap:3px}#gvm .aven i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.12)}#gvm .aven i.u{background:#e8ecf2}#gvm .aven i.x{background:rgba(255,255,255,.03)}
+#gvm .avmods{display:flex;flex-wrap:wrap;gap:8px}#gvm .avm{width:46px;height:46px;border-radius:8px;overflow:hidden;background:#0d0f13;border:1px solid rgba(255,255,255,.16)}#gvm .avm img{width:100%;height:100%;display:block}#gvm .avm.em{opacity:.45;border-style:dashed}
+@media (max-width:760px){#gvm .avtop{grid-template-columns:1fr}}
 @media (max-width:760px){#gvm .gvlow{grid-template-columns:1fr}}
 @media (max-width:560px){#gvm{padding:0;z-index:9200}#gvm .gvp{border-radius:0;min-height:100%;padding:calc(var(--gt-sat,0px) + 16px) 14px calc(28px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0}#gvm .gvh{padding-right:50px}#gvm .gvx{position:fixed!important;top:calc(var(--gt-sat,0px) + 10px)!important;right:12px!important;z-index:3;width:44px;height:44px;background:rgba(20,22,28,.92)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gvm .gvh .vt{--t:56px}#gvm .gvn h3{font-size:20px}#gvm .gvcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gvm .gvc{padding:9px}#gvm .gvo{font-size:12.5px;min-height:38px}#gvm .gvo img{width:26px;height:26px}#gvm .gvo em{display:none}}
 @media (prefers-reduced-motion:no-preference){#gvm .gvp.enter{animation:gvIn .2s cubic-bezier(.2,.8,.2,1)}@keyframes gvIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}}
@@ -925,6 +1054,14 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 .sbpk{margin-top:8px;border:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.25);border-radius:6px;padding:8px}
 .sbph{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.sbph b{color:#fff;font-size:13px}.sbph .mute{font-size:11.5px}
 .sbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px;max-height:300px;overflow:auto}
+/* DIM-like: a grid of icons; the name and what it does are in the Pathfinder tooltip on hover */
+.sbol{grid-template-columns:repeat(auto-fill,52px);gap:6px;max-height:none;overflow:visible}
+.sbo{position:relative;display:block;padding:0;width:52px;height:52px;border:1px solid #3a3d43;border-radius:5px;background:#0f1114;overflow:hidden}
+.sbo .sboi{width:100%;height:100%;border:0;border-radius:0}.sbo>div{display:none}
+.sbo:hover{border-color:var(--g-accent,#e8b84a);background:#0f1114;transform:translateY(-1px)}
+.sbo.on{border:2px solid var(--g-accent,#e8b84a);box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 25%,transparent)}
+.sbo.on::after{content:"\\2713";position:absolute;right:2px;bottom:1px;font-size:11px;font-weight:800;color:#111;background:var(--g-accent,#e8b84a);border-radius:3px;padding:0 3px;line-height:14px}
+.sbo.off{opacity:.32;filter:grayscale(1)}.sbo.off:hover{transform:none;border-color:#3a3d43}
 .sbo{display:flex;gap:8px;align-items:flex-start;padding:5px;border:1px solid transparent;border-radius:4px;cursor:pointer}.sbo:hover{border-color:#3a3d43;background:rgba(255,255,255,.04)}
 .sbo.on{border-color:var(--g-accent,#7ab8e8);background:var(--g-accent-soft,rgba(122,184,232,.12));cursor:default}.sbo.off{opacity:.45;cursor:default}.sbo.off:hover{background:none;border-color:transparent}
 .sboi{flex:none;width:34px;height:34px;background:#0f1114;border:1px solid #3a3d43;border-radius:3px;overflow:hidden}.sboi img{width:100%;height:100%;display:block}
@@ -976,7 +1113,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -1034,15 +1171,44 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const isUbg = (id) => /^u-[a-f0-9]{12}$/.test(String(id || ''));
   let UBG = (() => { try { const a = JSON.parse(localStorage.getItem('gt.bgs.c') || '[]'); return Array.isArray(a) ? a.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)) : []; } catch (e) { return []; } })();
   let UBGBASE = (() => { try { const b = localStorage.getItem('gt.bgs.b') || ''; return /^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(b) ? b : ''; } catch (e) { return ''; } })();
-  const bgAll = () => [...BGS, ...UBG.map((x) => ['u-' + x.id, x.n])];
+  let BGMETA = (() => { try { const m = JSON.parse(localStorage.getItem('gt.bgs.m') || '{}'); return { hide: Array.isArray(m.hide) ? m.hide : [], names: m.names && typeof m.names === 'object' ? m.names : {} }; } catch (e) { return { hide: [], names: {} }; } })();
+  const bgMetaSet = (m) => { if (!m) return; BGMETA = { hide: Array.isArray(m.hide) ? m.hide : [], names: m.names && typeof m.names === 'object' ? m.names : {} }; try { localStorage.setItem('gt.bgs.m', JSON.stringify(BGMETA)); } catch (e) {   } };
+  const bgAll = () => [...BGS.filter(([id]) => !id || !BGMETA.hide.includes(id)).map(([id, n]) => [id, (id && BGMETA.names[id]) || n]), ...UBG.map((x) => ['u-' + x.id, x.n])];
   const bgKnown = (id) => isUbg(id) || bgAll().some((b) => b[0] === id);
   const bgUrl = (id, thumb) => (isUbg(id) ? (UBGBASE ? UBGBASE + id.slice(2) : '') : `themes/${id}${thumb ? '_t' : ''}.jpg${bgQ(id)}`);
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
+  const LOCK_BASE = Object.keys(LOCK);
+  const CLFONT = { manrope: ['Manrope', "'Manrope'"], inter: ['Inter Tight', "'Inter Tight'"], barlow: ['Barlow', "'Barlow'"], rajdhani: ['Rajdhani', "'Rajdhani'"], opensans: ['Open Sans', "'Open Sans'"], shantell: ['Shantell Sans', "'Shantell Sans'"], blinker: ['Blinker', "'Blinker'"] };
+  const GFONT = { manrope: ['Manrope', '400;600;700;800'], intertight: ['Inter Tight', '400;600;700;800'], barlow: ['Barlow', '400;600;700'], rajdhani: ['Rajdhani', '400;600;700'], opensans: ['Open Sans', '400;600;700'],
+    shantell: ['Shantell Sans', '400;600;700'], blinker: ['Blinker', '400;600;700'], exile: ['Exile', ''], oswald: ['Oswald', '400;600;700'], orbitron: ['Orbitron', '400;600;700'], exo2: ['Exo 2', '400;600;700'],
+    teko: ['Teko', '400;600;700'], saira: ['Saira', '400;600;700'], chakrapetch: ['Chakra Petch', '400;600;700'], titillium: ['Titillium Web', '400;600;700'], russoone: ['Russo One', ''], bebasneue: ['Bebas Neue', ''],
+    audiowide: ['Audiowide', ''], kanit: ['Kanit', '400;600;700'], montserrat: ['Montserrat', '400;600;700'], poppins: ['Poppins', '400;600;700'], robotocondensed: ['Roboto Condensed', '400;600;700'],
+    spacegrotesk: ['Space Grotesk', '400;600;700'], sora: ['Sora', '400;600;700'], quantico: ['Quantico', '400;700'], michroma: ['Michroma', ''], lexend: ['Lexend', '400;600;700'], nunito: ['Nunito', '400;600;700'],
+    play: ['Play', '400;700'], electrolize: ['Electrolize', ''], sharetechmono: ['Share Tech Mono', ''], rubik: ['Rubik', '400;600;700'], archivo: ['Archivo', '400;600;700'], josefin: ['Josefin Sans', '400;600;700'],
+    cinzel: ['Cinzel', '400;600;700'], quicksand: ['Quicksand', '400;600;700'] };
+  const gfStack = (id) => `'${GFONT[id][0]}','Manrope','Segoe UI',system-ui,sans-serif`;
+  function gfLoad(ids) {
+    const fam = [...new Set(ids.filter((id) => GFONT[id]))].map((id) => 'family=' + GFONT[id][0].replace(/ /g, '+') + (GFONT[id][1] ? ':wght@' + GFONT[id][1] : '')).join('&');
+    let l = document.getElementById('gtgf'); if (!fam) { if (l) l.remove(); return; }
+    const href = 'https://fonts.googleapis.com/css2?' + fam + '&display=swap';
+    if (l && l.getAttribute('href') === href) return;
+    if (!l) { l = document.createElement('link'); l.id = 'gtgf'; l.rel = 'stylesheet'; document.head.appendChild(l); }
+    l.href = href;
+  }
+  let CLD = (() => { try { const o = JSON.parse(localStorage.getItem('gt.cl.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+  function clSync(cl) {
+    if (cl && typeof cl === 'object') { CLD = cl; try { localStorage.setItem('gt.cl.c', JSON.stringify(cl)); } catch (e) {   } }
+    Object.keys(LOCK).forEach((k) => { if (!LOCK_BASE.includes(k) && !CLD[k]) delete LOCK[k]; });
+    Object.keys(CLD).forEach((k) => { if (!/^c-[a-f0-9]{8}$/.test(k)) return; const v = CLD[k] || {}; LOCK[k] = { theme: 'dim', accent: '#e8b84a', bg: 'topo', n: String(v.n || 'Style'), d: String(v.d || ''), who: Array.isArray(v.who) ? v.who : [], cl: true }; });
+  }
+  clSync();
+  const isCl = (k) => !!(LOCK[k] && LOCK[k].cl);
+  const clWho = (k) => { const w = (LOCK[k] && LOCK[k].who) || []; return w.length ? w.join(' and ') : 'its owner'; };
   const LOOKC = (() => { try { const o = JSON.parse(localStorage.getItem('gt.looks.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
   const pubOf = (k) => { try { if (FLG.looks && Object.keys(FLG.looks).length) return FLG.looks[k] || {}; } catch (e) {   } return LOOKC[k] || {}; };
   const lookBg = (k) => { const v = pubOf(k).bg; return v && bgKnown(v) ? v : LOCK[k].bg; };
-  const lockBgOf = (id) => (id ? Object.keys(LOCK).find((k) => lookBg(k) === id) || '' : '');
-  const myLook = () => { try { return !!(LOCK[SET.ui] && FLG.mylook === SET.ui); } catch (e) { return false; } };
+  const lockBgOf = (id) => (id ? LOCK_BASE.find((k) => lookBg(k) === id) || '' : '');
+  const myLook = () => { try { return !!(LOCK[SET.ui] && (FLG.mylook === SET.ui || (isCl(SET.ui) && (FLG.mycl || []).includes(SET.ui)))); } catch (e) { return false; } };
   const lkDraft = (k) => (myLook() && SET.lkd && SET.lkd[k] && typeof SET.lkd[k] === 'object' ? SET.lkd[k] : null);
   const ANIMS = ['off', 'subtle', 'full'];
   const ownMotion = () => ({ bgdim: +SET.bgdim || 45, anim: ANIMS.includes(SET.anim) ? SET.anim : 'subtle', cardart: SET.cardart !== false, glow: SET.glow === undefined ? 55 : +SET.glow });
@@ -1053,6 +1219,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (/^#[0-9a-f]{6}$/i.test(String(p.accent || ''))) L.accent = p.accent;
     if (Number.isFinite(p.bgdim)) L.bgdim = p.bgdim; if (Number.isFinite(p.glow)) L.glow = p.glow;
     if (ANIMS.includes(p.anim)) L.anim = p.anim; if (typeof p.cardart === 'boolean') L.cardart = p.cardart;
+    if (isCl(k)) L.font = CLFONT[p.font] ? p.font : 'manrope';
+    if (GFONT[p.fh]) L.fh = p.fh; if (GFONT[p.fb]) L.fb = p.fb;
     return L;
   }
   const look = () => { const k = SET.ui; if (LOCK[k]) { const d = lkDraft(k); return d ? { ...pubLook(k), ...d } : pubLook(k); } return { theme: SET.theme, accent: SET.accent, bg: SET.bg, ...ownMotion() }; };
@@ -1111,7 +1279,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   })();
   const ACCS = ['#f2b441', '#7ab8e8', '#6fc7ff', '#b38cff', '#ff8a3d', '#ff5a5a', '#f2c14e', '#5fd38a', '#35e3cf', '#ff7ad9', '#d8dde5'];
   function bgLayers(L) {
-    const t = tById(L.theme) || COLS[1], d = Math.max(.25, Math.min(.9, (+SET.bgdim || 45) / 100));
+    const t = tById(L.theme) || COLS[1], d = Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100));
     const veil = t.id === 'black' ? [`rgba(0,0,0,${(d - .12).toFixed(2)})`, `rgba(0,0,0,${Math.min(.97, d + .12).toFixed(2)})`] : t.id === 'beta' ? [`rgba(6,8,12,${(d - .12).toFixed(2)})`, `rgba(6,8,12,${Math.min(.97, d + .12).toFixed(2)})`] : [hs(t, 4, (d - .12).toFixed(2)), hs(t, 4, Math.min(.97, d + .12).toFixed(2))];
     const glow = `radial-gradient(1400px 800px at 50% -10%,hsl(${t.h} ${Math.max(t.s, 40)}% 45% / .22),transparent 70%)`;
     if (L.bg === 'topo') return `url(topo.svg),${glow},${t.id === 'beta' ? '#06080c' : t.id === 'black' ? '#000' : hs(t, 4)}`;
@@ -1126,8 +1294,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.setAttribute('data-gx', L.bg ? '1' : '0'); r.setAttribute('data-gan', '0'); r.setAttribute('data-gbg', L.bg || 'none');
     if (L.bg) r.style.setProperty('--g-layers', bgLayers(L)); else r.style.removeProperty('--g-layers');
     r.style.setProperty('--g-dim', String(Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100))));
-    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) ? SET.ui : 'beta';
-    r.setAttribute('data-ui', ui === 'bray' || ui === 'manta' ? 'beta' : ui); r.setAttribute('data-uin', ui);
+    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) || isCl(SET.ui) ? SET.ui : 'beta';
+    r.setAttribute('data-ui', 'beta'); r.setAttribute('data-uin', isCl(ui) ? 'cl' : ui);
+    const lk = !!LOCK[ui], fb = lk && GFONT[L.fb] ? L.fb : '', fh = lk && GFONT[L.fh] ? L.fh : '';
+    if (fb) r.style.setProperty('--b-font', gfStack(fb)); else if (isCl(ui)) r.style.setProperty('--b-font', (CLFONT[L.font] || CLFONT.manrope)[1] + ",'Manrope','Segoe UI',system-ui,sans-serif"); else r.style.removeProperty('--b-font');
+    if (fh) { r.style.setProperty('--h-font', gfStack(fh)); r.setAttribute('data-gfh', fh); } else { r.style.removeProperty('--h-font'); r.removeAttribute('data-gfh'); }
+    gfLoad([fb, fh]);
     r.setAttribute('data-anim', ANIMS.includes(L.anim) ? L.anim : 'subtle'); r.setAttribute('data-cardart', L.cardart === false ? '0' : '1');
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
@@ -1162,7 +1334,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (SET.wlDef || wlDefBusy || !window.gt || !gt.wlSet) return;
     wlDefBusy = true; SET.wlDef = 1; saveSet();
     const have = new Set(((WL && WL.lists) || []).map((l) => wlKey(l.url)));
-    for (const p of WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1])))) { try { const o = await gt.wlSet({ url: p[1] }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
+    const urls = WLPRE.filter((q) => q[3] && !have.has(wlKey(q[1]))).map((q) => q[1]);
+    if (urls.length) { try { const o = await gt.wlSet({ url: urls.join(' ') }); WL = o && o.lists && o.lists.length ? o : WL; } catch (er) {   } }
     wlDefBusy = false; WLV++; window.dispatchEvent(new Event('gtwl')); drawSettings(); if (window.__gtRender) window.__gtRender();
   }
   function vShown() { if (window.__gtVShown) return; window.__gtVShown = 1; setTimeout(() => window.dispatchEvent(new Event('gtvshown')), 60); }
@@ -1257,7 +1430,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function wlCard() {
     const lists = (WL && WL.lists) || [];
     const have = new Set(lists.map((l) => wlKey(l.url)).filter(Boolean));
-    const rows = lists.map((l) => `<div class="wlr${l.err ? ' bad' : ''}"><span class="wlk" title="${l.err ? esc(l.err) : 'Loaded'}">${l.err ? WL_BAD : WL_OK}</span><div class="wlt"><b>${esc(l.title || (l.url ? l.url.split('/').pop() : 'Wish list'))}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}<small>${(+l.n || 0).toLocaleString()} roll${+l.n === 1 ? '' : 's'} &middot; ${l.url ? 'updated ' + wlAgo(l.at) : 'pasted or uploaded'}${l.err ? ' &middot; <i class="er">' + esc(String(l.err).replace(/\.$/, '')) + '. Using the saved copy.</i>' : ''}</small></div><button class="g" data-sa="wlrm" data-id="${esc(l.id)}" title="Remove this list">Remove</button></div>`).join('');
+    const rows = lists.map((l) => `<div class="wlr${l.err ? ' bad' : ''}"><span class="wlk" title="${l.err ? esc(l.err) : 'Loaded'}">${l.err ? WL_BAD : WL_OK}</span><div class="wlt"><b>${esc(l.id === 'mine' ? window.__gtWlName() : l.title || (l.url ? l.url.split('/').pop() : 'Wish list'))}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}<small>${(+l.n || 0).toLocaleString()} roll${+l.n === 1 ? '' : 's'} &middot; ${l.url ? 'updated ' + wlAgo(l.at) : 'pasted or uploaded'}${l.err ? ' &middot; <i class="er">' + esc(String(l.err).replace(/\.$/, '')) + '. Using the saved copy.</i>' : ''}</small></div><button class="g" data-sa="wlrm" data-id="${esc(l.id)}" title="Remove this list">Remove</button></div>`).join('');
     return `<div class="card"><h2>Wish lists</h2><p class="mute">Weapons with a roll from one of your lists get a thumbs up in the vault and in the weapon's perk list, like DIM. Trash rolls get a thumbs down. Search with <code>is:wishlist</code>, <code>is:trashlist</code> or <code>wishlistnotes:word</code>. Lists are saved on ${GT_HERE} and linked ones refresh on their own every few hours.</p>
     <div class="sx"><div class="sxt"><b>Use only my own rolls</b><small>For players who already know what they want. Turns off the linked wish lists, the community perk ratings and the ? mark on unrated weapons, so only your own rolls (My wish list, below) and any lists you pasted or uploaded decide thumbs up and god rolls. Turn it off again to get everything back.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-own="1"${SET.ownonly ? ' checked' : ''}${OWNBUSY ? ' disabled' : ''}><i></i></label></div></div>
     ${lists.length ? `<div class="wll">${rows}</div><p class="mute">${(+WL.n || 0).toLocaleString()} roll${+WL.n === 1 ? '' : 's'} in total from ${lists.length} list${lists.length === 1 ? '' : 's'}.</p>` : '<p class="mute"><b>No wish lists yet.</b> Add one below.</p>'}
@@ -1304,7 +1477,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const LKO = '<svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.8"/></svg>';
   function lockBtn() {
     const k = SET.ui, own = LOCK[k], mine = myLook(), on = !lookEdit();
-    if (own && !mine) return `<button type="button" class="lkb on" disabled title="Only ${own.n} can change the ${own.n} style" aria-label="Locked: only ${own.n} can change this style">${LKI}<span>Locked</span></button>`;
+    if (own && !mine) { const who = own.cl ? clWho(k) : own.n; return `<button type="button" class="lkb on" disabled title="Only ${esc(who)} can change the ${esc(own.n)} style" aria-label="Locked: only ${esc(who)} can change this style">${LKI}<span>Locked</span></button>`; }
     const tip = on ? (own ? 'Unlock to change your style. Only you see the changes until you lock it again.' : 'Unlock to change your look') : (own ? 'Lock to send this look to everyone using the ' + own.n + ' style' : 'Lock to keep this look as it is');
     return `<button type="button" class="lkb${on ? ' on' : ''}${LKBUSY ? ' busy' : ''}" data-lk="1" aria-pressed="${on}" title="${tip}"${LKBUSY ? ' disabled' : ''}>${on ? LKI : LKO}<span>${LKBUSY ? 'Sending…' : on ? 'Locked' : 'Unlocked'}</span></button>`;
   }
@@ -1312,9 +1485,22 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
   const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
   let BGMSG = '';
-  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && isUbg(id) ? `<button type="button" class="bgdel" data-bgdel="${esc(id.slice(2))}" title="Remove this background for everyone" aria-label="Remove ${esc(n)}">&times;</button>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><label class="g btn" for="bgfile">Upload a background</label><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone.</span>${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
+  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && id && window.gt && gt.bgMeta ? `<span class="bgact"><button type="button" class="bgren" data-bgren="${esc(id)}" title="Rename for everyone" aria-label="Rename ${esc(n)}">&#9998;</button><button type="button" class="bgdel" data-bgdel="${esc(id)}" title="Remove for everyone" aria-label="Remove ${esc(n)}">&times;</button></span>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><button type="button" class="b bgupb" data-bgup="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload a background</button><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone. &#9998; renames and &times; removes a picture for everyone.</span>${BGMETA.hide.length && gt.bgMeta ? `<div class="bgrm"><span class="mute">Removed:</span>${BGMETA.hide.map((h) => { const b0 = BGS.find((b) => b[0] === h); return b0 ? `<button type="button" class="g" data-bgunhide="${esc(h)}" title="Put it back for everyone">&#8634; ${esc(BGMETA.names[h] || b0[1])}</button>` : ''; }).join('')}</div>` : ''}${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
+  const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta'].indexOf(k) : i; };
+  const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
+  let CLFORM = null, CLMSG = '', CLBUSY = false;
+  function clAdmin() {
+    if (!bgAdmin() || !window.gt || !gt.lookCustom) return '';
+    const F = CLFORM;
+    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
+    return (CLMSG ? `<p class="pfam clmsg">${esc(CLMSG)}</p>` : '') + (F ? `<div class="clmod" data-clx="1"><div class="cladm clbox" role="dialog" aria-modal="true" aria-label="${F.id ? 'Edit style' : 'New style'}"><div class="clbh"><b>${F.id ? 'Edit ' + esc(F.n || 'style') : 'New style'}</b><button type="button" class="g" data-clx="1" aria-label="Close">&times;</button></div><p class="mute">The accounts you pick can unlock it and change it, like Bray and Manta do; everyone else can use it as it is.</p>${form}</div></div>` : '');
+  }
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
+    if (own && own.cl && myLook()) return lkDraft(k)
+      ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes.</b> Change anything below, lettering included, then lock it to send the look to everyone using ${esc(own.n)}.${m}</span></p>`
+      : `<p class="lkn">${LKI}<span><b>${esc(own.n)} is your style.</b> Unlock it (the lock by the accent colours) to change the colour, accent, picture, dimming, animations, card pictures, glow and lettering. Locking it again sends the new look to everyone using it.${m}</span></p>`;
+    if (own && own.cl) return `<p class="lkn">${LKI}<span><b>${esc(own.n)} has a fixed look.</b> Only ${esc(clWho(k))} can change it, and it updates here when they do. Pick Custom to make your own mix.</span></p>`;
     if (own && myLook()) return lkDraft(k)
       ? `<p class="lkn open">${LKO}<span><b>Unlocked: only you see these changes, ${own.n}.</b> Change anything below, then lock it to send the look to everyone using the ${own.n} style, on every PC, the website and phones. The picture you lock becomes ${own.n} only.${m}</span></p>`
       : `<p class="lkn">${LKI}<span><b>This is your style, ${own.n}.</b> Unlock it (the lock by the accent colours) to change anything: colour, accent, picture, dimming, animations, card pictures and glow. Locking it again sends the new look to everyone using the ${own.n} style.${m}</span></p>`;
@@ -1353,7 +1539,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!d) { SET.lkd = { ...(SET.lkd || {}), [k]: { ...pubLook(k) } }; delete SET.lkd[k].n; saveSet(); drawSettings(); return; }
     const L = look(); LKBUSY = true; drawSettings();
     try {
-      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow });
+      const r = await gt.lookSet({ look: k, theme: L.theme, accent: L.accent, bg: L.bg, bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, ...(isCl(k) ? { font: CLFONT[L.font] ? L.font : 'manrope' } : {}), ...(GFONT[L.fh] ? { fh: L.fh } : {}), ...(GFONT[L.fb] ? { fb: L.fb } : {}) });
       FLG.looks = r.looks || { ...(FLG.looks || {}), [k]: { ...L } };
       try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
       SET.lkd = { ...(SET.lkd || {}) }; delete SET.lkd[k]; LKMSG = 'Locked and sent: everyone using the ' + LOCK[k].n + ' style gets this look.';
@@ -1369,6 +1555,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   let PFA = null, pfaBusy = false, PFAMSG = '', PFANM = '', PFAED = '', PFAEYE = false, PFAEYE2 = false;
   const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const pdn = () => (PFA && (PFA.dn || PFA.name)) || '';
+  window.__gtWlName = () => { const n = pdn(); return n ? n + '\'s Wishlist' : 'My wish list'; };
   const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg>';
   const avHTML = (cls) => { const on = !!(PFA && PFA.on), av = on && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(PFA.av || '') && PFA.av.length < 120000 ? PFA.av : ''; return `<span class="gtav ${cls || ''}${on ? '' : ' out'}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : on ? esc((pdn() || '?').slice(0, 1).toUpperCase()) : PERSON}</span>`; };
   const picOut = (cv) => { for (const [ty, q] of [['image/webp', 0.86], ['image/jpeg', 0.84], ['image/jpeg', 0.6]]) { const d = cv.toDataURL(ty, q); if (d.startsWith('data:' + ty) && d.length < 85000) return d; } throw new Error('That picture is too detailed. Try another one.'); };
@@ -1411,6 +1598,21 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         else if (a === 'ok') { const o = document.createElement('canvas'); o.width = o.height = 192; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d0f13'; g.fillRect(0, 0, 192, 192); paint(g, 192, 192 / (2 * R)); try { close(picOut(o)); } catch (er) { close({ err: er }); } }
       });
       draw(); setTimeout(() => cv.focus(), 30);
+    });
+  }
+  function pfAsk(o) {
+    return new Promise((done) => {
+      const ov = document.createElement('div'); ov.id = 'gtcrop'; ov.className = 'ask'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+      const inp = o.input !== undefined;
+      ov.innerHTML = `<div class="gcm"><div class="gch"><b>${esc(o.title || 'Are you sure?')}</b><button type="button" class="gcx" data-ak="x" aria-label="Close">&times;</button></div>${o.text ? `<p class="gca">${esc(o.text)}</p>` : ''}${inp ? `<input type="text" class="gci" maxlength="32" value="${esc(o.input)}" aria-label="Name">` : ''}<div class="gcb"><span></span><button type="button" class="g" data-ak="x">Cancel</button><button type="button" class="${o.danger ? 'b gcd' : 'b'}" data-ak="ok">${esc(o.ok || 'OK')}</button></div></div>`;
+      document.body.appendChild(ov);
+      const box = ov.querySelector('.gci');
+      const close = (v) => { ov.remove(); document.removeEventListener('keydown', key, true); done(v); };
+      const yes = () => close(inp ? box.value : true), no = () => close(inp ? null : false);
+      const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); no(); } else if (e.key === 'Enter' && (!inp || document.activeElement === box)) { e.preventDefault(); yes(); } };
+      document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', (e) => { if (e.target === ov) return no(); const b = e.target.closest('[data-ak]'); if (b) (b.dataset.ak === 'ok' ? yes : no)(); });
+      setTimeout(() => { if (box) { box.focus(); box.select(); } else { const ok = ov.querySelector('[data-ak=ok]'); if (ok) ok.focus(); } }, 20);
     });
   }
   function bgEdit(bm, fname) {
@@ -1479,7 +1681,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 <div class="pfrow"><span class="pfk">Login name</span><span class="pfv pflg">${PFAEYE ? lg : stars}</span><button class="g pfeye" data-pfa="eye" title="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-label="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-pressed="${PFAEYE}">${EYE}</button><button class="g" data-pfa="ed-login">Change</button></div>
 <div class="pfrow"><span class="pfk">Password</span><span class="pfv">${DOTS}</span><button class="g" data-pfa="ed-pw">Change</button></div>
 </div>${ed}
-<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p><p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
+<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p><p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
@@ -1594,7 +1796,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       if (n1 !== n2) { PFAMSG = 'The two passwords do not match.'; drawSettings(); return; }
       return run('Setting your new password…', async () => { const r = await gt.pfaSetPw({ pw: n1 }); PFAMSG = ''; return r; });
     }
-    if (a === 'sync') return run('Syncing…', () => gt.pfaSync());
+    if (a === 'sync') { if (window.__gtsync && window.__gtsync.on()) window.__gtsync.now().catch(() => {}); return run('Syncing…', () => gt.pfaSync()); }
     if (a === 'logoutall') { if (!confirm('Sign out of your Pathfinder account on every device, including ' + GT_HERE + '?\n\nUse this if you signed in somewhere you should not have. Your Bungie accounts stay signed in on each device, and your saved sign-ins and password stay the same.')) return; return run('Signing out everywhere…', () => gt.pfaLogoutAll()); }
     if (a === 'logout' && PFA && PFA.out) { PFANM = ''; const i = document.getElementById('pfanm'); if (i) i.value = ''; return run('', () => gt.pfaLogout()); }
     if (a === 'logout') { if (!confirm('Sign out of your Pathfinder account on ' + GT_HERE + '? Your Bungie accounts stay signed in here.')) return; return run('Signing out…', () => gt.pfaLogout()); }
@@ -1646,10 +1848,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #gttabnote button:hover{color:#fff}
 @media (max-width:560px){#gttabnote{margin:8px 10px 0;font-size:13.5px}}`; document.head.appendChild(tn); }
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('[data-vsrf]')) return; const q = ((document.getElementById('vq') || {}).value || '').replace(/\b[a-z]+:\S+/gi, '').replace(/"/g, '').trim(); const nb = document.querySelector('#nav button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { const f = document.getElementById('fdq'); if (f && q) { f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); });
-  const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
+  let FLAT = 0; const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; FLAT = Date.now(); gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
-    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
+    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '', mycl: (r && Array.isArray(r.mycl)) ? r.mycl : [] };
+    if (r && r.cl && r.looks && Object.keys(r.looks).length) { const w4 = JSON.stringify(CLD); clSync(r.cl); if (SET.ui && /^c-/.test(SET.ui) && !LOCK[SET.ui]) { switchUi('beta'); saveSet(); } if (w4 !== JSON.stringify(CLD)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
+    if (r && r.bgmeta) { const w3 = JSON.stringify(BGMETA); bgMetaSet(r.bgmeta); if (w3 !== JSON.stringify(BGMETA)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
@@ -1713,6 +1917,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function helpLoad(quiet) {
     if (!window.gt || !gt.helpMine || HLP.loading) return;
+    if (quiet && HLP.at && Date.now() - HLP.at < 3e4) return;
+    HLP.at = Date.now();
     HLP.loading = true; if (!quiet) hDraw();
     try {
       HLP.list = await gt.helpMine(); HLP.unread = HLP.list.filter((x) => x.unread).length; SECN.Help = HLP.unread; if (!quiet) HLP.note = '';
@@ -1793,6 +1999,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const canLoad = () => { if (!gt.deskCanned) return; gt.deskCanned().then((l) => { DSK.can = l; if (DSK.t) dDraw(); }).catch(() => { DSK.can = DSK.can || []; }); };
   async function deskLoad(quiet) {
     if (!FLG.dev || !window.gt || !gt.deskList || DSK.loading) return;
+    if (quiet && DSK.at && Date.now() - DSK.at < 3e4) return;
+    DSK.at = Date.now();
     DSK.loading = true; if (!quiet) dDraw();
     const was = JSON.stringify(DSK.list);
     try {
@@ -1889,7 +2097,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         if (r && (r.reload || r.restart)) { afterAcct(r); return; }
         if (r && r.avail !== undefined) { PFA = r; ACL = null; if (r.added && window.gt && gt.acctList) gt.acctList().then((l) => { ACL = l; window.dispatchEvent(new Event('gtaccts')); }).catch(() => {}); if (r.added) PFAMSG = `Added ${r.added} Bungie account${r.added === 1 ? '' : 's'} from your Pathfinder account. Switch to ${r.added === 1 ? 'it' : 'them'} above.`; if (settingsSec.classList.contains('on')) dDraw(); }
       }
-      helpLoad(true); deskLoad(true); flagsLoad(true);
+      helpLoad(true); deskLoad(true); if (Date.now() - FLAT > 3e4) flagsLoad(true);
       if (window.__GT_WEB__ && Date.now() - verAt > 6e4) {
         verAt = Date.now();
         const v = await fetch('version.json', { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
@@ -1966,7 +2174,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       (navigator.clipboard ? navigator.clipboard.writeText(d) : Promise.reject()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy diagnostics'; }, 1500); }).catch(() => prompt('Diagnostics', d));
     }
   });
-  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false };
+  const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false, ur: (() => { try { return localStorage.getItem('gt.adm.ur') || '7'; } catch (e) { return '7'; } })() };
   const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
   const fixCat = (c) => {
     if (!Array.isArray(c)) return null;
@@ -2019,16 +2227,44 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admst .stx{display:flex;flex-direction:column;min-width:0}
 #settings .admst .stx b{font-size:26px;color:#fff!important}#settings .admst .stx span{line-height:1.3}
 #settings .admst.hot{--sc:#ef6b6b}#settings .admst.hot b{color:#ff8a8a}
-#settings .admuse2{margin:4px 0 12px;padding:16px 18px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:rgba(255,255,255,.025)}
-#settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings .admuse2 .uh b{font-size:15px}
-#settings .upills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+#settings .admuse2{margin:4px 0 14px;padding:18px 20px;border:1px solid var(--g-line,#2b2e33);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.admuse2 .uh>b{font-size:16px;margin-right:auto}
+.admuse2 .urng{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--g-line,#2b2e33)}
+.admuse2 .urng button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mute,#9aa1ab)}
+.admuse2 .urng button.on{background:var(--g-accent,#e8b84a);color:#111}.admuse2 .urng button:focus-visible{outline:2px solid var(--g-accent,#e8b84a)}
+.uheros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.uhero{position:relative;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--g-line,#2b2e33);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.uhero b{font-size:30px;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}.uhero span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+.uhero.main{border-color:color-mix(in srgb,var(--g-accent,#e8b84a) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--g-accent,#e8b84a) 16%,transparent),rgba(0,0,0,.28))}
+.uhero .ud{position:absolute;top:12px;right:12px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#c8ccd3}
+.uhero .ud.up{background:rgba(95,211,138,.16);color:#7fe0a3}.uhero .ud.dn{background:rgba(239,107,107,.16);color:#ff9a9a}
+.uhero .ubarmini{display:block;height:4px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.uhero .ubarmini i{display:block;height:100%;background:#5fd38a;border-radius:4px}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
+.ucard{padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--g-line,#2b2e33)}
+.ucardh{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.ucardh b{font-size:13.5px;color:#fff}.ucardh span{font-size:12px;color:var(--mute,#9aa1ab);margin-left:auto}
+.usplit{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden;margin-bottom:12px;background:rgba(255,255,255,.06)}.usplit span{display:block;min-width:4px}.usplit span.none{flex:1;background:transparent}
+.uline{display:flex;align-items:center;gap:10px;padding:5px 0}
+.uico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.uico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ulx{flex:1;min-width:0}.ult{display:flex;align-items:baseline;gap:8px}.ult b{font-size:13px;color:#e8eaed;font-weight:600}.ult span{margin-left:auto;font-size:12.5px;color:var(--mute,#9aa1ab);font-variant-numeric:tabular-nums}.ult strong{color:#fff;font-size:14px}
+.utrack{display:block;height:5px;margin-top:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.utrack i{display:block;height:100%;border-radius:5px;transition:width .4s ease}
+.uchartw{padding:14px 16px 10px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid var(--g-line,#2b2e33)}
+.uch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.uch>b{font-size:13.5px;color:#fff;margin-right:auto}
+.uchartw .ulegend{margin:0}.ulegend span>b.dot{width:3px;height:11px;border-radius:2px;background:#ff8a5c}
+.uchartw .uchart{height:170px;gap:6px}.uchartw .udays{gap:6px}
+.ubar{position:relative;gap:2px;background:transparent!important;overflow:visible!important}.ubar span{border-radius:4px!important}.ubar:empty,.ubar:not(:has(span)){background:rgba(255,255,255,.06)!important;border-radius:4px}.ubar{margin-right:6px}.ubar .ubt{position:absolute;bottom:0;right:-6px;width:3px;min-height:3px;border-radius:2px;background:#ff8a5c;opacity:.95;pointer-events:none}
+.uvers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:12px}.uvers .mute{margin-right:4px}
+.uver{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--g-line,#2b2e33);color:var(--mute,#9aa1ab)}.uver b{color:#e8eaed;font-weight:600}.uver.bt{border-color:rgba(255,138,92,.45)}
+@media (max-width:640px){.admuse2{padding:14px}.uhero b{font-size:24px}.uchartw .uchart{height:140px}}
+@media (prefers-reduced-motion:reduce){.utrack i{transition:none}}
+#settings .admuse2 .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}#settings #settings .upills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 #settings .upill{padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--g-line,#2b2e33)}#settings .upill b{display:block;font-size:20px;line-height:1.1}#settings .upill span{font-size:12px;color:var(--mute,#9aa1ab)}
 #settings .uchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:190px;padding:0 2px;border-bottom:1px solid var(--g-line,#2b2e33)}
 #settings .ucol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 #settings .ucol em{font-style:normal;font-weight:800;font-size:14px}
 #settings .ubar{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:3px;background:rgba(255,255,255,.06)}
-#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border-radius:0}
-#settings .ubar .pc{background:#7ab8e8}#settings .ubar .wb{background:#b98cf0}#settings .ubar .ph{background:#4fd1b5}
+#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;cursor:default;opacity:1}
+#settings .ubar .usg-pc{background:#7ab8e8}#settings .ubar .usg-wb{background:#b98cf0}#settings .ubar .usg-ph{background:#4fd1b5}
 #settings .ucol.tod .ubar{box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 70%,transparent)}
 #settings .udays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:6px 2px 0;text-align:center;font-size:12px;color:var(--mute,#9aa1ab)}#settings .udays .tod{color:var(--g-accent,#e8b84a);font-weight:700}
 #settings .ulegend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--mute,#9aa1ab)}#settings .ulegend span>b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -2056,7 +2292,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function admLoad() {
     ADM.busy = true; aDraw();
-    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; ADM.use = await admCall('GET', '/usage').catch(() => null); { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); } ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
+    try {
+      const ac = await admCall('GET', '/accounts');
+      const [us, fr, ks, lg, an, bl] = await Promise.all([admCall('GET', '/usage').catch(() => null), admCall('GET', '/flags'), PFA && PFA.owner ? admCall('GET', '/keys').catch(() => ({})) : Promise.resolve({}), admCall('GET', '/log').catch(() => ({})), admCall('GET', '/announce').catch(() => ({})), admCall('GET', '/help/blocks').catch(() => ({}))]);
+      ADM.acc = ac.accounts || []; ADM.use = us; ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false;
+      ADM.keys = (ks && ks.keys) || []; ADM.log = (lg && lg.log) || null; ADM.ann = (an && an.ann) || null; ADM.blocks = (bl && bl.blocks) || null; }
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
@@ -2065,26 +2305,51 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'usageopt' && window.gt && window.gt.usageSet) { window.__gtUsage = !!e.target.checked; window.gt.usageSet(!!e.target.checked); } });
   function useH() {
     const u = ADM.use; if (!u || u.off) return '';
+    const R = ['1', '7', '30'].includes(ADM.ur) ? ADM.ur : '7';
     const per = {}; (u.days || []).forEach((x) => { per[x.day] = x; });
-    const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-    const D7 = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }));
+    const dk = (i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' });
+    const fmt = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString([], o || { weekday: 'short', month: 'short', day: 'numeric' });
+    const N = (v) => (+v || 0).toLocaleString();
+    const pc = (a, b) => (+b ? Math.round(((+a || 0) / +b) * 100) : 0);
     const has = (u.days || []).some((x) => x.a !== undefined);
-    const cell = (v) => (has ? `<td>${v || 0}</td>` : '<td class="mute">&ndash;</td>');
-    const rowsU = D7.map((d, i) => { const x = per[d] || { n: 0 }; const n = x.n || 0; return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td>${cell(x.a)}${has ? `<td>${n - (x.a || 0)}</td>` : '<td class="mute">&ndash;</td>'}${cell(x.app)}${has ? `<td>${x.web !== undefined ? x.web || 0 : n - (x.app || 0)}${x.ph ? ` <span class="mute">(${x.ph} phone)</span>` : ''}</td>` : '<td class="mute">&ndash;</td>'}</tr>`; }).join('');
-    const daysL = D7.slice().reverse(), vals = daysL.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph }; });
+    const rows = (u.seg && u.seg[R]) || (R === '7' ? u.kinds : null) || [];
+    const sum = (f) => rows.filter(f).reduce((a, x) => a + (+x.n || 0), 0);
+    const P = [['pc', 'PC app', sum((x) => x.k === 'app'), '#7ab8e8', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+      ['wb', 'Website', sum((x) => x.k === 'web' && x.d !== 'phone'), '#b98cf0', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/>'],
+      ['ph', 'Website (Mobile)', sum((x) => x.k === 'web' && x.d === 'phone'), '#4fd1b5', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>']];
+    const C = [['st', 'Stable', sum((x) => x.c !== 'beta'), '#e8b84a', '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],
+      ['bt', 'Beta', sum((x) => x.c === 'beta'), '#ff8a5c', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>']];
+    const pT = P.reduce((a, x) => a + x[2], 0), cT = C.reduce((a, x) => a + x[2], 0);
+    const ico = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const total = R === '1' ? u.today : R === '7' ? u.week : u.month, acc = R === '1' ? u.todayAcc : R === '7' ? u.weekAcc : u.monthAcc;
+    const rl = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days' }[R];
+    const wd = u.prevWeek && u.since && u.since <= dk(14) ? Math.round(((u.week - u.prevWeek) / u.prevWeek) * 100) : null;
+    const chip = wd === null ? '' : `<i class="ud ${wd > 0 ? 'up' : wd < 0 ? 'dn' : ''}" title="Against the 7 days before (${N(u.prevWeek)} people)">${wd > 0 ? '&#9650;' : wd < 0 ? '&#9660;' : '&#9644;'} ${Math.abs(wd)}%</i>`;
+    const hero = (n, l, x, cls) => `<div class="uhero${cls ? ' ' + cls : ''}"><b>${n}</b><span>${l}</span>${x || ''}</div>`;
+    const heroH = `<div class="uheros">${hero(N(per[dk(0)] ? per[dk(0)].n : u.today), 'today so far', '', 'main')}${hero(N(u.week), 'this week', chip)}${hero(N(u.month), 'this month')}${hero(pc(acc, total) + '%', 'signed in ' + rl, `<em class="ubarmini"><i style="width:${pc(acc, total)}%"></i></em>`)}</div>`;
+    const split = (L, T) => `<div class="usplit" role="img" aria-label="${esc(L.map((x) => x[1] + ' ' + pc(x[2], T) + '%').join(', '))}">${L.map((x) => (x[2] ? `<span style="flex:${x[2]};background:${x[3]}" title="${esc(x[1])}: ${N(x[2])} (${pc(x[2], T)}%)"></span>` : '')).join('') || '<span class="none"></span>'}</div>`;
+    const lines = (L, T) => L.map((x) => `<div class="uline"><i class="uico" style="--c:${x[3]}">${ico(x[4])}</i><div class="ulx"><div class="ult"><b>${esc(x[1])}</b><span><strong>${N(x[2])}</strong> &middot; ${pc(x[2], T)}%</span></div><em class="utrack"><i style="width:${pc(x[2], T)}%;background:${x[3]}"></i></em></div></div>`).join('');
+    const card = (h, sub, L, T) => `<div class="ucard"><div class="ucardh"><b>${h}</b><span title="${T > total ? 'People who used more than one counts in each, so the rows add up to more than ' + N(total) + '.' : ''}">${sub}${T > total ? ' *' : ''}</span></div>${split(L, T)}${lines(L, T)}</div>`;
+    const noSplit = !rows.length && total;
+    const cardsH = noSplit ? `<p class="mute">The platform and beta split for this range needs the newest token service.</p>` : `<div class="ucards">${card('Where they use it', N(total) + ' people', P, pT)}${card('Beta vs Stable', N(total) + ' people', C, cT)}</div>`;
+    const nD = R === '30' ? Math.max(7, Math.min(30, u.since ? Math.round((Date.parse(dk(0)) - Date.parse(u.since)) / 864e5) + 1 : 30)) : 7, D = Array.from({ length: nD }, (_, i) => dk(nD - 1 - i));
+    const vals = D.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph, bt: x.beta || 0 }; });
     const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
-    const pct = (v) => (v / top * 100).toFixed(1) + '%';
-    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people, ${v.app} PC app, ${v.wb} website, ${v.ph} phone${has ? ', ' + v.a + ' with an account' : ''}"><em>${v.n}</em><div class="ubar" style="height:${pct(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}</div></div>`; }).join('');
-    const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : esc(new Date(v.d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short' }))}</span>`).join('');
-    const s7 = vals.reduce((a, v) => a + v.n, 0), a7 = vals.reduce((a, v) => a + v.a, 0), p7 = vals.reduce((a, v) => a + v.ph, 0), w7 = vals.reduce((a, v) => a + v.ph + v.wb, 0);
-    const pill = (n, l) => `<div class="upill"><b>${n}</b><span>${l}</span></div>`;
-    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
-      <div class="upills">${pill(vals[vals.length - 1].n, 'today so far')}${pill(u.week, 'this week')}${pill(u.month, 'this month')}${has && s7 ? pill(Math.round(a7 / s7 * 100) + '%', 'signed in to an account') : ''}${w7 ? pill(Math.round(p7 / w7 * 100) + '%', 'of website visits on a phone') : ''}</div>
-      <div class="uchart">${cols}</div><div class="udays">${dayl}</div>
-      <div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website on a phone</span></div>
-      <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>With account</th><th>No account</th><th>PC app</th><th>Website</th></tr></thead><tbody>${rowsU}</tbody></table></div>
-      <p class="mute admusel">Signed-in people count once however many devices they use; people without an account count once per device. Counted anonymously, days start at midnight Edmonton time. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
+    const H = (v) => ((v / top) * 100).toFixed(1) + '%';
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="height:${Math.min(100, (v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
+    const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD <= 10 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
+    const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
+    const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
+    const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
+    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
+      ${heroH}${cardsH}
+      <div class="uchartw"><div class="uch"><b>${R !== '30' ? 'Last 7 days' : nD < 30 ? 'Since counting began (' + nD + ' days)' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
+      <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
+      ${vers ? `<div class="uvers"><span class="mute">Versions this week</span>${vers}</div>` : ''}
+      <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>Signed in</th><th>PC app</th><th>Website</th><th>Mobile</th><th>Beta</th></tr></thead><tbody>${rowsU}</tbody></table></div>
+      <p class="mute admusel">Each copy of Pathfinder checks in once a day, anonymously. Someone signed in to a Pathfinder account counts once across their devices; without an account, once per device. Days start at midnight Edmonton time${u.since ? ', counted since ' + esc(fmt(u.since, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
+
   function admCard() {
     if (!PFA || !PFA.founder) return '';
     if (!ADM.on && !ADM.busy && !ADM.remTried && gt.admRemHas) { ADM.remTried = true; gt.admRemHas().then((h) => { if (h && !ADM.on) { ADM.key = ''; ADM.msg = ''; admLoad(); } }).catch(() => {}); }
@@ -2136,8 +2401,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
-    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
-      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>${useH()}`;
+    const homeH = `${useH()}<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>`;
     const bodies = {
       home: homeH,
       acc: `${rfH}
@@ -2169,6 +2434,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'unlock') { ADM.key = (document.getElementById('admkey') || {}).value || ''; if (!ADM.key) return; ADM.rem = !!(document.getElementById('admremember') || {}).checked; ADM.remOff = !ADM.rem; ADM.msg = ''; admLoad(); return; }
     if (a === 'lock') { if (gt.admRem) gt.admRem({ forget: true }).catch(() => {}); ADM.key = ''; ADM.on = false; ADM.code = ''; ADM.msg = ''; ADM.newKey = null; ADM.keys = []; aDraw(); return; }
     if (a === 'reload') { ADM.code = ''; admLoad(); return; }
+    if (a === 'urange') { ADM.ur = b.dataset.v || '7'; try { localStorage.setItem('gt.adm.ur', ADM.ur); } catch (er) {   } aDraw(); return; }
     if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) {   } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
     if (a === 'flim') { ADM.flim = !ADM.flim; aDraw(); return; }
     if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; }
@@ -2235,7 +2501,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const st = S.status(), onv = S.on();
     const when = st.at ? new Date(st.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing…';
-    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
+    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
   function drawSettings() {
@@ -2277,7 +2543,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const sortList = `<div class="sortl">${SET.sortkeys.map((q, i) => `<div class="sri${q.on ? ' on' : ''}" draggable="true" data-si="${i}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-sc="${i}"${q.on ? ' checked' : ''}> ${esc((SORTK.find((z) => z[0] === q.k) || [0, q.k])[1])}</label><button class="g" data-sd="${i}" title="${q.d === 1 ? 'Default order. Click to flip it' : 'Flipped. Click to go back'}">${q.d === 1 ? '&#9650;' : '&#9660;'}</button></div>`).join('')}</div>`;
     const cst = [0, 1, 2].map((c) => `<div class="cstr"><b>${CL[c]}</b>${CSTN.map((n, i) => `<button class="chip${SET.cst[c][i] ? ' on' : ''}" data-cst="${c}:${i}">${n}</button>`).join('')}</div>`).join('');
     const navL = window.__gtnav ? window.__gtnav.list() : [];
-    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Untick the tabs you don't use and drag them into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you untick move into the Hub, so you can still open them from there.</p><div class="sortl navl">${navL.map(([id, n, h, lock], i) => `<div class="sri${h ? '' : ' on'}" draggable="true" data-ni="${esc(id)}"><span class="grip" title="Drag to reorder">&#8942;&#8942;</span><label><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled title="Always shown"' : ''}> ${esc(n)}</label><button class="g" data-navm="${esc(id)}" data-d="-1"${i ? '' : ' disabled'} title="Move up" aria-label="Move ${esc(n)} up">&#9650;</button><button class="g" data-navm="${esc(id)}" data-d="1"${i < navL.length - 1 ? '' : ' disabled'} title="Move down" aria-label="Move ${esc(n)} down">&#9660;</button></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
+    const tabsCard = navL.length ? `<div class="sxtabs"><div class="thh">Tabs</div><p class="mute">Click a tab to turn it on or off, and drag the cards into the order you like (or drag the tabs along the bar at the top). The bar shows them from the top of the list; any that don't fit go under More. Inventory and Settings always stay. Tabs you turn off move into the Hub, so you can still open them from there.</p><div class="navg">${navL.map(([id, n, h, lock]) => `<div class="ntc${h ? '' : ' on'}${lock ? ' lk' : ''}" draggable="true" data-ni="${esc(id)}"><label title="${lock ? 'Always shown' : h ? 'Click to show this tab' : 'Click to hide this tab'} &middot; drag to move it"><input type="checkbox" data-navc="${esc(id)}"${h ? '' : ' checked'}${lock ? ' disabled' : ''}><span class="grip" aria-hidden="true">&#8942;&#8942;</span><b>${esc(n)}</b><i>${lock ? 'Always' : h ? 'Off' : 'On'}</i></label></div>`).join('')}</div>${window.__gtnav.custom && window.__gtnav.custom() ? '<p><button class="g" data-navreset="1">Reset tab order</button></p>' : ''}</div>` : '';
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
     <div class="card sc"><h2>Item display</h2>${pv}
@@ -2311,7 +2577,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="card sc"><h2>Appearance</h2>
       ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       <div class="thh">Interface style</div>
-      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.']].map(([k, n, d]) => `<div class="uic u-${k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}"><i></i><b>${n}</b><small>${d}</small></div>`).join('')}</div>
+      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...clList()].sort((p, q) => uiPos(p[0]) - uiPos(q[0])).map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}" draggable="true" title="Click to use it &middot; drag to move it">${isCl(k) && bgAdmin() && window.gt && gt.lookCustom ? `<span class="uied"><button type="button" data-cle="${k}" title="Edit ${esc(n)}" aria-label="Edit ${esc(n)}">&#9998;</button><button type="button" data-cld="${k}" title="Delete ${esc(n)}" aria-label="Delete ${esc(n)}">&times;</button></span>` : ''}<i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}${bgAdmin() && window.gt && gt.lookCustom ? '<button type="button" class="uic uinew" data-cln="1" title="Owner and founders: make a style for someone"><span>+</span><b>New style</b><small>Pick who can unlock it</small></button>' : ''}</div>${clAdmin()}
       ${lockNote()}<div class="lkw${lookEdit() ? '' : ' on'}${myLook() ? ' mine' : ''}">
       <div class="thh">Colour</div>
       <p class="mute" style="margin:2px 0 6px">The tint of every panel. Mix it with any accent and any background picture.</p>
@@ -2324,8 +2590,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="thh">Motion and cards</div>
       ${sx('Animations', 'Page fades, cards easing in and hover lifts. Off turns every animation off.', lopt('anim', [['off', 'Off'], ['subtle', 'Subtle'], ['full', 'Full']]))}
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
-      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab: every perk column, wish list picks, Apply, tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
+      ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
+        return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + sx('Armor pop-up in Inventory', 'Pathfinder Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. DIM Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
@@ -2454,16 +2721,57 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const cs = e.target.closest('[data-cst]');
     if (cs) { const [c, i] = cs.dataset.cst.split(':').map(Number); SET.cst[c][i] = SET.cst[c][i] ? 0 : 1; saveSet(); drawSettings(); if (window.__gtRender) window.__gtRender(); return; }
     if (e.target.closest('[data-lk]')) { lockToggle(); return; }
+    if (e.target.closest('[data-bgup]')) { const fi = g('bgfile'); if (fi) fi.click(); return; }
+    const bgAfter = (r, m) => { if (r) { if (Array.isArray(r.bgs)) { UBG = r.bgs; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } } bgMetaSet(r.meta); } BGMSG = m; migTheme(); applySet(); saveSet(); drawSettings(); };
+    const bgName = (id) => (bgAll().find((b) => b[0] === id) || [id, 'this background'])[1];
+    const bgr = e.target.closest('[data-bgren]');
+    if (bgr) {
+      e.stopPropagation(); const id = bgr.dataset.bgren, old = bgName(id);
+      const n = await pfAsk({ title: 'Rename background', text: 'The new name shows for everyone.', input: old, ok: 'Rename' }); if (n === null) return;
+      const nm = String(n).replace(/[^\w .'&-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 32); if (!nm || nm === old) return;
+      BGMSG = 'Renaming…'; drawSettings();
+      gt.bgMeta({ op: 'rename', id, n: nm }).then((r) => bgAfter(r, 'Renamed "' + old + '" to "' + nm + '".')).catch((er) => bgAfter(null, 'Could not rename it: ' + clean(er)));
+      return;
+    }
     const bgd = e.target.closest('[data-bgdel]');
     if (bgd) {
-      e.stopPropagation(); const id = bgd.dataset.bgdel, it = UBG.find((x) => x.id === id);
-      if (!confirm('Remove the background "' + ((it && it.n) || 'this one') + '" for everyone? Anyone using it goes back to no picture.')) return;
+      e.stopPropagation(); const id = bgd.dataset.bgdel, nm = bgName(id), up = isUbg(id);
+      const ok = await pfAsk({ title: 'Remove "' + nm + '"?', text: up ? 'This deletes the uploaded picture for everyone. Anyone using it goes back to no picture. This cannot be undone.' : 'This hides the picture for everyone. Anyone using it goes back to no picture. You can put it back from the Removed list.', ok: up ? 'Delete' : 'Remove', danger: true }); if (!ok) return;
       BGMSG = 'Removing…'; drawSettings();
-      gt.bgDel({ id }).then((r) => { UBG = r.bgs || []; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } BGMSG = 'Removed.'; applySet(); drawSettings(); }).catch((er) => { BGMSG = 'Could not remove it: ' + clean(er); drawSettings(); });
+      (up ? gt.bgDel({ id: id.slice(2) }) : gt.bgMeta({ op: 'hide', id })).then((r) => bgAfter(r, 'Removed "' + nm + '".')).catch((er) => bgAfter(null, 'Could not remove it: ' + clean(er)));
+      return;
+    }
+    const bgu = e.target.closest('[data-bgunhide]');
+    if (bgu) {
+      const id = bgu.dataset.bgunhide;
+      BGMSG = 'Putting it back…'; drawSettings();
+      gt.bgMeta({ op: 'unhide', id }).then((r) => bgAfter(r, 'Put back for everyone.')).catch((er) => bgAfter(null, 'Could not put it back: ' + clean(er)));
       return;
     }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
+    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
+    if (e.target.closest('[data-clx]') && (!e.target.closest('.clbox') || e.target.closest('.clbox [data-clx]'))) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
+    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; drawSettings(); return; }
+    const cld = e.target.closest('[data-cld]'); if (cld && !CLBUSY) {
+      const k = cld.dataset.cld, n = (CLD[k] || {}).n || 'this style';
+      if (!(await pfAsk({ title: 'Delete "' + n + '"?', text: 'Everyone using it goes back to Custom, and its look is gone for good. This cannot be undone.', ok: 'Delete', danger: true }))) return;
+      CLBUSY = true; try { const r = await gt.lookCustom({ op: 'del', id: k }); FLG.looks = r.looks || FLG.looks; clSync(r.cl); if (SET.ui === k) switchUi('beta'); CLMSG = 'Deleted "' + n + '".'; if (CLFORM && CLFORM.id === k) CLFORM = null; } catch (er) { CLMSG = 'Not deleted: ' + clean(er); }
+      CLBUSY = false; applySet(); saveSet(); drawSettings(); return;
+    }
+    if (e.target.closest('[data-cls]') && CLFORM && !CLBUSY) {
+      const F = CLFORM, n = String(F.n || '').trim(); if (!n) { CLMSG = 'Give the style a name.'; drawSettings(); return; }
+      const own = String(F.own || '').split(',').map((x) => x.trim()).filter(Boolean), L = look();
+      CLBUSY = true; CLMSG = ''; drawSettings();
+      try {
+        const r = await gt.lookCustom({ op: 'save', id: F.id || '', n, d: String(F.d || '').trim(), ...(F.id && !F.ownSet ? {} : { own }), relook: !!F.relook, L: { theme: L.theme, accent: L.accent, bg: L.bg || 'topo', bgdim: L.bgdim, anim: L.anim, cardart: L.cardart, glow: L.glow, font: CLFONT[L.font] ? L.font : 'manrope' } });
+        FLG.looks = r.looks || FLG.looks; try { localStorage.setItem('gt.looks.c', JSON.stringify(FLG.looks)); Object.assign(LOOKC, FLG.looks); } catch (er) {   }
+        clSync(r.cl); const who = (CLD[r.id || F.id] || {}).who || [];
+        CLMSG = (F.id ? 'Saved "' + n + '".' : 'Made "' + n + '".') + (who.length ? ' ' + who.join(', ') + ' can unlock it in about a minute.' : ' Nobody can unlock it yet: edit it to add an account.');
+        CLFORM = null; flagsLoad(true);
+      } catch (er) { CLMSG = 'Not saved: ' + clean(er); }
+      CLBUSY = false; applySet(); drawSettings(); return;
+    }
     const uis = e.target.closest('[data-uis]'); if (uis) { switchUi(uis.dataset.uis); applySet(); saveSet(); drawSettings(); return; }
     const th = e.target.closest('[data-th]'); if (th) { pickTheme(th.dataset.th); return; }
     const nm = e.target.closest('[data-navm]'); if (nm && window.__gtnav && !nm.disabled) { const L = window.__gtnav.list().map((x) => x[0]), i = L.indexOf(nm.dataset.navm), d = +nm.dataset.d, j = i + d; if (i >= 0 && j >= 0 && j < L.length) { window.__gtnav.move(L[i], d < 0 ? L[j] : L[j + 1] || null); drawSettings(); const b = settingsSec.querySelector(`[data-navm="${CSS.escape(L[i])}"][data-d="${d}"]`); if (b && !b.disabled) b.focus(); } return; }
@@ -2526,12 +2834,25 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (from < 0 || to < 0 || from === to) return;
     window.__gtnav.move(id, from < to ? L[to + 1] || null : L[to]); drawSettings();
   });
+  let udrag = '';
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('[data-uis]'); if (!r) return; udrag = r.dataset.uis; try { e.dataTransfer.setData('text/plain', 'style'); e.dataTransfer.effectAllowed = 'move'; } catch (er) {   } });
+  settingsSec.addEventListener('dragover', (e) => { if (udrag && e.target.closest('[data-uis]')) e.preventDefault(); });
+  settingsSec.addEventListener('drop', (e) => {
+    const r = e.target.closest('[data-uis]'); if (!r || !udrag) return; e.preventDefault();
+    const keys = [...settingsSec.querySelectorAll('.uis [data-uis]')].map((x) => x.dataset.uis), from = keys.indexOf(udrag), to = keys.indexOf(r.dataset.uis); udrag = '';
+    if (from < 0 || to < 0 || from === to) return;
+    const [m] = keys.splice(from, 1); keys.splice(to, 0, m); SET.uiorder = keys; saveSet(); drawSettings();
+  });
+  settingsSec.addEventListener('dragstart', (e) => { const r = e.target.closest && e.target.closest('.ntc,.uic'); if (r) r.classList.add('dragging'); });
+  settingsSec.addEventListener('dragover', (e) => { const r = e.target.closest && e.target.closest('.ntc,.uic'); settingsSec.querySelectorAll('.over').forEach((x) => { if (x !== r) x.classList.remove('over'); }); if (r && (ndrag || udrag) && !r.classList.contains('dragging')) r.classList.add('over'); });
+  settingsSec.addEventListener('dragend', () => { udrag = ''; settingsSec.querySelectorAll('.dragging,.over').forEach((x) => x.classList.remove('dragging', 'over')); });
   const CSSONLY = new Set(['accent', 'bgdim', 'tile', 'scale', 'glow']);
-  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow']);
+  const LOOKK = new Set(['accent', 'bgdim', 'anim', 'cardart', 'glow', 'font', 'fh', 'fb']);
   let cssRaf = 0, cssSave = 0;
   settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
+    if (CLFORM && /^clf[ndor]$/.test(e.target.id)) { const f = { clfn: 'n', clfd: 'd', clfo: 'own', clfr: 'relook' }[e.target.id]; CLFORM[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (f === 'own') CLFORM.ownSet = true; return; }
     const k = e.target.dataset.sk; if (!k) return;
     if (LOOKK.has(k) && (!lookEdit() || LOCK[SET.ui])) {
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
@@ -2765,12 +3086,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   sec.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-act=retryon]')) retryOnline(); });
   async function load() {
+    let liveP = null;
+    const live = () => liveP || (liveP = gt.loadVault());
     if (!D && gt.vaultCached) {
+      live().catch(() => {});
       let c = null; try { c = await gt.vaultCached(); } catch (e) { c = null; }
       if (c && Array.isArray(c.items) && c.items.length && !D) {
         D = c; sel = null; shell(); vShown(); setNote('Showing your vault from ' + new Date(c.cachedAt || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Updating…');
         try {
-          D = await fetchD(true); Object.keys(DET).forEach((k) => delete DET[k]);
+          D = reconcile(await live()); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
           setNote('Vault up to date.'); setTimeout(() => { const v = document.getElementById('vnote'); if (v && /up to date/.test(v.textContent)) setNote(''); }, 2500);
         } catch (e) {
@@ -2782,7 +3106,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     sec.dataset.busy = 1; LOADT = Date.now(); msg('Loading your vault…');
     clearTimeout(slowT); slowT = setTimeout(() => { if (sec.dataset.busy && LOADT && !sec.querySelector('.vt') && !sec.querySelector('.gtwait')) msg(MSGT || 'Loading your vault…'); }, 15500);
-    try { D = reconcile(await gt.loadVault()); sel = null; Object.keys(DET).forEach((k) => delete DET[k]); delete sec.dataset.busy; LOADT = 0; shell(); if (window.__gtl) window.__gtl.reset(); }
+    try { D = reconcile(await live()); sel = null; Object.keys(DET).forEach((k) => delete DET[k]); delete sec.dataset.busy; LOADT = 0; shell(); if (window.__gtl) window.__gtl.reset(); }
     catch (e) { delete sec.dataset.busy; LOADT = 0; msg(clean(e), true); }
   }
 
@@ -3179,6 +3503,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
     const x = byId(GV.id); if (!x) { gvClose(); return; }
     let m = g('gvm'); const fresh = !m;
     if (!m) { m = document.createElement('div'); m.id = 'gvm'; m.dataset.sec = document.documentElement.dataset.gsec || ''; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); m.onclick = gvClick; document.addEventListener('keydown', gvKey, true); }
+    if (ARMOR.has(x.b)) { avDraw(x, m, fresh); return; }
     const d = DET[GV.id], exo = x.r === 'Exotic', gr = exo ? 'X' : grade(x), w = exo ? { v: 0, notes: [], tags: [], perks: new Set() } : wish(x), wp = w.perks || new Set(), want = (p) => !!p && (wp.has(p.h) || wp.has(p.n));
     const el = ELEM[x.el], T = TAGS(), tg = T[x.id];
     const where = x.loc === 'vault' ? 'Vault' : (() => { const c = D.chars.find((k) => k.id === x.loc); return c ? CL[c.cls] || 'Guardian' : ''; })();
@@ -3202,7 +3527,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         const bar = !q.num && q.max !== 0;
         return `<div class="gvs"><span>${esc(q.n)}</span><b>${esc(q.v)}</b>${bar ? `<i><u style="width:${Math.max(0, Math.min(100, (q.v / (q.max || 100)) * 100))}%"></u></i>` : '<i class="nb"></i>'}</div>`;
       }).join('');
-      const wlBtn = exo || !window.gt || !gt.wlAddRoll ? '' : `<button class="${gr === '?' || gr === 'C' ? 'b' : 'g'} gvwl" data-gv="wladd" title="Saves this copy's perks to My wish list, so it gets a thumbs up">&#128077; Add to wish list</button>`;
+      const wlBtn = exo || !window.gt || !gt.wlAddRoll ? '' : `<button class="${gr === '?' || gr === 'C' ? 'b' : 'g'} gvwl" data-gv="wladd" title="Saves this copy's perks to ${esc(window.__gtWlName())}, so it gets a thumbs up">&#128077; Add to wish list</button>`;
       const acts = `<div class="gva">${wlBtn}<button class="b" data-gv="apply"${ch.length && !GV.busy ? '' : ' disabled'}>${GV.busy ? 'Applying…' : ch.length ? '&#10003; Apply ' + ch.length + ' perk' + (ch.length > 1 ? 's' : '') : 'Apply perks'}</button>${best && bestDiff ? '<button class="g" data-gv="wish">&#9733; Pick my wish list perks</button>' : best ? '<span class="gvok">&#10003; This copy already has its wish list perks in.</span>' : ''}${Object.keys(GV.pick).length ? '<button class="g" data-gv="undo">Clear picks</button>' : ''}</div>`;
       const offC = gr === 'R' ? cols.filter((c) => !want(c.on) && (c.name !== 'Origin trait' || c.col.some(want))) : [];
       const noTop = offC.filter((c) => !c.col.some(want)).map((c) => c.name), notIn = offC.filter((c) => c.col.some(want)).map((c) => c.name);
@@ -3227,6 +3552,47 @@ ${note ? `<p class="gvnote">${esc(note)}</p>` : ''}
 ${body}</div>`;
     gvMoreBtns(m);
   }
+  function avDraw(x, m, fresh) {
+    const d = DET[GV.id], exo = x.r === 'Exotic', T = TAGS(), tg = T[x.id], gc = exo ? 'X' : 'A';
+    const where = x.loc === 'vault' ? 'Vault' : (() => { const c = D.chars.find((k) => k.id === x.loc); return c ? CL[c.cls] || 'Guardian' : ''; })();
+    const treg = (p) => { if (window.__gtTip && p && p.h && p.n && p.d) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [], ty: p.t || '' }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+    const cut = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim();
+    let body;
+    if (!d) body = '<div class="gvl">Loading this armor from Bungie…</div>';
+    else if (d.err) body = `<div class="gvmsg bad">Could not load this armor: ${esc(d.err)} <button class="g" data-gv="retry">Try again</button></div>`;
+    else {
+      const ORD = [392767087, 4244567218, 1735777505, 144602215, 1943323491, 2996146975], SHI = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218], sti = (D && D.sti) || [];
+      const prim = new Set(); if (d.arche && d.arche.d) { const m1 = /Primary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d), m2 = /Secondary Stat:\s*([A-Za-z ]+)/i.exec(d.arche.d); [m1, m2].forEach((q) => { if (q) prim.add(q[1].trim().toLowerCase()); }); }
+      const st = (d.stats || []).filter((q) => ORD.includes(q.h)).sort((a, b) => ORD.indexOf(a.h) - ORD.indexOf(b.h));
+      const tot = st.reduce((t, q) => t + (q.v || 0), 0), mwt = st.reduce((t, q) => t + (q.mb || 0) + (q.mw || 0), 0);
+      const stats = st.map((q) => {
+        const si = SHI.indexOf(q.h), ic = si >= 0 && sti[si] ? `<img src="${esc(icon(sti[si]))}" alt="">` : '', extra = (q.mb || 0) + (q.mw || 0), base = Math.max(0, q.v - extra);
+        return `<div class="avs${prim.has(String(q.n).toLowerCase()) ? ' pri' : ''}"><span>${ic}${esc(q.n)}</span><b>${q.v >= 0 ? '+' : ''}${q.v}</b><i><u style="width:${Math.min(100, base / 45 * 100)}%"></u>${extra ? `<u class="mw" style="width:${Math.min(100, extra / 45 * 100)}%"></u>` : ''}</i></div>`;
+      }).join('');
+      const perks = []; (d.groups || []).forEach((gr) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col) => { const on = col.find((p) => p.on) || col[0]; if (on && on.n && !/^(empty|default)\b/i.test(on.n)) perks.push(on); }); });
+      const mods = []; (d.groups || []).forEach((gr) => { if (gr.label !== 'Mods') return; gr.cols.forEach((col) => { const on = col.find((p) => p.on) || col[0]; if (on) mods.push(on); }); });
+      const perkH = perks.map((p) => `<div class="avp" data-tiph="${treg(p)}">${p.i ? `<img src="${esc(icon(p.i))}" alt="">` : '<i></i>'}<div><b>${esc(p.n)}</b>${p.d ? `<span>${esc(cut(p.d))}</span>` : ''}</div></div>`).join('');
+      const arche = d.arche ? `<div class="avp avar" data-tiph="${treg(d.arche)}">${d.arche.i ? `<img src="${esc(icon(d.arche.i))}" alt="">` : '<i></i>'}<div><small>Archetype</small><b>${esc(d.arche.n)}</b>${esc(d.arche.d || '').split(/\n+/).filter((l) => /stat:/i.test(l)).map((l) => `<span>${l}</span>`).join('')}</div></div>` : '';
+      const setH = d.set && d.set.perks && d.set.perks.length ? `<div class="avset"><h5>${esc(d.set.n || 'Set bonus')}</h5>${d.set.perks.map((q) => `<div class="avsp"><em>${q.rc}-piece</em><div><b>${esc(q.n)}</b><span>${esc(cut(q.d))}</span></div></div>`).join('')}</div>` : '';
+      const energy = d.energy ? `<div class="aven"><b>${d.energy.used}/${d.energy.cap} energy</b><div>${Array.from({ length: Math.max(10, d.energy.cap) }, (_, i) => `<i class="${i < d.energy.used ? 'u' : i < d.energy.cap ? '' : 'x'}"></i>`).join('')}</div></div>` : '';
+      const modH = mods.length ? `<div class="avmods">${mods.map((p) => `<span class="avm${/^(empty|default)\b/i.test(p.n || '') ? ' em' : ''}" data-tiph="${treg(p)}" aria-label="${esc(p.n || 'Empty mod socket')}">${p.i ? `<img src="${esc(icon(p.i))}" alt="" loading="lazy">` : ''}</span>`).join('')}</div>` : '';
+      body = `${GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : ''}
+<div class="avtop"><div class="avst"><h5>Stats</h5>${stats || '<p class="gvl">No stats.</p>'}<div class="avs tot"><span>Total</span><b>${tot}</b><i class="avtb">${mwt ? `${tot - mwt} <u>+${mwt}</u>` : ''}</i></div></div>
+<div class="avinfo">${arche}${perkH}${setH}${energy || modH ? `<div class="avmw"><h5>Mods</h5>${energy}${modH}</div>` : ''}</div></div>
+<div class="gvlow"><div class="gvside" style="grid-column:1/-1">
+<h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
+<h5>Move to</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
+<h5>Equip on</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">DIM Style details (change mods)</button></div>
+</div></div>`;
+    }
+    const tier = x.gt ? `<span class="gvfr" title="Gear tier">Tier ${x.gt}</span>` : '';
+    m.innerHTML = `<div class="gvp avp0 g-${gc}${fresh ? ' enter' : ''}">
+<div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.c >= 0 && x.c <= 2 && !String(x.t || '').includes(CL[x.c]) ? CL[x.c] + ' ' + (x.t || 'Armor') : x.t || 'Armor')} &middot; ${x.loc === 'vault' ? 'Vault' : (x.e ? 'Equipped on ' : 'On ') + esc(where)}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
+<div class="gpb">${exo ? '<span class="gpg-pill">Exotic</span>' : `<span class="gpg-pill">${esc(x.r || 'Armor')}</span>`}${tier}${d && !d.err && d.set && d.set.n ? `<span class="gvfr">${esc(d.set.n)}</span>` : ''}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}${x.lk ? '<span class="gptag">Locked</span>' : ''}</div></div>
+<button type="button" class="g gvx" data-gv="x" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
+${body}</div>`;
+  }
   function gvMoreBtns(m) {
     requestAnimationFrame(() => m.querySelectorAll('.gvc').forEach((c) => { const d = c.querySelector('.gvd'), b = c.querySelector('.gvmore'); if (d && b) b.hidden = !(c.classList.contains('more') || d.scrollHeight > d.clientHeight + 2); }));
   }
@@ -3247,11 +3613,11 @@ ${body}</div>`;
     if (a === 'wladd' && d) {
       const perks = gvCols(d).filter((c) => !/origin/i.test(c.name)).map((c) => { const i = GV.pick[c.k]; return (i !== undefined && c.col[i]) || c.on; }).filter((p) => p && p.h).map((p) => +p.h);
       if (!perks.length) { GV.msg = 'This weapon has no perks to save.'; GV.bad = 1; gvDraw(); return; }
-      b.disabled = true; GV.msg = 'Adding to My wish list…'; GV.bad = 0; gvDraw();
+      b.disabled = true; GV.msg = 'Adding to ' + window.__gtWlName() + '…'; GV.bad = 0; gvDraw();
       try {
         const o = await gt.wlAddRoll({ h: x.h, perks, note: 'Added from my vault', name: x.n });
         if (o && o.lists && o.lists.length) WL = o; WLV++; window.dispatchEvent(new Event('gtwl'));
-        GV.msg = 'Added to My wish list. It has a thumbs up now; change or remove it in Settings > Wish lists.'; renderGrid(); grRefresh();
+        GV.msg = 'Added to ' + window.__gtWlName() + '. It has a thumbs up now; change or remove it in Settings > Wish lists.'; renderGrid(); grRefresh();
       } catch (er) { GV.msg = 'Could not add it: ' + clean(er); GV.bad = 1; }
       gvDraw(); return;
     }
@@ -4018,10 +4384,11 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     return out;
   }
   let CLAR = null, CLARQ = false;
+  window.__gtClarGet = () => { if (SET.clarity === 'bungie') return null; clarLoad(); return CLAR; };
   function clarLoad() {
     if (SET.clarity === 'bungie' || CLAR || CLARQ || !window.gt || !gt.clarity) return;
     CLARQ = true;
-    gt.clarity().then((o) => { CLAR = o && typeof o === 'object' ? o : {}; CLARQ = false; renderPop(); }).catch(() => { CLAR = {}; CLARQ = false; });
+    gt.clarity().then((o) => { CLAR = o && typeof o === 'object' ? o : {}; CLARQ = false; renderPop(); if (window.__gtTip) window.__gtTip.refresh(); }).catch(() => { CLAR = {}; CLARQ = false; });
   }
   const cRow = (x) => (x && ARMOR.has(x.b) && x.c >= 0 && x.c <= 2 && SET.cst && SET.cst[x.c] && SET.cst[x.c].some(Boolean) ? SET.cst[x.c] : null);
   const cTot = (x) => { const r = cRow(x); return r && x.st ? x.st.reduce((a, v, i) => a + (r[i] ? v : 0), 0) : null; };
@@ -4072,7 +4439,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const nm = (h) => { const q = d.stats.find((z) => z.h === h); return q ? q.n : ''; };
     const clr = (p) => (SET.clarity !== 'bungie' && CLAR && p && CLAR[p.h]) || '';
     const prow = [];
-    const SRK = [/super/i, /class_abilit|classabilit/i, /movement|jump/i, /melee/i, /grenade/i, /aspect/i, /fragment/i];
+    const SRK = [/super/i, /class[_ ]?abilit/i, /movement|jump/i, /melee/i, /grenade/i, /aspect|totem/i, /fragment|trinket/i];
     const srk = (col) => { const c = ((col.find((p) => p.on) || col[0] || {}).c) || ''; const i = SRK.findIndex((re) => re.test(c)); return i < 0 ? 9 : i; };
     const order = (cols) => { const a = cols.map((col, ci) => [col, ci]); if (x && WEAPON.has(x.b)) return a.reverse(); if (x && x.b === 3284755031) return a.sort((p, q) => srk(p[0]) - srk(q[0]) || p[1] - q[1]); return a; };
     let subH = '';
@@ -4082,14 +4449,15 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (sbWant) { const w = socks.find((q) => q.col.some((p) => p.on && p.h === sbWant)); if (w) pex = 'sb' + w.k; sbWant = 0; }
       const cur = (sk) => { const on = sk.col.find((p) => p.on) || sk.col[0]; return { on, cur: on }; };
       const used = new Set(socks.filter((sk) => sk.r === 6).map((sk) => cur(sk).on.h));
-      const ic1 = (sk, big) => { const c = cur(sk); return `<button type="button" class="sbs${big ? ' big' : ''}${pex === 'sb' + sk.k ? ' open' : ''}" data-sbk="${sk.k}" title="${esc(c.on.n)}${c.on.d ? ' - ' + esc(c.on.d.slice(0, 160)) : ''}">${pimg(c.on)}</button>`; };
+      const treg = (p) => { if (window.__gtTip && p && p.h && p.n && p.d) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [] }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+      const ic1 = (sk, big) => { const c = cur(sk); return `<button type="button" class="sbs${big ? ' big' : ''}${pex === 'sb' + sk.k ? ' open' : ''}" data-sbk="${sk.k}" data-tiph="${treg(c.on)}" aria-label="${esc(c.on.n)}">${pimg(c.on)}</button>`; };
       const pick = (list) => {
         const sk = list.find((q) => pex === 'sb' + q.k); if (!sk) return '';
         const c = cur(sk), isFrag = sk.r === 6;
-        const opts = sk.col.map((p, i) => ({ p, i })).filter((o) => o.p.n && !/^(empty|default)\b/i.test(o.p.n) || o.p === c.on);
-        return `<div class="sbpk"><div class="sbph"><b>${esc((SRK[sk.r] ? ['Super', 'Class ability', 'Jump', 'Melee', 'Grenade', 'Aspect', 'Fragment'][sk.r] : 'Option'))}</b><span class="mute">${opts.length} option${opts.length === 1 ? '' : 's'} &middot; click one to equip it</span></div><div class="sbol">${opts.map(({ p, i }) => {
+        const opts = sk.col.map((p, i) => ({ p, i })).filter((o) => o.p.n && !/^(empty|default)\b/i.test(o.p.n) || o.p === c.on).sort((p, q) => (q.p === c.on) - (p.p === c.on) || (!!q.p.ci - !!p.p.ci) || p.i - q.i);
+        return `<div class="sbpk"><div class="sbph"><b>${esc((SRK[sk.r] ? ['Supers', 'Class abilities', 'Jumps', 'Melees', 'Grenades', 'Aspects', 'Fragments'][sk.r] : 'Options'))}</b><span class="mute">${opts.filter((o) => o.p.ci || o.p === c.on).length} unlocked${isFrag ? ` &middot; ${used.size} in use` : ''}</span></div><div class="sbol">${opts.map(({ p, i }) => {
           const isOn = p === c.on, lock = !p.ci && !isOn, dup = isFrag && !isOn && used.has(p.h);
-          return `<div class="sbo${isOn ? ' on' : ''}${lock || dup ? ' off' : ''}"${lock || dup || isOn ? '' : ` data-sbp="${sk.k}" data-pi="${i}"`} title="${esc(p.n)}${lock ? ' (not unlocked)' : dup ? ' (already in another fragment slot)' : ''}"><span class="sboi">${pimg(p)}</span><div><b>${esc(p.n)}${isOn ? ' <em>Equipped</em>' : lock ? ' <em>Locked</em>' : dup ? ' <em>In use</em>' : ''}</b><small>${esc(clr(p) && SET.clarity === 'clarity' ? clr(p) : p.d || '').slice(0, 220)}</small></div></div>`;
+          return `<div class="sbo${isOn ? ' on' : ''}${lock || dup ? ' off' : ''}"${lock || dup || isOn ? '' : ` data-sbp="${sk.k}" data-pi="${i}"`} data-tiph="${treg(p)}"${lock || dup ? ` aria-label="${esc(p.n)}${lock ? ' (not unlocked)' : ' (already in another fragment slot)'}"` : ''}><span class="sboi">${pimg(p)}</span><div><b>${esc(p.n)}${isOn ? ' <em>Equipped</em>' : lock ? ' <em>Locked</em>' : dup ? ' <em>In use</em>' : ''}</b><small>${esc(clr(p) && SET.clarity === 'clarity' ? clr(p) : p.d || '').slice(0, 220)}</small></div></div>`;
         }).join('')}</div></div>`;
       };
       const sup = socks.filter((q) => q.r === 0), ab = socks.filter((q) => q.r >= 1 && q.r <= 4), asp = socks.filter((q) => q.r === 5), fr = socks.filter((q) => q.r === 6), oth = socks.filter((q) => q.r > 6);
@@ -4308,7 +4676,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   let sbWant = 0;
   function openItemView(id, el) {
     const x = byId(id);
-    if (x && SET.wview === 'gr' && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && WEAPON.has(x.b) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
+    if (x && (!window.__gtFlag || window.__gtFlag('opt-wview', true)) && ((WEAPON.has(x.b) && SET.wview === 'gr') || (ARMOR.has(x.b) && (SET.aview || SET.wview) === 'gr')) && !x.ro && !noInst(x) && !x.pm) { sel = null; renderPop(); GV.from = 'inv'; gvOpen(id); return; }
     return openPop(id, el);
   }
   async function openPop(id, el) {
@@ -4321,7 +4689,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (x.ro || noInst(x)) {
       const num = /^\d+$/.test(String(x.id));
       if (!INFO[x.h] && window.gt && gt.itemInfo) { try { INFO[x.h] = await gt.itemInfo({ h: x.h }); } catch (e) { INFO[x.h] = { d: '', fl: '', mx: 1 }; } if (sel === id) renderPop(); }
-      if (num && !DET[id] && !x.pm && x.b !== ENGR) { try { DET[id] = await gt.itemDetail({ id, h: x.h }); } catch (e) { DET[id] = { err: clean(e) }; } if (sel === id) renderPop(); }
+      if (num && !DET[id] && !x.pm && x.b !== ENGR) { try { DET[id] = await gt.itemDetail({ id, h: x.h, char: x.b === 3284755031 && x.loc && x.loc !== 'vault' ? x.loc : undefined }); } catch (e) { DET[id] = { err: clean(e) }; } if (sel === id) renderPop(); }
       return;
     }
     if (DET[id]) return;
@@ -4331,7 +4699,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const PEND = {};
   function fetchDet(x) {
     const id = x.id; if (DET[id]) return Promise.resolve(DET[id]);
-    if (!PEND[id]) PEND[id] = Promise.race([gt.itemDetail({ id, h: x.h }), new Promise((_, no) => setTimeout(() => no(new Error('Bungie is taking too long to answer. Close and open the item to try again.')), 15000))]).then((d) => (DET[id] = d), (e) => (DET[id] = { err: clean(e) })).finally(() => { delete PEND[id]; });
+    if (!PEND[id]) PEND[id] = Promise.race([gt.itemDetail({ id, h: x.h, char: x.b === 3284755031 && x.loc && x.loc !== 'vault' ? x.loc : undefined }), new Promise((_, no) => setTimeout(() => no(new Error('Bungie is taking too long to answer. Close and open the item to try again.')), 15000))]).then((d) => (DET[id] = d), (e) => (DET[id] = { err: clean(e) })).finally(() => { delete PEND[id]; });
     PEND[id].then((d) => { if (d && d.more && !d.obj && gt.itemCounters) { d.more = 0; gt.itemCounters({ id }).then((o) => { if (DET[id] === d && o && o.length) { d.obj = o; if (sel === id) renderPop(); } }).catch(() => {}); } });
     return PEND[id];
   }

@@ -119,7 +119,7 @@
       }
       if (!rolls.length) throw new Error('none of the versions of this weapon can roll those perks together.');
       if (gt.wlAddRolls) await gt.wlAddRolls({ rolls }); else for (const r of rolls) await gt.wlAddRoll(r);
-      st.msg = `Added ${cs.length} ${trash ? 'trash' : 'wish list'} roll${cs.length === 1 ? '' : 's'} to My wish list.`;
+      st.msg = `Added ${cs.length} ${trash ? 'trash' : 'wish list'} roll${cs.length === 1 ? '' : 's'} to ${window.__gtWlName ? window.__gtWlName() : 'My wish list'}.`;
       if (V() && V().wlReload) V().wlReload(); window.dispatchEvent(new Event('gtwl'));
     } catch (e) { st.msg = 'Could not add: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     await loadMine(); drawWm();

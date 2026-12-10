@@ -193,7 +193,7 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
     const perks = cols.filter((c, i) => w.chk[i]).map((c) => c.p.h);
     try {
       const o = await gt.wlAddRoll({ h: x.h, perks, note: w.note || '', tags: w.tag || '', trash: !!trash, name: x.n });
-      st.wmMsg = trash ? 'Saved as a trash roll.' : 'Saved to My wish list.';
+      st.wmMsg = trash ? 'Saved as a trash roll.' : 'Saved to ' + (window.__gtWlName ? window.__gtWlName() : 'My wish list') + '.';
       st.mine = (await gt.wlMine()).rolls; v.wlReload(); void o; window.dispatchEvent(new Event('gtwl'));
     } catch (er) { st.wmMsg = 'Could not save: ' + String((er && er.message) || er).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     v.pop();
@@ -282,14 +282,14 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
 <div class="wr"><div class="nm"><b>Daily reset</b><small>A desktop alert at every daily reset (17:00 UTC).</small></div><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="remd"${lsGet('gt.rem.d', false) ? ' checked' : ''}> On</label></div></div>
 <div class="card fxcard" id="gtfx4"><h2>Backup</h2><p class="mute">Saves your loadouts, tags, notes, searches, settings, Shopping list and wish list rolls to a file you can restore anywhere. Your Bungie sign-in isn't included.</p>
 <p><button class="b" data-fs="bkexp">Save a backup…</button> <button class="g" data-fs="bkimp">Restore from a backup…</button> <span class="mute">${esc(st.bkMsg || '')}</span></p></div>
-<div class="fxsub" id="gtfx2"><div class="thh">My wish list</div><p class="mute">Your own rolls, kept with your other lists. To add one, open a weapon in Inventory and press <b>Wish list maker</b> at the bottom of its pop-up, then pick the perks you want. They work like any other list: a thumbs up in the vault and on the perks.</p>${mineRows()}<p style="margin-top:8px"><button class="g" data-fs="copy">Copy as DIM wish list</button> <button class="g" data-fs="wipe">Remove all my rolls</button> <span class="mute">${esc(st.mineMsg)}</span></p></div>`;
+<div class="fxsub" id="gtfx2"><div class="thh">${esc((window.__gtWlName ? window.__gtWlName() : 'My wish list'))}</div><p class="mute">Your own rolls, kept with your other lists. To add one, open a weapon in Inventory and press <b>Wish list maker</b> at the bottom of its pop-up, then pick the perks you want. They work like any other list: a thumbs up in the vault and on the perks.</p>${mineRows()}<p style="margin-top:8px"><button class="g" data-fs="copy">Copy as DIM wish list</button> <button class="g" data-fs="wipe">Remove all my rolls</button> <span class="mute">${esc(st.mineMsg)}</span></p></div>`;
   }
   function drawFx() {
     if (!setEl) return;
     setEl.querySelectorAll('#gtfx, #gtfx2, #gtfx3, #gtfx4').forEach((n) => n.remove());
     const tmp = document.createElement('div'); tmp.innerHTML = fxCard();
     const mine = tmp.querySelector('#gtfx2'), wlc = [...setEl.querySelectorAll('.card')].find((c) => /^Wish lists$/i.test(((c.querySelector('h2') || {}).textContent || '').trim()));
-    if (mine) { if (wlc) wlc.appendChild(mine); else { const c = document.createElement('div'); c.className = 'card fxcard'; c.innerHTML = '<h2>My wish list</h2>'; c.appendChild(mine); setEl.appendChild(c); } }
+    if (mine) { if (wlc) wlc.appendChild(mine); else { const c = document.createElement('div'); c.className = 'card fxcard'; c.innerHTML = '<h2>' + (window.__gtWlName ? window.__gtWlName() : 'My wish list') + '</h2>'; c.appendChild(mine); setEl.appendChild(c); } }
     while (tmp.firstChild) setEl.appendChild(tmp.firstChild);
   }
   if (setEl) {
@@ -302,7 +302,7 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
         if (a === 'farm') { const r = await gt.farmSet({ on: !st.farm.on }); st.farm = r; }
         else if (a === 'ovl') { await setOverlay(!st.ovl); return; }
         else if (a === 'delroll') { await gt.wlDelRoll({ h: +b.dataset.h, i: +b.dataset.i }); st.mine = (await gt.wlMine()).rolls; V() && V().wlReload(); window.dispatchEvent(new Event('gtwl')); }
-        else if (a === 'wipe') { if (!confirm('Remove every roll in My wish list?')) return; for (const h of Object.keys(st.mine || {})) { while ((st.mine[h] || []).length) { await gt.wlDelRoll({ h: +h, i: 0 }); st.mine = (await gt.wlMine()).rolls; } } V() && V().wlReload(); window.dispatchEvent(new Event('gtwl')); }
+        else if (a === 'wipe') { if (!confirm('Remove every roll in ' + (window.__gtWlName ? window.__gtWlName() : 'My wish list') + '?')) return; for (const h of Object.keys(st.mine || {})) { while ((st.mine[h] || []).length) { await gt.wlDelRoll({ h: +h, i: 0 }); st.mine = (await gt.wlMine()).rolls; } } V() && V().wlReload(); window.dispatchEvent(new Event('gtwl')); }
         else if (a === 'bkexp') {
           const ls = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^gt[._]/.test(k)) ls[k] = localStorage.getItem(k); } } catch (er) {   }
           const r = await gt.bkExport({ ls }); st.bkMsg = r && r.ok ? 'Saved ' + r.file + '.' : '';

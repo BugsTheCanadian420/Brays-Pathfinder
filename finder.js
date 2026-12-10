@@ -45,6 +45,12 @@
     'outbreak perfected': ['Exotic mission "Zero Hour"', ''],
     'whisper of the worm': ['Exotic mission "The Whisper"', ''],
   };
+  const XSRC = {
+    'dawn far off': { t: 'Distorted Solstice Engrams, during Solstice.', pre: 'It came with Monument of Triumph and has no Collections entry. Solstice is a summer event.', soft: 1 },
+    'rapid growth': { t: 'Distorted Solstice Engrams, during Solstice.', pre: 'It came with Monument of Triumph and has no Collections entry. Solstice is a summer event.', soft: 1 },
+    'bushwhacker': { t: 'Not obtainable.', pre: 'It was cut from the game before release and never dropped.', gone: 1 },
+    'timecard': { t: 'Not obtainable.', pre: 'It was cut from the game before release and never dropped.', gone: 1 },
+  };
   const tidySrc = (t) => t.replace(/\s+/g, ' ').replace(/"([^"]+)"\s+Raid\b/g, '"$1" raid').replace(/"([^"]+)"\s+Dungeon\b/g, '"$1" dungeon').replace(/^(Complete|Completing) /i, '').replace(/[.\s]+$/, '');
   const ORIGIN = [[/vanguard/i, 'Vanguard Ops (strikes)'], [/^skulking wolf$/i, 'Iron Banner'], [/^alacrity$/i, 'Trials of Osiris'], [/^nadir focus$/i, 'Gambit'], [/crucible/i, 'Crucible']];
   const VAULTED = [[/tangled shore/i, 'the Tangled Shore'], [/\bon mars\b|braytech futurescape|escalation protocol/i, 'Mars'], [/\bon io\b/i, 'Io'], [/\bon titan\b|new pacific arcology/i, 'Titan'], [/\bon mercury\b|infinite forest/i, 'Mercury'], [/leviathan|eater of worlds|spire of stars/i, 'the Leviathan raids'], [/scourge of the past/i, 'Scourge of the Past'], [/crown of sorrow/i, 'Crown of Sorrow'], [/menagerie/i, 'the Menagerie'], [/black armory|\bforges?\b/i, 'the Black Armory forges'], [/\breckoning\b/i, 'the Reckoning'], [/gambit prime/i, 'Gambit Prime'], [/sundial/i, 'the Sundial'], [/vex offensive/i, 'the Vex Offensive'], [/blind well/i, 'the Blind Well'], [/altars? of sorrow/i, 'Altars of Sorrow']];
@@ -177,6 +183,7 @@
     const raw = String(d.src || '').replace(/^source:\s*/i, '').replace(/^random perks:\s*/i, '').replace(/this item cannot be reacquired from (?:the )?collections\.?/i, '').trim(), name = String(d.n || '').trim();
     const base = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, '').toLowerCase();
     const q = EXQ[base];
+    const X = XSRC[base]; if (X) return X;
     if (/\((adept|timelost|harrowed)\)\s*$/i.test(name)) {
       const bn = name.replace(/\s*\((adept|timelost|harrowed)\)\s*$/i, ''), c = curOf(bn);
       if (c && /raid/i.test(c.t)) return { t: `${c.a} raid on Master, when it is the featured raid.`, pre: 'Adept copies drop from its encounter challenges on Master, and only while it is the featured raid. You can also buy them with Spoils of Conquest.', how: '' };
