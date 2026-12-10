@@ -3976,7 +3976,7 @@ function fdGroups(df, test) {
     const real = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
     let src = real(d); if (!src) { const alt = g.hs.map((h) => df.d[h]).filter((q) => q && real(q)).sort((a, b) => (b.rv || 0) - (a.rv || 0))[0]; if (alt) src = real(alt); }
     const lc = g.n.toLowerCase(), rw = ACTS && ACTS.rw, ar = rw ? g.hs.some((h) => rw[h] && rw[h].length) : false;
-    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
+    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, sl: d.b || 0, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
   });
 }
 function fdIndex(df) {
@@ -4116,6 +4116,61 @@ H('fd:weapon', async (e, v) => {
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
   let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) {   }
   return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (await lootTables(df).catch(() => ({})))[String(d.n || '').toLowerCase()] || [], vs: ((await lvQuick(df)) || {})[String(d.n || '').toLowerCase()] || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
+});
+let FDR = null;
+function fdRollIx(df) {
+  if (FDR && FDR.v === df.v) return FDR;
+  const ws = fdGroups(df).map((g) => {
+    const cols = fdCols(df, g.h).map((c) => ({ l: c.label, s: new Set(c.opts.map((o) => o.n.toLowerCase())) }));
+    return { g, cols, frl: (g.fr || '').toLowerCase() };
+  });
+  return (FDR = { v: df.v, ws });
+}
+function fdFit(w, groups) {
+  const opts = groups.map((gr) => {
+    const o = []; w.cols.forEach((c, ci) => { const hit = gr.find((n) => c.s.has(n)); if (hit) o.push([ci, c.l, hit]); });
+    if (w.frl && gr.includes(w.frl)) o.push([-1, 'Frame', w.frl]);
+    return o;
+  });
+  if (opts.some((o) => !o.length)) return null;
+  const used = new Set(), pick = [];
+  const go = (i) => { if (i === opts.length) return true; for (const o of opts[i]) { if (o[0] >= 0 && used.has(o[0])) continue; if (o[0] >= 0) used.add(o[0]); pick[i] = o; if (go(i + 1)) return true; if (o[0] >= 0) used.delete(o[0]); } return false; };
+  return go(0) ? pick.slice() : null;
+}
+const FD_SRC = [['Raid', /\braid\b/i], ['Dungeon', /dungeon/i], ['Trials of Osiris', /trials/i], ['Iron Banner', /iron banner/i], ['Crucible', /crucible|competitive|glory rank|quickplay/i], ['Gambit', /gambit/i], ['Nightfall & Vanguard', /nightfall|grandmaster|vanguard|strike/i], ['Portal & Pinnacle Ops', /portal|pinnacle ops|fireteam ops|solo ops|onslaught/i], ['Events', /dawning|solstice|guardian games|festival of the lost|event/i], ['Exotic quests & missions', /exotic (quest|mission)|\bquest\b|mission/i], ['Seasons & episodes', /season|episode/i], ['Destinations', /pale heart|europa|neomuna|kepler|throne world|savathûn|moon|dreaming city|cosmodrome|edz|nessus|lost sector|public event|patrol/i], ['Vendors & engrams', /x[uû]r|banshee|ada-1|engram|vendor|rahool/i]];
+const fdSrcCat = (w) => { const t = [w.src || ''].concat(w.lt || [], w.att || []).join(' '); for (const [n, re] of FD_SRC) if (re.test(t)) return n; return 'Other'; };
+H('fd:roll', async (e, v) => {
+  OBJ(v); const df = await defs(), R = fdRollIx(df);
+  if (!ACTS) await actsDefs().catch(() => null);
+  const groups = ARR(v.groups || [], 6).map((gr) => ARR(gr, 12).map((n) => TXT(n, 80).trim().toLowerCase()).filter(Boolean)).filter((gr) => gr.length);
+  const f = v.f && typeof v.f === 'object' ? v.f : {};
+  const want = (k) => (f[k] === undefined || f[k] === '' ? null : String(f[k]));
+  const out = []; let total = 0;
+  for (const w of R.ws) {
+    const g = w.g;
+    if (want('t') && g.t !== want('t')) continue;
+    if (want('e') && String(g.e) !== want('e')) continue;
+    if (want('am') && String(g.am) !== want('am')) continue;
+    if (want('sl') && String(g.sl) !== want('sl')) continue;
+    if (want('r') && g.r !== want('r')) continue;
+    if (want('fr') && g.fr !== want('fr')) continue;
+    if (want('rel') && String(Math.floor((g.rv || 0) / 100)) !== want('rel')) continue;
+    const cat = fdSrcCat(g); if (want('src') && cat !== want('src')) continue;
+    const mt = groups.length ? fdFit(w, groups) : [];
+    if (!mt) continue;
+    total++;
+    if (out.length < 400) out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]) });
+  }
+  out.sort((a, b) => (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  await fdAddVs(df, out);
+  const uniq = (fn) => [...new Set(R.ws.map((x) => fn(x.g)).filter((x) => x !== '' && x !== undefined && x !== null && x !== 0))];
+  return { total, weapons: out, facets: { t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
+});
+H('fd:names', async () => {
+  const df = await defs(), X = fdIndex(df), out = [];
+  for (const [, p] of X.m) out.push([p.n, fdKind(p.c), p.w.size, p.i || '']);
+  for (const [k, p] of X.f) if (!X.m.has(k)) out.push([p.n, p.frame ? 'Frame' : 'Intrinsic', p.w.size, p.i || '']);
+  return out.sort((a, b) => b[2] - a[2]);
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);

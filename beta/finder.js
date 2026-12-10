@@ -264,6 +264,23 @@
   css.textContent = `
 :root[data-gsec="finder"] main > #finder{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 28px}
 #finder{color:#e6e7ea}
+.fvd .fvclr{display:block;margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:rgba(94,200,229,.08);border-left:2px solid #5ec8e5;color:#cfe3ff;font-size:12.5px;line-height:1.45}.fvd .fvclr b{display:block;color:#5ec8e5;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+#finder .rfw{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#finder .rfintro{color:#aeb4bd;font-size:13.5px;margin:0}
+#finder .rfgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+#finder .rfg{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:var(--g-panel,#1a1c20)}
+#finder .rfg>b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8b929c}
+#finder .rfg.has{border-color:color-mix(in srgb,#5ec8e5 50%,transparent)}
+#finder .rfchips{display:flex;flex-wrap:wrap;gap:6px}
+#finder .rfchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:8px;background:color-mix(in srgb,#5ec8e5 16%,transparent);color:#fff;font-size:13px}
+#finder .rfchip img{width:20px;height:20px;border-radius:4px}#finder .rfchip button{all:unset;cursor:pointer;color:#9aa1ab;font-size:15px;line-height:1;padding:0 2px}#finder .rfchip button:hover{color:#fff}
+#finder .rfchip+.rfor{font-size:11px;color:#8b929c}
+#finder .rfg input{height:36px;margin:0!important;border-radius:9px!important;padding:0 10px!important;font-size:13.5px;box-sizing:border-box;width:100%}
+#finder .rff{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;background:var(--g-panel,#1a1c20)}
+#finder .rff select{height:34px;margin:0!important;border-radius:9px!important;font-size:13px;max-width:190px}
+#finder .rff label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfd2d8;white-space:nowrap}
+#finder .rff .rfclr{margin-left:auto}
+#finder .fdtag.mt{background:color-mix(in srgb,#5ec8e5 18%,transparent);color:#cdeefa}#finder .fdtag.mt i{font-style:normal;color:#8fb6c4;margin-left:4px}
 #finder .fdw{max-width:none;margin:0 0 32px}
 #finder .fdh{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#5ec8e5 14%,transparent),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--g-panel,#16181c)}
 #finder .fdh h2{margin:0 0 4px!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
@@ -364,6 +381,55 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
   document.head.appendChild(css);
 
   const st = { q: '', mode: 'all', res: null, busy: 0, err: '', perk: null, pbusy: 0, ptype: '', pnew: 0, wv: null };
+  const RF = { g: [[], [], [], []], f: {}, sort: 'name', drops: 0, own: 0, res: null, busy: 0, err: '', names: null, seq: 0 };
+  const WSLOT = { 1498876634: 'Kinetic', 2465295065: 'Energy', 953998645: 'Power' };
+  const REL = { 1: 'Year 1 (Red War)', 2: 'Year 1 (Red War)', 3: 'Forsaken year', 4: 'Shadowkeep year', 5: 'Beyond Light year', 6: 'The Witch Queen year', 7: 'Lightfall year', 8: 'The Final Shape year', 9: 'The Edge of Fate year', 10: 'Renegades year' };
+  const relName = (n) => REL[n] || 'Release ' + n + '00s';
+  function fPass(w, f, x) {
+    if (f.t && w.t !== f.t) return false; if (f.e && String(w.e) !== f.e) return false; if (f.am && String(w.am) !== f.am) return false;
+    if (f.sl && String(w.sl) !== f.sl) return false; if (f.r && w.r !== f.r) return false; if (f.fr && w.fr !== f.fr) return false;
+    if (x && x.drops && cardGone(w)) return false; if (x && x.own && !owned(w.hs)) return false;
+    return true;
+  }
+  const sel = (id, lbl, cur, opts) => `<select data-rff="${id}" aria-label="${esc(lbl)}"><option value="">${esc(lbl)}</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${String(cur || '') === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  function fBar(f, fac, x, extra) {
+    const E = Object.keys(ELEM).map((k) => [k, ELEM[k][0]]);
+    return `<div class="rff">${sel('t', 'Every weapon type', f.t, (fac.t || []).map((t) => [t, t]))}${sel('e', 'Any element', f.e, E)}${sel('am', 'Any ammo', f.am, [['1', 'Primary'], ['2', 'Special'], ['3', 'Heavy']])}${sel('sl', 'Any slot', f.sl, Object.entries(WSLOT))}${sel('fr', 'Any frame', f.fr, (fac.fr || []).map((t) => [t, t]))}${(fac.r || []).length > 1 ? sel('r', 'Legendary or exotic', f.r, fac.r.map((t) => [t, t])) : ''}${extra || ''}
+<label><input type="checkbox" data-rfx="drops"${x.drops ? ' checked' : ''}> Still drops</label><label><input type="checkbox" data-rfx="own"${x.own ? ' checked' : ''}> I have one</label>${Object.values(f).some(Boolean) || x.drops || x.own ? '<button type="button" class="g rfclr" data-rfclr>Clear filters</button>' : ''}</div>`;
+  }
+  const nameOf = (n) => { const L = RF.names || []; const k = String(n || '').trim().toLowerCase(); return L.find((q) => q[0].toLowerCase() === k); };
+  function rollPage() {
+    if (!RF.names && !RF.nbusy) { RF.nbusy = 1; gt.fdNames().then((L) => { RF.names = L; RF.nbusy = 0; draw(); }).catch(() => { RF.names = []; RF.nbusy = 0; }); }
+    const gs = RF.g.map((gr, i) => `<div class="rfg${gr.length ? ' has' : ''}"><b>Perk ${i + 1}${gr.length > 1 ? ' (any of these)' : ''}</b>${gr.length ? `<div class="rfchips">${gr.map((n, j) => { const q = nameOf(n); return `<span class="rfchip">${q && img(q[3]) ? `<img src="${esc(img(q[3]))}" alt="">` : ''}${esc(n)}<button type="button" data-rfrm="${i}:${j}" aria-label="Remove ${esc(n)}">&times;</button></span>`; }).join('')}</div>` : ''}<input type="search" list="rfnl" data-rfin="${i}" placeholder="${gr.length ? 'Or also…' : i === 0 ? 'Type a perk or frame, e.g. Rampage' : 'Another perk (optional)'}" autocomplete="off" spellcheck="false"></div>`).join('');
+    const dl = `<datalist id="rfnl">${(RF.names || []).slice(0, 2500).map((q) => `<option value="${esc(q[0])}">${esc(q[1])} · ${q[2]} weapon${q[2] === 1 ? '' : 's'}</option>`).join('')}</datalist>`;
+    const fac = (RF.res && RF.res.facets) || {};
+    const extra = sel('src', 'Any source', RF.f.src, (fac.src || []).map((t) => [t, t])) + sel('rel', 'Any release', RF.f.rel, (fac.rel || []).map((n) => [n, relName(n)])) + `<select data-rfsort aria-label="Sort"><option value="name"${RF.sort === 'name' ? ' selected' : ''}>Sort: A to Z</option><option value="new"${RF.sort === 'new' ? ' selected' : ''}>Sort: newest first</option><option value="type"${RF.sort === 'type' ? ' selected' : ''}>Sort: weapon type</option></select>`;
+    let body = '';
+    if (RF.err) body = `<div class="fdempty">${esc(RF.err)}</div>`;
+    else if (!RF.res) body = '<div class="fdl">Loading…</div>';
+    else {
+      const list = RF.res.weapons.filter((w) => fPass(w, {}, RF));
+      const any = RF.g.some((g) => g.length);
+      body = `<h3 class="fdt">${any ? 'Weapons that can roll ' + RF.g.filter((g) => g.length).map((g) => g.join(' or ')).join(' + ') : 'Weapons'}<small>${list.length}${RF.res.total > RF.res.weapons.length ? ' of ' + RF.res.total : ''}</small></h3>` + (list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, (w.mt || []).map(([c, n]) => `<span class="fdtag mt">${esc((nameOf(n) || [n])[0])}<i>${esc(c)}</i></span>`).join('') + (w.cat && w.cat !== 'Other' ? `<span class="fdtag">${esc(w.cat)}</span>` : ''))).join('')}</div>` : `<div class="fdempty">${any ? 'No weapon can drop with all of those at once' + (Object.values(RF.f).some(Boolean) || RF.drops || RF.own ? ' with these filters' : '') + '. Perks in the same column can never roll together.' : 'Nothing matches these filters.'}</div>`);
+    }
+    return `<div class="rfw"><p class="rfintro">Find every weapon that can drop with the perks you want, all at once (like light.gg's God Roll Finder). Put perks in different slots to need them together; add more than one to a slot when any of them will do. Frames count too (Lightweight Frame, Precision Frame…).</p><div class="rfgs">${gs}</div>${dl}${fBar(RF.f, fac, RF, extra)}${body}</div>`;
+  }
+  let rfT = 0;
+  async function rollRun() {
+    const my = ++RF.seq; RF.busy = 1;
+    try { const r = await gt.fdRoll({ groups: RF.g.filter((g) => g.length), f: RF.f, sort: RF.sort }); if (my !== RF.seq) return; RF.res = r; RF.err = ''; }
+    catch (e) { if (my !== RF.seq) return; RF.err = 'Could not search: ' + clean(e); }
+    RF.busy = 0; draw();
+  }
+  const rollSoon = () => { clearTimeout(rfT); rfT = setTimeout(rollRun, 120); };
+  function rfAdd(i, v) {
+    const q = nameOf(v); if (!q) return false;
+    const ae = document.activeElement; if (ae && ae.dataset && ae.dataset.rfin !== undefined) ae.value = '';
+    if (!RF.g[i].some((n) => n.toLowerCase() === q[0].toLowerCase())) RF.g[i].push(q[0]);
+    RF.res = RF.res && { ...RF.res, weapons: [] }; draw(); rollSoon();
+    setTimeout(() => { const n = s.querySelector(`[data-rfin="${i}"]`); if (n) n.focus(); }, 0);
+    return true;
+  }
   let qT = 0, seq = 0;
 
   const owned = (hs) => { try { const D = V().D && V().D(); if (!D || !D.items) return 0; const set = new Set((hs || []).map(Number)); return D.items.filter((x) => set.has(Number(x.h))).length; } catch (e) { return 0; } };
@@ -389,7 +455,7 @@ ${p.d ? `<p>${esc(p.d)}</p>` : ''}</button>`;
   function head() {
     return `<div class="fdh"><div><h2>Finder</h2><p>Every perk a weapon can roll right now, every weapon that rolls a perk, and where each armor piece drops.</p></div>
 <div class="fdq"><input id="fdq" type="search" placeholder="Search a weapon, perk, frame or armor (for example Rampage, Fatebringer, lightweight hand cannon, Gyrfalcon's Hauberk)" value="${esc(st.q)}" autocomplete="off" spellcheck="false" aria-label="Search weapons, perks, frames and armor">
-<div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['armor', 'Armor'], ['perks', 'Perks']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
+<div class="fdm" role="tablist">${[['all', 'All'], ['weapons', 'Weapons'], ['armor', 'Armor'], ['perks', 'Perks'], ['roll', 'Roll finder']].map(([k, l]) => `<button type="button" data-fm="${k}" class="${st.mode === k ? 'on' : ''}" role="tab" aria-selected="${st.mode === k}">${l}</button>`).join('')}</div></div>
 ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button type="button" data-fs="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
   }
   function results() {
@@ -410,15 +476,14 @@ ${!st.q && !st.perk ? `<div class="fdsug">Try: ${SUGGEST.map((t) => `<button typ
     if (st.pbusy || !p) return '<div class="fdl">Finding every weapon that can roll it…</div>';
     if (p.err) return `<div class="fdempty">${esc(p.err)}</div>`;
     const types = [...new Set(p.weapons.map((w) => w.t))].sort();
-    const list = p.weapons.filter((w) => (!st.ptype || w.t === st.ptype) && (!st.pnew || w.newest));
+    const list = p.weapons.filter((w) => fPass(w, PF, PF.x) && (!st.pnew || w.newest));
     return `<div class="fdph">${img(p.i) ? `<img src="${esc(img(p.i))}" alt="">` : ''}<div><h3>${esc(p.n)}</h3><small>${esc(p.kind)} · on ${p.weapons.length} weapon${p.weapons.length === 1 ? '' : 's'}</small>${p.d ? `<p>${esc(p.d)}</p>` : ''}</div></div>
-<div class="fdfl"><select id="fdpt" aria-label="Weapon type"><option value="">Every weapon type</option>${types.map((t) => `<option ${t === st.ptype ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
-<label><input type="checkbox" id="fdpn" ${st.pnew ? 'checked' : ''}> Only the newest version of each weapon</label></div>
+${fBar(PF, { t: types, fr: [...new Set(p.weapons.map((w) => w.fr).filter(Boolean))].sort(), r: [...new Set(p.weapons.map((w) => w.r))].sort() }, PF.x, `<label><input type="checkbox" id="fdpn" ${st.pnew ? 'checked' : ''}> Newest version only</label>`)}
 <h3 class="fdt">Weapons that can roll ${esc(p.n)}<small>${list.length}</small></h3>
 ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<span class="fdtag col">${esc(w.col)}</span>` : ''}${w.newest ? '' : '<span class="fdtag old" title="Only an older version of this weapon rolls it, and older versions no longer drop">Older version, no longer drops</span>'}`)).join('')}</div>` : '<div class="fdempty">No weapons of that type.</div>'}`;
   }
   function draw() {
-    const body = st.perk ? `<button type="button" class="fdback" data-fback>&#8592; Back${st.q ? ' to results' : ''}</button>${perkPage()}` : results();
+    const body = st.mode === 'roll' && !st.perk ? rollPage() : st.perk ? `<button type="button" class="fdback" data-fback>&#8592; Back${st.q ? ' to results' : st.mode === 'roll' ? ' to the Roll finder' : ''}</button>${perkPage()}` : results();
     const w = s.querySelector('.fdw'), inp = document.getElementById('fdq');
     if (w && inp && w.querySelector('.fdbody')) {
       const t = document.createElement('div'); t.innerHTML = head();
@@ -426,7 +491,9 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
       const os = w.querySelector('.fdsug'), ns = t.querySelector('.fdsug'), hd = w.querySelector('.fdh');
       if (os && !ns) os.remove(); else if (ns && !os && hd) hd.appendChild(ns);
       if (document.activeElement !== inp && inp.value !== st.q) inp.value = st.q;
+      const ae = document.activeElement, ri = ae && ae.dataset && ae.dataset.rfin !== undefined ? [ae.dataset.rfin, ae.value] : null;
       w.querySelector('.fdbody').innerHTML = body;
+      if (ri) { const n = s.querySelector(`[data-rfin="${ri[0]}"]`); if (n) { n.value = ri[1]; n.focus(); } }
       return;
     }
     s.innerHTML = `<div class="fdw">${head()}<div class="fdbody">${body}</div></div>`;
@@ -437,7 +504,9 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     try { const r = await gt.fdFind({ q }); if (my !== seq) return; st.res = r; st.err = ''; } catch (e) { if (my !== seq) return; st.err = 'Could not search: ' + clean(e); }
     draw();
   }
+  const PF = { x: { drops: 0, own: 0 } };
   async function openPerk(n) {
+    Object.keys(PF).forEach((k) => { if (k !== 'x') delete PF[k]; }); PF.x = { drops: 0, own: 0 };
     st.perk = { n }; st.pbusy = 1; st.ptype = ''; draw(); window.scrollTo({ top: 0 });
     try { st.perk = await gt.fdPerk({ n }); } catch (e) { st.perk = { n, err: clean(e) }; }
     st.pbusy = 0; draw();
@@ -563,8 +632,9 @@ ${(() => {
     const cols = d.cols.map((c, ci) => {
       const selN = WV.sel[ci] !== undefined ? WV.sel[ci] : Math.max(0, c.opts.findIndex((o) => o.n.toLowerCase() === hl));
       const o = c.opts[selN] || c.opts[0]; if (o) adds.push(o.s);
-      const opts = c.opts.map((x, i) => `<button type="button" class="fvo${i === selN ? ' on' : ''}${x.n.toLowerCase() === hl ? ' hl' : ''}" data-fo="${ci}:${i}" title="${esc(x.n)}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : '<span class="fvi"></span>'}<span>${esc(x.n)}</span></button>`).join('');
-      return `<div class="fvc"><h5>${esc(c.label)}<small>${c.opts.length === 1 ? 'fixed' : c.opts.length + ' options'}</small></h5><div class="fvos">${opts}</div>${o ? `<p class="fvd">${esc(o.d || '')}${o.d ? '<br>' : ''}<a data-fpk="${esc(o.n)}">Every weapon with ${esc(o.n)} &#8250;</a></p>` : ''}</div>`;
+      const treg = (x) => { if (window.__gtTip && x && x.h && x.n) window.__gtTip.reg(x.h, { n: x.n, d: x.d || '', c: x.c || '', s: x.s || [] }); return x && x.h ? x.h : 0; };
+      const opts = c.opts.map((x, i) => `<button type="button" class="fvo${i === selN ? ' on' : ''}${x.n.toLowerCase() === hl ? ' hl' : ''}" data-fo="${ci}:${i}" data-tiph="${treg(x)}" aria-label="${esc(x.n)}">${img(x.i) ? `<img src="${esc(img(x.i))}" alt="" loading="lazy">` : '<span class="fvi"></span>'}<span>${esc(x.n)}</span></button>`).join('');
+      return `<div class="fvc"><h5>${esc(c.label)}<small>${c.opts.length === 1 ? 'fixed' : c.opts.length + ' options'}</small></h5><div class="fvos">${opts}</div>${o ? `<p class="fvd">${esc(o.d || '')}${(() => { const C = window.__gtClarGet ? window.__gtClarGet() : null, t = C && C[o.h]; return t ? `<span class="fvclr"><b>Community insight</b>${esc(t).replace(/\n+/g, '<br>')}</span>` : ''; })()}${o.d ? '<br>' : ''}<a data-fpk="${esc(o.n)}">Every weapon with ${esc(o.n)} &#8250;</a></p>` : ''}</div>`;
     }).join('');
     const am = AMMO[d.am] ? esc(AMMO[d.am]) + ' ammo' : '';
     const sy = fresh ? 0 : m.scrollTop;
@@ -593,15 +663,25 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
   });
 
   s.addEventListener('input', (e) => {
+    if (e.target.dataset && e.target.dataset.rfin !== undefined) { if ((e.inputType === 'insertReplacementText' || !e.inputType) && nameOf(e.target.value) && rfAdd(+e.target.dataset.rfin, e.target.value)) e.target.value = ''; return; }
     if (e.target.id === 'fdq') { st.q = e.target.value; st.perk = null; st.res = null; clearTimeout(qT); qT = setTimeout(search, 220); if (st.q.trim().length < 2) draw(); return; }
   });
   s.addEventListener('change', (e) => {
-    if (e.target.id === 'fdpt') { st.ptype = e.target.value; draw(); }
+    const t = e.target, onRoll = st.mode === 'roll' && !st.perk, F = onRoll ? RF.f : PF, X = onRoll ? RF : PF.x;
+    if (t.dataset.rff !== undefined) { F[t.dataset.rff] = t.value; if (onRoll && t.dataset.rff !== 't' && t.dataset.rff !== 'e' && t.dataset.rff !== 'am' && t.dataset.rff !== 'sl' && t.dataset.rff !== 'fr' && t.dataset.rff !== 'r') { rollSoon(); return; } if (onRoll) { rollSoon(); return; } draw(); return; }
+    if (t.dataset.rfx) { X[t.dataset.rfx] = t.checked ? 1 : 0; draw(); return; }
+    if (t.dataset.rfsort !== undefined) { RF.sort = t.value; rollSoon(); return; }
+    if (t.dataset.rfin !== undefined && t.value) { if (rfAdd(+t.dataset.rfin, t.value)) t.value = ''; return; }
     if (e.target.id === 'fdpn') { st.pnew = e.target.checked ? 1 : 0; draw(); }
   });
-  s.addEventListener('keydown', (e) => { if (e.target.id === 'fdq' && e.key === 'Enter') { clearTimeout(qT); search(); } });
+  s.addEventListener('keydown', (e) => {
+    if (e.target.id === 'fdq' && e.key === 'Enter') { clearTimeout(qT); search(); }
+    if (e.target.dataset && e.target.dataset.rfin !== undefined && e.key === 'Enter') { e.preventDefault(); const v = e.target.value; const q = nameOf(v) || (RF.names || []).find((x) => x[0].toLowerCase().startsWith(v.trim().toLowerCase())); if (q && rfAdd(+e.target.dataset.rfin, q[0])) e.target.value = ''; }
+  });
   s.addEventListener('click', (e) => {
-    const fm = e.target.closest('[data-fm]'); if (fm) { st.mode = fm.dataset.fm; draw(); return; }
+    const fm = e.target.closest('[data-fm]'); if (fm) { st.mode = fm.dataset.fm; st.perk = st.mode === 'roll' ? null : st.perk; draw(); if (st.mode === 'roll' && !RF.res) rollRun(); return; }
+    const rm = e.target.closest('[data-rfrm]'); if (rm) { const [i, j] = rm.dataset.rfrm.split(':').map(Number); RF.g[i].splice(j, 1); draw(); rollSoon(); return; }
+    if (e.target.closest('[data-rfclr]')) { const onRoll = st.mode === 'roll' && !st.perk; if (onRoll) { RF.f = {}; RF.drops = 0; RF.own = 0; rollSoon(); } else { Object.keys(PF).forEach((k) => { if (k !== 'x') delete PF[k]; }); PF.x = { drops: 0, own: 0 }; } draw(); return; }
     const fs = e.target.closest('[data-fs]'); if (fs) { st.q = fs.dataset.fs; st.perk = null; st.res = null; draw(); search(); return; }
     if (e.target.closest('[data-fback]')) { st.perk = null; draw(); return; }
     const fp = e.target.closest('[data-fp]'); if (fp) { openPerk(fp.dataset.fp); return; }
