@@ -599,6 +599,14 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic.uinew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;border-radius:8px;border:1px dashed var(--g-line,#3a3d43);color:var(--mute,#9aa1ab);text-align:center;min-height:100%}
 .uic.uinew span{font-size:26px;line-height:1;color:var(--g-accent,#e8b84a)}.uic.uinew b{color:#e8eaed;font-size:13px}.uic.uinew small{font-size:11px}.uic.uinew:hover,.uic.uinew:focus-visible{border-color:var(--g-accent,#e8b84a);color:#fff}
 .uic[draggable=true]{cursor:pointer}.uic.dragging{opacity:.35}.uic.over{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:2px}
+.clpk>span{display:block;font-size:12px;color:var(--mute,#9aa1ab);margin-bottom:6px}.clpk{margin:10px 0}
+.clchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.clch{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g-accent,#e8b84a) 18%,transparent);color:#fff;font-size:13px;font-weight:600}
+.clch button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;color:#d8d8d8}.clch button:hover{background:rgba(0,0,0,.3);color:#fff}
+#clfs{width:100%;box-sizing:border-box;margin:0 0 6px!important}
+.clpl{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.clpo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.03)}
+.clpo b{flex:1;color:#fff;font-size:13.5px}.clpo i{font-style:normal;font-size:11px;color:var(--mute,#9aa1ab);border:1px solid var(--g-line,#3a3d43);border-radius:999px;padding:1px 7px}.clpo span{font-size:12px;color:var(--g-accent,#e8b84a);font-weight:700}
+.clpo:hover,.clpo:focus-visible{border-color:var(--g-accent,#e8b84a);background:color-mix(in srgb,var(--g-accent,#e8b84a) 8%,transparent)}
 .clmod{position:fixed;inset:0;z-index:9600;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);display:grid;place-items:center;padding:16px}
 .clmod .clbox{width:min(480px,100%);margin:0;background:var(--g-solid,#161a20);box-shadow:0 18px 50px rgba(0,0,0,.6);border-radius:14px;padding:16px 18px}
 .clbox .clbh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.clbox .clbh b{flex:1;font-size:15px;color:#fff}.clmsg{margin:8px 0 0}
@@ -1489,10 +1497,31 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta'].indexOf(k) : i; };
   const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
   let CLFORM = null, CLMSG = '', CLBUSY = false;
+  let CLQ = '', CLACC = false;
+  const clOwn = (F) => String(F.own || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const clAccs = () => (ADM.acc || []).filter((a) => a.name);
+  const clByLogin = (l) => clAccs().find((a) => String(a.name).toLowerCase() === String(l).toLowerCase());
+  function clPickL() {
+    const F = CLFORM; if (!F) return '';
+    if (!clAccs().length) {
+      if (!CLACC && window.gt && gt.admCall) { CLACC = true; admCall('GET', '/accounts').then((r) => { ADM.acc = (r && r.accounts) || ADM.acc; const el = document.querySelector('#settings .clpl'); if (el) el.innerHTML = clPickL(); }).catch(() => {}); }
+      return '<p class="mute">Loading accounts…</p>';
+    }
+    const have = new Set(clOwn(F).map((x) => x.toLowerCase())), q = CLQ.trim().toLowerCase();
+    const L = clAccs().filter((a) => !have.has(String(a.name).toLowerCase()) && (!q || String(a.display || '').toLowerCase().includes(q) || String(a.name).toLowerCase().includes(q)))
+      .sort((a, b) => (b.role === 'owner' || b.role === 'founder' || b.role === 'dev' || b.role === 'tester' ? 1 : 0) - (a.role === 'owner' || a.role === 'founder' || a.role === 'dev' || a.role === 'tester' ? 1 : 0) || String(a.display || a.name).localeCompare(String(b.display || b.name))).slice(0, 8);
+    if (!L.length) return `<p class="mute">${q ? 'No account matches "' + esc(CLQ) + '".' : 'Everyone is already added.'}</p>`;
+    return L.map((a) => `<button type="button" class="clpo" data-clpick="${esc(a.name)}"><b>${esc(a.display || a.name)}</b>${a.role ? `<i>${esc({ owner: 'Owner', founder: 'Founder', dev: 'Dev', tester: 'Tester' }[a.role] || a.role)}</i>` : ''}<span>+ Add</span></button>`).join('');
+  }
+  function clPickH(F) {
+    const own = clOwn(F);
+    const chips = own.map((l) => { const a = clByLogin(l); return `<span class="clch" title="${a ? 'Display name ' + esc(a.display || l) : 'Login name ' + esc(l)}">${esc((a && a.display) || l)}<button type="button" data-clunpick="${esc(l)}" aria-label="Remove ${esc((a && a.display) || l)}">&times;</button></span>`; }).join('');
+    return `<div class="clchips">${chips || '<span class="mute">Nobody yet</span>'}</div><input id="clfs" type="search" value="${esc(CLQ)}" placeholder="Search by display name, like Manta" autocomplete="off" spellcheck="false"><div class="clpl">${clPickL()}</div>`;
+  }
   function clAdmin() {
     if (!bgAdmin() || !window.gt || !gt.lookCustom) return '';
     const F = CLFORM;
-    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
+    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><div class="clpk"><span>Pathfinder accounts that can unlock it</span>${clPickH(F)}</div>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
     return (CLMSG ? `<p class="pfam clmsg">${esc(CLMSG)}</p>` : '') + (F ? `<div class="clmod" data-clx="1"><div class="cladm clbox" role="dialog" aria-modal="true" aria-label="${F.id ? 'Edit style' : 'New style'}"><div class="clbh"><b>${F.id ? 'Edit ' + esc(F.n || 'style') : 'New style'}</b><button type="button" class="g" data-clx="1" aria-label="Close">&times;</button></div><p class="mute">The accounts you pick can unlock it and change it, like Bray and Manta do; everyone else can use it as it is.</p>${form}</div></div>` : '');
   }
   function lockNote() {
@@ -2750,9 +2779,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
-    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
+    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; CLQ = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
     if (e.target.closest('[data-clx]') && (!e.target.closest('.clbox') || e.target.closest('.clbox [data-clx]'))) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
-    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; drawSettings(); return; }
+    const cpk = e.target.closest('[data-clpick]'); if (cpk && CLFORM) { const own = clOwn(CLFORM); own.push(cpk.dataset.clpick); CLFORM.own = own.join(', '); CLFORM.ownSet = true; CLQ = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfs'); if (i) i.focus(); }, 0); return; }
+    const cup = e.target.closest('[data-clunpick]'); if (cup && CLFORM) { CLFORM.own = clOwn(CLFORM).filter((x) => x.toLowerCase() !== cup.dataset.clunpick.toLowerCase()).join(', '); CLFORM.ownSet = true; drawSettings(); return; }
+    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; CLQ = ''; drawSettings(); return; }
     const cld = e.target.closest('[data-cld]'); if (cld && !CLBUSY) {
       const k = cld.dataset.cld, n = (CLD[k] || {}).n || 'this style';
       if (!(await pfAsk({ title: 'Delete "' + n + '"?', text: 'Everyone using it goes back to Custom, and its look is gone for good. This cannot be undone.', ok: 'Delete', danger: true }))) return;
@@ -2852,6 +2883,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
+    if (CLFORM && e.target.id === 'clfs') { CLQ = e.target.value; const el = document.querySelector('#settings .clpl'); if (el) el.innerHTML = clPickL(); return; }
     if (CLFORM && /^clf[ndor]$/.test(e.target.id)) { const f = { clfn: 'n', clfd: 'd', clfo: 'own', clfr: 'relook' }[e.target.id]; CLFORM[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (f === 'own') CLFORM.ownSet = true; return; }
     const k = e.target.dataset.sk; if (!k) return;
     if (LOOKK.has(k) && (!lookEdit() || LOCK[SET.ui])) {
