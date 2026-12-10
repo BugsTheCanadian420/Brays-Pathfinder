@@ -3134,6 +3134,81 @@ H('rep:runs', async (e, v) => {
   return { n: name, t, img: (runs.find((r) => r.img) || {}).img || '', total: runs.length, clears: clears.length, full: clears.filter((r) => { const f = REPPG.get(r.id); return f && f.fresh; }).length, fastest: durs.length ? Math.min(...durs) : 0, time: runs.reduce((a, r) => a + r.dur, 0), first: clears.length ? clears[clears.length - 1].at : 0, last: clears.length ? clears[0].at : 0, tags, left, chars: P.chars, runs: runs.slice(0, 300) };
 });
 
+const TRIALS_MODE = 84;
+const trialsReset = () => { const d = new Date(); const day = d.getUTCDay(); let back = (day - 2 + 7) % 7; const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back, 17)); if (r > d) r.setUTCDate(r.getUTCDate() - 7); return r.getTime(); };
+async function trialsMetrics(df) {
+  const SD = sdc(df); if (SD.e.trmet) return SD.e.trmet;
+  const m = await manifest(), P = m.jsonWorldComponentContentPaths.en, out = [];
+  if (P.DestinyMetricDefinition) await table(P.DestinyMetricDefinition, (k, x) => {
+    const n = ((x.displayProperties || {}).name || '').trim(), tr = (x.traitIds || []).join(' ');
+    if (n && (/trials/i.test(tr) || /trials|flawless|osiris/i.test(n))) out.push({ h: +k, n, d: ((x.displayProperties || {}).description || '').slice(0, 160), i: (x.displayProperties || {}).icon || '' });
+  });
+  SD.e.trmet = out; sdSave(); return out;
+}
+async function sdName(df, tbl, h) {
+  const SD = sdc(df), k = 'nm' + tbl + h; if (SD.e[k] !== undefined) return SD.e[k];
+  try { const o = await api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false), dp = o.displayProperties || {}; SD.e[k] = { n: dp.name || '', i: dp.icon || '', img: o.pgcrImage || '' }; sdSave(); return SD.e[k]; } catch (e) { return { n: '', i: '', img: '' }; }
+}
+const REPTR = new Map();
+H('rep:trials', async (e, v) => {
+  OBJ(v); const mt = INT(v.mt, 0, 300), mid = ID(v.mid), key = mt + '|' + mid, c0 = REPTR.get(key);
+  if (c0 && !v.force && Date.now() - c0.at < 120000) return c0.d;
+  const df = await defs(), P = await repChars(mt, mid), live = P.chars.filter((c) => !c.del);
+  const val = (o, k) => (((o || {})[k] || {}).basic || {}).value || 0;
+  let life = null;
+  try { const st = await api(`/Destiny2/${mt}/Account/${mid}/Character/0/Stats/?modes=${TRIALS_MODE}&groups=1,2`, false); const m0 = st && Object.values(st).find((x) => x && x.allTime); life = m0 ? m0.allTime : null; } catch (er) {   }
+  let pr = {}; try { pr = await api(`/Destiny2/${mt}/Profile/${mid}/?components=100,200,205,300,305,1100`, false); } catch (er) {   }
+  const cd = (pr.characters && pr.characters.data) || {};
+  const lastC = Object.values(cd).sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
+  let load = null;
+  if (lastC) {
+    const eq = ((((pr.characterEquipment || {}).data || {})[lastC.characterId]) || {}).items || [], socks = ((pr.itemComponents || {}).sockets || {}).data || {};
+    const WB = [1498876634, 2465295065, 953998645], AB = [3448274439, 3551918588, 14239492, 20886954, 1585787867], SUB = 3284755031;
+    const perksOf = (it) => (((socks[it.itemInstanceId] || {}).sockets) || []).map((q) => q.plugHash && df.p[q.plugHash]).filter((p) => p && /^frames$|^barrels$|^magazines|^tubes|^arrows|^batteries|^blades|^guards|^scopes/i.test(p.c || '') && p.n).slice(0, 4).map((p) => ({ n: p.n, i: p.i || '' }));
+    const w = WB.map((b) => eq.find((it) => it.bucketHash === b)).filter(Boolean).map((it) => { const d = df.d[it.itemHash] || {}; return { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', r: d.r || '', perks: perksOf(it) }; });
+    const exo = eq.filter((it) => AB.includes(it.bucketHash)).map((it) => df.d[it.itemHash]).find((d) => d && d.r === 'Exotic');
+    const subIt = eq.find((it) => it.bucketHash === SUB);
+    const sub = subIt ? (df.d[subIt.itemHash] || df.g[subIt.itemHash] || await sdName(df, 'DestinyInventoryItemDefinition', subIt.itemHash)) : null;
+    load = { cls: lastC.classType, light: lastC.light || 0, em: bpath(lastC.emblemBackgroundPath), sub: sub ? { n: sub.n || '', i: sub.i || '' } : null, w, ex: exo ? { n: exo.n, i: exo.i || '', t: exo.t || '' } : null, last: Date.parse(lastC.dateLastPlayed) || 0 };
+  }
+  let flaw = [];
+  try {
+    const mets = ((pr.metrics || {}).data || {}).metrics || {}, defsM = await trialsMetrics(df);
+    flaw = defsM.map((d) => { const m0 = mets[d.h]; const p = m0 && m0.objectiveProgress; return p && !m0.invisible ? { n: d.n, d: d.d, v: p.progress || 0 } : null; }).filter((x) => x && x.v > 0).sort((a, b) => (/flawless/i.test(b.n) ? 1 : 0) - (/flawless/i.test(a.n) ? 1 : 0) || b.v - a.v).slice(0, 6);
+  } catch (er) {   }
+  const all = [];
+  await pool(live, 3, async (c) => {
+    try { const r = await api(`/Destiny2/${mt}/Account/${mid}/Character/${c.id}/Stats/Activities/?mode=${TRIALS_MODE}&count=60&page=0`, false); ((r && r.activities) || []).forEach((x) => { x._c = c.id; all.push(x); }); } catch (er) {   }
+  });
+  all.sort((a, b) => String(b.period).localeCompare(String(a.period)));
+  const maps = {};
+  await Promise.all([...new Set(all.slice(0, 25).map((x) => x.activityDetails && x.activityDetails.referenceId).filter(Boolean))].map(async (h) => { maps[h] = await sdName(df, 'DestinyActivityDefinition', h); }));
+  const won = (x) => val(x.values, 'standing') === 0 && val(x.values, 'completed') === 1;
+  const games = all.slice(0, 25).map((x) => { const vv = x.values || {}, mp = maps[x.activityDetails.referenceId] || {}; return { id: x.activityDetails.instanceId, at: Date.parse(x.period) || 0, map: mp.n || 'Trials match', img: mp.img || '', win: won(x) ? 1 : 0, k: val(vv, 'kills'), d: val(vv, 'deaths'), a: val(vv, 'assists'), kd: val(vv, 'killsDeathsRatio'), eff: val(vv, 'efficiency'), c: x._c }; });
+  const since = trialsReset(), wk = all.filter((x) => (Date.parse(x.period) || 0) >= since).reverse();
+  let streak = 0, run = 0; wk.forEach((x) => { if (won(x)) { run++; streak = Math.max(streak, run); } else run = 0; });
+  const wkK = wk.reduce((s2, x) => s2 + val(x.values, 'kills'), 0), wkD = wk.reduce((s2, x) => s2 + val(x.values, 'deaths'), 0), wkA = wk.reduce((s2, x) => s2 + val(x.values, 'assists'), 0);
+  const week = { m: wk.length, w: wk.filter(won).length, l: wk.filter((x) => !won(x)).length, kd: wkD ? wkK / wkD : wkK, kda: wkD ? (wkK + wkA / 2) / wkD : wkK, streak };
+  const wk2 = {}; let team = [];
+  const ids = new Set(P.chars.map((c) => c.id));
+  await pool(all.slice(0, 10), 5, async (x, i) => {
+    try {
+      const pg = await pgcr(x.activityDetails.instanceId), ents = pg.entries || [];
+      const me = ents.find((q) => ids.has(String(q.characterId))); if (!me) return;
+      (((me.extended || {}).weapons) || []).forEach((wpn) => { const h = wpn.referenceId, k = val(wpn.values, 'uniqueWeaponKills'); if (!k) return; const d = df.d[h] || {}; const o = (wk2[h] = wk2[h] || { n: d.n || 'Weapon', i: d.i || '', t: d.t || '', k: 0, g: 0 }); o.k += k; o.g++; });
+      if (x === all[0]) {
+        const myTeam = val(me.values, 'team');
+        team = ents.filter((q) => q !== me && val(q.values, 'team') === myTeam).map((q) => { const u = (q.player || {}).destinyUserInfo || {}; return { n: String(u.bungieGlobalDisplayName || u.displayName || '').slice(0, 40), code: pad4(u.bungieGlobalDisplayNameCode), mt: u.membershipType, mid: String(u.membershipId || ''), icon: bpath(u.iconPath) }; }).filter((q) => q.mid && q.mid !== mid);
+      }
+    } catch (er) {   }
+  });
+  const weps = Object.values(wk2).sort((a, b) => b.k - a.k).slice(0, 6);
+  const L = life ? { m: val(life, 'activitiesEntered'), w: val(life, 'activitiesWon'), k: val(life, 'kills'), d: val(life, 'deaths'), a: val(life, 'assists'), kd: val(life, 'killsDeathsRatio'), kda: val(life, 'killsDeathsAssists'), eff: val(life, 'efficiency'), best: val(life, 'bestSingleGameKills'), spree: val(life, 'longestKillSpree'), secs: val(life, 'secondsPlayed') } : null;
+  const d = { mt, mid, n: P.n, code: P.code, chars: P.chars, life: L, flaw, week, load, games, weps, team, priv: !L && !all.length };
+  if (REPTR.size > 40) REPTR.clear(); REPTR.set(key, { at: Date.now(), d });
+  return d;
+});
+
 const clrBase = (n) => n.replace(/\s*[:(\-–]\s*(normal|master|prestige|legend|contest|standard|expert|hard|heroic|explorer|eternity|ultimatum|customi[sz]e)\b.*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 let FEATS = null, HIST = null;
 const featFile = () => apath('feats.json');

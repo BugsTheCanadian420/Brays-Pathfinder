@@ -1029,14 +1029,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const BGS = [['', 'None'], ['topo', 'Contour lines'], ['blossom-tower', 'Blossom Tower'], ['memorial-garden', 'Memorial Garden'], ['europa-frost', 'Lunar Frost'], ['crimson-spire', 'Crimson Spire'], ['cube-mist', 'Cube Mist'], ['aurora-grove', 'Aurora Grove'], ['vortex', 'Vortex'], ['emerald-lake', 'Emerald Lake'], ['hanging-gardens', 'Hanging Gardens'], ['jupiter-rise', 'Jupiter Rise'], ['cosmodrome-wall', 'Cosmodrome Wall'], ['throne-marsh', 'Nessus'], ['shrouded-statue', 'Shrouded Statue'], ['frozen-array', 'Frozen Array'], ['europa-pyramid', 'Europa Pyramid'], ['tower-sunrise', 'Tower Sunrise'], ['open-valley', 'Open Valley'], ['traveler', 'The Traveler'], ['lantern-gate', 'Lantern Gate'], ['galaxy-pools', 'Galaxy Pools']];
   const BGV = { 'galaxy-pools': 2 }, bgQ = (id) => (BGV[id] ? '?v=' + BGV[id] : '');
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
-  const lookBg = (k) => { let v = ''; try { v = FLG.looks[k].bg; } catch (e) {   } return v && BGS.some((b) => b[0] === v) ? v : LOCK[k].bg; };
+  const LOOKC = (() => { try { const o = JSON.parse(localStorage.getItem('gt.looks.c') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+  const pubOf = (k) => { try { if (FLG.looks && Object.keys(FLG.looks).length) return FLG.looks[k] || {}; } catch (e) {   } return LOOKC[k] || {}; };
+  const lookBg = (k) => { const v = pubOf(k).bg; return v && BGS.some((b) => b[0] === v) ? v : LOCK[k].bg; };
   const lockBgOf = (id) => (id ? Object.keys(LOCK).find((k) => lookBg(k) === id) || '' : '');
   const myLook = () => { try { return !!(LOCK[SET.ui] && FLG.mylook === SET.ui); } catch (e) { return false; } };
   const lkDraft = (k) => (myLook() && SET.lkd && SET.lkd[k] && typeof SET.lkd[k] === 'object' ? SET.lkd[k] : null);
   const ANIMS = ['off', 'subtle', 'full'];
   const ownMotion = () => ({ bgdim: +SET.bgdim || 45, anim: ANIMS.includes(SET.anim) ? SET.anim : 'subtle', cardart: SET.cardart !== false, glow: SET.glow === undefined ? 55 : +SET.glow });
   function pubLook(k) {
-    let p = {}; try { p = (FLG.looks && FLG.looks[k]) || {}; } catch (e) {   }
+    const p = pubOf(k);
     const L = { ...LOCK[k], ...ownMotion(), bg: lookBg(k) };
     if (p.theme && COLS.some((t) => t.id === p.theme)) L.theme = p.theme;
     if (/^#[0-9a-f]{6}$/i.test(String(p.accent || ''))) L.accent = p.accent;
@@ -1590,6 +1592,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
     const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
+    if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
   }).catch(() => {}); };

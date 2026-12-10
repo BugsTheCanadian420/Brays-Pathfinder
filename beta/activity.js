@@ -673,19 +673,32 @@ html:has(#lsm){overflow:hidden}
 #report .rptags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
 #report .tagx{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(229,193,88,.14);color:#e5c158;margin-left:6px}
 #report .tagx.fl{background:rgba(123,224,140,.14);color:#7be08c}
-#report .ract .rres{min-width:150px;text-align:right}`;
+#report .ract .rres{min-width:150px;text-align:right}
+#report .rpmode{display:inline-flex;gap:4px;padding:4px;margin:12px 0 2px;border:1px solid var(--g-line,#2b2e33);border-radius:999px;background:var(--g-panel,rgba(16,18,22,.92))}
+#report .rpmode button{border:0;background:none;color:var(--mute,#9aa0a8);font:inherit;font-weight:600;font-size:13.5px;padding:7px 16px;border-radius:999px;cursor:pointer}
+#report .rpmode button.on{background:rgba(255,255,255,.1);color:#fff}
+#report .trg{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(260px,1fr);gap:12px;margin-top:10px}@media (max-width:900px){#report .trg{grid-template-columns:1fr}}
+#report .trc{border:1px solid var(--g-line,#2b2e33);border-radius:8px;background:var(--g-panel,rgba(16,18,22,.92));padding:14px 16px}
+#report .trc h4{margin:0 0 10px;font-size:13px;color:var(--mute,#9aa0a8);font-weight:600}
+#report .trw{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}#report .trw:first-of-type{border-top:0}
+#report .trw img{width:40px;height:40px;border-radius:4px;flex:none;background:#0d0f12}#report .trw b{display:block;color:#fff;font-weight:600}#report .trw small{color:var(--mute,#9aa0a8)}
+#report .trw .k{margin-left:auto;text-align:right;color:#fff;font-weight:700;white-space:nowrap}#report .trw .k small{display:block;font-weight:400}
+#report .trp{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#report .trp span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 7px 2px 3px;border-radius:999px;background:rgba(255,255,255,.06);color:#d7dae0}#report .trp img{width:16px;height:16px;border-radius:50%;background:none}
+#report .trft{display:flex;flex-wrap:wrap;gap:6px}#report .trft button{display:inline-flex;align-items:center;gap:6px}#report .trft img{width:20px;height:20px;border-radius:3px}
+#report .trm{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05);font-size:13.5px}#report .trm:first-of-type{border-top:0}#report .trm b{color:#fff}
+#report .ract .rres.w{color:#7be08c}#report .ract .rres.l{color:#ff8a80}`;
     document.head.appendChild(st);
     try {
       const sh = [...document.styleSheets].find((x) => /beta\.css/.test(x.href || ''));
       if (sh) { const add = document.createElement('style'); add.textContent = [...sh.cssRules].filter((r) => /#activity\b/.test(r.cssText)).map((r) => r.cssText.replace(/#activity\b/g, '#report')).join('\n'); document.head.appendChild(add); }
     } catch (e) {   }
   }
-  const S = { who: null, data: null, open: '', det: null, busy: false, err: '', q: '', found: null };
+  const S = { who: null, data: null, open: '', det: null, busy: false, err: '', q: '', found: null, mode: (() => { try { return localStorage.getItem('gt.report.mode') === 'trials' ? 'trials' : 'pve'; } catch (e) { return 'pve'; } })(), tri: null };
   const tile = (l, v, sub, c) => `<div class="acard"><div class="stat">${l}</div><div class="big ${c || ''}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
   const msg = (t, err) => `<div class="msg${err ? ' err' : ''}">${esc(t)}</div>`;
   function head() {
     const rc = recent();
-    return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
+    return `<div class="rph"><div><h2>Report</h2><p>Raid and dungeon clears, and Trials of Osiris stats, for any player.</p></div><form class="rpf" data-rpf autocomplete="off"><input data-rpq type="text" placeholder="Bungie name, like Bray#5827" value="${esc(S.q)}" aria-label="Bungie name"><button class="b" type="submit">Look up</button>${S.found ? `<div class="rpl">${S.found.length ? S.found.map((p, i) => `<button type="button" data-rpp="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}<span>${esc(p.n)}<small>#${esc(p.code)}</small></span></button>`).join('') : '<button type="button" disabled>Nobody found with that name.</button>'}</div>` : ''}</form></div>`
       + (rc.length ? `<div class="rprc">${rc.map((p, i) => `<button class="g" type="button" data-rpr="${i}">${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div>` : '');
   }
   function player(d) {
@@ -709,18 +722,45 @@ html:has(#lsm){overflow:hidden}
     const more = r.left ? `<p class="note">${num(r.left)} more runs could be lowman or flawless. <button class="g" data-rpm="1">Check them</button></p>` : '';
     return back + banner + tiles + more + `<h3 class="sec">Runs</h3><div class="rlist">${rows || msg('No runs here.')}</div>`;
   }
+  const f2 = (n) => (Number(n) || 0).toFixed(2);
+  const ago = (t) => { if (!t) return ''; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : new Date(t).toLocaleDateString(); };
+  function trials(d) {
+    const L = d.load, em = (L && L.em) || ((d.chars || []).find((c) => c.em) || {}).em;
+    const banner = `<div class="cdban">${em ? `<div class="cdbg" style="background-image:url('${esc(img(em))}')"></div>` : ''}<div class="cdt"><small>Trials of Osiris</small><h2>${esc(d.n || S.who.n)}<span class="mute" style="font-size:15px">#${esc(d.code || S.who.code)}</span></h2><span>${L ? `${esc(CL[L.cls] || 'Guardian')}, ${num(L.light)} Power${L.last ? ', played ' + esc(ago(L.last)) : ''}` : ''}</span></div></div>`;
+    if (d.priv) return banner + msg('This player\'s Trials history is private, so Bungie does not share it.');
+    const x = d.life, fl = (d.flaw || []).find((m) => /flawless/i.test(m.n));
+    const tiles = x ? `<div class="crow">${tile('Flawless', fl ? num(fl.v) : '-', fl ? esc(fl.n) : 'No flawless count shared', fl && fl.v ? 'pos' : '')}${tile('Win rate', x.m ? Math.round((x.w / x.m) * 100) + '%' : '-', num(x.w) + ' wins in ' + num(x.m) + ' matches', x.m && x.w / x.m >= 0.5 ? 'pos' : '')}${tile('K/D', f2(x.kd), 'KA/D ' + f2(x.kda) + ', efficiency ' + f2(x.eff), x.kd >= 1 ? 'pos' : '')}${tile('Kills', num(x.k), num(x.d) + ' deaths, best game ' + num(x.best))}</div>` : msg('No Trials matches on this account yet.');
+    const w = d.week;
+    const week = `<h3 class="sec">This week</h3><div class="crow">${tile('Wins', num(w.w), num(w.l) + ' losses, ' + num(w.m) + ' matches', w.w > w.l ? 'pos' : '')}${tile('K/D', w.m ? f2(w.kd) : '-', w.m ? 'KA/D ' + f2(w.kda) : 'No matches since the weekly reset', w.m && w.kd >= 1 ? 'pos' : '')}${tile('Best win streak', num(w.streak), 'In a row this week')}</div>`;
+    const wpn = (q) => `<div class="trw">${q.i ? `<img src="${esc(img(q.i))}" alt="">` : '<img alt="">'}<div><b>${esc(q.n)}</b><small>${esc(q.t || '')}</small>${q.perks && q.perks.length ? `<div class="trp">${q.perks.map((p) => `<span>${p.i ? `<img src="${esc(img(p.i))}" alt="">` : ''}${esc(p.n)}</span>`).join('')}</div>` : ''}</div>${q.k ? `<div class="k">${num(q.k)}<small>kills in ${num(q.g)}</small></div>` : ''}</div>`;
+    const load = L ? `<div class="trc"><h4>Loadout on their last played character</h4>${L.sub ? `<div class="trw">${L.sub.i ? `<img src="${esc(img(L.sub.i))}" alt="">` : '<img alt="">'}<div><b>${esc(L.sub.n)}</b><small>${esc(CL[L.cls] || '')} subclass</small></div></div>` : ''}${(L.w || []).map(wpn).join('')}${L.ex ? `<div class="trw">${L.ex.i ? `<img src="${esc(img(L.ex.i))}" alt="">` : '<img alt="">'}<div><b>${esc(L.ex.n)}</b><small>${esc(L.ex.t || 'Exotic armor')}</small></div></div>` : ''}</div>` : '';
+    const weps = d.weps && d.weps.length ? `<div class="trc"><h4>Most kills, last ${Math.min(10, d.games.length)} matches</h4>${d.weps.map(wpn).join('')}</div>` : '';
+    const team = d.team && d.team.length ? `<div class="trc"><h4>Fireteam in their last match</h4><div class="trft">${d.team.map((p, i) => `<button class="g" type="button" data-rpft="${i}">${p.icon ? `<img src="${esc(img(p.icon))}" alt="">` : ''}${esc(p.n)}<small class="mute">#${esc(p.code)}</small></button>`).join('')}</div></div>` : '';
+    const mets = (d.flaw || []).length ? `<div class="trc"><h4>Trials records</h4>${d.flaw.map((m) => `<div class="trm" title="${esc(m.d || '')}"><span>${esc(m.n)}</span><b>${num(m.v)}</b></div>`).join('')}</div>` : '';
+    const games = d.games.map((g) => `<div class="ract ${g.win ? 'win' : 'loss'}">${g.img ? `<div class="rimg" style="background-image:url('${esc(img(g.img))}')"></div>` : '<div class="rimg"></div>'}<div class="rmain"><b>${esc(g.map)}</b><div class="sub">${esc(new Date(g.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</div></div><div class="rres ${g.win ? 'w' : 'l'}">${g.win ? 'Win' : 'Loss'}<div class="sub">${f2(g.kd)} K/D, ${num(g.k)} / ${num(g.d)} / ${num(g.a)}</div></div></div>`).join('');
+    return banner + tiles + week + `<div class="trg"><div>${load}</div><div style="display:flex;flex-direction:column;gap:12px">${weps}${team}${mets}</div></div>` + `<h3 class="sec">Recent matches</h3><div class="rlist">${games || msg('No Trials matches yet.')}</div><p class="note">From Bungie's public stats for every character on the account. Ratings like Elo come from other services, so they aren't shown here.</p>`;
+  }
+  const modeBar = () => (S.who && !S.open ? `<div class="rpmode" role="tablist"><button type="button" role="tab" data-rpmode="pve" class="${S.mode === 'pve' ? 'on' : ''}" aria-selected="${S.mode === 'pve'}">Raids &amp; dungeons</button><button type="button" role="tab" data-rpmode="trials" class="${S.mode === 'trials' ? 'on' : ''}" aria-selected="${S.mode === 'trials'}">Trials</button></div>` : '');
+  async function loadTrials(force) {
+    if (!S.who) return; S.busy = 'trials'; S.err = ''; draw();
+    try { S.tri = await gt.repTrials({ mt: S.who.mt, mid: S.who.mid, force: !!force }); S.tri._k = S.who.mt + '|' + S.who.mid; remember({ ...S.who, n: S.tri.n || S.who.n, code: S.tri.code || S.who.code }); } catch (e) { S.err = 'Could not load their Trials stats: ' + clean(e); }
+    S.busy = false; draw();
+  }
   function draw() {
     style();
     let body = '';
     if (S.err) body = msg(S.err, 1);
-    else if (S.busy) body = window.gtLoader ? window.gtLoader(S.busy === 'find' ? 'Searching for ' + S.q : S.open ? 'Reading ' + (S.open.split('|').slice(1).join('|') || 'the') + ' runs' : 'Looking up ' + (S.q || 'that player')) : msg('Loading…');
+    else if (S.busy) body = window.gtLoader ? window.gtLoader(S.busy === 'find' ? 'Searching for ' + S.q : S.busy === 'trials' ? 'Reading ' + (S.who ? S.who.n : 'their') + '\'s Trials matches' : S.open ? 'Reading ' + (S.open.split('|').slice(1).join('|') || 'the') + ' runs' : 'Looking up ' + (S.q || 'that player')) : msg('Loading…');
     else if (S.open && S.det) body = detail(S.det);
+    else if (S.mode === 'trials' && S.tri && S.who && S.tri._k === S.who.mt + '|' + S.who.mid) body = trials(S.tri);
     else if (S.data) body = player(S.data);
     else body = '<p class="note">Type a Bungie name with its four numbers (Name#1234) for an exact match, or part of a name to search.</p>';
-    s.innerHTML = head() + body;
+    s.innerHTML = head() + (S.busy === 'find' ? '' : modeBar()) + body;
   }
   async function pick(p) {
-    S.who = p; S.found = null; S.open = ''; S.det = null; S.err = ''; S.busy = true; S.q = p.n + '#' + p.code; draw();
+    S.who = p; S.found = null; S.open = ''; S.det = null; S.err = ''; S.data = null; S.tri = null; S.q = p.n + '#' + p.code;
+    if (S.mode === 'trials') return loadTrials();
+    S.busy = true; draw();
     try { S.data = await gt.repClears({ mt: p.mt, mid: p.mid }); remember({ ...p, n: S.data.n || p.n, code: S.data.code || p.code }); } catch (e) { S.err = 'Could not load that player: ' + clean(e); }
     S.busy = false; draw();
   }
@@ -742,6 +782,15 @@ html:has(#lsm){overflow:hidden}
     const p = e.target.closest('[data-rpp]'); if (p) return pick(S.found[+p.dataset.rpp]);
     const r = e.target.closest('[data-rpr]'); if (r) return pick(recent()[+r.dataset.rpr]);
     const o = e.target.closest('[data-rpo]'); if (o) return openAct(o.dataset.rpo);
+    const md = e.target.closest('[data-rpmode]');
+    if (md) {
+      S.mode = md.dataset.rpmode === 'trials' ? 'trials' : 'pve'; try { localStorage.setItem('gt.report.mode', S.mode); } catch (er) {   }
+      S.err = '';
+      if (S.mode === 'trials' && S.who && !(S.tri && S.tri._k === S.who.mt + '|' + S.who.mid)) return loadTrials();
+      if (S.mode === 'pve' && S.who && !S.data) return pick(S.who);
+      return draw();
+    }
+    const ft = e.target.closest('[data-rpft]'); if (ft && S.tri) { const p = S.tri.team[+ft.dataset.rpft]; if (p) return pick(p); }
     if (e.target.closest('[data-rpb]')) { S.open = ''; S.det = null; S.err = ''; return draw(); }
     const m = e.target.closest('[data-rpm]'); if (m) { m.disabled = true; m.textContent = 'Checking…'; return openAct(S.open, true); }
     if (S.found && !e.target.closest('.rpl')) { S.found = null; draw(); }
