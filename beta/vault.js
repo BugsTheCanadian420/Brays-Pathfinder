@@ -86,12 +86,14 @@ box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:trans
     t.innerHTML = html(h, fb); place(el);
     if (!info(h)) { const p = ask(h); if (p) p.then(() => { if (cur === el) { t.innerHTML = html(h, fb); place(el); } }); }
   }
+  let watchT = 0;
+  const watch = () => { clearInterval(watchT); watchT = setInterval(() => { if (!cur || !cur.isConnected || !cur.matches(':hover, :focus-visible')) hide(); }, 250); };
   function show(el) {
     if (el.title) { el.dataset.ttl = el.title; el.removeAttribute('title'); }
-    cur = el; fill(el); box().classList.add('on');
+    cur = el; fill(el); box().classList.add('on'); watch();
   }
   function hide() {
-    clearTimeout(showT); showT = 0;
+    clearTimeout(showT); showT = 0; clearInterval(watchT); watchT = 0;
     if (cur && cur.dataset.ttl && !cur.title) cur.title = cur.dataset.ttl;
     cur = null; if (tip) tip.classList.remove('on');
   }
@@ -3517,7 +3519,7 @@ ${body}</div>`;
   function avDraw(x, m, fresh) {
     const d = DET[GV.id], exo = x.r === 'Exotic', T = TAGS(), tg = T[x.id], gc = exo ? 'X' : 'A';
     const where = x.loc === 'vault' ? 'Vault' : (() => { const c = D.chars.find((k) => k.id === x.loc); return c ? CL[c.cls] || 'Guardian' : ''; })();
-    const treg = (p) => { if (window.__gtTip && p && p.h && p.n) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [], ty: p.t || '' }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+    const treg = (p) => { if (window.__gtTip && p && p.h && p.n && p.d) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [], ty: p.t || '' }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
     const cut = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim();
     let body;
     if (!d) body = '<div class="gvl">Loading this armor from Bungie…</div>';
@@ -3550,7 +3552,7 @@ ${body}</div>`;
     }
     const tier = x.gt ? `<span class="gvfr" title="Gear tier">Tier ${x.gt}</span>` : '';
     m.innerHTML = `<div class="gvp avp0 g-${gc}${fresh ? ' enter' : ''}">
-<div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.t || 'Armor')}${x.c >= 0 && x.c <= 2 ? ' &middot; ' + CL[x.c] : ''} &middot; ${esc(where)}${x.e ? ' (equipped)' : ''}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
+<div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.c >= 0 && x.c <= 2 && !String(x.t || '').includes(CL[x.c]) ? CL[x.c] + ' ' + (x.t || 'Armor') : x.t || 'Armor')} &middot; ${x.loc === 'vault' ? 'Vault' : (x.e ? 'Equipped on ' : 'On ') + esc(where)}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
 <div class="gpb">${exo ? '<span class="gpg-pill">Exotic</span>' : `<span class="gpg-pill">${esc(x.r || 'Armor')}</span>`}${tier}${d && !d.err && d.set && d.set.n ? `<span class="gvfr">${esc(d.set.n)}</span>` : ''}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}${x.lk ? '<span class="gptag">Locked</span>' : ''}</div></div>
 <button type="button" class="g gvx" data-gv="x" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
 ${body}</div>`;
@@ -4411,7 +4413,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (sbWant) { const w = socks.find((q) => q.col.some((p) => p.on && p.h === sbWant)); if (w) pex = 'sb' + w.k; sbWant = 0; }
       const cur = (sk) => { const on = sk.col.find((p) => p.on) || sk.col[0]; return { on, cur: on }; };
       const used = new Set(socks.filter((sk) => sk.r === 6).map((sk) => cur(sk).on.h));
-      const treg = (p) => { if (window.__gtTip && p && p.h && p.n) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [] }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
+      const treg = (p) => { if (window.__gtTip && p && p.h && p.n && p.d) window.__gtTip.reg(p.h, { n: p.n, d: p.d || '', c: p.c || '', s: p.s || [] }); return p && Number.isFinite(+p.h) ? Math.trunc(+p.h) : 0; };
       const ic1 = (sk, big) => { const c = cur(sk); return `<button type="button" class="sbs${big ? ' big' : ''}${pex === 'sb' + sk.k ? ' open' : ''}" data-sbk="${sk.k}" data-tiph="${treg(c.on)}" aria-label="${esc(c.on.n)}">${pimg(c.on)}</button>`; };
       const pick = (list) => {
         const sk = list.find((q) => pex === 'sb' + q.k); if (!sk) return '';

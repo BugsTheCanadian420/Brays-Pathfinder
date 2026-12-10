@@ -1470,10 +1470,15 @@ H('item:info', async (e, v) => {
   OBJ(v); const h = HASH(v.h);
   if (INFO[h]) return INFO[h];
   const q0 = DEFS && DEFS.p && DEFS.p[h];
-  if (q0 && q0.n && SUBPLUG.test(q0.c || '')) return (INFO[h] = { n: q0.n, i: q0.i || '', d: String(q0.d || '').slice(0, 1200), fl: '', mx: 1, ty: plugType(q0.c), ti: '', c: q0.c || '', s: q0.s || [] });
+  if (q0 && q0.n && q0.d && SUBPLUG.test(q0.c || '')) return (INFO[h] = { n: q0.n, i: q0.i || '', d: String(q0.d || '').slice(0, 1200), fl: '', mx: 1, ty: plugType(q0.c), ti: '', c: q0.c || '', s: q0.s || [] });
   try {
     const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {};
-    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || '', ti: o.itemTypeAndTierDisplayName || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '', s: (o.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) });
+    let pd = '';
+    if (!dp.description && Array.isArray(o.perks) && o.perks.length) {
+      const ps = await Promise.all(o.perks.slice(0, 3).map((q) => api('/Destiny2/Manifest/DestinySandboxPerkDefinition/' + q.perkHash + '/', false).catch(() => null)));
+      pd = ps.filter((q) => q && q.isDisplayable !== false && q.displayProperties && q.displayProperties.description).map((q) => q.displayProperties.description).join('\n\n');
+    }
+    return (INFO[h] = { n: dp.name || '', i: dp.icon || '', d: String(dp.description || pd || '').slice(0, 1200), fl: String(o.flavorText || '').slice(0, 600), mx: (o.inventory && o.inventory.maxStackSize) || 1, ty: o.itemTypeDisplayName || plugType(o.plug && o.plug.plugCategoryIdentifier), ti: o.itemTypeAndTierDisplayName || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '', s: (o.investmentStats || []).filter((q) => q.value && !q.isConditionallyActive).map((q) => [q.statTypeHash, q.value]) });
   } catch (er) { return { n: '', i: '', d: '', fl: '', mx: 1, ty: '', ti: '' }; }
 });
 const xferStack = (h, char, toVault, q) => post('/Destiny2/Actions/Items/TransferItem/', { itemReferenceHash: h, stackSize: q, transferToVault: toVault, itemId: '0', characterId: char });
@@ -2489,9 +2494,17 @@ H('tr:who', async (e, v) => {
 const ARTP = {};
 async function artCache() { const SD = sdc(await defs()); for (const h in SD.ap) if (!ARTP[h]) ARTP[h] = SD.ap[h]; for (const h in SD.ps) if (!PSETS[h]) PSETS[h] = SD.ps[h]; return SD; }
 async function plugInfo(hs) {
-  const SD = await artCache(), need = hs.filter((h) => h && !ARTP[h]);
+  const SD = await artCache(), need = hs.filter((h) => h && (!ARTP[h] || (!ARTP[h].d && !ARTP[h].dz && ARTP[h].n !== 'Perk')));
   await Promise.all(need.map(async (h) => {
-    try { const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {}; ARTP[h] = { n: dp.name || 'Perk', i: dp.icon || '', d: dp.description || '', c: (o.plug && o.plug.plugCategoryIdentifier) || '' }; }
+    try {
+      const o = await api('/Destiny2/Manifest/DestinyInventoryItemDefinition/' + h + '/', false), dp = o.displayProperties || {};
+      let d = dp.description || '';
+      if (!d && Array.isArray(o.perks) && o.perks.length) {
+        const ps = await Promise.all(o.perks.slice(0, 3).map((q) => api('/Destiny2/Manifest/DestinySandboxPerkDefinition/' + q.perkHash + '/', false).catch(() => null)));
+        d = ps.filter((q) => q && q.isDisplayable !== false && q.displayProperties && q.displayProperties.description).map((q) => q.displayProperties.description).join('\n\n');
+      }
+      ARTP[h] = { n: dp.name || 'Perk', i: dp.icon || '', d: String(d).slice(0, 600), c: (o.plug && o.plug.plugCategoryIdentifier) || '', ...(d ? {} : { dz: 1 }) };
+    }
     catch (e) { ARTP[h] = { n: 'Perk', i: '', d: '', c: '' }; }
   }));
   need.forEach((h) => { const a = ARTP[h]; if (a && (a.i || a.n !== 'Perk')) SD.ap[h] = a; }); if (need.length) sdSave();
