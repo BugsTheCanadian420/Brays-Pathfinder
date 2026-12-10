@@ -1324,3 +1324,381 @@ html:has(#exom){overflow:hidden}
   });
   b.onclick = () => { show('collections'); if (!st.D || !st.S) load(); else draw(); };
 })();
+
+(() => {
+  if (!window.gt || !window.gt.muList) return;
+  const gt = window.gt;
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clean = (e) => String((e && e.message) || e || 'unknown error').replace(/^Error invoking remote method '[^']+':\s*(Error:\s*)?/, '').slice(0, 220);
+  const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const mb = (b) => (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB';
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) { return null; } return null; };
+  const allowed = () => !!(window.__gtFlag && window.__gtFlag('opt-music', false)) && (!window.__gtPfaOn || window.__gtPfaOn());
+  const M = { songs: [], tk: '', base: '', used: 0, max: 0, per: 0, at: 0, err: '', busy: 0, cur: '', open: false, shuffle: ls('gt.mu.sh') === '1', rep: ls('gt.mu.rp') || 'off', hist: [], seek: false };
+  const A = new Audio(); A.preload = 'metadata';
+  A.volume = Math.max(0, Math.min(1, Number(ls('gt.mu.vol') || 0.6)));
+  let muted = false;
+  const src = (s) => `${M.base}/music/${s.id}?tk=${encodeURIComponent(M.tk)}`;
+  const cov = (s) => (s && s.c ? `${M.base}/music/c/${s.id}?tk=${encodeURIComponent(M.tk)}&v=${s.c}` : '');
+  const song = () => M.songs.find((x) => x.id === M.cur) || null;
+  const hue = (s) => { let h = 0; for (const c of String((s && s.t) || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const art = (s, cls) => { const u = cov(s); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${cls} mufake" style="--h:${hue(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>`; };
+  const IC = {
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/>',
+    prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
+    sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
+    up: '<path d="M7 14l5-5 5 5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  };
+  const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+
+  const css = document.createElement('style');
+  css.textContent = `
+#gtmu{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(4,6,10,.6);backdrop-filter:blur(3px);padding:16px}
+#gtmu .mup{position:relative;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);width:min(980px,100%);height:min(620px,calc(100vh - 32px));border-radius:18px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#gtmu .munow{position:relative;display:flex;flex-direction:column;gap:14px;padding:24px;background:linear-gradient(180deg,hsla(var(--h,210),55%,32%,.85),#121418 85%);overflow:hidden}
+#gtmu .mucovl{position:relative;display:block;cursor:pointer}#gtmu .mucovl span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .15s;white-space:nowrap}#gtmu .mucovl:hover span,#gtmu .mucovl:focus-within span{opacity:1}
+#gtmu .munow .mubig{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.5);display:block}
+#gtmu .munow h3{margin:2px 0 0;font-size:20px;line-height:1.2;color:#fff;border:0!important;padding:0!important}#gtmu .munow small{color:#c9cdd4;font-size:13.5px}
+#gtmu .mubar{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:#aeb4bd;font-variant-numeric:tabular-nums}#gtmu .mubar span:last-child{text-align:right}
+input.mu-rng{background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important;height:4px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:4px!important;box-shadow:none!important;margin:0!important;flex:1 1 auto}
+.mu-rng{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%));outline:none;margin:0;cursor:pointer}
+.mu-rng::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .12s}.mu-rng:hover::-webkit-slider-thumb,.mu-rng:focus-visible::-webkit-slider-thumb{opacity:1}
+input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
+#gtmu .muctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.mub{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#c9cdd4}.mub:hover{color:#fff;transform:scale(1.06)}.mub:focus-visible{outline:2px solid #1ed760}.mub.on{color:#1ed760}.mub.on1::after{content:"1";position:absolute;font-size:8px;font-weight:800;margin:14px 0 0 14px}
+.mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
+#gtmu .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}#gtmu .muvol .mu-rng{max-width:160px}
+#gtmu .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#gtmu .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}#gtmu .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}#gtmu .muhd small{color:#8b929c}#gtmu .muhd .mub{margin-left:auto}
+#gtmu .muq{padding:0 12px 16px;overflow:auto;flex:1}
+#gtmu .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
+#gtmu .mur:hover{background:rgba(255,255,255,.06)}#gtmu .mur.on{background:rgba(30,215,96,.08)}#gtmu .mur.on b{color:#1ed760}
+#gtmu .mur i{font-style:normal;text-align:right;font-size:13px;color:#8b929c;font-variant-numeric:tabular-nums}#gtmu .mur em{font-style:normal;text-align:right;font-size:12.5px;color:#8b929c;font-variant-numeric:tabular-nums}
+#gtmu .mur .muth{width:40px;height:40px;border-radius:5px;object-fit:cover}#gtmu .mur b{display:block;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmu .mur small{display:block;font-size:12.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gtmu .mur:hover i span{display:none}#gtmu .mur i svg{display:none}#gtmu .mur:hover i svg,#gtmu .mur.on.pl i svg{display:inline}#gtmu .mur.on.pl i span{display:none}
+#gtmu .muempty{padding:40px 20px;text-align:center;color:#8b929c}
+.mufake{display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h),55%,38%),hsl(calc(var(--h) + 50),60%,22%));color:rgba(255,255,255,.75)}.mufake svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.6}
+#gtmumini{position:fixed;left:14px;bottom:14px;z-index:9300;display:flex;align-items:center;gap:10px;width:min(420px,calc(100vw - 150px));padding:8px 10px 8px 8px;border-radius:14px;background:rgba(18,20,24,.96);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff}
+#gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
+#gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
+#gtmumini .mumv{display:flex;align-items:center;gap:4px;width:110px}
+#gtmumini .mumprog{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:#1ed760;width:0}
+#gtmumini{overflow:hidden;cursor:grab;touch-action:none;user-select:none}#gtmumini.mudrag{cursor:grabbing;box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini button,#gtmumini input{cursor:pointer}
+@media (max-width:760px){#gtmu .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}#gtmu .munow{flex-direction:row;flex-wrap:wrap;padding:16px}#gtmu .munow .mubig{width:96px}#gtmu .muvol{display:none}#gtmumini .mumv{display:none}}
+:root[data-anim="off"] .mub:hover{transform:none}
+/* Founder > Music player */
+#gtmuadm .mudz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px;border:2px dashed rgba(255,255,255,.18);border-radius:14px;text-align:center;cursor:pointer;color:#c9cdd4;transition:border-color .15s,background .15s}
+#gtmuadm .mudz b{color:#fff;font-size:15px}#gtmuadm .mudz small{color:#8b929c}#gtmuadm .mudz svg{width:30px;height:30px;color:#1ed760}
+#gtmuadm .mudz.over,#gtmuadm .mudz:hover{border-color:#1ed760;background:rgba(30,215,96,.06)}
+#gtmuadm .mumeter{margin:12px 0;font-size:12.5px;color:#9aa1ab}#gtmuadm .mumeter div{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}#gtmuadm .mumeter i{display:block;height:100%;background:#1ed760}
+#gtmuadm .muup{display:flex;flex-direction:column;gap:4px;margin:8px 0}#gtmuadm .muup div{font-size:12.5px;color:#c9cdd4}#gtmuadm .muup .bad{color:#ff9b93}#gtmuadm .muup .ok{color:#7fe0a3}
+#gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
+#gtmuadm .muar.dragging{opacity:.4}#gtmuadm .muar.over{outline:2px dashed #1ed760}
+#gtmuadm .muar .grip{cursor:grab;color:#6f7680;letter-spacing:-2px}#gtmuadm .muar .muth{width:40px;height:40px;border-radius:5px;object-fit:cover;cursor:pointer}
+#gtmuadm .muar input{height:32px;margin:0!important;font-size:13px;min-width:0}
+#gtmuadm .mucovb{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}#gtmuadm .muar.covover{outline:2px dashed #1ed760;background:rgba(30,215,96,.06)}#gtmuadm .muok{color:#7fe0a3}
+#gtmuadm .muar small{color:#8b929c;font-size:12px;white-space:nowrap}
+#gtmuadm .muupb{display:flex;gap:8px;margin-top:4px}#gtmuadm .mumore{height:28px;padding:0 12px;font-size:12.5px}#gtmuadm .muar~.mumore{display:block;margin:4px auto 0}#gtmuadm .muar .grip{cursor:grab;padding:6px 2px}#gtmuadm .muedbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}#gtmuadm .muedbar .g.on{border-color:#1ed760;color:#1ed760}
+#gtmuadm .muar.ro .mut{color:#fff;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtmuadm .muar.ro .mua{color:#b3b9c2;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtmuadm .muar.ro .muth{cursor:default}
+`;
+  document.head.appendChild(css);
+
+  async function load(force) {
+    if (M.busy || (!force && M.songs.length && Date.now() - M.at < 6e5)) return;
+    M.busy = 1;
+    try { const r = await gt.muList(); Object.assign(M, r, { at: Date.now(), err: '' }); } catch (e) { M.err = clean(e); }
+    M.busy = 0; draw(); admFill();
+  }
+  function order() { return M.songs.map((s) => s.id); }
+  function play(id) {
+    const s = M.songs.find((x) => x.id === id); if (!s) return;
+    if (M.cur && M.cur !== id) M.hist.push(M.cur);
+    M.cur = id; A.src = src(s); A.play().catch((e) => { M.err = 'Could not play it: ' + clean(e); draw(); });
+    ls('gt.mu.last', id); media(); draw();
+  }
+  function toggle() { if (!song()) { const ids = order(); if (ids.length) play(M.shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[0]); return; } if (A.paused) A.play().catch(() => {}); else A.pause(); }
+  function next(auto) {
+    const ids = order(); if (!ids.length) return;
+    if (auto && M.rep === 'one') { A.currentTime = 0; A.play().catch(() => {}); return; }
+    let i = ids.indexOf(M.cur);
+    if (M.shuffle && ids.length > 1) { let j; do { j = Math.floor(Math.random() * ids.length); } while (j === i); play(ids[j]); return; }
+    i += 1; if (i >= ids.length) { if (auto && M.rep !== 'all') { A.pause(); A.currentTime = 0; draw(); return; } i = 0; }
+    play(ids[i]);
+  }
+  function prev() {
+    if (A.currentTime > 3) { A.currentTime = 0; return; }
+    const h = M.hist.pop(); if (h && M.songs.some((x) => x.id === h)) { M.cur = ''; play(h); M.hist.pop(); return; }
+    const ids = order(), i = ids.indexOf(M.cur); if (ids.length) play(ids[(i - 1 + ids.length) % ids.length]);
+  }
+  function setVol(v) { A.volume = Math.max(0, Math.min(1, v)); muted = A.volume === 0; ls('gt.mu.vol', A.volume); A.muted = false; draw(); }
+  A.addEventListener('ended', () => next(true));
+  A.addEventListener('play', draw); A.addEventListener('pause', draw);
+  A.addEventListener('error', () => { if (M.cur) { M.err = 'That song could not be loaded. The play link may have run out: reopen the player.'; M.at = 0; draw(); } });
+  let tT = 0; A.addEventListener('timeupdate', () => { if (Date.now() - tT < 250) return; tT = Date.now(); prog(); });
+  A.addEventListener('loadedmetadata', prog);
+  function media() {
+    const s = song(); if (!s || !('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Pathfinder', album: 'Pathfinder', artwork: cov(s) ? [{ src: cov(s), sizes: '300x300' }] : [] });
+      navigator.mediaSession.setActionHandler('play', () => A.play()); navigator.mediaSession.setActionHandler('pause', () => A.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', prev); navigator.mediaSession.setActionHandler('nexttrack', () => next(false));
+    } catch (e) {   }
+  }
+  function prog() {
+    const d = A.duration || (song() && song().d) || 0, t = A.currentTime || 0, p = d ? (t / d) * 100 : 0;
+    document.querySelectorAll('[data-museek]').forEach((r) => { if (!M.seek) { r.max = String(d || 1); r.value = String(t); r.style.setProperty('--p', p + '%'); } });
+    document.querySelectorAll('[data-mut]').forEach((x) => { x.textContent = fmt(t); });
+    document.querySelectorAll('[data-mud]').forEach((x) => { x.textContent = fmt(d); });
+    const mp = document.querySelector('#gtmumini .mumprog i'); if (mp) mp.style.width = p + '%';
+  }
+  const volH = () => `<button type="button" class="mub" data-mua="mute" aria-label="${muted || A.volume === 0 ? 'Unmute' : 'Mute'}">${ic(muted || A.volume === 0 ? 'mute' : 'vol')}</button><input type="range" class="mu-rng" data-muvol min="0" max="1" step="0.01" value="${muted ? 0 : A.volume}" style="--p:${(muted ? 0 : A.volume) * 100}%" aria-label="Volume">`;
+  const ppH = (big) => `<button type="button" class="mub mupp" data-mua="pp" aria-label="${A.paused ? 'Play' : 'Pause'}">${ic(A.paused ? 'play' : 'pause', big ? 22 : 16)}</button>`;
+  function panel() {
+    const s = song(), playing = !A.paused;
+    const list = M.err && !M.songs.length ? `<div class="muempty">${esc(M.err)}</div>` : !M.songs.length ? `<div class="muempty">${M.busy || !M.at ? 'Loading…' : 'No songs yet.' + (window.__gtFlag && ['owner', 'founder'].includes((window.__gtRole && window.__gtRole()) || '') ? ' Add some in Settings > Founder > Music player.' : '')}</div>`
+      : M.songs.map((x, i) => `<div class="mur${x.id === M.cur ? ' on' + (playing ? ' pl' : '') : ''}" data-mup="${x.id}" role="button" tabindex="0"><i><span>${i + 1}</span>${ic(x.id === M.cur && playing ? 'pause' : 'play', 14)}</i>${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div><em>${x.d ? fmt(x.d) : ''}</em></div>`).join('');
+    const d = A.duration || (s && s.d) || 0;
+    const canEd = s && ['owner', 'founder'].includes(window.__gtRole ? window.__gtRole() : '');
+    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${s ? (canEd ? `<label class="mucovl" title="Change the cover (founders and owner)">${art(s, 'mubig')}<span>Change cover</span><input type="file" accept="image/*" data-mucov2="${s.id}" hidden></label>` : art(s, 'mubig')) : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
+<div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
+<div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
+<div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button></div>
+<div class="muvol">${volH()}</div></div>
+<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div></div>`;
+  }
+  function mini() {
+    const s = song();
+    return `${s ? art(s, 'mumart') : ''}<div class="mumt" data-mua="open" title="Open the player"><b>${esc(s ? s.t : '')}</b><small>${esc(s ? s.a || 'Unknown artist' : '')}</small></div><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next', 16)}</button><div class="mumv">${volH()}</div><button type="button" class="mub" data-mua="stop" aria-label="Stop and close the mini player" title="Stop">${ic('x', 15)}</button><div class="mumprog"><i></i></div>`;
+  }
+  function draw() {
+    let p = document.getElementById('gtmu');
+    if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; }
+    else if (p) p.remove();
+    let m = document.getElementById('gtmumini');
+    if (!M.open && song() && allowed()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
+    else if (m) m.remove();
+    if (!allowed() && !A.paused) A.pause();
+    prog();
+  }
+  function mPlace(m) {
+    let p = null; try { p = JSON.parse(localStorage.getItem('gt.mu.pos') || 'null'); } catch (er) {   }
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) { m.style.left = m.style.top = m.style.bottom = ''; return; }
+    const w = m.offsetWidth || 420, h = m.offsetHeight || 60;
+    m.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, p.x * innerWidth))) + 'px';
+    m.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, p.y * innerHeight))) + 'px'; m.style.bottom = 'auto';
+  }
+  { let drag = null, moved = false;
+    document.addEventListener('pointerdown', (e) => {
+      const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || e.button !== 0 || e.target.closest('button,input')) return;
+      const r = m.getBoundingClientRect(); drag = { m, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY }; moved = false;
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+      if (!moved) { moved = true; drag.m.classList.add('mudrag'); try { drag.m.setPointerCapture(drag.id); } catch (er) {   } }
+      const w = drag.m.offsetWidth, h = drag.m.offsetHeight;
+      drag.m.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - drag.dx)) + 'px';
+      drag.m.style.top = Math.max(6, Math.min(innerHeight - h - 6, e.clientY - drag.dy)) + 'px'; drag.m.style.bottom = 'auto';
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return; const m = drag.m; drag = null; m.classList.remove('mudrag');
+      if (moved) { const r = m.getBoundingClientRect(); try { localStorage.setItem('gt.mu.pos', JSON.stringify({ x: +(r.left / innerWidth).toFixed(4), y: +(r.top / innerHeight).toFixed(4) })); } catch (er) {   } }
+    };
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    document.addEventListener('click', (e) => { if (moved && e.target.closest && e.target.closest('#gtmumini')) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('dblclick', (e) => { const m = e.target.closest && e.target.closest('#gtmumini'); if (m && !e.target.closest('button,input')) { try { localStorage.removeItem('gt.mu.pos'); } catch (er) {   } mPlace(m); } });
+    window.addEventListener('resize', () => { const m = document.getElementById('gtmumini'); if (m) mPlace(m); });
+  }
+  function open() { M.open = true; draw(); load(); }
+  function close() { M.open = false; draw(); }
+  window.__gtMusic = { open, can: allowed };
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest('#gtmu,#gtmumini'); if (!r) return;
+    if (e.target.id === 'gtmu') { close(); return; }
+    const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.mup === M.cur) toggle(); else play(p.dataset.mup); return; }
+    const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
+    if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
+    else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
+    else if (a === 'rp') { M.rep = M.rep === 'off' ? 'all' : M.rep === 'all' ? 'one' : 'off'; ls('gt.mu.rp', M.rep); draw(); }
+    else if (a === 'mute') { if (muted || A.volume === 0) { muted = false; if (A.volume === 0) A.volume = 0.5; A.muted = false; } else { muted = true; A.muted = true; } draw(); }
+    else if (a === 'close') close(); else if (a === 'open') open();
+    else if (a === 'stop') { A.pause(); A.removeAttribute('src'); A.load(); M.cur = ''; draw(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && M.open) { close(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#gtmu [data-mup]')) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.muvol !== undefined) { A.volume = Number(t.value); muted = false; A.muted = false; ls('gt.mu.vol', A.volume); document.querySelectorAll('[data-muvol]').forEach((x) => { if (x !== t) x.value = t.value; x.style.setProperty('--p', Number(t.value) * 100 + '%'); }); return; }
+    if (t.dataset && t.dataset.museek !== undefined) { M.seek = true; t.style.setProperty('--p', (Number(t.value) / Number(t.max || 1)) * 100 + '%'); document.querySelectorAll('[data-mut]').forEach((x) => { x.textContent = fmt(Number(t.value)); }); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.mucov2 && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; setCover(t.dataset.mucov2, f); return; }
+    if (t.dataset && t.dataset.museek !== undefined) { A.currentTime = Number(t.value); M.seek = false; prog(); }
+    if (t.dataset && t.dataset.muvol !== undefined) draw();
+  });
+  window.addEventListener('gtflags', () => { draw(); if (allowed() && !M.at) load(); });
+
+  const UP = []; let upBusy = false;
+  const picType = (b) => (b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0x47 && b[1] === 0x49 ? 'image/gif' : b[0] === 0x52 && b[8] === 0x57 ? 'image/webp' : b[0] === 0x42 && b[1] === 0x4D ? 'image/bmp' : '');
+  const pic = (b) => { const t = picType(b); return t && b.length > 64 ? new Blob([b], { type: t }) : null; };
+  const unsync = (b) => { const o = new Uint8Array(b.length); let n = 0; for (let i = 0; i < b.length; i++) { o[n++] = b[i]; if (b[i] === 0xFF && b[i + 1] === 0x00) i++; } return o.subarray(0, n); };
+  function id3(u) {
+    const out = {}; if (u.length < 10 || u[0] !== 0x49 || u[1] !== 0x44 || u[2] !== 0x33) return out;
+    const ver = u[3], ss = (b, i) => ((b[i] & 0x7f) << 21) | ((b[i + 1] & 0x7f) << 14) | ((b[i + 2] & 0x7f) << 7) | (b[i + 3] & 0x7f);
+    let body = u.subarray(10, Math.min(u.length, 10 + ss(u, 6)));
+    if ((u[5] & 0x80) && ver < 4) body = unsync(body);
+    const dec = (e, d) => { try { let t; if (e === 1) t = new TextDecoder(d[0] === 0xFE && d[1] === 0xFF ? 'utf-16be' : 'utf-16le').decode(d[0] === 0xFE || d[0] === 0xFF ? d.subarray(2) : d); else if (e === 2) t = new TextDecoder('utf-16be').decode(d); else t = new TextDecoder(e === 3 ? 'utf-8' : 'latin1').decode(d); return t.split('\0').filter(Boolean)[0] || ''; } catch (er) { return ''; } };
+    const skipStr = (d, i, e) => { if (e === 1 || e === 2) { while (i + 1 < d.length && (d[i] || d[i + 1])) i += 2; return i + 2; } while (i < d.length && d[i]) i++; return i + 1; };
+    let i = 0;
+    if ((u[5] & 0x40) && ver >= 3) i = ver === 4 ? ss(body, 0) : ((body[0] << 24) | (body[1] << 16) | (body[2] << 8) | body[3]) + 4;
+    const pics = [];
+    while (i + (ver === 2 ? 6 : 10) < body.length) {
+      let id, sz, fl = 0, h;
+      if (ver === 2) { id = String.fromCharCode(body[i], body[i + 1], body[i + 2]); sz = (body[i + 3] << 16) | (body[i + 4] << 8) | body[i + 5]; h = 6; }
+      else { id = String.fromCharCode(body[i], body[i + 1], body[i + 2], body[i + 3]); sz = ver === 4 ? ss(body, i + 4) : ((body[i + 4] << 24) | (body[i + 5] << 16) | (body[i + 6] << 8) | body[i + 7]) >>> 0; fl = body[i + 9]; h = 10; }
+      if (!/^[A-Z0-9]{3,4}$/.test(id) || !sz) break;
+      let d = body.subarray(i + h, Math.min(body.length, i + h + sz)); i += h + sz;
+      if (ver === 4) { if (fl & 0x0C) continue; if (fl & 0x01) d = d.subarray(4); if (fl & 0x02) d = unsync(d); }
+      else if (ver === 3) { if (fl & 0xC0) continue; if (fl & 0x20) d = d.subarray(1); }
+      if (!d.length) continue;
+      if ((id === 'TIT2' || id === 'TT2') && !out.t) out.t = dec(d[0], d.subarray(1)).trim();
+      else if ((id === 'TPE1' || id === 'TP1') && !out.a) out.a = dec(d[0], d.subarray(1)).trim();
+      else if ((id === 'TPE2' || id === 'TP2') && !out.a2) out.a2 = dec(d[0], d.subarray(1)).trim();
+      else if (id === 'APIC' || id === 'PIC') {
+        const e = d[0]; let j;
+        if (id === 'PIC') j = 4; else { j = 1; while (j < d.length && d[j]) j++; j++; }
+        const type = d[j]; j = skipStr(d, j + 1, e);
+        let data = d.subarray(j); if (!picType(data)) { const k = data.findIndex((x, n) => x === 0xFF && data[n + 1] === 0xD8 && data[n + 2] === 0xFF); if (k > 0 && k < 64) data = data.subarray(k); }
+        const b = pic(data); if (b) pics.push([type === 3 ? 0 : 1, b]);
+      }
+    }
+    if (pics.length) out.pic = pics.sort((p, q) => p[0] - q[0])[0][1];
+    if (!out.a && out.a2) out.a = out.a2;
+    return out;
+  }
+  const find = (u, s, from) => { const c = [...s].map((x) => x.charCodeAt(0)); outer: for (let i = from || 0; i <= u.length - c.length; i++) { for (let k = 0; k < c.length; k++) if (u[i + k] !== c[k]) continue outer; return i; } return -1; };
+  function mp4tags(u) {
+    const out = {}; if (u.length < 12 || String.fromCharCode(u[4], u[5], u[6], u[7]) !== 'ftyp') return out;
+    const atom = (name) => { const i = find(u, name); if (i < 4) return null; const d = find(u, 'data', i); if (d < 0 || d - i > 16) return null; const len = ((u[d - 4] << 24) | (u[d - 3] << 16) | (u[d - 2] << 8) | u[d - 1]) >>> 0; return u.subarray(d + 12, Math.min(u.length, d - 4 + len)); };
+    const txt = (n) => { const d = atom(n); try { return d ? new TextDecoder('utf-8').decode(d).trim() : ''; } catch (e) { return ''; } };
+    out.t = txt('©nam'); out.a = txt('©ART') || txt('aART'); const c = atom('covr'); if (c) out.pic = pic(c);
+    return out;
+  }
+  function flactags(u) {
+    const out = {}; if (u.length < 8 || String.fromCharCode(u[0], u[1], u[2], u[3]) !== 'fLaC') return out;
+    let i = 4; const be = (k) => ((u[k] << 24) | (u[k + 1] << 16) | (u[k + 2] << 8) | u[k + 3]) >>> 0, le = (k) => (u[k] | (u[k + 1] << 8) | (u[k + 2] << 16) | (u[k + 3] << 24)) >>> 0;
+    for (let n = 0; n < 64 && i + 4 <= u.length; n++) {
+      const last = u[i] & 0x80, type = u[i] & 0x7f, len = (u[i + 1] << 16) | (u[i + 2] << 8) | u[i + 3], d = u.subarray(i + 4, i + 4 + len);
+      if (type === 4) { let k = 4 + le(0 + i + 4); const cnt = le(i + 4 + k); k += 4; for (let c = 0; c < cnt && k + 4 <= len; c++) { const l = le(i + 4 + k); const s = new TextDecoder('utf-8').decode(d.subarray(k + 4, k + 4 + l)); k += 4 + l; const m = /^(TITLE|ARTIST|ALBUMARTIST)=(.*)$/i.exec(s); if (m) { const key = m[1].toUpperCase(); if (key === 'TITLE' && !out.t) out.t = m[2].trim(); else if (key === 'ARTIST' && !out.a) out.a = m[2].trim(); else if (!out.a2) out.a2 = m[2].trim(); } } }
+      if (type === 6 && !out.pic) { let k = 4; const ml = be(i + 4 + k); k += 4 + ml; const dl = be(i + 4 + k); k += 4 + dl + 16; const pl = be(i + 4 + k); k += 4; out.pic = pic(d.subarray(k, k + pl)); }
+      i += 4 + len; if (last) break;
+    }
+    if (!out.a && out.a2) out.a = out.a2;
+    return out;
+  }
+  const tailId3 = (u) => { for (const end of [u.length, u.length - 128]) { const f = end - 10; if (f > 10 && u[f] === 0x33 && u[f + 1] === 0x44 && u[f + 2] === 0x49) { const n = ((u[f + 6] & 0x7f) << 21) | ((u[f + 7] & 0x7f) << 14) | ((u[f + 8] & 0x7f) << 7) | (u[f + 9] & 0x7f), st = f - n - 10; if (st >= 0) return id3(u.subarray(st, end)); } } return {}; };
+  const readTags = (u) => (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33 ? id3(u) : u[0] === 0x66 && u[1] === 0x4C ? flactags(u) : u[4] === 0x66 && u[5] === 0x74 ? mp4tags(u) : tailId3(u));
+  async function coverFrom(blob) { const bm = await createImageBitmap(blob); const n = Math.min(400, bm.width, bm.height), c = document.createElement('canvas'); c.width = n; c.height = n; const s = Math.min(bm.width, bm.height); c.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); let d = c.toDataURL('image/webp', 0.85); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', 0.85); return d; }
+  const dur = (blob) => new Promise((ok) => { const u = URL.createObjectURL(blob), a = new Audio(); a.preload = 'metadata'; const done = (v) => { URL.revokeObjectURL(u); ok(v); }; a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0); a.onerror = () => done(0); setTimeout(() => done(0), 8000); a.src = u; });
+  async function addFiles(files) {
+    for (const f of files) UP.push({ f, n: f.name, st: 'Waiting', cls: '' });
+    admFill(); if (upBusy) return; upBusy = true;
+    for (const it of UP) {
+      if (it.cls) continue;
+      const f = it.f;
+      if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|ogg|opus|flac|wav)$/i.test(f.name)) { it.st = 'Not a song file'; it.cls = 'bad'; admFill(); continue; }
+      if (f.size > (M.per || 15728640)) { it.st = 'Too big (songs can be up to ' + mb(M.per || 15728640) + ')'; it.cls = 'bad'; admFill(); continue; }
+      it.st = 'Uploading…'; admFill();
+      try {
+        const buf = await f.arrayBuffer(); let tag = {}; try { tag = readTags(new Uint8Array(buf)); } catch (er) { tag = {}; }
+        const base = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim(), m = /^(.+?)\s+-\s+(.+)$/.exec(base);
+        const t = (tag.t || (m ? m[2] : base) || 'Untitled').slice(0, 80), a = (tag.a || (m ? m[1] : '')).slice(0, 60), d = await dur(f);
+        const r = await gt.muAdd({ buf, t, a, d }); Object.assign(M, r, { at: Date.now(), err: '' });
+        let cv = tag.pic ? 'cover from the file' : 'no cover in the file: add one with Change cover';
+        if (tag.pic) { try { const ns = r.songs[r.songs.length - 1]; Object.assign(M, await gt.muCover({ id: ns.id, img: await coverFrom(tag.pic) })); } catch (er) { cv = 'the cover in the file could not be used (' + clean(er) + ')'; } }
+        it.st = 'Added (' + cv + ')'; it.cls = 'ok';
+      } catch (e) { it.st = clean(e); it.cls = 'bad'; }
+      admFill(); draw();
+    }
+    upBusy = false;
+  }
+  let MUOK = '';
+  async function setCover(id, f) {
+    const s = M.songs.find((x) => x.id === id); if (!s || !f) return;
+    if (!/^image\//.test(f.type || '') && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name || '')) { M.err = 'That is not a picture.'; admFill(); return; }
+    MUOK = 'Saving the cover for "' + s.t + '"…'; M.err = ''; admFill();
+    try { Object.assign(M, await gt.muCover({ id, img: await coverFrom(f) })); MUOK = 'Cover saved for "' + s.t + '".'; }
+    catch (er) { MUOK = ''; M.err = 'Cover not saved: ' + (/decode|source image|bitmap/i.test(clean(er)) ? 'that picture could not be opened (try a JPG or PNG).' : clean(er)); }
+    admFill(); draw(); media();
+  }
+  window.__gtMusicCover = setCover;
+  let dragId = '';
+  let MUED = false, MUALL = false, UPALL = false;
+  function admHTML() {
+    const used = M.used || 0, max = M.max || 419430400;
+    const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
+    const SH = MUALL ? M.songs : M.songs.slice(0, 5), more = M.songs.length > 5 ? `<button type="button" class="g mumore" data-mumore="songs">${MUALL ? 'Show fewer' : 'Show all ' + M.songs.length + ' songs'}</button>` : '';
+    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
+    return `<p class="mute">Everyone the switch above allows can play these from the top-right menu (Music). Only founders and the owner can add or change songs.</p>
+<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
+${UP.length ? `<div class="muup">${(UPALL ? UP.slice().reverse() : UP.slice(-5).reverse()).map((u) => `<div class="${u.cls}">${esc(u.n)}: ${esc(u.st)}</div>`).join('')}<div class="muupb">${UP.length > 5 ? `<button type="button" class="g mumore" data-mumore="up">${UPALL ? 'Show fewer' : 'Show all ' + UP.length}</button>` : ''}${UP.some((u) => u.cls) && !upBusy ? '<button type="button" class="g mumore" data-mumore="clr">Clear</button>' : ''}</div></div>` : ''}
+<div class="mumeter">${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
+${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${M.songs.length ? `<div class="muedbar"><span class="mute">${MUED ? 'Editing: rename, drag to reorder, change covers or remove.' : 'Songs are locked so nothing changes by accident.'}</span><button type="button" class="g${MUED ? ' on' : ''}" data-mued aria-pressed="${MUED}">${MUED ? 'Done editing' : 'Edit songs'}</button></div>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
+  }
+  function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
+  let bfBusy = false;
+  async function backfill() {
+    if (bfBusy || !gt.muRaw || !M.tk) return; bfBusy = true;
+    let tried = []; try { tried = JSON.parse(ls('gt.mu.cv') || '[]'); } catch (e) { tried = []; }
+    for (const s of M.songs.filter((x) => !x.c && !tried.includes(x.id)).slice(0, 10)) {
+      tried.push(s.id); ls('gt.mu.cv', JSON.stringify(tried.slice(-200)));
+      MUOK = 'Looking for a cover in "' + s.t + '"…'; admFill();
+      try { const buf = await gt.muRaw({ id: s.id, tk: M.tk }), tag = readTags(new Uint8Array(buf)); if (tag.pic) { Object.assign(M, await gt.muCover({ id: s.id, img: await coverFrom(tag.pic) })); MUOK = 'Used the cover from the file of "' + s.t + '".'; } else MUOK = '"' + s.t + '" has no cover in its file: add one with Change cover.'; }
+      catch (er) { MUOK = ''; }
+      admFill(); draw();
+    }
+    bfBusy = false;
+  }
+  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(backfill); } }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('change', async (e) => {
+    const t = e.target; if (!t.closest || !t.closest('#gtmuadm')) return;
+    if (t.dataset.mufile !== undefined && t.files.length) { addFiles([...t.files]); t.value = ''; return; }
+    if (t.dataset.mucov && t.files[0]) { const f = t.files[0]; t.value = ''; setCover(t.dataset.mucov, f); return; }
+    if (t.dataset.mut1 || t.dataset.mua1) { const id = t.dataset.mut1 || t.dataset.mua1, row = t.closest('[data-muid]'); try { Object.assign(M, await gt.muMeta({ id, t: row.querySelector('[data-mut1]').value.slice(0, 80), a: row.querySelector('[data-mua1]').value.slice(0, 60) })); M.err = ''; } catch (er) { M.err = 'Not saved: ' + clean(er); } t.blur(); admFill(); draw(); }
+  });
+  document.addEventListener('click', async (e) => {
+    const mo = e.target.closest('#gtmuadm [data-mumore]'); if (mo) { const k = mo.dataset.mumore; if (k === 'songs') MUALL = !MUALL; else if (k === 'up') UPALL = !UPALL; else { for (let i = UP.length - 1; i >= 0; i--) if (UP[i].cls) UP.splice(i, 1); UPALL = false; } admFill(); return; }
+    if (e.target.closest('#gtmuadm [data-mued]')) { MUED = !MUED; const ae = document.activeElement; if (ae && ae.blur) ae.blur(); admFill(); return; }
+    const d = e.target.closest('#gtmuadm [data-mudel]'); if (!d || !MUED) return;
+    const s = M.songs.find((x) => x.id === d.dataset.mudel); if (!s || !confirm('Remove "' + s.t + '" for everyone?')) return;
+    try { Object.assign(M, await gt.muDel({ id: s.id })); M.err = ''; if (M.cur === s.id) { A.pause(); M.cur = ''; } } catch (er) { M.err = 'Not removed: ' + clean(er); }
+    admFill(); draw();
+  });
+  document.addEventListener('dragover', (e) => {
+    const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]');
+    if (z && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('over'); return; }
+    const cr = e.target.closest && e.target.closest('#gtmuadm [data-muid]');
+    if (cr && !dragId && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.querySelectorAll('#gtmuadm .covover').forEach((x) => { if (x !== cr) x.classList.remove('covover'); }); cr.classList.add('covover'); return; }
+    const r = e.target.closest && e.target.closest('#gtmuadm [data-muid]'); if (r && dragId) { e.preventDefault(); document.querySelectorAll('#gtmuadm .over').forEach((x) => { if (x !== r) x.classList.remove('over'); }); r.classList.add('over'); }
+  });
+  document.addEventListener('dragleave', (e) => { const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  document.addEventListener('drop', async (e) => {
+    const z = e.target.closest && e.target.closest('#gtmuadm [data-mudz]');
+    if (z && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); z.classList.remove('over'); addFiles([...e.dataTransfer.files]); return; }
+    const cr = e.target.closest && e.target.closest('#gtmuadm [data-muid]');
+    if (cr && !dragId && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); cr.classList.remove('covover'); setCover(cr.dataset.muid, e.dataTransfer.files[0]); return; }
+    const r = e.target.closest && e.target.closest('#gtmuadm [data-muid]'); if (!r || !dragId) return; e.preventDefault();
+    const ids = order(), from = ids.indexOf(dragId), to = ids.indexOf(r.dataset.muid); dragId = '';
+    if (from < 0 || to < 0 || from === to) { admFill(); return; }
+    ids.splice(to, 0, ids.splice(from, 1)[0]); M.songs = ids.map((id) => M.songs.find((x) => x.id === id)); admFill(); draw();
+    try { Object.assign(M, await gt.muMeta({ order: ids })); } catch (er) { M.err = 'Order not saved: ' + clean(er); admFill(); }
+  });
+  document.addEventListener('dragstart', (e) => { const g = e.target.closest && e.target.closest('#gtmuadm .grip'), r = g && g.closest('[data-muid]'); if (r) { dragId = r.dataset.muid; r.classList.add('dragging'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'song'); const b = r.getBoundingClientRect(); e.dataTransfer.setDragImage(r, e.clientX - b.left, e.clientY - b.top); } catch (er) {   } } });
+  document.addEventListener('dragend', () => { dragId = ''; document.querySelectorAll('#gtmuadm .dragging,#gtmuadm .over,#gtmuadm .covover').forEach((x) => x.classList.remove('dragging', 'over', 'covover')); });
+  setTimeout(() => { if (!allowed()) return; load().then(() => { const id = ls('gt.mu.last'), s = M.songs.find((x) => x.id === id); if (s && !M.cur) { M.cur = s.id; A.src = src(s); media(); draw(); } }); }, 6000);
+})();

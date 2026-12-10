@@ -428,6 +428,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #gtpfn{order:8;flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;max-width:220px;height:34px;margin:0 6px 0 auto;padding:0 10px 0 3px!important;border-radius:999px!important;border:1px solid var(--g-line,#33363c)!important;background:rgba(255,255,255,.04)!important;color:#e8ecf2!important;font-size:13px;font-weight:700;letter-spacing:0!important;text-transform:none!important;cursor:pointer}header.gtbar:has(#gtbeta) #gtpfn{margin-left:8px}#gtpfn[hidden]{display:none}#gtpfn:hover,#gtpfn[aria-expanded="true"]{border-color:var(--g-accent,#7ab8e8)!important}#gtpfn.out{padding-right:8px!important}.gtav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;font-size:12px;font-weight:800;color:var(--g-on-accent,#0d1015);background:var(--g-accent,#7ab8e8)}.gtav img{width:100%;height:100%;object-fit:cover;display:block}.gtav.out{background:rgba(255,255,255,.08);color:#cfd5de}.gtav svg{width:16px!important;height:16px!important;opacity:1!important}.gtav.big{width:40px;height:40px;font-size:17px}.gtav.big svg{width:22px!important;height:22px!important}.gtav.pfavb{width:44px;height:44px;font-size:18px;margin-right:10px;vertical-align:middle}#gtpfn>svg{width:12px!important;height:12px!important;flex:none;opacity:.7}#gtpfn .gtpft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtpfn.gtdot::after{content:"";position:absolute;top:1px;left:23px;width:9px;height:9px;border-radius:50%;background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}header.gtbar nav button.gtset{display:none!important}header.gtbar #gtbeta{order:7!important;margin-left:auto!important}#gtdl{display:none!important}
 #gtpfm{position:fixed;z-index:9700;min-width:220px;padding:6px;border-radius:14px;border:1px solid var(--g-line,#33363c);background:var(--g-solid,#16181d);box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}#gtpfm .gtpfh{padding:8px 10px 8px;border-bottom:1px solid var(--g-line,#2b2e33);margin-bottom:4px}#gtpfm .gtpfh b{display:block;color:#fff;font-size:14px}#gtpfm .gtpfh small{color:var(--mut,#9aa3b2);font-size:12px}#gtpfm button{display:block;width:100%;text-align:left;padding:9px 10px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#dfe4ea!important;font-size:13.5px;font-weight:600;letter-spacing:0!important;text-transform:none!important;cursor:pointer}#gtpfm button:hover,#gtpfm button:focus-visible{background:rgba(255,255,255,.07)!important;outline:none}#gtpfm .gtpfh{display:flex;align-items:center;gap:10px}#gtpfm .gtpfh>div{min-width:0}#gtpfm .gtpfh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtpfm{max-width:min(300px,calc(100vw - 16px))}#gtpfm button{display:flex!important;align-items:center;gap:10px}#gtpfm button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}#gtpfm button span{flex:1}#gtpfm button[data-pfm=signout]{color:#ffb4ae!important}#gtpfm .gtpfb{font-style:normal;font-size:11px;font-weight:800;color:var(--g-on-accent,#111);background:var(--g-accent,#7ab8e8);border-radius:9px;padding:1px 7px}#gthfab{position:fixed;right:14px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:var(--g-accent,#e6e7ea);border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gthfab:hover{border-color:var(--g-accent,#8fb3d9);background:#26324a}body.gtfn #gthfab{right:58px}body.gthf #gtnfab{right:58px}body.gtfn.gthf #gtnfab{right:102px}body.ovl #gthfab{display:none}body:has(#vsheet .dp) #gthfab{visibility:hidden}#gthfab.gtdot::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 2px #1d2026}@media (max-width:760px){html.gtweb #gthfab{bottom:calc(62px + env(safe-area-inset-bottom,0px));right:64px!important;width:44px;height:44px;border-radius:50%}html.gtweb #gthfab svg{width:20px;height:20px}html.gtweb #gtfnfab{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;right:64px!important;width:44px!important;height:44px!important;border-radius:50%!important;z-index:44}html.gtweb body.gthf #gtfnfab{right:116px!important}html.gtweb #gtfnfab svg{width:20px;height:20px}}
 @media (max-width:560px){#settings .pfrow{flex-wrap:wrap;row-gap:4px}#settings .pfk{width:100%;font-size:12px}}@media (max-width:760px){#gtpfn{max-width:44px;padding:0 3px!important}#gtpfn .gtpft,#gtpfn>svg{display:none}}@media (max-width:560px){html[data-gtab="vault"] #gtpfn{margin-left:6px}html[data-gtab="vault"] header.gtbar #gtbeta{margin-left:6px!important}}
+#settings .acr>b{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#settings .acr>b .acfrom2{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;color:#9fc4e8;background:rgba(122,184,232,.1);border:1px solid rgba(122,184,232,.25);padding:2px 8px 2px 6px;border-radius:999px;line-height:1.3}#settings .acr>b .acfrom2 svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
 #settings .acfrom{display:inline-block;width:max-content;max-width:100%;flex:none;align-self:center;margin:0;font-size:11.5px;color:var(--mut,#9aa3b2);padding:1px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.12)}#settings .acr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--g-line,#2b2e33);border-radius:6px;background:rgba(255,255,255,.03)}#settings .acr.on{border-color:var(--g-accent,#7ab8e8)}#settings .acr b{flex:1;min-width:140px;color:#fff}#settings .acr b span{color:#8b8f97;font-weight:400;margin-left:2px}#settings .acr em{font-style:normal;font-size:12px;color:var(--g-accent,#7ab8e8)}#settings .syst{color:#cfd2d8}#settings .acr small{flex-basis:100%;color:#e0b64a;font-size:11.5px}.acswm{position:fixed;inset:0;z-index:100000;background:rgba(8,9,12,.85);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;letter-spacing:1px}#settings .navtg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#settings .navtg .chip{opacity:.55}#settings .navtg .chip.on{opacity:1}#settings .navtg .chip:disabled{cursor:default;opacity:.8}
 #settings h2{font-size:15px;letter-spacing:0;text-transform:none;color:#cfd2d8;margin:0 0 10px}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -599,6 +600,14 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .uic.uinew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;border-radius:8px;border:1px dashed var(--g-line,#3a3d43);color:var(--mute,#9aa1ab);text-align:center;min-height:100%}
 .uic.uinew span{font-size:26px;line-height:1;color:var(--g-accent,#e8b84a)}.uic.uinew b{color:#e8eaed;font-size:13px}.uic.uinew small{font-size:11px}.uic.uinew:hover,.uic.uinew:focus-visible{border-color:var(--g-accent,#e8b84a);color:#fff}
 .uic[draggable=true]{cursor:pointer}.uic.dragging{opacity:.35}.uic.over{outline:2px dashed var(--g-accent,#e8b84a);outline-offset:2px}
+.clpk>span{display:block;font-size:12px;color:var(--mute,#9aa1ab);margin-bottom:6px}.clpk{margin:10px 0}
+.clchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.clch{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g-accent,#e8b84a) 18%,transparent);color:#fff;font-size:13px;font-weight:600}
+.clch button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;color:#d8d8d8}.clch button:hover{background:rgba(0,0,0,.3);color:#fff}
+#clfs{width:100%;box-sizing:border-box;margin:0 0 6px!important}
+.clpl{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.clpo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.03)}
+.clpo b{flex:1;color:#fff;font-size:13.5px}.clpo i{font-style:normal;font-size:11px;color:var(--mute,#9aa1ab);border:1px solid var(--g-line,#3a3d43);border-radius:999px;padding:1px 7px}.clpo span{font-size:12px;color:var(--g-accent,#e8b84a);font-weight:700}
+.clpo:hover,.clpo:focus-visible{border-color:var(--g-accent,#e8b84a);background:color-mix(in srgb,var(--g-accent,#e8b84a) 8%,transparent)}
 .clmod{position:fixed;inset:0;z-index:9600;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);display:grid;place-items:center;padding:16px}
 .clmod .clbox{width:min(480px,100%);margin:0;background:var(--g-solid,#161a20);box-shadow:0 18px 50px rgba(0,0,0,.6);border-radius:14px;padding:16px 18px}
 .clbox .clbh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.clbox .clbh b{flex:1;font-size:15px;color:#fff}.clmsg{margin:8px 0 0}
@@ -1489,10 +1498,31 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta'].indexOf(k) : i; };
   const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
   let CLFORM = null, CLMSG = '', CLBUSY = false;
+  let CLQ = '', CLACC = false;
+  const clOwn = (F) => String(F.own || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const clAccs = () => (ADM.acc || []).filter((a) => a.name);
+  const clByLogin = (l) => clAccs().find((a) => String(a.name).toLowerCase() === String(l).toLowerCase());
+  function clPickL() {
+    const F = CLFORM; if (!F) return '';
+    if (!clAccs().length) {
+      if (!CLACC && window.gt && gt.admCall) { CLACC = true; admCall('GET', '/accounts').then((r) => { ADM.acc = (r && r.accounts) || ADM.acc; const el = document.querySelector('#settings .clpl'); if (el) el.innerHTML = clPickL(); }).catch(() => {}); }
+      return '<p class="mute">Loading accounts…</p>';
+    }
+    const have = new Set(clOwn(F).map((x) => x.toLowerCase())), q = CLQ.trim().toLowerCase();
+    const L = clAccs().filter((a) => !have.has(String(a.name).toLowerCase()) && (!q || String(a.display || '').toLowerCase().includes(q) || String(a.name).toLowerCase().includes(q)))
+      .sort((a, b) => (b.role === 'owner' || b.role === 'founder' || b.role === 'dev' || b.role === 'tester' ? 1 : 0) - (a.role === 'owner' || a.role === 'founder' || a.role === 'dev' || a.role === 'tester' ? 1 : 0) || String(a.display || a.name).localeCompare(String(b.display || b.name))).slice(0, 8);
+    if (!L.length) return `<p class="mute">${q ? 'No account matches "' + esc(CLQ) + '".' : 'Everyone is already added.'}</p>`;
+    return L.map((a) => `<button type="button" class="clpo" data-clpick="${esc(a.name)}"><b>${esc(a.display || a.name)}</b>${a.role ? `<i>${esc({ owner: 'Owner', founder: 'Founder', dev: 'Dev', tester: 'Tester' }[a.role] || a.role)}</i>` : ''}<span>+ Add</span></button>`).join('');
+  }
+  function clPickH(F) {
+    const own = clOwn(F);
+    const chips = own.map((l) => { const a = clByLogin(l); return `<span class="clch" title="${a ? 'Display name ' + esc(a.display || l) : 'Login name ' + esc(l)}">${esc((a && a.display) || l)}<button type="button" data-clunpick="${esc(l)}" aria-label="Remove ${esc((a && a.display) || l)}">&times;</button></span>`; }).join('');
+    return `<div class="clchips">${chips || '<span class="mute">Nobody yet</span>'}</div><input id="clfs" type="search" value="${esc(CLQ)}" placeholder="Search by display name, like Manta" autocomplete="off" spellcheck="false"><div class="clpl">${clPickL()}</div>`;
+  }
   function clAdmin() {
     if (!bgAdmin() || !window.gt || !gt.lookCustom) return '';
     const F = CLFORM;
-    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><label><span>Pathfinder accounts that can unlock it</span><input id="clfo" type="text" value="${esc(F.own || '')}" placeholder="Login names, separated by commas"></label>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
+    const form = F ? `<div class="clf"><label><span>Name</span><input id="clfn" type="text" maxlength="24" value="${esc(F.n || '')}" placeholder="Aman's style"></label><label><span>Description</span><input id="clfd" type="text" maxlength="90" value="${esc(F.d || '')}" placeholder="Shown under the name in the style list"></label><div class="clpk"><span>Pathfinder accounts that can unlock it</span>${clPickH(F)}</div>${F.id ? `<label class="clrl"><input id="clfr" type="checkbox"${F.relook ? ' checked' : ''}> Replace its look with the one I have on screen now</label>` : '<p class="mute">It starts with the colour, accent, picture, dimming, animations and glow you have on screen now. The accounts you pick can change it afterwards.</p>'}<p><button type="button" class="b" data-cls="1"${CLBUSY ? ' disabled' : ''}>${CLBUSY ? 'Saving…' : F.id ? 'Save' : 'Make style'}</button> <button type="button" class="g" data-clx="1">Cancel</button></p></div>` : '';
     return (CLMSG ? `<p class="pfam clmsg">${esc(CLMSG)}</p>` : '') + (F ? `<div class="clmod" data-clx="1"><div class="cladm clbox" role="dialog" aria-modal="true" aria-label="${F.id ? 'Edit style' : 'New style'}"><div class="clbh"><b>${F.id ? 'Edit ' + esc(F.n || 'style') : 'New style'}</b><button type="button" class="g" data-clx="1" aria-label="Close">&times;</button></div><p class="mute">The accounts you pick can unlock it and change it, like Bray and Manta do; everyone else can use it as it is.</p>${form}</div></div>` : '');
   }
   function lockNote() {
@@ -1550,7 +1580,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function aclHTML() {
     if (!window.gt || !gt.acctList) return '';
     if (!ACL) { if (!aclBusy) { aclBusy = true; gt.acctList().then((r) => { ACL = r; aclBusy = false; if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { aclBusy = false; }); } return '<p class="mute">Loading accounts…</p>'; }
-    return ACL.list.map((a) => `<div class="acr${a.on ? ' on' : ''}"><b>${esc(a.n)}${a.code ? `<span>#${esc(a.code)}</span>` : ''}</b>${a.from ? `<small class="acfrom" title="This Bungie account came from your Pathfinder account. It was signed in on the ${a.from === 'web' ? 'website' : 'PC app'} and works here too.">from the ${a.from === 'web' ? 'website' : 'PC app'}</small>` : ''}${a.on ? '<em>Active</em>' : `<button class="g" data-acsw="${esc(a.mid)}">Switch</button>`}<button class="g" data-acrm="${esc(a.mid)}" title="Remove this account from ${GT_HERE}">Remove</button>${a.ok ? '' : '<small>Sign-in expired: switching asks you to sign in again</small>'}</div>`).join('');
+    return ACL.list.map((a) => `<div class="acr${a.on ? ' on' : ''}"><b>${esc(a.n)}${a.code ? `<span>#${esc(a.code)}</span>` : ''}${a.from ? `<i class="acfrom2" title="This Bungie account came from your Pathfinder account. It was signed in on the ${a.from === 'web' ? 'website' : 'PC app'} and works here too."><svg viewBox="0 0 24 24" aria-hidden="true">${a.from === 'web' ? '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' : '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'}</svg>${a.from === 'web' ? 'Website' : 'PC app'}</i>` : ''}</b>${a.on ? '<em>Active</em>' : `<button class="g" data-acsw="${esc(a.mid)}">Switch</button>`}<button class="g" data-acrm="${esc(a.mid)}" title="Remove this account from ${GT_HERE}">Remove</button>${a.ok ? '' : '<small>Sign-in expired: switching asks you to sign in again</small>'}</div>`).join('');
   }
   let PFA = null, pfaBusy = false, PFAMSG = '', PFANM = '', PFAED = '', PFAEYE = false, PFAEYE2 = false;
   const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1662,7 +1692,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const DOTS = '<span class="pfdots" role="img" aria-label="Hidden">' + '<i></i>'.repeat(12) + '</span>';
   function pfaHTML() {
     if (!window.gt || !gt.pfaStatus) return '';
-    if (!PFA) { if (!pfaBusy) { pfaBusy = true; gt.pfaStatus().then((r) => { PFA = r; pfaBusy = false; if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { pfaBusy = false; }); } return ''; }
+    if (!PFA) { if (!pfaBusy) { pfaBusy = true; gt.pfaStatus().then((r) => { PFA = r; pfaBusy = false; if (r && r.on && (r.role || '') !== (FLG.role || '')) flagsLoad(true);   if (settingsSec.classList.contains('on')) drawSettings(); }).catch(() => { pfaBusy = false; }); } return ''; }
     if (!PFA.avail) return '';
     const msg = PFAMSG ? `<p class="pfam">${esc(PFAMSG)}</p>` : '';
     if (PFA.on && PFA.tmp) {
@@ -1711,6 +1741,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     help: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 1.5-2 2.5-5 2.5"/>',
     app: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
     in: '<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 16l4-4-4-4M18 12H8"/>',
   };
@@ -1721,7 +1752,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const ga = window.__gtGetApp && window.__gtGetApp.can() ? window.__gtGetApp.label() : '';
     const hn = (SECN.Help || 0) + (SECN['Help desk'] || 0);
     m.innerHTML = `<div class="gtpfh">${avHTML('gtpfa big')}<div><b>${on ? esc(pdn()) : 'Not signed in'}</b><small>${on ? esc(role) + ' &middot; Pathfinder account' : 'Sign in to bring your Bungie accounts to every device'}</small></div></div>`
-      + mi('set', 'Settings') + mi('help', 'Help &amp; support', hn ? `<em class="gtpfb">${hn > 9 ? '9+' : hn}</em>` : '') + (ga ? mi('app', esc(ga)) : '')
+      + mi('set', 'Settings') + (window.__gtMusic && window.__gtMusic.can() ? mi('music', 'Music') : '') + mi('help', 'Help &amp; support', hn ? `<em class="gtpfb">${hn > 9 ? '9+' : hn}</em>` : '') + (ga ? mi('app', esc(ga)) : '')
       + (!D && window.gt && gt.login ? mi('bungie', 'Sign in with Bungie') : '')
       + (on ? mi('signout', 'Sign out') : !PFA || PFA.avail ? mi('signin', 'Sign in to Pathfinder account') : '');
     document.body.appendChild(m);
@@ -1732,6 +1763,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const k = it.dataset.pfm;
       if (k === 'set') goSettings('', '');
       else if (k === 'help') helpGo();
+      else if (k === 'music') window.__gtMusic.open();
       else if (k === 'app') window.__gtGetApp.open(b);
       else if (k === 'signin') goSettings('Accounts', 'pfanm');
       else if (k === 'bungie') bLogin();
@@ -1810,8 +1842,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const devOff = () => { try { const a = JSON.parse(localStorage.getItem('gt_devoff')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const myRank = () => (asPlayer() ? 0 : RANK[FLG.role] || (FLG.dev ? 2 : 0));
   const seesLv = (l, name) => (l === 'on' ? true : l === 'off' || !(l in LVR) ? false : myRank() >= LVR[l] && !devOff().includes(name));
+  const OFFDEF = new Set(['opt-music']);
+  window.__gtRole = () => FLG.role || '';
   window.__gtFlag = (name, dflt) => { const l = FLG.flags[name]; if (!l) return dflt === undefined ? true : !!dflt; return seesLv(l, name); };
   window.__gtDev = () => !!FLG.dev;
+  window.__gtPfaOn = () => { try { return !!(PFA && PFA.on); } catch (e) { return false; } };
   window.addEventListener('gtflags', () => { document.querySelectorAll('[data-fl]').forEach((el) => { el.hidden = !window.__gtFlag(el.dataset.fl, true); }); });
   window.__gtTabLocked = (id) => !['vault', 'home', 'settings'].includes(id) && !window.__gtFlag('tab-' + id, true);
   const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab' };
@@ -1856,6 +1891,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (r && r.bgmeta) { const w3 = JSON.stringify(BGMETA); bgMetaSet(r.bgmeta); if (w3 !== JSON.stringify(BGMETA)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
+    if (r && PFA && PFA.on && PFA.role && !r.role && !flagsLoad.retried) { flagsLoad.retried = 1; setTimeout(() => flagsLoad(true), 3000); return; }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
   }).catch(() => {}); };
   function roleChanged() {
@@ -2195,6 +2231,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     ann: AIC('<path d="M3 10v4l11 5V5z"/><path d="M14 8.5a4 4 0 010 7"/><path d="M6 14.5l1.4 5h2.6l-1-4"/>'),
     keys: AIC('<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14.5 8.5l2 2"/>'),
     log: AIC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+    music: AIC('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
   };
   { const ac = document.createElement('style'); ac.textContent = `
 #settings .admtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
@@ -2369,7 +2406,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${RL[a.role] || 'User'}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.role || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
       ${may(a.role) ? '<button class="g" data-adm="quick" title="Set the password to 123456">Reset to 123456</button><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button>' : ''}${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete</button>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
     const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
-    const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || 'on', fq = (ADM.fq || '').trim().toLowerCase();
+    const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || (OFFDEF.has(k) ? 'off' : 'on'), fq = (ADM.fq || '').trim().toLowerCase();
     const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
     let frows = '', fg = '', fgBody = '';
     const flush = () => { if (fgBody) frows += `<div class="admswg">${esc(fg)}</div><div class="admfg">${fgBody}</div>`; fgBody = ''; };
@@ -2394,6 +2431,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ['sw', 'Feature switches', limN ? limN + ' not for everyone' : 'Everything is on for everyone'],
       ['help', 'Help requests', helpN === null ? 'Answered in Help desk' : helpN ? helpN + ' waiting' : 'Nothing waiting', helpN],
       ['ann', 'Announcement', ADM.ann ? 'Showing now' : 'Nothing showing'],
+      window.gt && gt.muList ? ['music', 'Music player', (ADM.fl['opt-music'] && ADM.fl['opt-music'].level ? LVNAME[ADM.fl['opt-music'].level] || 'Set' : 'Not switched on yet')] : null,
       PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
@@ -2420,6 +2458,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       <textarea id="admtntext" maxlength="400" rows="3" placeholder="For example: God rolls gets better the more players share their kept rolls. Turn it on in Settings > Item display.">${esc(ADM.tnText)}</textarea>
       <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div>`,
+      music: (() => { const c = (ADM.cat || []).find((x) => x.k === 'opt-music'), cur = (ADM.fl['opt-music'] && ADM.fl['opt-music'].level) || ''; return (c ? `<div class="admfc lv-${cur || 'off'}" data-fk="opt-music"><div class="admn"><b>Who sees the music player</b><small>${cur ? esc(LVSEE[cur] || '') : 'Not set yet, so nobody sees it. Pick Founders while it is being built.'}</small></div><div class="admseg" role="group" aria-label="Who sees the music player">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '<p class="mute">Deploy the latest token-service/worker.js to see the switch here.</p>') + '<div id="gtmuadm"></div>'; })(),
       keys: keysH,
       log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
     };
@@ -2459,7 +2498,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'del' && acc) { if (!confirm('Delete ' + nm + ' and the Bungie sign-ins saved in it? This cannot be undone.')) return; return run(async () => { await admCall('POST', '/delete', { id: acc.id }); ADM.acc = ADM.acc.filter((x) => x.id !== acc.id); }, nm + ' was deleted.'); }
     if (a === 'flv' || a === 'frm') {
       const k = b.closest('[data-fk]').dataset.fk, lv = a === 'frm' ? '' : b.dataset.lv; if (a === 'flv' && b.classList.contains('on')) return;
-      const n = Object.assign({}, ADM.fl); if (!lv || lv === 'on') delete n[k]; else n[k] = { level: lv, note: (ADM.fl[k] && ADM.fl[k].note) || '' };
+      const n = Object.assign({}, ADM.fl); if (!lv || (lv === 'on' && !OFFDEF.has(k))) delete n[k]; else n[k] = { level: lv, note: (ADM.fl[k] && ADM.fl[k].note) || '' };
       const c = (ADM.cat || []).find((x) => x.k === k), nm2 = c ? c.name : k;
       return run(async () => { ADM.fl = (await admCall('PUT', '/flags', { flags: n })).flags || {}; FLG = { flags: {}, dev: FLG.dev, role: FLG.role }; flagsLoad(true); }, nm2 + (lv ? ': ' + LVSEE[lv] + '.' : ' removed.') + ' Other copies of Pathfinder follow within 10 minutes.');
     }
@@ -2621,6 +2660,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   };
   const sico = (t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SICO[t] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
   let balT = 0, SSEC = (() => { try { return localStorage.getItem('gt_setsec') || 'Accounts'; } catch (e) { return 'Accounts'; } })();
+  let SWANT = SSEC;
   function balanceSettings(force) {
     const root = settingsSec; if (!root || !root.isConnected || !root.classList.contains('on')) return;
     let wrap = root.querySelector(':scope > .sset');
@@ -2642,6 +2682,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const names = [...new Set(cards.map(sect).filter(Boolean))];
     if (SSEC === 'Help') SSEC = 'About & help';
     if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts';
+    if (SWANT === 'Help') SWANT = 'About & help'; if (SWANT === 'Founder panel') SWANT = 'Founder'; if (SWANT === 'Keyboard shortcuts') SWANT = 'Shortcuts';
+    if (names.includes(SWANT)) SSEC = SWANT;
     if (!names.includes(SSEC)) SSEC = names[0] || 'Accounts';
     cards.forEach((c) => { c.classList.toggle('son', sect(c) === SSEC); });
     const navH = names.map((n) => `<div role="button" tabindex="0" class="sni${n === SSEC ? ' on' : ''}" data-ssec="${esc(n)}"${n === SSEC ? ' aria-current="page"' : ''}>${sico(n)}<span>${esc(n)}</span>${secBadge(n)}</div>`).join('');
@@ -2653,7 +2695,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.sni,.acw,[data-wp]')) { e.preventDefault(); e.target.click(); } });
   settingsSec.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ssec]'); if (!b) return;
-    SSEC = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) {   }
+    SSEC = SWANT = b.dataset.ssec; try { localStorage.setItem('gt_setsec', SSEC); } catch (er) {   }
     balanceSettings(true); const p = settingsSec.querySelector('.spane'); if (p && p.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 });
   });
   new MutationObserver(() => { clearTimeout(balT); balT = setTimeout(() => balanceSettings(false), 30); }).observe(settingsSec, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -2750,9 +2792,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
     const acw = e.target.closest('[data-acc]'); if (acw) { pickAcc(acw.dataset.acc); return; }
-    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
+    if (e.target.closest('[data-cln]')) { CLFORM = { id: '', n: '', d: '', own: '', relook: false }; CLMSG = ''; CLQ = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfn'); if (i) i.focus(); }, 0); return; }
     if (e.target.closest('[data-clx]') && (!e.target.closest('.clbox') || e.target.closest('.clbox [data-clx]'))) { CLFORM = null; CLMSG = ''; drawSettings(); return; }
-    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; drawSettings(); return; }
+    const cpk = e.target.closest('[data-clpick]'); if (cpk && CLFORM) { const own = clOwn(CLFORM); own.push(cpk.dataset.clpick); CLFORM.own = own.join(', '); CLFORM.ownSet = true; CLQ = ''; drawSettings(); setTimeout(() => { const i = document.getElementById('clfs'); if (i) i.focus(); }, 0); return; }
+    const cup = e.target.closest('[data-clunpick]'); if (cup && CLFORM) { CLFORM.own = clOwn(CLFORM).filter((x) => x.toLowerCase() !== cup.dataset.clunpick.toLowerCase()).join(', '); CLFORM.ownSet = true; drawSettings(); return; }
+    const cle = e.target.closest('[data-cle]'); if (cle) { const k = cle.dataset.cle, v = CLD[k] || {}; CLFORM = { id: k, n: v.n || '', d: v.d || '', own: (v.who || []).join(', '), relook: false, ownSet: false }; CLMSG = ''; CLQ = ''; drawSettings(); return; }
     const cld = e.target.closest('[data-cld]'); if (cld && !CLBUSY) {
       const k = cld.dataset.cld, n = (CLD[k] || {}).n || 'this style';
       if (!(await pfAsk({ title: 'Delete "' + n + '"?', text: 'Everyone using it goes back to Custom, and its look is gone for good. This cannot be undone.', ok: 'Delete', danger: true }))) return;
@@ -2852,6 +2896,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   settingsSec.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.own) ownToggle(e.target.checked); });
   settingsSec.addEventListener('input', (e) => {
     if (e.target.id === 'wlurl' || e.target.id === 'wltext') { WLD[e.target.id] = e.target.value; return; }
+    if (CLFORM && e.target.id === 'clfs') { CLQ = e.target.value; const el = document.querySelector('#settings .clpl'); if (el) el.innerHTML = clPickL(); return; }
     if (CLFORM && /^clf[ndor]$/.test(e.target.id)) { const f = { clfn: 'n', clfd: 'd', clfo: 'own', clfr: 'relook' }[e.target.id]; CLFORM[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (f === 'own') CLFORM.ownSet = true; return; }
     const k = e.target.dataset.sk; if (!k) return;
     if (LOOKK.has(k) && (!lookEdit() || LOCK[SET.ui])) {

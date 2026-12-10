@@ -980,6 +980,31 @@ async function bgCall(method, p, body) {
   if (j && j.meta) FLAGS_BGMETA = bgMetaClean(j.meta);
   return { bgs: FLAGS_BGS, meta: FLAGS_BGMETA };
 }
+async function muCall(method, p, body, raw) {
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
+  const c = rd(), sess = c.pfa && c.pfa.sess; if (!base || !sess) throw new Error('Sign in to your Pathfinder account first (Settings > Accounts).');
+  const r = await fetch(base + p, { method, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + sess }, body: raw || (body ? JSON.stringify(body) : undefined) });
+  const j = await readJson(r).catch(() => ({}));
+  if (!r.ok) throw new Error((j && j.message) || (r.status === 404 ? 'The music player is not set up on the token service yet.' : 'The token service said no (' + r.status + ').'));
+  return { ...j, base };
+}
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: /^\d+\.[a-f0-9]{24}$/.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0 });
+H('mu:list', async () => muSongs(await muCall('GET', '/music')));
+H('mu:add', async (e, v) => {
+  OBJ(v); const buf = v.buf instanceof ArrayBuffer ? Buffer.from(v.buf) : ArrayBuffer.isView(v.buf) ? Buffer.from(v.buf.buffer, v.buf.byteOffset, v.buf.byteLength) : null;
+  if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > 15 * 1048576) throw new Error('Songs can be up to 15 MB.');
+  const q = new URLSearchParams({ t: TXT(v.t || '', 80), a: TXT(v.a || '', 60), d: String(Math.max(0, Math.min(36000, Math.round(Number(v.d) || 0)))) });
+  return muSongs(await muCall('POST', '/music?' + q.toString(), null, buf));
+});
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muSongs(await muCall('POST', '/music/meta', { order: ARR(v.order, 100).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) })); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) })); });
+H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muSongs(await muCall('POST', '/music/c/' + id, { img })); });
+H('mu:raw', async (e, v) => {
+  OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 40); if (!/^[a-f0-9]{12}$/.test(id) || !/^\d+\.[a-f0-9]{24}$/.test(tk)) throw bad();
+  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : ''; if (!base) throw bad();
+  const r = await fetch(base + '/music/' + id + '?tk=' + encodeURIComponent(tk)); if (!r.ok) throw new Error('Could not read the song (' + r.status + ').');
+  const b = await r.arrayBuffer(); if (b.byteLength > 16 * 1048576) throw bad(); return b;
+});
+H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('DELETE', '/music/' + id)); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
 H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });
@@ -3976,7 +4001,7 @@ function fdGroups(df, test) {
     const real = (q) => { const t = q && q.so !== undefined && df.srcs ? df.srcs[q.so] || '' : ''; return /^\s*random perks:\s*this item cannot be reacquired/i.test(t) ? '' : t; };
     let src = real(d); if (!src) { const alt = g.hs.map((h) => df.d[h]).filter((q) => q && real(q)).sort((a, b) => (b.rv || 0) - (a.rv || 0))[0]; if (alt) src = real(alt); }
     const lc = g.n.toLowerCase(), rw = ACTS && ACTS.rw, ar = rw ? g.hs.some((h) => rw[h] && rw[h].length) : false;
-    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
+    return { h: g.h, hs: g.hs.slice(0, 12), n: g.n, i: g.i, t: g.t, r: g.r, e: g.e, am: g.am, sl: d.b || 0, fr, wm: g.wi >= 0 ? df.W[g.wi] || '' : '', gone: FD_GONE.test(src) ? 1 : 0, src, rv: d.rv || 0, att: (df.att || {})[lc] || [], lt: (df.lt || {})[lc] || [], ar: ar ? [1] : [] };
   });
 }
 function fdIndex(df) {
@@ -4116,6 +4141,61 @@ H('fd:weapon', async (e, v) => {
   let src = srcOf(d); if (!src) { const alt = hs.filter((x) => srcOf(df.d[x])).sort((a, b) => (df.d[b].rv || 0) - (df.d[a].rv || 0))[0]; if (alt) src = srcOf(df.d[alt]); }
   let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) {   }
   return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (await lootTables(df).catch(() => ({})))[String(d.n || '').toLowerCase()] || [], vs: ((await lvQuick(df)) || {})[String(d.n || '').toLowerCase()] || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
+});
+let FDR = null;
+function fdRollIx(df) {
+  if (FDR && FDR.v === df.v) return FDR;
+  const ws = fdGroups(df).map((g) => {
+    const cols = fdCols(df, g.h).map((c) => ({ l: c.label, s: new Set(c.opts.map((o) => o.n.toLowerCase())) }));
+    return { g, cols, frl: (g.fr || '').toLowerCase() };
+  });
+  return (FDR = { v: df.v, ws });
+}
+function fdFit(w, groups) {
+  const opts = groups.map((gr) => {
+    const o = []; w.cols.forEach((c, ci) => { const hit = gr.find((n) => c.s.has(n)); if (hit) o.push([ci, c.l, hit]); });
+    if (w.frl && gr.includes(w.frl)) o.push([-1, 'Frame', w.frl]);
+    return o;
+  });
+  if (opts.some((o) => !o.length)) return null;
+  const used = new Set(), pick = [];
+  const go = (i) => { if (i === opts.length) return true; for (const o of opts[i]) { if (o[0] >= 0 && used.has(o[0])) continue; if (o[0] >= 0) used.add(o[0]); pick[i] = o; if (go(i + 1)) return true; if (o[0] >= 0) used.delete(o[0]); } return false; };
+  return go(0) ? pick.slice() : null;
+}
+const FD_SRC = [['Raid', /\braid\b/i], ['Dungeon', /dungeon/i], ['Trials of Osiris', /trials/i], ['Iron Banner', /iron banner/i], ['Crucible', /crucible|competitive|glory rank|quickplay/i], ['Gambit', /gambit/i], ['Nightfall & Vanguard', /nightfall|grandmaster|vanguard|strike/i], ['Portal & Pinnacle Ops', /portal|pinnacle ops|fireteam ops|solo ops|onslaught/i], ['Events', /dawning|solstice|guardian games|festival of the lost|event/i], ['Exotic quests & missions', /exotic (quest|mission)|\bquest\b|mission/i], ['Seasons & episodes', /season|episode/i], ['Destinations', /pale heart|europa|neomuna|kepler|throne world|savathûn|moon|dreaming city|cosmodrome|edz|nessus|lost sector|public event|patrol/i], ['Vendors & engrams', /x[uû]r|banshee|ada-1|engram|vendor|rahool/i]];
+const fdSrcCat = (w) => { const t = [w.src || ''].concat(w.lt || [], w.att || []).join(' '); for (const [n, re] of FD_SRC) if (re.test(t)) return n; return 'Other'; };
+H('fd:roll', async (e, v) => {
+  OBJ(v); const df = await defs(), R = fdRollIx(df);
+  if (!ACTS) await actsDefs().catch(() => null);
+  const groups = ARR(v.groups || [], 6).map((gr) => ARR(gr, 12).map((n) => TXT(n, 80).trim().toLowerCase()).filter(Boolean)).filter((gr) => gr.length);
+  const f = v.f && typeof v.f === 'object' ? v.f : {};
+  const want = (k) => (f[k] === undefined || f[k] === '' ? null : String(f[k]));
+  const out = []; let total = 0;
+  for (const w of R.ws) {
+    const g = w.g;
+    if (want('t') && g.t !== want('t')) continue;
+    if (want('e') && String(g.e) !== want('e')) continue;
+    if (want('am') && String(g.am) !== want('am')) continue;
+    if (want('sl') && String(g.sl) !== want('sl')) continue;
+    if (want('r') && g.r !== want('r')) continue;
+    if (want('fr') && g.fr !== want('fr')) continue;
+    if (want('rel') && String(Math.floor((g.rv || 0) / 100)) !== want('rel')) continue;
+    const cat = fdSrcCat(g); if (want('src') && cat !== want('src')) continue;
+    const mt = groups.length ? fdFit(w, groups) : [];
+    if (!mt) continue;
+    total++;
+    if (out.length < 400) out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]) });
+  }
+  out.sort((a, b) => (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  await fdAddVs(df, out);
+  const uniq = (fn) => [...new Set(R.ws.map((x) => fn(x.g)).filter((x) => x !== '' && x !== undefined && x !== null && x !== 0))];
+  return { total, weapons: out, facets: { t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
+});
+H('fd:names', async () => {
+  const df = await defs(), X = fdIndex(df), out = [];
+  for (const [, p] of X.m) out.push([p.n, fdKind(p.c), p.w.size, p.i || '']);
+  for (const [k, p] of X.f) if (!X.m.has(k)) out.push([p.n, p.frame ? 'Frame' : 'Intrinsic', p.w.size, p.i || '']);
+  return out.sort((a, b) => b[2] - a[2]);
 });
 H('fd:perk', async (e, v) => {
   OBJ(v); const n = TXT(v.n, 80).trim().toLowerCase(), df = await defs(), X = fdIndex(df);
