@@ -329,7 +329,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 :root header #gtpfn .gtav img{display:block!important}
 #gtcrop{position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 #gtcrop.wide .gcm{width:min(620px,100%)}#gtcrop.wide canvas{aspect-ratio:16/9}#gtcrop .gcn{display:flex;align-items:center;gap:10px;margin:12px 4px 0;font-size:13px;color:var(--mute,#9aa0a8)}#gtcrop .gcn input{flex:1;min-width:0;padding:7px 10px;border-radius:7px;border:1px solid var(--g-line,#33363c);background:rgba(0,0,0,.3);color:#fff;font:inherit}
-.bgs .bgo{position:relative}.bgs .bgdel{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:rgba(0,0,0,.65)!important;color:#fff!important;font-size:15px;line-height:1;cursor:pointer;opacity:.85}.bgs .bgdel:hover{opacity:1;background:#c0392b!important}.bgup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}.bgup label{cursor:pointer}.bgup .mute{font-size:12.5px}.bgup .pfam{flex-basis:100%;margin:2px 0 0}
+.bgs .bgo{position:relative}.bgs .bgact{position:absolute;top:4px;right:4px;display:flex;gap:4px;opacity:0;transition:opacity .12s}.bgs .bgo:hover .bgact,.bgs .bgo:focus-within .bgact{opacity:1}@media (hover:none){.bgs .bgact{opacity:1}}.bgs .bgact button{width:24px;height:24px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:rgba(0,0,0,.72)!important;color:#fff!important;font-size:14px;line-height:1;cursor:pointer}.bgs .bgdel:hover{background:#c0392b!important}.bgs .bgren:hover{background:#2f6fd6!important}.bgup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}.bgup .bgupb{display:inline-flex;align-items:center;gap:8px;padding:8px 14px!important}.bgup .mute{font-size:12.5px}.bgup .pfam{flex-basis:100%;margin:2px 0 0}.bgrm{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.bgrm button{font-size:12.5px;padding:4px 10px!important}
+#gtcrop.ask .gcm{width:min(400px,100%)}#gtcrop .gca{margin:0 2px 12px;color:var(--mute,#aab1bc);font-size:14px;line-height:1.45}#gtcrop .gci{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid var(--g-line,#33363c);background:rgba(0,0,0,.3);color:#fff;font:inherit;margin-bottom:4px}#gtcrop .gcd{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 #gtcrop .gcm{width:min(380px,100%);background:var(--g-solid,#16181d);border:1px solid var(--g-line,#33363c);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:16px 18px 16px}
 #gtcrop .gch{display:flex;align-items:center;margin-bottom:12px}#gtcrop .gch b{font-size:17px;color:#fff;flex:1}
 #gtcrop .gcx{background:none!important;border:0!important;color:#cfd5de!important;font-size:24px!important;line-height:1;padding:0 4px!important;cursor:pointer}
@@ -1034,7 +1035,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const isUbg = (id) => /^u-[a-f0-9]{12}$/.test(String(id || ''));
   let UBG = (() => { try { const a = JSON.parse(localStorage.getItem('gt.bgs.c') || '[]'); return Array.isArray(a) ? a.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)) : []; } catch (e) { return []; } })();
   let UBGBASE = (() => { try { const b = localStorage.getItem('gt.bgs.b') || ''; return /^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(b) ? b : ''; } catch (e) { return ''; } })();
-  const bgAll = () => [...BGS, ...UBG.map((x) => ['u-' + x.id, x.n])];
+  let BGMETA = (() => { try { const m = JSON.parse(localStorage.getItem('gt.bgs.m') || '{}'); return { hide: Array.isArray(m.hide) ? m.hide : [], names: m.names && typeof m.names === 'object' ? m.names : {} }; } catch (e) { return { hide: [], names: {} }; } })();
+  const bgMetaSet = (m) => { if (!m) return; BGMETA = { hide: Array.isArray(m.hide) ? m.hide : [], names: m.names && typeof m.names === 'object' ? m.names : {} }; try { localStorage.setItem('gt.bgs.m', JSON.stringify(BGMETA)); } catch (e) {   } };
+  const bgAll = () => [...BGS.filter(([id]) => !id || !BGMETA.hide.includes(id)).map(([id, n]) => [id, (id && BGMETA.names[id]) || n]), ...UBG.map((x) => ['u-' + x.id, x.n])];
   const bgKnown = (id) => isUbg(id) || bgAll().some((b) => b[0] === id);
   const bgUrl = (id, thumb) => (isUbg(id) ? (UBGBASE ? UBGBASE + id.slice(2) : '') : `themes/${id}${thumb ? '_t' : ''}.jpg${bgQ(id)}`);
   const LOCK = { bray: { theme: 'beta', accent: '#f2b441', bg: 'traveler', n: 'Bray' }, manta: { theme: 'gold', accent: '#35e3cf', bg: 'lantern-gate', n: 'Manta' } };
@@ -1312,7 +1315,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
   const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
   let BGMSG = '';
-  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && isUbg(id) ? `<button type="button" class="bgdel" data-bgdel="${esc(id.slice(2))}" title="Remove this background for everyone" aria-label="Remove ${esc(n)}">&times;</button>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><label class="g btn" for="bgfile">Upload a background</label><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone.</span>${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
+  const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && id && window.gt && gt.bgMeta ? `<span class="bgact"><button type="button" class="bgren" data-bgren="${esc(id)}" title="Rename for everyone" aria-label="Rename ${esc(n)}">&#9998;</button><button type="button" class="bgdel" data-bgdel="${esc(id)}" title="Remove for everyone" aria-label="Remove ${esc(n)}">&times;</button></span>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><button type="button" class="b bgupb" data-bgup="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload a background</button><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone. &#9998; renames and &times; removes a picture for everyone.</span>${BGMETA.hide.length && gt.bgMeta ? `<div class="bgrm"><span class="mute">Removed:</span>${BGMETA.hide.map((h) => { const b0 = BGS.find((b) => b[0] === h); return b0 ? `<button type="button" class="g" data-bgunhide="${esc(h)}" title="Put it back for everyone">&#8634; ${esc(BGMETA.names[h] || b0[1])}</button>` : ''; }).join('')}</div>` : ''}${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
   function lockNote() {
     const k = SET.ui, own = LOCK[k], m = LKMSG ? ` <em class="lkm">${esc(LKMSG)}</em>` : '';
     if (own && myLook()) return lkDraft(k)
@@ -1411,6 +1414,21 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         else if (a === 'ok') { const o = document.createElement('canvas'); o.width = o.height = 192; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d0f13'; g.fillRect(0, 0, 192, 192); paint(g, 192, 192 / (2 * R)); try { close(picOut(o)); } catch (er) { close({ err: er }); } }
       });
       draw(); setTimeout(() => cv.focus(), 30);
+    });
+  }
+  function pfAsk(o) {
+    return new Promise((done) => {
+      const ov = document.createElement('div'); ov.id = 'gtcrop'; ov.className = 'ask'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+      const inp = o.input !== undefined;
+      ov.innerHTML = `<div class="gcm"><div class="gch"><b>${esc(o.title || 'Are you sure?')}</b><button type="button" class="gcx" data-ak="x" aria-label="Close">&times;</button></div>${o.text ? `<p class="gca">${esc(o.text)}</p>` : ''}${inp ? `<input type="text" class="gci" maxlength="32" value="${esc(o.input)}" aria-label="Name">` : ''}<div class="gcb"><span></span><button type="button" class="g" data-ak="x">Cancel</button><button type="button" class="${o.danger ? 'b gcd' : 'b'}" data-ak="ok">${esc(o.ok || 'OK')}</button></div></div>`;
+      document.body.appendChild(ov);
+      const box = ov.querySelector('.gci');
+      const close = (v) => { ov.remove(); document.removeEventListener('keydown', key, true); done(v); };
+      const yes = () => close(inp ? box.value : true), no = () => close(inp ? null : false);
+      const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); no(); } else if (e.key === 'Enter' && (!inp || document.activeElement === box)) { e.preventDefault(); yes(); } };
+      document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', (e) => { if (e.target === ov) return no(); const b = e.target.closest('[data-ak]'); if (b) (b.dataset.ak === 'ok' ? yes : no)(); });
+      setTimeout(() => { if (box) { box.focus(); box.select(); } else { const ok = ov.querySelector('[data-ak=ok]'); if (ok) ok.focus(); } }, 20);
     });
   }
   function bgEdit(bm, fname) {
@@ -1650,6 +1668,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
     const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '' };
     if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
+    if (r && r.bgmeta) { const w3 = JSON.stringify(BGMETA); bgMetaSet(r.bgmeta); if (w3 !== JSON.stringify(BGMETA)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
@@ -2454,12 +2473,31 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const cs = e.target.closest('[data-cst]');
     if (cs) { const [c, i] = cs.dataset.cst.split(':').map(Number); SET.cst[c][i] = SET.cst[c][i] ? 0 : 1; saveSet(); drawSettings(); if (window.__gtRender) window.__gtRender(); return; }
     if (e.target.closest('[data-lk]')) { lockToggle(); return; }
+    if (e.target.closest('[data-bgup]')) { const fi = g('bgfile'); if (fi) fi.click(); return; }
+    const bgAfter = (r, m) => { if (r) { if (Array.isArray(r.bgs)) { UBG = r.bgs; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } } bgMetaSet(r.meta); } BGMSG = m; migTheme(); applySet(); saveSet(); drawSettings(); };
+    const bgName = (id) => (bgAll().find((b) => b[0] === id) || [id, 'this background'])[1];
+    const bgr = e.target.closest('[data-bgren]');
+    if (bgr) {
+      e.stopPropagation(); const id = bgr.dataset.bgren, old = bgName(id);
+      const n = await pfAsk({ title: 'Rename background', text: 'The new name shows for everyone.', input: old, ok: 'Rename' }); if (n === null) return;
+      const nm = String(n).replace(/[^\w .'&-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 32); if (!nm || nm === old) return;
+      BGMSG = 'Renaming…'; drawSettings();
+      gt.bgMeta({ op: 'rename', id, n: nm }).then((r) => bgAfter(r, 'Renamed "' + old + '" to "' + nm + '".')).catch((er) => bgAfter(null, 'Could not rename it: ' + clean(er)));
+      return;
+    }
     const bgd = e.target.closest('[data-bgdel]');
     if (bgd) {
-      e.stopPropagation(); const id = bgd.dataset.bgdel, it = UBG.find((x) => x.id === id);
-      if (!confirm('Remove the background "' + ((it && it.n) || 'this one') + '" for everyone? Anyone using it goes back to no picture.')) return;
+      e.stopPropagation(); const id = bgd.dataset.bgdel, nm = bgName(id), up = isUbg(id);
+      const ok = await pfAsk({ title: 'Remove "' + nm + '"?', text: up ? 'This deletes the uploaded picture for everyone. Anyone using it goes back to no picture. This cannot be undone.' : 'This hides the picture for everyone. Anyone using it goes back to no picture. You can put it back from the Removed list.', ok: up ? 'Delete' : 'Remove', danger: true }); if (!ok) return;
       BGMSG = 'Removing…'; drawSettings();
-      gt.bgDel({ id }).then((r) => { UBG = r.bgs || []; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); } catch (er) {   } BGMSG = 'Removed.'; applySet(); drawSettings(); }).catch((er) => { BGMSG = 'Could not remove it: ' + clean(er); drawSettings(); });
+      (up ? gt.bgDel({ id: id.slice(2) }) : gt.bgMeta({ op: 'hide', id })).then((r) => bgAfter(r, 'Removed "' + nm + '".')).catch((er) => bgAfter(null, 'Could not remove it: ' + clean(er)));
+      return;
+    }
+    const bgu = e.target.closest('[data-bgunhide]');
+    if (bgu) {
+      const id = bgu.dataset.bgunhide;
+      BGMSG = 'Putting it back…'; drawSettings();
+      gt.bgMeta({ op: 'unhide', id }).then((r) => bgAfter(r, 'Put back for everyone.')).catch((er) => bgAfter(null, 'Could not put it back: ' + clean(er)));
       return;
     }
     const bgo = e.target.closest('[data-bg]'); if (bgo) { pickBg(bgo.dataset.bg); return; }
