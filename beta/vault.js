@@ -1699,7 +1699,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #gttabnote button:hover{color:#fff}
 @media (max-width:560px){#gttabnote{margin:8px 10px 0;font-size:13.5px}}`; document.head.appendChild(tn); }
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('[data-vsrf]')) return; const q = ((document.getElementById('vq') || {}).value || '').replace(/\b[a-z]+:\S+/gi, '').replace(/"/g, '').trim(); const nb = document.querySelector('#nav button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { const f = document.getElementById('fdq'); if (f && q) { f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); });
-  const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; gt.flagsGet({ force: !!force }).then((r) => {
+  let FLAT = 0; const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; FLAT = Date.now(); gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
     const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '', mycl: (r && Array.isArray(r.mycl)) ? r.mycl : [] };
     if (r && r.cl && r.looks && Object.keys(r.looks).length) { const w4 = JSON.stringify(CLD); clSync(r.cl); if (SET.ui && /^c-/.test(SET.ui) && !LOCK[SET.ui]) { switchUi('beta'); saveSet(); } if (w4 !== JSON.stringify(CLD)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
@@ -1768,6 +1768,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function helpLoad(quiet) {
     if (!window.gt || !gt.helpMine || HLP.loading) return;
+    if (quiet && HLP.at && Date.now() - HLP.at < 3e4) return;
+    HLP.at = Date.now();
     HLP.loading = true; if (!quiet) hDraw();
     try {
       HLP.list = await gt.helpMine(); HLP.unread = HLP.list.filter((x) => x.unread).length; SECN.Help = HLP.unread; if (!quiet) HLP.note = '';
@@ -1848,6 +1850,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const canLoad = () => { if (!gt.deskCanned) return; gt.deskCanned().then((l) => { DSK.can = l; if (DSK.t) dDraw(); }).catch(() => { DSK.can = DSK.can || []; }); };
   async function deskLoad(quiet) {
     if (!FLG.dev || !window.gt || !gt.deskList || DSK.loading) return;
+    if (quiet && DSK.at && Date.now() - DSK.at < 3e4) return;
+    DSK.at = Date.now();
     DSK.loading = true; if (!quiet) dDraw();
     const was = JSON.stringify(DSK.list);
     try {
@@ -1944,7 +1948,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         if (r && (r.reload || r.restart)) { afterAcct(r); return; }
         if (r && r.avail !== undefined) { PFA = r; ACL = null; if (r.added && window.gt && gt.acctList) gt.acctList().then((l) => { ACL = l; window.dispatchEvent(new Event('gtaccts')); }).catch(() => {}); if (r.added) PFAMSG = `Added ${r.added} Bungie account${r.added === 1 ? '' : 's'} from your Pathfinder account. Switch to ${r.added === 1 ? 'it' : 'them'} above.`; if (settingsSec.classList.contains('on')) dDraw(); }
       }
-      helpLoad(true); deskLoad(true); flagsLoad(true);
+      helpLoad(true); deskLoad(true); if (Date.now() - FLAT > 3e4) flagsLoad(true);
       if (window.__GT_WEB__ && Date.now() - verAt > 6e4) {
         verAt = Date.now();
         const v = await fetch('version.json', { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
@@ -2110,8 +2114,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .ucol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 #settings .ucol em{font-style:normal;font-weight:800;font-size:14px}
 #settings .ubar{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:3px;background:rgba(255,255,255,.06)}
-#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border-radius:0}
-#settings .ubar .pc{background:#7ab8e8}#settings .ubar .wb{background:#b98cf0}#settings .ubar .ph{background:#4fd1b5}
+#settings .ubar span{display:block;width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;cursor:default;opacity:1}
+#settings .ubar .usg-pc{background:#7ab8e8}#settings .ubar .usg-wb{background:#b98cf0}#settings .ubar .usg-ph{background:#4fd1b5}
 #settings .ucol.tod .ubar{box-shadow:0 0 0 2px color-mix(in srgb,var(--g-accent,#e8b84a) 70%,transparent)}
 #settings .udays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:6px 2px 0;text-align:center;font-size:12px;color:var(--mute,#9aa1ab)}#settings .udays .tod{color:var(--g-accent,#e8b84a);font-weight:700}
 #settings .ulegend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--mute,#9aa1ab)}#settings .ulegend span>b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -2139,7 +2143,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   async function admLoad() {
     ADM.busy = true; aDraw();
-    try { ADM.acc = (await admCall('GET', '/accounts')).accounts || []; ADM.use = await admCall('GET', '/usage').catch(() => null); { const fr = await admCall('GET', '/flags'); ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); } ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false; ADM.keys = PFA && PFA.owner ? ((await admCall('GET', '/keys').catch(() => ({}))).keys || []) : []; ADM.log = (await admCall('GET', '/log').catch(() => ({}))).log || null; ADM.ann = (await admCall('GET', '/announce').catch(() => ({}))).ann || null; ADM.blocks = (await admCall('GET', '/help/blocks').catch(() => ({}))).blocks || null; }
+    try {
+      const ac = await admCall('GET', '/accounts');
+      const [us, fr, ks, lg, an, bl] = await Promise.all([admCall('GET', '/usage').catch(() => null), admCall('GET', '/flags'), PFA && PFA.owner ? admCall('GET', '/keys').catch(() => ({})) : Promise.resolve({}), admCall('GET', '/log').catch(() => ({})), admCall('GET', '/announce').catch(() => ({})), admCall('GET', '/help/blocks').catch(() => ({}))]);
+      ADM.acc = ac.accounts || []; ADM.use = us; ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false;
+      ADM.keys = (ks && ks.keys) || []; ADM.log = (lg && lg.log) || null; ADM.ann = (an && an.ann) || null; ADM.blocks = (bl && bl.blocks) || null; }
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
@@ -2179,7 +2187,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const vals = D.map((d) => { const x = per[d] || { n: 0 }, n = x.n || 0, app = x.app || 0, web = x.web !== undefined ? x.web || 0 : Math.max(0, n - app), ph = Math.min(web, x.ph || 0); return { d, n, a: x.a || 0, app, wb: web - ph, ph, bt: x.beta || 0 }; });
     const top = Math.max(1, ...vals.map((v) => Math.max(v.n, v.app + v.wb + v.ph)));
     const H = (v) => ((v / top) * 100).toFixed(1) + '%';
-    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="pc" style="flex:${v.app}"></span><span class="wb" style="flex:${v.wb}"></span><span class="ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="bottom:${((v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
+    const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="bottom:${((v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
     const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD <= 10 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
     const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');

@@ -1058,15 +1058,17 @@ const SDTRIM = {
   DestinySandboxPerkDefinition: (o) => { const d = o.displayProperties || {}; return { displayProperties: { name: d.name || '', description: d.description || '', icon: d.icon || '' } }; },
   DestinyStatDefinition: (o) => ({ displayProperties: { icon: (o.displayProperties || {}).icon || '' } }),
 };
-let GILD = { at: 0, v: {} };
+let GILD = { at: 0, v: {} }, GILDP = null;
 async function gildedSet() {
   if (Date.now() - GILD.at < 600000) return GILD.v;
-  try {
+  if (GILDP) return GILDP;
+  GILDP = (async () => { try {
     await ensureM();
     const pr = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/?components=900`);
     GILD = { at: Date.now(), v: (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {} };
   } catch (e) { GILD.at = Date.now() - 540000; }
-  return GILD.v;
+  return GILD.v; })().finally(() => { GILDP = null; });
+  return GILDP;
 }
 async function titleOf(x) {
   const h = x.titleRecordHash; if (!h) return '';
@@ -1083,7 +1085,7 @@ async function isGilded(x) {
   if (!GLC) { try { GLC = JSON.parse(fs.readFileSync(apath('gild.json'), 'utf8')) || {}; } catch (e) { GLC = {}; } }
   const val = () => { const r = GILD.v[t.g]; return r && r.completedCount > 0 ? 1 : 0; };
   const fresh1 = GILD.at && Date.now() - GILD.at < 600000;
-  if (!fresh1 && GLC[t.g] !== undefined) { gildedSet().then(() => { const v2 = val(); if (GLC[t.g] !== v2) { GLC[t.g] = v2; glcSave(); } }).catch(() => {}); return GLC[t.g]; }
+  if (!fresh1 && GLC[t.g] !== undefined) { setTimeout(() => gildedSet().then(() => { const v2 = val(); if (GLC[t.g] !== v2) { GLC[t.g] = v2; glcSave(); } }).catch(() => {}), 20000); return GLC[t.g]; }
   await gildedSet(); const v = val(); if (GLC[t.g] !== v) { GLC[t.g] = v; glcSave(); } return v;
 }
 async function ent(type, h) { return api('/Destiny2/Manifest/' + type + '/' + h + '/', false); }

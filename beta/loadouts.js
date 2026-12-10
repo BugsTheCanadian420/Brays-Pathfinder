@@ -1652,7 +1652,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
     if (!ghostRun) setTimeout(fixGhosts, 1500);
     const chars = V.chars();
     if (!CH || !V.ent(CH)) CH = chars[0].id;
-    if (ARCH !== CH) artSel(); else if (AR === undefined) artLoad();
+    if (sec.classList.contains('on')) { if (ARCH !== CH) artSel(); else if (AR === undefined) artLoad(); }
     const c = V.ent(CH), S = V.set();
     const fa = document.activeElement, keep = fa && fa.id === 'dlf' ? [fa.selectionStart, fa.selectionEnd] : null;
     const side = chars.map((q) => `<div class="dl-cc${q.id === CH ? ' on' : ''}${S.emblems && q.em ? ' em' : ''}" data-dl="char" data-id="${esc(q.id)}" style="--cc:${V.CC[q.cls] || '#3a3d43'}${S.emblems && q.em ? `;background-image:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url(${esc(V.icon(q.em))})` : ''}"><div class="dn"><b>${esc(CL[q.cls] || 'Guardian')}</b>${q.tt ? `<small style="color:${q.gl ? '#f1cc4f' : '#d9a6ff'}">${esc(q.tt)}</small>` : ''}</div><span>${q.light}</span></div>`).join('');

@@ -632,9 +632,9 @@ html:has(#lsm){overflow:hidden}
     const d = V().D && V().D();
     if (!d) { if (tries++ < 20) setTimeout(boot, 3000); return; }
     await pollTotals();
-    setInterval(() => { pollTotals(); }, 300000);
+    setInterval(() => { if (!document.hidden) pollTotals(); }, 300000);
   };
-  setTimeout(boot, 6000);
+  setTimeout(boot, 20000);
 })();
 
 (() => {
