@@ -3,217 +3,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://www.bungie.net data:; connect-src 'self' https://www.bungie.net; base-uri 'none'; form-action 'none'">
 <title>Pathfinder stream overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 
-:root{--ink:#eef1f6;--mute:#a9b0bd;--panel:rgba(9,11,16,.80);--edge:rgba(255,255,255,.13);--kin:#e8e8e8;--arc:#79e2f2;--sol:#f2843a;--void:#b98ae6;--sta:#5d8dff;--str:#3fe38a;--exo:#e8c74a}
-html,body{margin:0;background:transparent;overflow:hidden}
-body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.ov{display:inline-flex;gap:8px;padding:6px;zoom:var(--z,1)}
+:root{--ink:#f2f4f8;--mute:rgba(226,231,240,.62);--line:rgba(255,255,255,.09);--ac:#e8b84a;--acr:232,184,74;--exo:#f0c64a;--exor:240,198,74}
+html,body{margin:0;background:transparent;overflow:hidden;color-scheme:normal}
+html{height:100%}
+body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#wrap{display:flex;width:100vw;justify-content:flex-start}
+#wrap.al-c{justify-content:center}#wrap.al-e{justify-content:flex-end}
+.ov{display:flex;gap:10px;padding:10px;zoom:var(--z,1);transition:opacity .6s ease}
+.ov.away{opacity:0}
 .ov.bar{flex-direction:row;align-items:stretch}
-.ov.col{flex-direction:column;width:350px}
-.ov.mini{flex-direction:row;align-items:center;gap:6px}
-.p{background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 10px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center}
-.ov.solid{--panel:#0b0d12;--edge:rgba(255,255,255,.16)}
-.ov.clear .p{background:none;border-color:transparent;box-shadow:none}
-.ov.clear{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
-.p::before{content:'';position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc,transparent)}
-.it{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;min-width:0}
-.ic{width:52px;height:52px;border-radius:3px;display:block;background:#1b1f27;box-shadow:inset 0 -3px 0 var(--acc,transparent);object-fit:cover}
-.ic.exo{outline:1px solid rgba(232,199,74,.55);outline-offset:-1px}
-.tx{min-width:0}
-.nm{font-weight:600;font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb{font-size:13px;color:var(--mute);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
-.pk span{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:500;white-space:nowrap}
-.pk img{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.07)}
-.ov.bar .w{max-width:300px}
-.hd{display:flex;align-items:baseline;gap:10px}
-.hd .nm{font-size:20px}
-.pw{font-weight:700;font-size:18px;color:var(--exo)}
-.act .nm{font-size:16px}
+.ov.col{flex-direction:column;width:360px}
+#wrap.al-e .ov.col{align-items:stretch}
+.ov.mini{flex-direction:row;align-items:center;gap:8px}
+.p{position:relative;display:flex;align-items:center;min-width:0;padding:11px 16px 11px 15px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(155deg,rgba(30,33,45,.90) 0%,rgba(13,14,20,.92) 62%);border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
+.p::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--e,var(--ac));box-shadow:0 0 12px rgba(var(--er,var(--acr)),.9)}
+.p::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(160px 90px at 0 0,rgba(var(--er,var(--acr)),.17),transparent 72%)}
+.p>*{position:relative;z-index:1}
+.ov.solid .p{background:#0d0f15;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.ov.clear .p{background:none;border-color:transparent;box-shadow:none;padding-left:12px}
+.ov.clear .p::after{display:none}
+.ov.clear{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.75)}
+.ov.bar .p{max-width:290px;padding:9px 14px 9px 13px}
+.ov.bar .ic{width:50px;height:50px}
+.ov.bar .it{gap:11px}
+.ov.bar .nm{font-size:18px}
+.ov.bar .p.g{min-width:0;max-width:320px;padding:0}
+.ov.bar .p.t{padding:9px 14px}
+.ov.bar .st{gap:14px}
+.ov.bar .st b{font-size:24px}
+.ov.col .p{width:100%;box-sizing:border-box}
 
-.ov.mini .p{padding:5px}
-.mi{position:relative;width:46px;height:46px}
-.mi .ic{width:46px;height:46px}
-.mi .mp{position:absolute;right:-4px;bottom:-4px;display:flex;gap:1px}
-.mi .mp img{width:18px;height:18px;border-radius:50%;background:rgba(9,11,16,.92);border:1px solid var(--edge)}
-.ov.mini .grp{display:flex;gap:8px;align-items:center}
+.it{display:flex;gap:13px;align-items:center;min-width:0}
+.ic{flex:none;width:56px;height:56px;border-radius:9px;display:block;object-fit:cover;background:#1a1e28;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),inset 0 -3px 0 var(--e,transparent)}
+.icw{position:relative;flex:none;line-height:0}
+.icw::after{content:'';position:absolute;left:6px;right:6px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--e,transparent);box-shadow:0 0 10px rgba(var(--er,0,0,0),.9)}
+.ic.exo{box-shadow:0 0 0 1.5px rgba(var(--exor),.85),0 0 16px rgba(var(--exor),.35)}
+.ic.sub{border-radius:50%;background:radial-gradient(circle,rgba(var(--er),.28),rgba(10,11,16,.6) 70%);box-shadow:0 0 0 1px rgba(var(--er),.55),0 0 18px rgba(var(--er),.35)}
+.tx{min-width:0;display:flex;flex-direction:column}
+.lb{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--er,var(--acr)),1);opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.lb img{width:14px;height:14px;flex:none}
+.lb.exo{color:var(--exo)}
+.nm{font-weight:600;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.sb{font-size:13.5px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:6px}
+.pk span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;border-radius:999px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.07);font-size:13px;font-weight:500;white-space:nowrap;line-height:1.35}
+.pk img{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.35)}
+.ov.clear .pk span{background:none;border-color:transparent;padding-left:0}
 
-@keyframes swap{0%{box-shadow:0 0 0 2px var(--acc,#fff),0 0 22px var(--acc,#fff)}100%{box-shadow:0 2px 10px rgba(0,0,0,.35)}}
-.p.new{animation:swap 1.6s ease-out}
-@media (prefers-reduced-motion:reduce){.p.new{animation:none}}
-.msg{display:none;font-size:14px;color:var(--mute);background:var(--panel);border:1px solid var(--edge);border-radius:5px;padding:8px 12px;margin:6px;max-width:420px}
+.ov.bar .pk{flex-wrap:nowrap;overflow:hidden;gap:10px;margin-top:4px}
+.ov.bar .pk span{background:none;border:0;padding:0;color:rgba(242,244,248,.82)}
+.ov.bar .pk img{width:18px;height:18px}
+.ov.bar .pk{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.p.g{padding:0;min-width:300px;align-items:stretch;background-color:#10121a;background-size:cover;background-position:left center}
+.p.g::after{background:linear-gradient(90deg,rgba(8,9,14,.25) 0%,rgba(8,9,14,.55) 45%,rgba(8,9,14,.88) 100%)}
+.p.g::before{background:var(--ac);box-shadow:0 0 12px rgba(var(--acr),.9)}
+.gin{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:11px 16px 11px 78px;box-sizing:border-box;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.p.g.noemb .gin{padding-left:16px}
+.gin .tx{flex:1}
+.gn{font-weight:700;font-size:21px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.gs b{color:var(--ac);font-weight:600}
+.pw{flex:none;text-align:right;line-height:1}
+.pw b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;color:var(--ac);letter-spacing:.01em;text-shadow:0 0 18px rgba(var(--acr),.45),0 1px 3px rgba(0,0,0,.8)}
+.pw b::before{content:'\25C6';font-size:15px;vertical-align:5px;margin-right:4px;opacity:.9}
+.pw small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:3px}
+.p.x{background-size:cover;background-position:center}
+.p.x::after{background:linear-gradient(90deg,rgba(10,11,16,.94) 0%,rgba(10,11,16,.80) 55%,rgba(10,11,16,.55) 100%)}
+.live{width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 0 rgba(255,77,94,.7);animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.65)}70%{box-shadow:0 0 0 7px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
+.tm{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.04em}
+.p.t{flex-direction:column;align-items:stretch;padding:10px 16px 11px 15px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.th .tm{font-size:14px;color:var(--mute)}
+.st{display:flex;gap:18px;margin-top:5px}
+.st div{display:flex;flex-direction:column;line-height:1}
+.st b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:27px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.st small{font-size:10.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.st .hi b{color:var(--ac);text-shadow:0 0 14px rgba(var(--acr),.4)}
+.st b.bump{animation:bump .9s ease-out}
+@keyframes bump{0%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
+.ov.mini .p{padding:6px;border-radius:12px}
+.ov.mini .p::before{display:none}
+.ov.mini .grp{display:flex;gap:7px;align-items:center}
+.mi{position:relative;line-height:0}
+.mi .ic{width:48px;height:48px}
+.mi .mp{position:absolute;right:-5px;bottom:-5px;display:flex;gap:1px}
+.mi .mp img{width:19px;height:19px;border-radius:50%;background:rgba(9,11,16,.95);box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.p.in{animation:cin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.p.out{animation:cout .3s ease-in both}
+@keyframes cout{to{opacity:0;transform:scale(.97)}}
+.p.swap{animation:swap 1.8s ease-out}
+@keyframes swap{0%{box-shadow:0 0 0 2px var(--e,#fff),0 0 28px var(--e,#fff),inset 0 1px 0 rgba(255,255,255,.07)}100%{box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}}
+@media (prefers-reduced-motion:reduce){.p.in,.p.out,.p.swap,.live,.st b.bump{animation:none}}
+
+.msg{display:none;font-size:14px;color:var(--mute);background:rgba(12,13,19,.92);border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:10px;max-width:460px}
 body.pv .msg.on{display:inline-block}
 </style>
 </head>
 <body>
 <div class="msg" id="msg"></div>
-<div id="ov" class="ov"></div>
-<script>
-(function () {
-  'use strict';
-  var Q = new URLSearchParams(location.search);
-  var P = (Q.get('p') || '').split('-'), MT = /^\d{1,2}$/.test(P[0] || '') ? P[0] : '', MID = /^\d{5,25}$/.test(P[1] || '') ? P[1] : '';
-  var CH = /^\d{5,25}$/.test(Q.get('c') || '') ? Q.get('c') : 'last';
-  var SHOW = Q.get('s') || 'swkax', LAY = ({ bar: 1, col: 1, mini: 1 })[Q.get('l')] ? Q.get('l') : 'bar';
-  var Z = Math.min(200, Math.max(50, parseInt(Q.get('z'), 10) || 100)) / 100;
-  var PREVIEW = Q.get('pv') === '1', LOOK = ({ solid: 1, clear: 1 })[Q.get('b')] ? Q.get('b') : '';
-  if (PREVIEW) document.body.classList.add('pv');
-  var ov = document.getElementById('ov'), msgEl = document.getElementById('msg');
-  ov.className = 'ov ' + LAY + (LOOK ? ' ' + LOOK : ''); ov.style.setProperty('--z', Z);
-  var on = function (k) { return SHOW.indexOf(k) >= 0; };
-  var msg = function (t) { msgEl.textContent = t || ''; msgEl.classList.toggle('on', !!t); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var B = 'https://www.bungie.net', KEY = '';
-  var BK = { sub: 3284755031, kin: 1498876634, en: 2465295065, pow: 953998645, arm: [3448274439, 3551918588, 14239492, 20886954, 1585787867] };
-  var DMG = { 1: 'var(--kin)', 2: 'var(--arc)', 3: 'var(--sol)', 4: 'var(--void)', 6: 'var(--sta)', 7: 'var(--str)' };
-  var CLS = ['Titan', 'Hunter', 'Warlock'];
-  var ORBIT = 82913930;
-
-  if (!MT || !MID) { msg('This overlay link is missing the player. Make a new one in Pathfinder: Settings > Stream overlay.'); document.body.classList.add('pv'); return; }
-
-  function timed(p, ms) { return Promise.race([p, new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
-  async function api(path) {
-    var r = await timed(fetch(B + '/Platform' + path, { headers: { 'X-API-Key': KEY }, cache: 'no-store' }), 15000);
-    var j = await r.json().catch(function () { return {}; });
-    if (j.ErrorCode && j.ErrorCode !== 1) { var e = new Error(j.Message || 'Bungie error'); e.code = j.ErrorCode; throw e; }
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return j.Response;
-  }
-  var DEF = {}, MV = '';
-  try { var sv = JSON.parse(localStorage.getItem('pfov_defs') || 'null'); if (sv && sv.v) { DEF = sv.d || {}; MV = sv.v; } } catch (e) {   }
-  var saveT = 0;
-  function saveDefs() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('pfov_defs', JSON.stringify({ v: MV, d: DEF })); } catch (e) { DEF = {}; } }, 500); }
-  async function def(type, h) {
-    var k = type[0] + h; if (DEF[k]) return DEF[k];
-    var d = await api('/Destiny2/Manifest/' + type + '/' + (h >>> 0) + '/').catch(function () { return null; });
-    if (!d) return null;
-    var dp = d.displayProperties || {}, o = { n: dp.name || '', i: dp.icon || '' };
-    if (type === 'DestinyInventoryItemDefinition') {
-      o.t = d.itemTypeDisplayName || ''; o.x = d.inventory && d.inventory.tierType === 6 ? 1 : 0;
-      o.c = (d.plug && d.plug.plugCategoryIdentifier) || '';
-      o.dm = (d.talentGrid && d.talentGrid.hudDamageType) || d.defaultDamageType || 0;
-    } else if (type === 'DestinyActivityDefinition') {
-      o.n = (d.originalDisplayProperties && d.originalDisplayProperties.name) || o.n; o.pg = d.placeHash || 0; o.mt = d.directActivityModeHash || 0;
-    }
-    DEF[k] = o; saveDefs(); return o;
-  }
-  async function defs(type, list) { return Promise.all(list.map(function (h) { return def(type, h); })); }
-
-  async function sockets(sk, want) {
-    var hs = (sk || []).filter(function (s) { return s.plugHash && s.isEnabled !== false && s.isVisible !== false; }).map(function (s) { return s.plugHash; });
-    var ds = await defs('DestinyInventoryItemDefinition', hs);
-    return ds.filter(function (d) { return d && d.n && want(d.c); });
-  }
-  var isTrait = function (c) { return c === 'frames'; };
-
-  var last = {}, first = true, failN = 0;
-  async function load() {
-    if (!KEY) {
-      var cfg = await timed(fetch('web-config.json', { cache: 'no-store' }), 10000).then(function (r) { return r.json(); }).catch(function () { return null; });
-      KEY = (cfg && cfg.bungie && cfg.bungie.apiKey) || '';
-      if (!KEY) throw new Error('Pathfinder is not set up on this site.');
-      try { var mf = await api('/Destiny2/Manifest/'); if (mf && mf.version && mf.version !== MV) { MV = mf.version; DEF = {}; saveDefs(); } } catch (e) {   }
-    }
-    var pr = await api('/Destiny2/' + MT + '/Profile/' + MID + '/?components=100,200,204,205,300,305');
-    var chars = (pr.characters && pr.characters.data) || {};
-    var cid = CH;
-    if (cid === 'last' || !chars[cid]) { cid = Object.keys(chars).sort(function (a, b) { return new Date(chars[b].dateLastPlayed) - new Date(chars[a].dateLastPlayed); })[0]; }
-    if (!cid) throw new Error('No characters found for this player.');
-    var ch = chars[cid], eq = ((pr.characterEquipment && pr.characterEquipment.data && pr.characterEquipment.data[cid]) || {}).items || [];
-    if (!eq.length) throw new Error('Bungie is not sharing this player\'s gear. In Destiny or on bungie.net, privacy must allow others to see what you have equipped.');
-    var inst = (pr.itemComponents && pr.itemComponents.instances && pr.itemComponents.instances.data) || {};
-    var sock = (pr.itemComponents && pr.itemComponents.sockets && pr.itemComponents.sockets.data) || {};
-    var bucket = function (b) { return eq.filter(function (i) { return i.bucketHash === b; })[0]; };
-    var out = { ch: ch, name: (pr.profile && pr.profile.data && pr.profile.data.userInfo && (pr.profile.data.userInfo.bungieGlobalDisplayName || pr.profile.data.userInfo.displayName)) || '' };
-
-    if (on('s')) {
-      var sc = bucket(BK.sub);
-      if (sc) {
-        var sd = await def('DestinyInventoryItemDefinition', sc.itemHash);
-        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects|totems)$/.test(c); });
-        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /(aspects|totems)$/.test(d.c); }) };
-      }
-    }
-    if (on('w')) {
-      out.w = await Promise.all([BK.kin, BK.en, BK.pow].map(async function (b) {
-        var it = bucket(b); if (!it) return null;
-        var d = await def('DestinyInventoryItemDefinition', it.itemHash), ins = inst[it.itemInstanceId] || {};
-        var pk = on('k') ? await sockets(sock[it.itemInstanceId] && sock[it.itemInstanceId].sockets, function (c) { return isTrait(c) || (d && d.x && c === 'intrinsics'); }) : [];
-        pk.sort(function (a, b2) { return (a.c === 'intrinsics' ? 0 : 1) - (b2.c === 'intrinsics' ? 0 : 1); });
-        return { h: it.itemHash + ':' + it.itemInstanceId, d: d, dm: ins.damageType || (d && d.dm) || 1, pk: pk.slice(0, 3) };
-      }));
-      out.w = out.w.filter(Boolean);
-    }
-    if (on('a')) {
-      for (var i = 0; i < BK.arm.length; i++) {
-        var a = bucket(BK.arm[i]); if (!a) continue;
-        var ad = await def('DestinyInventoryItemDefinition', a.itemHash);
-        if (ad && ad.x) { var ap = await sockets(sock[a.itemInstanceId] && sock[a.itemInstanceId].sockets, function (c) { return c === 'intrinsics'; }); out.arm = { h: a.itemHash, d: ad, pk: ap.filter(function (p) { return p.n !== ad.n; })[0] }; break; }
-      }
-    }
-    if (on('x')) {
-      var ca = pr.characterActivities && pr.characterActivities.data && pr.characterActivities.data[cid];
-      if (ca && ca.currentActivityHash) {
-        if (ca.currentActivityHash === ORBIT) out.act = { n: 'In orbit' };
-        else {
-          var adf = await def('DestinyActivityDefinition', ca.currentActivityHash), md = ca.currentActivityModeHash ? await def('DestinyActivityModeDefinition', ca.currentActivityModeHash) : null;
-          if (adf && adf.n) out.act = { n: adf.n, m: md && md.n && md.n !== adf.n ? md.n : '', at: ca.dateActivityStarted };
-        }
-      }
-    }
-    return out;
-  }
-
-  function img(i, cls) { return i ? '<img class="' + (cls || 'ic') + '" src="' + B + esc(i) + '" alt="">' : '<span class="' + (cls || 'ic') + '"></span>'; }
-  function perks(list) { return list && list.length ? '<div class="pk">' + list.map(function (p) { return '<span>' + img(p.i, '') + esc(p.n) + '</span>'; }).join('') + '</div>' : ''; }
-  function mins(at) { var m = Math.floor((Date.now() - new Date(at)) / 60000); return isFinite(m) && m >= 1 ? (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') : ''; }
-  function card(key, acc, inner, extra) { var nw = !first && last[key.split('=')[0]] !== undefined && last[key.split('=')[0]] !== key; return { k: key, h: '<div class="p' + (extra ? ' ' + extra : '') + (nw ? ' new' : '') + '" style="--acc:' + acc + '">' + inner + '</div>' }; }
-
-  function draw(o) {
-    var parts = [], mini = LAY === 'mini';
-    var subAcc = function (d) { return /prismatic/i.test(d.n) ? 'linear-gradient(var(--sol),var(--arc),var(--void))' : (DMG[d.dm] || 'var(--kin)'); };
-    if (on('g') && !mini) parts.push(card('g=' + o.ch.characterId, 'var(--exo)', '<div class="hd"><span class="nm">' + esc(o.name) + '</span><span class="sb">' + esc(CLS[o.ch.classType] || '') + '</span><span class="pw">' + esc(o.ch.light) + '</span></div>'));
-    if (o.sub) {
-      var s = o.sub, acc = subAcc(s.d);
-      if (mini) parts.push(card('s=' + s.h, acc, '<div class="grp"><div class="mi">' + img(s.d.i) + '</div>' + (s.sup ? '<div class="mi">' + img(s.sup.i) + '</div>' : '') + '</div>'));
-      else parts.push(card('s=' + s.h + (s.sup ? s.sup.n : ''), acc, '<div class="it">' + img(s.d.i) + '<div class="tx"><div class="nm">' + esc(s.sup ? s.sup.n : s.d.n) + '</div><div class="sb">' + esc(s.d.n) + '</div>' + perks(s.asp) + '</div></div>'));
-    }
-    (o.w || []).forEach(function (w, i) {
-      var acc = DMG[w.dm] || 'var(--kin)', d = w.d || {};
-      if (mini) parts.push(card('w' + i + '=' + w.h, acc, '<div class="mi">' + img(d.i, 'ic' + (d.x ? ' exo' : '')) + (w.pk.length ? '<div class="mp">' + w.pk.slice(-2).map(function (p) { return img(p.i, ''); }).join('') + '</div>' : '') + '</div>'));
-      else parts.push(card('w' + i + '=' + w.h, acc, '<div class="it">' + img(d.i, 'ic' + (d.x ? ' exo' : '')) + '<div class="tx"><div class="nm">' + esc(d.n) + '</div><div class="sb">' + esc(d.t) + '</div>' + perks(w.pk) + '</div></div>', 'w'));
-    });
-    if (o.arm) {
-      var a = o.arm;
-      if (mini) parts.push(card('a=' + a.h, 'var(--exo)', '<div class="mi">' + img(a.d.i, 'ic exo') + '</div>'));
-      else parts.push(card('a=' + a.h, 'var(--exo)', '<div class="it">' + img(a.d.i, 'ic exo') + '<div class="tx"><div class="nm">' + esc(a.d.n) + '</div><div class="sb">' + esc(a.pk ? a.pk.n : a.d.t) + '</div></div></div>'));
-    }
-    if (o.act && !mini) {
-      var t = o.act.at ? mins(o.act.at) : '';
-      parts.push(card('x=' + o.act.n, 'rgba(255,255,255,.45)', '<div class="tx"><div class="sb">' + esc(o.act.m || 'Playing') + (t ? ', ' + esc(t) : '') + '</div><div class="nm">' + esc(o.act.n) + '</div></div>', 'act'));
-    }
-    var nl = {}; parts.forEach(function (p) { nl[p.k.split('=')[0]] = p.k; });
-    ov.innerHTML = parts.map(function (p) { return p.h; }).join('');
-    last = nl; first = false;
-  }
-
-  async function tick() {
-    var wait = 20000;
-    try { var o = await load(); draw(o); msg(''); failN = 0; }
-    catch (e) {
-      failN++;
-      if (e.code === 51 || e.code === 36) wait = 60000;
-      if (e.code === 5) { msg('Destiny is down for maintenance. The overlay comes back by itself.'); wait = 120000; }
-      else msg(String(e.message || e));
-      if (failN > 5) wait = Math.max(wait, 60000);
-    }
-    setTimeout(tick, wait);
-  }
-  tick();
-})();
-</script>
+<div id="wrap"><div id="ov" class="ov"></div></div>
+<script src="overlay.js?v=0.3.69-beta.3"></script>
 </body></html>

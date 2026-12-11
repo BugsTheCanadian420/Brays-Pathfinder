@@ -1,0 +1,1 @@
+setTimeout(function(){document.documentElement.classList.add('gtready')},4000);try{new MutationObserver(function(m,o){if(document.documentElement.classList.contains('gtready')){window.__GT_SHOWN__=Math.round(performance.now());o.disconnect();}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});}catch(e){}

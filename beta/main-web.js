@@ -883,7 +883,7 @@ H('bd:defs', async (e, v) => {
       const sh = idf.equippingBlock && idf.equippingBlock.equipableItemSetHash, sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
       if (sd) {
         const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
-        it.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks: (sd.setPerks || []).map((q, qi) => { const dp = pds[qi] && pds[qi].displayProperties; return dp ? { n: dp.name || '', d: String(dp.description || '').slice(0, 400), i: dp.icon || '', rc: q.requiredSetCount || 0 } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc) };
+        it.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks: (sd.setPerks || []).map((q, qi) => { const dp = pds[qi] && pds[qi].displayProperties; return dp ? { h: q.sandboxPerkHash, n: dp.name || '', d: String(dp.description || '').slice(0, 400), i: dp.icon || '', rc: q.requiredSetCount || 0 } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc) };
       }
     } catch (er) {   }
   }));
@@ -1461,7 +1461,7 @@ H('item:detail', async (e, v) => { await ensureM();
   const perkIdx = new Set();
   if (idf && idf.itemType === 3 && idf.sockets && Array.isArray(idf.sockets.socketCategories)) idf.sockets.socketCategories.forEach((c) => { if (c.socketCategoryHash === 4241085061) (c.socketIndexes || []).forEach((i) => perkIdx.add(i)); });
   if (isSub) out.dis = socks.map((s, idx) => (s.isEnabled === false ? idx : -1)).filter((i) => i >= 0);
-  if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { n: a.n, i: a.i, d: a.d }; });
+  if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { h: s.plugHash, n: a.n, i: a.i, d: a.d }; });
   const subOpts = {};
   if (isSub && idf && idf.sockets && idf.sockets.socketEntries) {
     const PL = await plugsGet().catch(() => null), char = v.char ? ID(v.char) : '';
@@ -1480,8 +1480,8 @@ H('item:detail', async (e, v) => { await ensureM();
     if (!s.isVisible && !isSub) return;
     if (isSub && s.isEnabled === false) return;
     const act = df.p[s.plugHash];
-    if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { n: act.n, i: act.i, d: act.d };
-    if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { n: act.n, i: act.i, d: act.d }; return; }
+    if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { h: s.plugHash, n: act.n, i: act.i, d: act.d };
+    if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { h: s.plugHash, n: act.n, i: act.i, d: act.d }; return; }
     if (act && COS.test(act.c || '') && !/memento|tracker/i.test(act.c || '')) { out.cos.push({ h: s.plugHash, si: idx, n: act.n, i: act.i, d: act.d, c: act.c }); return; }
     if (!act || /intrinsic/i.test(act.c || '') || (!isSub && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
     const opts = (rp[idx] || []).map((o) => ({ h: o.plugItemHash, ci: o.canInsert !== false && o.enabled !== false, ...df.p[o.plugItemHash] })).filter((o) => o.n);
@@ -1498,7 +1498,7 @@ H('item:detail', async (e, v) => { await ensureM();
     if (sd) {
       const sp = [];
       const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
-      (sd.setPerks || []).forEach((q, qi) => { const pd = pds[qi], dp = pd && pd.displayProperties; if (dp) sp.push({ n: dp.name || '', d: dp.description || '', i: dp.icon || '', rc: q.requiredSetCount || 0 }); });
+      (sd.setPerks || []).forEach((q, qi) => { const pd = pds[qi], dp = pd && pd.displayProperties; if (dp) sp.push({ h: q.sandboxPerkHash, n: dp.name || '', d: dp.description || '', i: dp.icon || '', rc: q.requiredSetCount || 0 }); });
       out.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', h: +sh, perks: sp.sort((a, b) => a.rc - b.rc) };
     }
   } catch (er) {   }
@@ -4526,7 +4526,7 @@ H('app:badge', (e, v) => {
 let CLAR = null;
 async function clarity() {
   if (CLAR && Date.now() - CLAR.at < 12 * 3600 * 1000) return CLAR.d;
-  const f = path.join(app.getPath('userData'), 'clarity.json'); await webBig();
+  const f = path.join(app.getPath('userData'), 'clarity2.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (Date.now() - o.at < 24 * 3600 * 1000) { CLAR = o; return o.d; } } catch (e) {   }
   try {
     const j = await readJson(await fetch('https://database-clarity.github.io/Live-Clarity-Database/descriptions/dim.json', { headers: { 'User-Agent': UA } }));
@@ -4534,7 +4534,7 @@ async function clarity() {
     for (const k in j) {
       const en = j[k] && j[k].descriptions && j[k].descriptions.en; if (!Array.isArray(en)) continue;
       const lines = en.map((l) => (l.linesContent || []).map((c) => String(c.text || '')).join('')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-      if (lines) d[k] = lines.slice(0, 1500);
+      if (lines) { d[k] = lines.slice(0, 1500); const nm = String((j[k] && j[k].name) || '').trim().toLowerCase(); if (nm && !d['n:' + nm]) d['n:' + nm] = d[k]; }
     }
     CLAR = { at: Date.now(), d }; fs.writeFileSync(f, JSON.stringify(CLAR)); return d;
   } catch (e) { if (CLAR) return CLAR.d; try { return JSON.parse(fs.readFileSync(f, 'utf8')).d; } catch (er) { return {}; } }
