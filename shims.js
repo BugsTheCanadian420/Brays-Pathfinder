@@ -217,8 +217,8 @@
 
   const BASE_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
   G.flush = () => flush();
-  const IS_BETA = !!window.__GT_BETA__;
-  G.authRedirect = (url, state) => { try { sessionStorage.setItem('gt.oauth.state', state); if (IS_BETA) localStorage.setItem('gt_beta_back', String(Date.now())); } catch (e) {   } let gone = false; const go = () => { if (!gone) { gone = true; location.assign(url); } }; flush().then(go, go); setTimeout(go, 1500); };
+  const IS_BETA = !!window.__GT_BETA__, IS_DEV = !!window.__GT_DEV__;
+  G.authRedirect = (url, state) => { try { sessionStorage.setItem('gt.oauth.state', state); if (IS_DEV) document.cookie = 'pfdevback=1; Path=/; Max-Age=900; Secure; SameSite=Lax'; else if (IS_BETA) localStorage.setItem('gt_beta_back', String(Date.now())); } catch (e) {   } let gone = false; const go = () => { if (!gone) { gone = true; location.assign(url); } }; flush().then(go, go); setTimeout(go, 1500); };
 
   let readyRes; G.ready = new Promise((r) => { readyRes = r; });
   G.start = async function () {

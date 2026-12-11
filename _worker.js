@@ -1,4 +1,4 @@
-const API = "https://api.d2pathfinder.com", REPO = "BugsTheCanadian420/Brays-Pathfinder", DOMAIN = "d2pathfinder.com", VER = "0.3.68";
+const API = "https://api.d2pathfinder.com", REPO = "BugsTheCanadian420/Brays-Pathfinder", DOMAIN = "d2pathfinder.com", VER = "0.3.69";
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const api = (env, p) => (env.TOKEN && env.TOKEN.fetch ? env.TOKEN.fetch(new Request(API + p, { headers: { Accept: 'application/json' } })) : fetch(API + p, { headers: { Accept: 'application/json' } }));
 let REL = null;
@@ -101,6 +101,7 @@ export default {
     const r = await SITE.fetch(request, env, ctx);
     try {
       const out = new Response(r.body, r); for (const [k, v] of Object.entries(SECH)) if (!out.headers.has(k)) out.headers.set(k, v);
+      if (/\/overlay(\.html)?$/i.test(new URL(request.url).pathname)) { out.headers.delete('X-Frame-Options'); out.headers.set('Content-Security-Policy', 'frame-ancestors *'); }
       const u = new URL(request.url);
       if (VER && r.status === 200 && u.searchParams.get('v') === VER && !u.pathname.startsWith('/beta/') && !u.pathname.startsWith('/dev/') && /\.(js|css|png|jpe?g|webp|svg|woff2?)$/i.test(u.pathname)) out.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       return out;

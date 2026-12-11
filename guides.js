@@ -5,8 +5,11 @@
   const E = typeof esc === 'function' ? esc : (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const B = (p) => (!p ? '' : /^https?:/.test(p) ? p : p[0] === '/' ? 'https://www.bungie.net' + p : /^g\/[\w.-]+$/.test(p) ? p : '');
   const norm = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const CAT = { Raid: ['Raids', '--cr'], Dungeon: ['Dungeons', '--cd'], 'Exotic mission': ['Exotic missions', '--cx'], 'Secret triumph': ['Secret triumphs', '--cs'] };
-  const ORDER = ['Raid', 'Dungeon', 'Exotic mission', 'Secret triumph'];
+  const CAT = { Raid: ['Raids', '--cr'], Dungeon: ['Dungeons', '--cd'], 'Exotic mission': ['Exotic missions', '--cx'], 'Low man': ['Low man', '--cl'], 'Secret triumph': ['Secret triumphs', '--cs'] };
+  const ORDER = ['Raid', 'Dungeon', 'Exotic mission', 'Low man', 'Secret triumph'];
+  const baseOf = (g) => (g.base && GG.find((x) => x.id === g.base)) || g;
+  const lk = (g) => baseOf(g).id;
+  const team = (g) => g.team || (g.players ? g.players + ' players' : '');
   const gd = () => { try { return Array.isArray(GD) ? GD : []; } catch (e) { return []; } };
   const full = (n) => { try { return FULL[n]; } catch (e) { return null; } };
   const built = (k) => { try { return BUILT[k]; } catch (e) { return ''; } };
@@ -24,9 +27,9 @@
   if (!lb) { lb = document.createElement('div'); lb.id = 'gx-lb'; lb.hidden = true; lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb); lb.onclick = () => { lb.hidden = true; }; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) lb.hidden = true; });
 
-  const art = (g) => ART.img[g.id] || (g.b && typeof thumbOf === 'function' ? thumbOf(g.b) : '') || '';
+  const art = (g) => { const o = baseOf(g); return ART.img[o.id] || (o.b && typeof thumbOf === 'function' ? thumbOf(o.b) : '') || ''; };
   const catVar = (t) => `var(${(CAT[t] || CAT.Raid)[1]})`;
-  const blurb = (g) => E([g.players ? g.players + ' players' : '', g.enc.filter((e) => e.kind === 'enc').length + ' encounters'].filter(Boolean).join(' · ')) + `<i class="gx-loc"> · ${E(g.loc.split('(')[0].trim())}</i>`;
+  const blurb = (g) => E([team(g), g.enc.filter((e) => e.kind === 'enc').length + ' encounters'].filter(Boolean).join(' · ')) + `<i class="gx-loc"> · ${E(g.loc.split('(')[0].trim())}</i>`;
 
   function cardHTML(g) {
     const a = art(g);
@@ -39,7 +42,7 @@
     const count = (t) => GG.filter((g) => g.type === t).length + ex.filter((g) => g[0] === t).length;
     const cats = ORDER.filter((t) => count(t));
     $('gchips').innerHTML = ['All', ...cats].map((t) => `<button role="tab" aria-selected="${cat === t}" class="${cat === t ? 'on' : ''}" data-c="${E(t)}">${t === 'All' ? 'All' : CAT[t][0]}<small>${t === 'All' ? GG.length + ex.length : count(t)}</small></button>`).join('');
-    const hit = (g) => !q || norm([g.n, g.loc, g.intro, ...g.enc.map((e) => e.n)].join(' ')).includes(q);
+    const hit = (g) => !q || norm([g.n, g.loc, g.intro, ...(g.k || []), ...g.enc.map((e) => e.n)].join(' ')).includes(q);
     const hitO = (g) => !q || norm(g[1] + ' ' + g[2] + ' ' + (g[3] || []).join(' ')).includes(q);
     let h = '';
     for (const t of cats) {
@@ -92,8 +95,9 @@
     if (e.roles && e.roles.length) h += `<ul class="gx-roles" aria-label="Roles">${e.roles.map((r) => `<li>${E(r)}</li>`).join('')}</ul>`;
     if (e.steps && e.steps.length) h += `<ol class="gx-steps">${e.steps.map((s) => `<li>${E(s)}</li>`).join('')}</ol>`;
     if (e.dps) h += `<div class="gx-call gx-dps"><b>Damage phase</b>${E(e.dps)}</div>`;
-    if (e.wipes && e.wipes.length) h += `<div class="gx-call gx-wipe"><b>The team wipes or you die if</b>${ul(e.wipes)}</div>`;
-    if (e.tips && e.tips.length) h += `<div class="gx-call gx-tip"><b>Tips</b>${ul(e.tips)}</div>`;
+    const lm = g.type === 'Low man';
+    if (e.wipes && e.wipes.length) h += `<div class="gx-call gx-wipe"><b>${lm ? 'Ends a flawless run' : 'The team wipes or you die if'}</b>${ul(e.wipes)}</div>`;
+    if (e.tips && e.tips.length) h += `<div class="gx-call gx-tip"><b>${lm ? 'Solo tip' : 'Tips'}</b>${ul(e.tips)}</div>`;
     if (e.chal) h += `<div class="gx-call gx-chal"><b>Challenge: ${E(e.chal.n)}</b>${E(e.chal.d)}</div>`;
     if (L) h += `<div class="gx-drops"><b>Drops</b>${L.map((n) => chip(g, n)).join('')}</div>`;
     h += shotHTML(S.by[i]);
@@ -101,7 +105,7 @@
   }
   function chip(g, n) {
     const base = String(n).replace(/\s*\(.*\)$/, '');
-    const it = (ART.loot[g.id] || []).find((x) => norm(x.n) === norm(base));
+    const it = (ART.loot[lk(g)] || []).find((x) => norm(x.n) === norm(base));
     return `<span class="gx-chip">${it ? `<img src="${E(B(it.i))}" alt="" loading="lazy">` : ''}${E(n)}</span>`;
   }
   const ARMOR = new Set([3448274439, 3551918588, 14239492, 20886954, 1585787867]);
@@ -116,7 +120,7 @@
   function wishUp(o) { try { const w = V() && V().wish ? V().wish(o) : null; return !!(w && w.v === 1); } catch (e) { return false; } }
   function lootHTML(g) {
     let h = '';
-    const L = ART.loot[g.id] || [], own = ART.own;
+    const L = ART.loot[lk(g)] || [], own = ART.own;
     if (L.length) {
       const skip = (x) => /\((adept|timelost|harrowed)\)$/i.test(x.n);
       const W = L.filter((x) => !ARMOR.has(x.b) && !skip(x)).sort((a, b) => (b.r === 'Exotic') - (a.r === 'Exotic') || a.n.localeCompare(b.n));
@@ -162,22 +166,24 @@
   function render(id, fresh) {
     const g = GG.find((x) => x.id === id); if (!g) return;
     cur = id; page.dataset.cur = g.b || g.n;
+    const LM = g.type === 'Low man';
     const a = art(g), S = shots(g), save = window.__gth && window.__gth.btn ? window.__gth.btn('guide', g.b || g.n, g.n) : '';
     let h = `<button class="g gx-back" id="gback">← All guides</button>`;
-    h += `<div class="gx-hero${a ? '' : ' ph'}" style="--cat:${catVar(g.type)}${a ? `;background-image:url('${E(B(a))}')` : ''}"><div class="gx-hc"><span class="gx-kind">${E(g.type)}</span><h2>${E(g.n)}</h2><div class="gx-facts"><div><small>Fireteam</small>${E(g.players)} players</div><div><small>Location</small>${E(g.loc)}</div><div><small>Released</small>${E(g.rel)}</div></div></div>${save ? `<span class="gx-save">${save}</span>` : ''}</div>`;
+    h += `<div class="gx-hero${a ? '' : ' ph'}" style="--cat:${catVar(g.type)}${a ? `;background-image:url('${E(B(a))}')` : ''}"><div class="gx-hc"><span class="gx-kind">${E(g.type)}</span><h2>${E(g.n)}</h2><div class="gx-facts">${(g.facts || [['Fireteam', team(g)], ['Location', g.loc], ['Released', g.rel]]).map((f) => `<div><small>${E(f[0])}</small>${E(f[1])}</div>`).join('')}</div></div>${save ? `<span class="gx-save">${save}</span>` : ''}${LM && baseOf(g) !== g ? `<button type="button" class="gx-hfull" data-full-guide="${E(g.base)}" title="Every mechanic, explained for a full team">Full ${E(baseOf(g).n)} guide <span aria-hidden="true">→</span></button>` : ''}</div>`;
     h += `<p class="gx-intro">${E(g.intro)}</p>`;
-    if (g.basics && g.basics.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Before you start</h3><ul class="gx-basics">${g.basics.map((b) => `<li>${E(b)}</li>`).join('')}</ul>${shotHTML(S.top)}</div>`;
+    if (LM && g.basics && g.basics.length) h += `<div class="gx-lmrules" style="--cat:${catVar(g.type)}">${g.basics.map((b) => { const i = b.indexOf(': '); return i > 0 && i < 24 ? `<div><b>${E(b.slice(0, i))}</b><span>${E(b.slice(i + 2))}</span></div>` : `<div><span>${E(b)}</span></div>`; }).join('')}</div>`;
+    else if (g.basics && g.basics.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Before you start</h3><ul class="gx-basics">${g.basics.map((b) => `<li>${E(b)}</li>`).join('')}</ul>${shotHTML(S.top)}</div>`;
     else if (S.top.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Cheat sheets</h3>${shotHTML(S.top)}</div>`;
     h += `<div class="gx-toc" role="navigation" aria-label="Jump to">${g.enc.map((e, i) => `<a href="#gx-e${i}" data-jump="${i}" class="${e.kind === 'enc' ? 'e' : ''}"><i></i>${E(e.n)}</a>`).join('')}${g.chests && g.chests.length ? '<a href="#gx-chests" data-jump="chests">Hidden chests</a>' : ''}<a href="#gx-loot" data-jump="loot">Loot</a></div>`;
-    h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>The route</h3><div class="gx-route">${g.enc.map((e, i) => wpHTML(g, e, i, S)).join('')}</div></div>`;
+    h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>${LM ? 'Solo route' : 'The route'}</h3><div class="gx-route">${g.enc.map((e, i) => wpHTML(g, e, i, S)).join('')}</div></div>`;
     if (g.chests && g.chests.length) h += `<div class="gx-sec" id="gx-chests" style="--cat:${catVar(g.type)}"><h3>Hidden chests</h3><ul class="gx-list">${g.chests.map((c) => `<li>${E(c)}</li>`).join('')}</ul>${shotHTML(S.chest)}</div>`;
     if (g.extra) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>${E(g.extra.t)}</h3><ul class="gx-list">${g.extra.b.map((c) => `<li>${E(c)}</li>`).join('')}</ul></div>`;
     h += `<div class="gx-sec" id="gx-loot" style="--cat:${catVar(g.type)}"><h3>Loot</h3><div id="gx-lootbox">${lootHTML(g)}</div>${shotHTML(S.loot)}</div>`;
     if (S.wish) h += wishHTML(S.wish).replace('<div class="gx-sec gx-wishsec">', `<div class="gx-sec gx-wishsec" style="--cat:${catVar(g.type)}">`);
     if (S.rest.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>More maps and cheat sheets</h3>${shotHTML(S.rest)}</div>`;
     if (S.loot.length || S.rest.length || Object.keys(S.by).length) h += '<p class="gx-note">Maps and cheat sheets are community-made; the creator credit is on each image. Tap one to enlarge it.</p>';
-    h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Sources</h3><ol class="gx-src">${g.src.map((s) => `<li><a href="${E(s[1])}" target="_blank" rel="noopener">${E(s[0])}</a></li>`).join('')}</ol><p class="gx-note">Every step above was checked against these sources. Where they disagreed, the guide only says what they agree on.</p></div>`;
-    page.innerHTML = h;
+    h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Sources</h3><ol class="gx-src">${g.src.map((s) => `<li><a href="${E(s[1])}" target="_blank" rel="noopener">${E(s[0])}</a></li>`).join('')}</ol><p class="gx-note">${g.srcNote ? E(g.srcNote) : 'Every step above was checked against these sources. Where they disagreed, the guide only says what they agree on.'}</p></div>`;
+    page.innerHTML = h; page.classList.toggle('gx-lm', LM);
     if (fresh) { page.classList.remove('in'); void page.offsetWidth; page.classList.add('in'); }
   }
   function show(id) {
@@ -187,6 +193,8 @@
   page.onclick = (e) => {
     const t = e.target;
     if (t.closest('#gback')) { page.hidden = true; page.classList.remove('in'); const hub = $('ghub'); if (hub) hub.hidden = false; cur = null; window.scrollTo(0, 0); return; }
+    const fg = t.closest('[data-full-guide]');
+    if (fg) { show(fg.dataset.fullGuide); return; }
     const j = t.closest('[data-jump]');
     if (j) { e.preventDefault(); const el = $(j.dataset.jump === 'chests' ? 'gx-chests' : j.dataset.jump === 'loot' ? 'gx-loot' : 'gx-e' + j.dataset.jump); if (el) el.scrollIntoView({ behavior: document.documentElement.dataset.anim === 'off' ? 'auto' : 'smooth', block: 'start' }); return; }
     const lf = t.closest('[data-lf]');
@@ -211,7 +219,7 @@
     ART.state = 'loading';
     if (cur) { const lbx = $('gx-lootbox'), g = GG.find((x) => x.id === cur); if (lbx && g) lbx.innerHTML = lootHTML(g); }
     try {
-      const r = await window.gt.guideArt(GG.map((g) => ({ n: g.id, k: g.k })));
+      const r = await window.gt.guideArt(GG.filter((g) => !g.base).map((g) => ({ n: g.id, k: g.k })));
       ART.img = (r && r.img) || {}; ART.loot = (r && r.loot) || {}; ART.state = 'done';
     } catch (e) { ART.state = 'failed'; }
     if (window.gt.guideOwned) { try { const o = await window.gt.guideOwned(); if (Array.isArray(o) && o.length) ART.own = new Set(o); } catch (e) {   } }

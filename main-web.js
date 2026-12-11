@@ -11,6 +11,7 @@ const WEB = !!globalThis.__GT_WEB__;
 const webBig = () => (WEB && globalThis.__GT_WEB__.bigReady) || null;
 if (WEB) win = globalThis.__GT_WEB__.win;
 const IS_BETA = !WEB && /-beta/i.test(String(app.getVersion && app.getVersion()));
+const IS_DEV = !WEB && /-dev/i.test(String(app.getVersion && app.getVersion()));
 if (IS_BETA) {
   try {
     const ud = app.getPath('userData'), mark = path.join(ud, '.copied-from-pathfinder');
@@ -882,7 +883,7 @@ H('bd:defs', async (e, v) => {
       const sh = idf.equippingBlock && idf.equippingBlock.equipableItemSetHash, sd = sh && await entDef('DestinyEquipableItemSetDefinition', sh);
       if (sd) {
         const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
-        it.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks: (sd.setPerks || []).map((q, qi) => { const dp = pds[qi] && pds[qi].displayProperties; return dp ? { n: dp.name || '', d: String(dp.description || '').slice(0, 400), i: dp.icon || '', rc: q.requiredSetCount || 0 } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc) };
+        it.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', perks: (sd.setPerks || []).map((q, qi) => { const dp = pds[qi] && pds[qi].displayProperties; return dp ? { h: q.sandboxPerkHash, n: dp.name || '', d: String(dp.description || '').slice(0, 400), i: dp.icon || '', rc: q.requiredSetCount || 0 } : null; }).filter(Boolean).sort((a, b) => a.rc - b.rc) };
       }
     } catch (er) {   }
   }));
@@ -899,7 +900,7 @@ const HID = (v) => { const id = TXT(v, 40); if (!/^[0-9]{13}-[A-Za-z0-9_-]{6}$/.
 H('help:new', async (e, v) => {
   OBJ(v); const kind = TXT(v.kind, 12), msg = TXT(v.msg, 3000).trim(), contact = v.contact === undefined ? '' : TXT(v.contact, 120), report = v.report === undefined ? '' : TXT(v.report, 8000);
   if (msg.length < 3) throw new Error('Write a message first.');
-  const where = WEB ? (globalThis.location && /^\/beta\b/.test(globalThis.location.pathname) ? 'beta website' : 'website') : (IS_BETA ? 'PC beta' : 'PC app');
+  const where = WEB ? (globalThis.location && /^\/dev\b/.test(globalThis.location.pathname) ? 'dev website' : globalThis.location && /^\/beta\b/.test(globalThis.location.pathname) ? 'beta website' : 'website') : (IS_DEV ? 'PC test copy' : IS_BETA ? 'PC beta' : 'PC app');
   const j = await helpReq('/help/new', { kind, msg, contact, report, ver: String(app.getVersion ? app.getVersion() : ''), where });
   const c = rd(); c.tickets = [{ id: j.id, key: j.key }, ...myTickets().filter((x) => x.id !== j.id)].slice(0, 60); wr(c);
   return j.ticket;
@@ -1013,6 +1014,7 @@ async function usagePing() {
   try {
     const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
     const c = rd(); if (!base || c.usageOff) return;
+    if (IS_DEV || (WEB && globalThis.location && /^\/dev\b/.test(globalThis.location.pathname))) return;
     const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); if (c.usageDay === day) return;
     if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
@@ -1459,7 +1461,7 @@ H('item:detail', async (e, v) => { await ensureM();
   const perkIdx = new Set();
   if (idf && idf.itemType === 3 && idf.sockets && Array.isArray(idf.sockets.socketCategories)) idf.sockets.socketCategories.forEach((c) => { if (c.socketCategoryHash === 4241085061) (c.socketIndexes || []).forEach((i) => perkIdx.add(i)); });
   if (isSub) out.dis = socks.map((s, idx) => (s.isEnabled === false ? idx : -1)).filter((i) => i >= 0);
-  if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { n: a.n, i: a.i, d: a.d }; });
+  if (isArmor) socks.forEach((s) => { const a = s.plugHash && df.p[s.plugHash]; if (a && !out.arche && (/archetype/i.test(a.c || '') || ARCHN.has(String(a.n || '').toLowerCase()))) out.arche = { h: s.plugHash, n: a.n, i: a.i, d: a.d }; });
   const subOpts = {};
   if (isSub && idf && idf.sockets && idf.sockets.socketEntries) {
     const PL = await plugsGet().catch(() => null), char = v.char ? ID(v.char) : '';
@@ -1478,8 +1480,8 @@ H('item:detail', async (e, v) => { await ensureM();
     if (!s.isVisible && !isSub) return;
     if (isSub && s.isEnabled === false) return;
     const act = df.p[s.plugHash];
-    if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { n: act.n, i: act.i, d: act.d };
-    if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { n: act.n, i: act.i, d: act.d }; return; }
+    if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { h: s.plugHash, n: act.n, i: act.i, d: act.d };
+    if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { h: s.plugHash, n: act.n, i: act.i, d: act.d }; return; }
     if (act && COS.test(act.c || '') && !/memento|tracker/i.test(act.c || '')) { out.cos.push({ h: s.plugHash, si: idx, n: act.n, i: act.i, d: act.d, c: act.c }); return; }
     if (!act || /intrinsic/i.test(act.c || '') || (!isSub && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
     const opts = (rp[idx] || []).map((o) => ({ h: o.plugItemHash, ci: o.canInsert !== false && o.enabled !== false, ...df.p[o.plugItemHash] })).filter((o) => o.n);
@@ -1496,7 +1498,7 @@ H('item:detail', async (e, v) => { await ensureM();
     if (sd) {
       const sp = [];
       const pds = await Promise.all((sd.setPerks || []).map((q) => entDef('DestinySandboxPerkDefinition', q.sandboxPerkHash)));
-      (sd.setPerks || []).forEach((q, qi) => { const pd = pds[qi], dp = pd && pd.displayProperties; if (dp) sp.push({ n: dp.name || '', d: dp.description || '', i: dp.icon || '', rc: q.requiredSetCount || 0 }); });
+      (sd.setPerks || []).forEach((q, qi) => { const pd = pds[qi], dp = pd && pd.displayProperties; if (dp) sp.push({ h: q.sandboxPerkHash, n: dp.name || '', d: dp.description || '', i: dp.icon || '', rc: q.requiredSetCount || 0 }); });
       out.set = { n: (sd.displayProperties && sd.displayProperties.name) || '', h: +sh, perks: sp.sort((a, b) => a.rc - b.rc) };
     }
   } catch (er) {   }
@@ -1783,8 +1785,27 @@ H('upd:info', () => ({ ...upd, current: app.getVersion(), packaged: app.isPackag
 H('upd:check', () => { if (updater && app.isPackaged) updater.checkForUpdates().catch(() => {}); return true; });
 H('upd:install', () => { if (updater) updater.quitAndInstall(true, true); return true; });
 
-try { app.setPath('userData', path.join(app.getPath('appData'), 'guardian-toolkit')); } catch (e) {   }
-const AUMID = IS_BETA ? 'local.guardian.toolkit.beta' : 'local.guardian.toolkit';
+try { app.setPath('userData', path.join(app.getPath('appData'), IS_DEV ? 'guardian-toolkit-dev' : 'guardian-toolkit')); } catch (e) {   }
+if (IS_DEV) {
+  try {
+    const ud = app.getPath('userData'), from = path.join(app.getPath('appData'), 'guardian-toolkit'), mark = path.join(ud, '.copied-from-pathfinder');
+    if (!fs.existsSync(mark) && fs.existsSync(from)) {
+      fs.mkdirSync(ud, { recursive: true });
+      for (const f of fs.readdirSync(from)) { const src = path.join(from, f), st = fs.statSync(src); if (st.isFile() && /\.json$/i.test(f) && st.size < 60e6 && !fs.existsSync(path.join(ud, f))) fs.copyFileSync(src, path.join(ud, f)); }
+      for (const d of ['Local Storage', 'IndexedDB']) { const src = path.join(from, d), dst = path.join(ud, d); if (!fs.existsSync(src) || fs.existsSync(dst)) continue; try { fs.cpSync(src, dst, { recursive: true, filter: (x) => !/[\\/]LOCK$/.test(x) }); } catch (e) { try { fs.rmSync(dst, { recursive: true, force: true }); } catch (er) {   } } }
+      fs.writeFileSync(mark, new Date().toISOString());
+    }
+  } catch (e) {   }
+  try {
+    const ud = app.getPath('userData'), from = path.join(app.getPath('appData'), 'guardian-toolkit'), mark = path.join(ud, '.copied-wishlists');
+    if (!fs.existsSync(mark)) {
+      for (const f of ['wishlist.dat', 'wishlist.json']) { const src = path.join(from, f), dst = path.join(ud, f); if (fs.existsSync(src) && !fs.existsSync(dst)) fs.copyFileSync(src, dst); }
+      const sp = path.join(ud, 'wlsync.json'); if (fs.existsSync(sp)) { try { const o = JSON.parse(fs.readFileSync(sp, 'utf8')); fs.writeFileSync(sp, JSON.stringify({ ...o, s: 0 })); } catch (e) {   } }
+      fs.writeFileSync(mark, new Date().toISOString());
+    }
+  } catch (e) {   }
+}
+const AUMID = IS_BETA ? 'local.guardian.toolkit.beta' : IS_DEV ? 'local.guardian.toolkit.dev' : 'local.guardian.toolkit';
 if (process.platform === 'win32' && !WEB) { try { app.setAppUserModelId(AUMID); } catch (e) {   } }
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
@@ -1840,6 +1861,7 @@ app.whenReady().then(async () => {
   win = new BrowserWindow({ width: 1200, height: 850, backgroundColor: '#07090e', title: IS_BETA ? 'Pathfinder Beta' : 'Pathfinder', icon: winIcon(), autoHideMenuBar: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: true, spellcheck: false, backgroundThrottling: false } });
   if (IS_BETA) win.on('page-title-updated', (e) => { e.preventDefault(); try { win.setTitle('Pathfinder Beta ' + app.getVersion()); } catch (er) {   } });
   win.setMenuBarVisibility(false);
+  win.on('minimize', () => { muHid = false; muOpen(); }); win.on('restore', muClose); win.on('focus', () => { if (!win.isMinimized()) muClose(); }); win.on('closed', muClose);
   if (process.platform === 'win32' && !WEB) {
     try {
       const buf = fs.readFileSync(path.join(__dirname, 'build', 'icon.ico'));
@@ -2226,6 +2248,68 @@ H('drop:show', (e, v) => {
   return shown;
 });
 
+let MUS = null, muWin = null, muHid = false;
+const MU_HTML = `<!doctype html><meta charset="utf-8"><title>Pathfinder music</title><style>
+html,body{margin:0;height:100%;background:#121418;color:#fff;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;align-items:center;gap:10px;padding:8px 10px 10px 4px;box-sizing:border-box;border:1px solid #2b2f37;position:relative}
+.g{-webkit-app-region:drag;flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:#6f7680;cursor:grab}
+.g svg{width:16px;height:16px}
+img,.f{flex:none;height:calc(100vh - 20px);aspect-ratio:1;border-radius:7px;object-fit:cover;background:linear-gradient(135deg,hsl(var(--h,210),55%,38%),hsl(calc(var(--h,210) + 50),60%,22%))}
+.t{-webkit-app-region:drag;flex:1;min-width:0}.t b{display:block;font-size:clamp(13px,calc(100vh / 4.6),18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t small{display:block;font-size:12px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{all:unset;-webkit-app-region:no-drag;box-sizing:border-box;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#c9cdd4;cursor:pointer}button:hover{color:#fff;background:rgba(255,255,255,.08)}
+button.pp{width:36px;height:36px;background:#fff;color:#111}button.pp:hover{background:#fff;transform:scale(1.06)}button svg{width:16px;height:16px}
+.p{position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer;-webkit-app-region:no-drag;transition:height .1s}.p::before{content:'';position:absolute;left:0;right:0;bottom:-4px;height:14px}.p:hover,.p.on{height:5px}.p i{display:block;height:100%;width:0;background:#1ed760}
+@media (max-width:360px){.x{display:none}}
+</style><body><span class="g" title="Drag to move"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span><span class="f" id="c"></span><div class="t"><b id="n"></b><small id="a"></small></div>
+<button data-a="prev" title="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14L8 12z"/><path d="M6 5v14" stroke="currentColor" stroke-width="2"/></svg></button><button class="pp" data-a="pp" id="pp" title="Play or pause"></button><button data-a="next" title="Skip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l10-7z"/><path d="M18 5v14" stroke="currentColor" stroke-width="2"/></svg></button><button class="x" data-a="restore" title="Open Pathfinder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16"/></svg></button><button data-a="hide" title="Hide (it comes back the next time you minimize Pathfinder)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="p" id="sk" title="Click or drag to jump"><i id="pr"></i></div>
+<script>
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+let S=null,at=0;const $=(i)=>document.getElementById(i);
+document.addEventListener('click',(e)=>{const b=e.target.closest('[data-a]');if(b)window.mu.cmd(b.dataset.a);});
+window.mu.onState((s)=>{if(!s)return;const same=S&&S.t===s.t&&S.c===s.c;S=s;at=Date.now();$('n').textContent=s.t;$('a').textContent=s.a;$('pp').innerHTML=s.p?PAUSE:PLAY;document.title=s.t+' · Pathfinder';
+if(!same){const c=$('c');if(s.c){const im=document.createElement('img');im.id='c';im.src=s.c;im.alt='';c.replaceWith(im);}else{const f=document.createElement('span');f.className='f';f.id='c';f.style.setProperty('--h',s.h||210);c.replaceWith(f);}}tick();});
+function tick(){if(!S)return;const t=Math.min(S.d||0,(S.cur||0)+(S.p?(Date.now()-at)/1000:0));$('pr').style.width=(S.d?t/S.d*100:0)+'%';}
+setInterval(tick,500);
+let skd=null;const skf=(e)=>{const r=$('sk').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)));};const skGo=(e)=>{const f=skf(e);if(S){S.cur=f*(S.d||0);at=Date.now();tick();}window.mu.cmd('seek:'+(f>=1?'1':f<=0?'0':f.toFixed(4)));};
+$('sk').addEventListener('pointerdown',(e)=>{if(e.button!==0)return;e.preventDefault();skd=e.pointerId;$('sk').classList.add('on');$('sk').setPointerCapture(e.pointerId);skGo(e);});
+$('sk').addEventListener('pointermove',(e)=>{if(skd===e.pointerId)skGo(e);});
+$('sk').addEventListener('pointerup',(e)=>{if(skd===e.pointerId){skd=null;$('sk').classList.remove('on');}});
+<\/script>`;
+function muClose() { muHid = false; if (muWin && !muWin.isDestroyed()) muWin.destroy(); muWin = null; }
+function muOpen() {
+  if (WEB || !MUS || !MUS.p || muHid || (muWin && !muWin.isDestroyed())) return;
+  const { screen } = require('electron');
+  const c = rd(), b = c.muWin && typeof c.muWin === 'object' ? c.muWin : null, wa = screen.getPrimaryDisplay().workArea;
+  let W = 420, Ht = 68, x = wa.x + 16, y = wa.y + wa.height - 68 - 16;
+  if (b && [b.x, b.y, b.w, b.h].every(Number.isFinite)) {
+    const on = screen.getAllDisplays().some((d) => b.x + 40 > d.workArea.x && b.x < d.workArea.x + d.workArea.width - 40 && b.y >= d.workArea.y - 10 && b.y < d.workArea.y + d.workArea.height - 30);
+    if (on) { W = Math.max(300, Math.min(900, b.w)); Ht = Math.max(56, Math.min(160, b.h)); x = b.x; y = b.y; }
+  }
+  muWin = new BrowserWindow({ width: W, height: Ht, x, y, minWidth: 300, minHeight: 56, maxWidth: 900, maxHeight: 160, frame: false, resizable: true, maximizable: false, minimizable: false, fullscreenable: false, alwaysOnTop: true, skipTaskbar: true, show: false, backgroundColor: '#121418', title: 'Pathfinder music', icon: winIcon(), webPreferences: { preload: path.join(__dirname, 'app', 'mini-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, spellcheck: false } });
+  const w = muWin;
+  w.setAlwaysOnTop(true, 'floating');
+  w.webContents.on('will-navigate', (ev) => ev.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  const keep = () => { if (w.isDestroyed()) return; const r = w.getBounds(); const c2 = rd(); c2.muWin = { x: r.x, y: r.y, w: r.width, h: r.height }; wr(c2); };
+  let kt = 0; const keepSoon = () => { clearTimeout(kt); kt = setTimeout(keep, 400); };
+  w.on('moved', keepSoon); w.on('resized', keepSoon);
+  w.webContents.once('did-finish-load', () => { if (w.isDestroyed()) return; w.webContents.send('mu:state', MUS); w.showInactive(); });
+  w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(MU_HTML)).catch(() => {});
+}
+ipcMain.on('mu:state', (e, s) => {
+  if (!win || win.isDestroyed() || e.sender !== win.webContents) return;
+  const base = preset && preset.tokenUrl ? String(preset.tokenUrl).replace(/\/+$/, '') : '';
+  if (!s || typeof s !== 'object' || !s.t) { MUS = null; muClose(); return; }
+  const cv = typeof s.c === 'string' && base && s.c.startsWith(base + '/music/c/') && /^[\w:/.?=&%-]{1,400}$/.test(s.c) ? s.c : '';
+  MUS = { t: String(s.t).slice(0, 80), a: String(s.a || 'Unknown artist').slice(0, 60), c: cv, h: Number(s.h) % 360 || 0, p: !!s.p, cur: Math.max(0, Number(s.cur) || 0), d: Math.max(0, Number(s.d) || 0) };
+  if (muWin && !muWin.isDestroyed()) muWin.webContents.send('mu:state', MUS);
+});
+ipcMain.on('mu:cmd', (e, a) => {
+  if (!muWin || muWin.isDestroyed() || e.sender !== muWin.webContents) return;
+  if (a === 'restore') { muClose(); if (win && !win.isDestroyed()) { win.restore(); win.focus(); } return; }
+  if (a === 'hide') { muClose(); muHid = true; return; }
+  if ((a === 'pp' || a === 'prev' || a === 'next' || /^seek:(0|1|0\.\d{1,6})$/.test(String(a))) && win && !win.isDestroyed()) win.webContents.send('mu:cmd', String(a));
+});
+
 H('app:notify', (e, v) => {
   OBJ(v); const title = TXT(v.title, 80), body = TXT(v.body, 200);
   if (Notification.isSupported()) new Notification({ title, body, silent: false }).show();
@@ -2322,15 +2406,19 @@ async function clanReauth() {
   return false;
 }
 async function gget(p) {
-  for (;;) {
-    try { return await api(p); } catch (e) {
-      const er = clanErr(e.message);
-      if (er.message === 'SCOPE' && (await clanReauth())) continue;
-      throw er;
-    }
+  try { return await api(p); } catch (e) {
+    const er = clanErr(e.message);
+    if (er.message !== 'SCOPE') throw er;
+    try { return await api(p, false); } catch (e2) { throw er; }
   }
 }
-async function gpost(p, body) {
+async function pubPost(p, body) {
+  const c = rd();
+  const r = await fetch(BASE + '/Platform' + p, { method: 'POST', headers: { 'X-API-Key': c.apiKey, 'User-Agent': UA, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await readJson(r); if (j.ErrorCode === 1) return j.Response;
+  throw clanErr(j.Message || 'Bungie error ' + j.ErrorCode);
+}
+async function gpost(p, body, quiet) {
   for (let t = 0; ; t++) {
     await fresh(); const c = rd();
     const r = await fetch(BASE + '/Platform' + p, { method: 'POST', headers: { ...bHead(c, c.tok), Authorization: 'Bearer ' + c.tok.access, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
@@ -2338,7 +2426,7 @@ async function gpost(p, body) {
     if (j.ErrorCode === 1) return j.Response;
     const thr = (j.ThrottleSeconds || 0) > 0 || /throttl/i.test(String(j.ErrorStatus || ''));
     if (thr && t < 3) { await new Promise((res) => setTimeout(res, Math.min(5000, Math.max(600, (j.ThrottleSeconds || 1) * 1000)))); continue; }
-    if (/scope/i.test(String(j.ErrorStatus || '') + ' ' + String(j.Message || '')) && (await clanReauth())) continue;
+    if (/scope/i.test(String(j.ErrorStatus || '') + ' ' + String(j.Message || ''))) { if (quiet) return pubPost(p, body); if (await clanReauth()) continue; }
     throw clanErr((/scope/i.test(String(j.ErrorStatus || '')) ? 'scope ' : '') + (j.Message || 'Bungie error ' + j.ErrorCode));
   }
 }
@@ -2372,7 +2460,8 @@ async function clanRewards(gid) {
   } catch (e) { return []; }
 }
 async function clanLoad(force) {
-  if (!force && CLAN.g && Date.now() - CLAN.at < 60000) return CLAN.g;
+  await ensureM();
+  if (!force && CLAN.g && CLAN.mid === String(M.membershipId) && Date.now() - CLAN.at < 60000) return CLAN.g;
   if (CLAN.p) return CLAN.p;
   CLAN.p = (async () => {
     await ensureM();
@@ -2404,7 +2493,7 @@ async function clanLoad(force) {
       members: mem, prog, rw, at: Date.now(),
     };
   })();
-  try { CLAN.g = await CLAN.p; CLAN.at = Date.now(); return CLAN.g; } finally { CLAN.p = null; }
+  try { CLAN.g = await CLAN.p; CLAN.at = Date.now(); CLAN.mid = String(M.membershipId); return CLAN.g; } finally { CLAN.p = null; }
 }
 H('clan:get', async (e, v) => clanLoad(!!(v && v.force)));
 H('clan:prof', async (e, v) => {
@@ -2491,15 +2580,15 @@ H('clan:find', async (e, v) => {
   const pick = (ms) => (ms || []).find((d) => !d.crossSaveOverride || d.crossSaveOverride === d.membershipType) || (ms || [])[0];
   const m = /^(.+)#(\d{1,4})$/.exec(q);
   if (m) {
-    const r = await gpost('/Destiny2/SearchDestinyPlayerByBungieName/-1/', { displayName: m[1].trim(), displayNameCode: Number(m[2]) });
+    const r = await gpost('/Destiny2/SearchDestinyPlayerByBungieName/-1/', { displayName: m[1].trim(), displayNameCode: Number(m[2]) }, true);
     const p = pick(r); return p ? [{ mt: p.membershipType, mid: String(p.membershipId), n: String(p.bungieGlobalDisplayName || p.displayName || '').slice(0, 40), code: pad4(p.bungieGlobalDisplayNameCode), icon: bpath(p.iconPath) }] : [];
   }
-  const r = await gpost('/User/Search/GlobalName/0/', { displayNamePrefix: q });
+  const r = await gpost('/User/Search/GlobalName/0/', { displayNamePrefix: q }, true);
   return ((r && r.searchResults) || []).slice(0, 12).map((u) => { const p = pick(u.destinyMemberships); return p ? { mt: p.membershipType, mid: String(p.membershipId), n: String(u.bungieGlobalDisplayName || '').slice(0, 40), code: pad4(u.bungieGlobalDisplayNameCode), icon: bpath(p.iconPath) } : null; }).filter(Boolean);
 });
 H('clan:search', async (e, v) => {
   OBJ(v); const q = TXT(v.q, 60).trim(); if (q.length < 2) return [];
-  const r = await gpost('/GroupV2/Search/', { name: q, groupType: 1, creationDate: 0, sortBy: 0, localeFilter: '', tagText: '', itemsPerPage: 20, currentPage: 1, requestContinuationToken: null });
+  const r = await gpost('/GroupV2/Search/', { name: q, groupType: 1, creationDate: 0, sortBy: 0, localeFilter: '', tagText: '', itemsPerPage: 20, currentPage: 1, requestContinuationToken: null }, true);
   return ((r && r.results) || []).slice(0, 20).map((d) => ({ id: String(d.groupId || ''), n: String(d.name || '').slice(0, 80), call: String((d.clanInfo || {}).clanCallsign || '').slice(0, 8), motto: String(d.motto || '').slice(0, 200), count: d.memberCount || 0, avatar: bpath(d.avatarPath), join: Number(d.membershipOption) || 0 })).filter((x) => x.id);
 });
 
@@ -4437,7 +4526,7 @@ H('app:badge', (e, v) => {
 let CLAR = null;
 async function clarity() {
   if (CLAR && Date.now() - CLAR.at < 12 * 3600 * 1000) return CLAR.d;
-  const f = path.join(app.getPath('userData'), 'clarity.json'); await webBig();
+  const f = path.join(app.getPath('userData'), 'clarity2.json'); await webBig();
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (Date.now() - o.at < 24 * 3600 * 1000) { CLAR = o; return o.d; } } catch (e) {   }
   try {
     const j = await readJson(await fetch('https://database-clarity.github.io/Live-Clarity-Database/descriptions/dim.json', { headers: { 'User-Agent': UA } }));
@@ -4445,7 +4534,7 @@ async function clarity() {
     for (const k in j) {
       const en = j[k] && j[k].descriptions && j[k].descriptions.en; if (!Array.isArray(en)) continue;
       const lines = en.map((l) => (l.linesContent || []).map((c) => String(c.text || '')).join('')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-      if (lines) d[k] = lines.slice(0, 1500);
+      if (lines) { d[k] = lines.slice(0, 1500); const nm = String((j[k] && j[k].name) || '').trim().toLowerCase(); if (nm && !d['n:' + nm]) d['n:' + nm] = d[k]; }
     }
     CLAR = { at: Date.now(), d }; fs.writeFileSync(f, JSON.stringify(CLAR)); return d;
   } catch (e) { if (CLAR) return CLAR.d; try { return JSON.parse(fs.readFileSync(f, 'utf8')).d; } catch (er) { return {}; } }
