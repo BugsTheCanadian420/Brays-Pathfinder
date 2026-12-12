@@ -1,5 +1,17 @@
 (function () {
   'use strict';
+
+  const fill = document.createElement('style'); fill.id = 'gtfill';
+  fill.textContent = `
+:root[data-dark="1"] main{max-width:none!important}
+:root[data-dark="1"] main>section{max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+:root[data-dark="1"] main>section:not(#vault):not(#loadouts):not(#organizer):not(#optimizer):not(#triumphs):not(#home):not(#music):not(#builds):not(#clan):not(#finder):not(#collections):not(#godrolls):not(#activity):not(#report):not(#targets):not(#hub):not(#notes){padding-left:16px;padding-right:16px}
+main>#settings.on,#settings.on{max-width:none!important;width:100%!important;margin:0!important;padding-left:16px!important;padding-right:16px!important}
+#settings .card,#settings .sset{max-width:none!important;margin-left:0!important;margin-right:0!important}
+#builds .bdpage,#wishmaker .wmw2,#godrolls .jk.grfp,#optimizer .o2grid,#check.on .card>div:last-child,.xg{max-width:none!important}
+#guides #gpage,#guides #gpage.gx-page{max-width:none!important;margin-left:0!important;margin-right:0!important}
+`;
+  (document.readyState === 'loading' ? document.addEventListener.bind(document, 'DOMContentLoaded') : (f) => f())(() => document.head.appendChild(fill));
   const css = document.createElement('style'); css.id = 'gtpolish';
   css.textContent = `
 :root{--ak-raid:#a983ff;--ak-dungeon:#c8935a;--ak-pantheon:#e2b54e;--ak-nightfall:#e3714f;--ak-crucible:#e5533d;--ak-gambit:#43b883;--ak-lost:#d9a44c;--ak-xur:#e7c36a;--ak-reset:var(--g-accent,#7ab8e8);--gt-glow:.55;--gt-ease:cubic-bezier(.2,.8,.2,1)}

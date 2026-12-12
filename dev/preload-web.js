@@ -157,6 +157,8 @@ contextBridge.exposeInMainWorld('gt', {
   updCheck: () => ipcRenderer.invoke('upd:check'),
   updInstall: () => ipcRenderer.invoke('upd:install'),
   onUpdate: (cb) => ipcRenderer.on('upd', (e, m) => cb(m)),
+  muState: (s) => ipcRenderer.send('mu:state', s),
+  onMuCmd: (cb) => ipcRenderer.on('mu:cmd', (e, a) => cb(a)),
   onProgress: (cb) => ipcRenderer.on('progress', (e, m) => cb(m)),
 });
 

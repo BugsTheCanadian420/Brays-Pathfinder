@@ -9,7 +9,7 @@
   };
   const ns = () => ls.get('gt_acct_ns') || '';
   const ONK = () => 'gt.sync.on' + ns(), METAK = () => 'gt.sync.meta' + ns(), STK = () => 'gt.sync.st' + ns(), SKTK = () => 'gt.sync.skt' + ns();
-  const SHARED = ['gt_tags', 'gt_notes', 'gt_settings', 'gt_tpin', 'gt_savedq', 'gt.home.pins', 'gt.nav.hide', 'gt.tplan'];
+  const SHARED = ['gt_tags', 'gt_notes', 'gt_settings', 'gt_tpin', 'gt_savedq', 'gt.home.pins', 'gt.nav.hide', 'gt.tplan', 'gt.mu.lib'];
   const toRemote = (k) => (k === 'gt_dimlo2' + ns() ? 'loadouts' : SHARED.includes(k) ? k : '');
   const toLocal = (r) => (r === 'loadouts' ? 'gt_dimlo2' + ns() : SHARED.includes(r) ? r : '');
   const meta = () => { try { return JSON.parse(ls.get(METAK())) || {}; } catch (e) { return {}; } };
@@ -100,8 +100,10 @@
     if (wlOk() && rw && typeof rw.t === 'number' && typeof rw.v === 'string') {
       const lw = await wlLocal(), lt = (lw && lw.t) || 0;
       const first = !!(lw && !lw.synced);
-      if (rw.t > lt || (first && rw.v !== lw.doc)) {
-        const merge = first;
+      const none = (d) => { try { const o = JSON.parse(d || '{}'); return !(o.links && o.links.length) && !(o.pasted && o.pasted.length) && !(o.mine && Object.keys(o.mine).length); } catch (e) { return true; } };
+      const empty = !!lw && none(lw.doc) && !none(rw.v);
+      if (rw.t > lt || empty || (first && rw.v !== lw.doc)) {
+        const merge = first || empty;
         try { const r = await gt.wlSyncApply({ t: rw.t, doc: rw.v, merge }); if (r && r.changed) changed++; if (merge) needPush = true; } catch (e) {   }
       } else if (lt > rw.t) needPush = true;
       return { changed, needPush };

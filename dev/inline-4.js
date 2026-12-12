@@ -1,0 +1,1 @@
+(function(){try{var q=location.search+location.hash;if(/[?&#](code|s|state|error)=/.test(q)||localStorage.getItem('gt_settings')||localStorage.getItem('gt_seenapp'))document.documentElement.classList.add('pfl-off');}catch(e){document.documentElement.classList.add('pfl-off');}})();

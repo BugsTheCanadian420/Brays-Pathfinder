@@ -141,9 +141,21 @@ box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:trans
   nav.insertBefore(loBtn, nav.children[1]);
   const navCss = document.createElement('style');
   navCss.textContent = `
-nav{padding-left:56px!important;padding-right:12px!important}
-nav button:not(#gtmenu){font-size:clamp(8px,.86vw,16px)!important;letter-spacing:.16em!important;padding:0 .85em!important}
-nav button.on::after{bottom:.45em!important}
+/* scoped to the top bar (nav#nav): the Founder sidebar is also a <nav> and was getting 56px of left padding */
+nav#nav{padding-left:56px!important;padding-right:12px!important}
+nav#nav button:not(#gtmenu){font-size:clamp(8px,.86vw,16px)!important;letter-spacing:.16em!important;padding:0 .85em!important}
+nav#nav button.on::after{bottom:.45em!important}
+@property --pfspin{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes pfspin{to{--pfspin:360deg}}
+nav#nav>button:not(.gtset):not(#gtmenu){position:relative}
+nav#nav>button:not(.gtset):not(#gtmenu)::before{content:"";position:absolute;inset:2px;border-radius:999px;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .2s;background:conic-gradient(from var(--pfspin),transparent 0deg 210deg,var(--g-accent,#e8b84a) 290deg,#fff 330deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@media (hover:hover){nav#nav>button:not(.gtset):not(#gtmenu):hover::before{opacity:1;animation:pfspin 1.4s linear infinite}}
+@media (prefers-reduced-motion:reduce){nav#nav>button:not(.gtset):not(#gtmenu):hover::before{animation:none;opacity:.8}}
+:root[data-anim="off"] nav#nav>button:not(.gtset):not(#gtmenu):hover::before{animation:none}
+/* the tab you're on: the look can hide its ::before (beta draws its ring as a border instead); while pointed at, the light runs over that ring too */
+@media (hover:hover){:root[data-ui] header.gtbar nav#nav>button.on:not(.gtset):not(#gtmenu):hover::before,:root[data-ui] header.gtbar nav#nav>#gtmore.has:not(#gtmenu):hover::before{display:block!important;content:""!important;inset:-1.5px!important;opacity:1!important;animation:pfspin 1.4s linear infinite!important}}
+@media (prefers-reduced-motion:reduce){:root[data-ui] header.gtbar nav#nav>button.on:not(.gtset):not(#gtmenu):hover::before{animation:none!important}}
+:root[data-anim="off"] header.gtbar nav#nav>button.on:not(.gtset):not(#gtmenu):hover::before{animation:none!important}
 header h1{font-size:clamp(14px,1.5vw,26px)!important;letter-spacing:clamp(2px,.35vw,7px)!important}
 #gtmenu{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:34px;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--g-btn,#1d1f23)!important;border:1px solid #3a3d43!important;border-radius:3px!important;cursor:pointer;letter-spacing:0!important}
 #gtmenu:hover,#gtmenu.open{border-color:#cfd2d8!important}
@@ -155,7 +167,7 @@ header h1{font-size:clamp(14px,1.5vw,26px)!important;letter-spacing:clamp(2px,.3
 #gtmenup div.on{color:#fff}#gtmenup div.on::before{content:"";width:6px;height:6px;background:#fff;transform:rotate(45deg);flex:none}
 #gtmenup div:not(.on)::before{content:"";width:6px;flex:none}
 #gtcur{display:none;font-size:13px;letter-spacing:0;text-transform:none;color:#fff;margin:0 auto;padding:14px 0}
-@media (max-width:700px){nav button:not(#gtmenu):not(#gtmore):not(.gtset){display:none!important}#gtcur{display:block}}`;
+@media (max-width:700px){nav#nav button:not(#gtmenu):not(#gtmore):not(.gtset){display:none!important}#gtcur{display:block}}`;
   document.head.appendChild(navCss);
   const mBtn = document.createElement('button'); mBtn.id = 'gtmenu'; mBtn.type = 'button'; mBtn.title = 'Menu'; mBtn.innerHTML = '<i></i><i></i><i></i>';
   const mPan = document.createElement('div'); mPan.id = 'gtmenup';
@@ -577,6 +589,12 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .dpfl{margin:0;padding:2px 10px 6px;font-size:11px;font-style:italic;color:#9b9ea5;line-height:1.4}
 .dpkv{padding:4px 10px 8px;border-top:1px solid #2b2d31;margin-top:4px}.dpkv div{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:1px 0}.dpkv span{color:#8b8f97}.dpkv b{color:#e6e7ea;font-weight:500;text-align:right}
 .dpq{padding:4px 0 6px}.dpq h4{margin:6px 10px 3px;font-size:10px;letter-spacing:0;text-transform:none;color:#7d8088;font-weight:600}
+.dpin{padding:6px 10px 2px}.dpin .dpie{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}.dpin .dpie:last-child{border-bottom:0}
+.dpin .dpie img{width:28px;height:28px;border-radius:50%;flex:none;background:#24262c}.dpin .dpie>div{min-width:0;flex:1}
+.dpin .dpie b{display:block;font-size:13px;color:#fff}.dpin .dpie em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#8d919a;margin:1px 0 3px}
+.dpin .dpie p{margin:2px 0;font-size:12px;line-height:1.4;color:#b9bcc4}.dpin .dpie .ci{margin-top:5px;padding-left:9px;border-left:2px solid #4a90c2}.dpin .dpie .ci p{color:#d7dbe2}.dpin .dpie .ci b{display:inline;color:#fff}
+.dpin .dpie .ci small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7fb6e6;margin-bottom:2px}
+.dpin>h4{margin:4px 0 2px;font-size:10px;color:#7d8088;font-weight:600}
 .dptr{display:flex;gap:8px;align-items:center;padding:3px 10px;cursor:pointer}.dptr:hover{background:rgba(255,255,255,.05)}.dptr>img{width:30px;height:30px;border:1px solid #4a4d54;flex:none}.dptr b{color:#fff;font-size:13px}.dptr span{font-size:11px;color:#9b9ea5}.dptr small{display:block;font-size:10px;color:#7d8088;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .dplo{padding:2px 10px;font-size:12px;color:#cfd2d8}
 .dpm .pfx{margin:6px 10px}.dpm .pfx .pfb button{padding:3px 8px;font-size:11px;border-radius:3px;text-transform:none;letter-spacing:0}
@@ -586,7 +604,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .dps .ic{width:14px;text-align:center;flex:none;font-size:12px}
 .dps h6{margin:5px 0 1px;font-size:9px;letter-spacing:0;text-transform:none;color:#7d8088;font-weight:600}
 .dps .dpsr{display:flex;gap:3px}.dps .dpsr button{justify-content:center;flex:1}
-.dps .tgs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.dps .tgs button.tgb{justify-content:center;padding:0!important;width:auto;height:22px;color:var(--tc);background:#202227;border-color:#33363c}.dps .tgs button.tgb:hover{border-color:var(--tc);color:var(--tc)}.dps .tgs button.tgb.on{background:var(--tc);border-color:var(--tc);color:#111;outline:0}.dps .tgn{letter-spacing:.5px;text-transform:none;font-size:10px}
+.dps .tgs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.dps .dpcl{display:inline-flex;width:15px;height:15px;font-style:normal}.dps .dpcl svg{width:15px;height:15px}.dps .tgs button.tgb{justify-content:center;padding:0!important;width:auto;height:30px;border-radius:6px;color:var(--tc);background:#202227;border-color:#33363c}.dps .tgs button.tgb:hover{border-color:var(--tc);color:var(--tc)}.dps .tgs button.tgb.on{background:var(--tc);border-color:var(--tc);color:#111;outline:0}.dps .tgn{letter-spacing:.5px;text-transform:none;font-size:10px}
 
 /* ===== Interface styles ===== */
 .uis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
@@ -786,7 +805,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #settings .sg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#settings .sg.wlps{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}#settings .th{padding:6px 6px 7px;font-size:12.5px}#settings .th i{height:20px;margin-bottom:5px}
 #settings .uis{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 #settings .setgrid{display:contents}.adml{display:flex;flex-direction:column;margin:4px 0 10px}.admlog{display:flex;gap:4px 14px;padding:6px 0;border-bottom:1px solid var(--g-line,#2b2e33);font-size:13px;flex-wrap:wrap}.admlog small{flex:none;width:150px;color:var(--mute,#9aa1ab)}.admlog span{flex:1 1 260px;min-width:0}#settings .admrf{margin:2px 0 8px;flex-wrap:wrap}#settings .admseg.admrf button.on{background:color-mix(in srgb,var(--g-accent,#e8b84a) 20%,transparent);color:var(--g-accent,#e8b84a)}.admswg{margin:12px 0 0;color:var(--mute,#9aa1ab);font-size:12px;font-weight:700}#settings .admseg{display:inline-flex;flex:none;border:1px solid var(--g-line,#2b2e33);border-radius:9px;overflow:hidden}#settings .admseg button{margin:0;border:0;border-radius:0;background:transparent;color:var(--mute,#9aa1ab);padding:6px 11px;font-size:13px;box-shadow:none}#settings .admseg button+button{border-left:1px solid var(--g-line,#2b2e33)}#settings .admseg button:hover{color:var(--text,#e8ecf2)}#settings .admseg button.on{background:rgba(71,194,122,.16);color:#bdf0d0}#settings .admseg button.on.dev{background:color-mix(in srgb,var(--g-accent,#e8b84a) 20%,transparent);color:var(--g-accent,#e8b84a)}#settings .admseg button.on.off{background:rgba(239,100,97,.16);color:#ffb9b7}.admr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g-line,#2b2e33);flex-wrap:wrap}.admn{min-width:0;flex:1 1 220px}.admn b{display:block}.admn small{color:var(--mute,#9aa1ab);font-size:12px}.admn input{width:100%;margin-top:4px;box-sizing:border-box}.admc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.admren{flex:1 1 100%;padding-top:4px}#settings .spane .card.son~.card.son{margin-top:14px}.admtag.own{background:var(--g-accent,#7ab8e8)!important;color:var(--g-on-accent,#111)!important}.admkey{display:block;word-break:break-all;user-select:all;font-size:13px}
-.hb.r-owner{--rc:#f2b441}.hb.r-founder{--rc:#35e3cf}.hb.r-dev{--rc:#5fd38a}.hb.r-tester{--rc:#b49cf5}.admsec{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--g-line,#2b2e33)}#settings .admsec h3.admh{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text,#e8ecf2)}#settings .admh small{font-size:12.5px;font-weight:600;color:var(--mute,#9aa1ab)}.admsec>.adml:last-child{margin-bottom:0}.admrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}#settings .admrow select{width:auto!important;flex:0 1 auto;min-width:0}.admfoot{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--g-line,#2b2e33)}.admseg{flex-wrap:wrap;max-width:100%}.admseg button.on.tester{background:rgba(180,156,245,.16);color:#d3c6fb}.admseg button.on.dev{background:rgba(95,211,138,.16);color:#a8ecc1}.admseg button.on.founder{background:rgba(53,227,207,.14);color:#8ff2e6}.admseg button.on.owner{background:rgba(242,180,65,.18);color:#f6cc79}.hacct{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.03);font-size:13px;color:#c9cdd4;line-height:1.5}.hacct button{margin:6px 0 0;display:block}@media (max-width:640px){.admseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.admseg button+button{border-left:0}.admseg button{border-top:1px solid var(--g-line,#2b2e33)}.admseg.admrf{display:inline-flex;width:auto}}.hown{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:var(--rc,var(--g-accent,#7ab8e8));color:#111;vertical-align:1px}.hb.own{border-color:var(--rc,var(--g-accent,#7ab8e8))!important;background:color-mix(in srgb,var(--rc,var(--g-accent,#7ab8e8)) 12%,transparent)!important}.fbk{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#settings .fbk .chip{padding:5px 14px!important;border-radius:999px!important;border:1px solid var(--g-line,#3a3d43)!important;background:transparent!important;color:#cfd3da!important;font-weight:600}#settings .fbk .chip.on{background:var(--g-accent,#7ab8e8)!important;border-color:var(--g-accent,#7ab8e8)!important;color:var(--g-on-accent,#111)!important}#fbmsg{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;font:inherit;line-height:1.5}.fbr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.fbr #fbcon{flex:1 1 260px;min-width:0}.fbc{display:flex!important;gap:8px;align-items:center;cursor:pointer;white-space:nowrap;width:auto!important;margin:0!important;font-size:13.5px}.fbc input{width:16px!important;height:16px;margin:0!important}.fbb{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fbn{font-size:13.5px;color:#8fd19e}.fbn.bad{color:#ff8a8a}
+.hb.r-owner{--rc:#f2b441}.hb.r-founder{--rc:#35e3cf}.hb.r-dev{--rc:#5fd38a}.hb.r-tester{--rc:#b49cf5}.hb.r-manta{--rc:#35e3cf}.admsec{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--g-line,#2b2e33)}#settings .admsec h3.admh{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text,#e8ecf2)}#settings .admh small{font-size:12.5px;font-weight:600;color:var(--mute,#9aa1ab)}.admsec>.adml:last-child{margin-bottom:0}.admrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}#settings .admrow select{width:auto!important;flex:0 1 auto;min-width:0}.admfoot{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--g-line,#2b2e33)}.admseg{flex-wrap:wrap;max-width:100%}.admseg button.on.tester{background:rgba(180,156,245,.16);color:#d3c6fb}.admseg button.on.dev{background:rgba(95,211,138,.16);color:#a8ecc1}.admseg button.on.founder{background:rgba(53,227,207,.14);color:#8ff2e6}.admseg button.on.owner{background:rgba(242,180,65,.18);color:#f6cc79}.hacct{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:rgba(255,255,255,.03);font-size:13px;color:#c9cdd4;line-height:1.5}.hacct button{margin:6px 0 0;display:block}@media (max-width:640px){.admseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.admseg button+button{border-left:0}.admseg button{border-top:1px solid var(--g-line,#2b2e33)}.admseg.admrf{display:inline-flex;width:auto}}.hown{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:var(--rc,var(--g-accent,#7ab8e8));color:#111;vertical-align:1px}.hb.own{border-color:var(--rc,var(--g-accent,#7ab8e8))!important;background:color-mix(in srgb,var(--rc,var(--g-accent,#7ab8e8)) 12%,transparent)!important}.fbk{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#settings .fbk .chip{padding:5px 14px!important;border-radius:999px!important;border:1px solid var(--g-line,#3a3d43)!important;background:transparent!important;color:#cfd3da!important;font-weight:600}#settings .fbk .chip.on{background:var(--g-accent,#7ab8e8)!important;border-color:var(--g-accent,#7ab8e8)!important;color:var(--g-on-accent,#111)!important}#fbmsg{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;font:inherit;line-height:1.5}.fbr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.fbr #fbcon{flex:1 1 260px;min-width:0}.fbc{display:flex!important;gap:8px;align-items:center;cursor:pointer;white-space:nowrap;width:auto!important;margin:0!important;font-size:13.5px}.fbc input{width:16px!important;height:16px;margin:0!important}.fbb{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fbn{font-size:13.5px;color:#8fd19e}.fbn.bad{color:#ff8a8a}
 .hnote{font-size:13.5px;color:#8fd19e;margin:6px 0}.hnote.bad{color:#ff8a8a}.hsm{font-size:12.5px;margin-top:10px}
 .hlist{display:flex;flex-direction:column;border:1px solid var(--g-line,#2b2e33);border-radius:10px;overflow:hidden;margin-top:6px}.hlist>p{padding:12px 14px;margin:0}
 .hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k f s" "k m s";column-gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--g-line,#2b2e33);cursor:pointer}.hrow:first-child{border-top:0}.hrow:hover{background:rgba(255,255,255,.04)}.hrow:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:-2px}
@@ -1979,7 +1998,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const t = HLP.t, st = HST[t.status] || HST.open;
       body = `<p class="fbb"><button class="g hback" data-h="list" type="button">&larr; All requests</button><button class="g" data-h="tref" type="button"${HLP.busy ? ' disabled' : ''}>&#8635; Refresh</button></p>
         <div class="hth"><div class="hthh"><b>${esc(HKN[t.kind] || 'Other')}</b><span class="hst ${st[1]}">${st[0]}</span><small>Opened ${esc(hWhen(t.at))}</small></div>
-        <div class="hmsgs">${t.msgs.map((m) => `<div class="hb${m.by === 'team' ? ' team' : ''}${RC[m.role] ? ' own r-' + m.role : ''}"><small>${m.by === 'team' ? esc(m.name || 'Pathfinder team') + (RC[m.role] ? `<em class="hown">${RC[m.role]}</em>` : ' &middot; Pathfinder team') : 'You'} &middot; ${esc(hWhen(m.at))}</small><div>${hText(m.text)}</div></div>`).join('')}</div>
+        <div class="hmsgs">${t.msgs.map((m) => `<div class="hb${m.by === 'team' ? ' team' : ''}${m.lk === 'manta' ? ' r-manta' : ''}${RC[m.role] ? ' own r-' + m.role : ''}"><small>${m.by === 'team' ? esc(m.name || 'Pathfinder team') + (RC[m.role] ? `<em class="hown">${RC[m.role]}</em>` : ' &middot; Pathfinder team') : 'You'} &middot; ${esc(hWhen(m.at))}</small><div>${hText(m.text)}</div></div>`).join('')}</div>
         <textarea id="hreply" maxlength="3000" rows="3" placeholder="${t.status === 'closed' ? 'Write to reopen this request' : 'Write a reply'}">${esc(HLP.reply)}</textarea>
         <p class="fbb"><button class="b" data-h="reply" type="button"${HLP.busy ? ' disabled' : ''}>${HLP.busy ? 'Sending…' : 'Send reply'}</button>${t.status === 'closed' ? '<button class="g" data-h="reopen" type="button">Reopen</button>' : '<button class="g" data-h="solve" type="button">Mark as solved</button>'}</p></div>`;
     } else {
@@ -2060,7 +2079,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         <p class="fbb hsm" style="margin:2px 0 6px"><span class="hclaim">${t.claim ? (t.claim.name === pdn() ? '<b>You are answering this</b>' : `<b>${esc(t.claim.name)}</b> is answering this`) : 'Nobody is answering this yet'}</span>${t.claim && t.claim.name === (PFA && PFA.name) ? '<button class="g" data-d="unclaim" type="button">Let someone else</button>' : `<button class="g" data-d="claim" type="button">${t.claim ? 'Take it over' : 'I&rsquo;m answering this'}</button>`}${PFA && PFA.founder && t.canBlock ? `<button class="g${t.blocked ? '' : ' admdel'}" data-d="block" type="button">${t.blocked ? 'Unblock sender' : 'Block sender'}</button>` : ''}${t.blocked ? '<span class="bad hsm">Blocked from help requests</span>' : ''}</p>
         <p class="hhere" aria-live="polite">${hereHTML(t)}</p>
         <p class="mute hsm">${t.acct ? 'Pathfinder account <b>' + esc(t.acct) + '</b>' + (t.arole === 'tester' ? ' (tester)' : '') : 'Not signed in to a Pathfinder account, so they show as User'}${t.contact ? ' &middot; reply to <b>' + esc(t.contact) + '</b>' : ''} &middot; ${esc(t.where || '')} ${esc(t.ver || '')}</p>
-        <div class="hmsgs">${t.msgs.map((m) => `<div class="hb${m.by === 'team' ? ' team' : ''}${RC[m.role] ? ' own r-' + m.role : m.role === 'tester' ? ' r-tester' : ''}"><small>${m.by === 'team' ? esc(m.name || 'Pathfinder team') + (RC[m.role] ? `<em class="hown">${RC[m.role]}</em>` : '') : esc(m.name || t.acct || 'User') + (m.role === 'tester' ? '<em class="hown">Tester</em>' : '')} &middot; ${esc(hWhen(m.at))}</small><div>${hText(m.text)}</div></div>`).join('')}</div>
+        <div class="hmsgs">${t.msgs.map((m) => `<div class="hb${m.by === 'team' ? ' team' : ''}${m.lk === 'manta' ? ' r-manta' : ''}${RC[m.role] ? ' own r-' + m.role : m.role === 'tester' ? ' r-tester' : ''}"><small>${m.by === 'team' ? esc(m.name || 'Pathfinder team') + (RC[m.role] ? `<em class="hown">${RC[m.role]}</em>` : '') : esc(m.name || t.acct || 'User') + (m.role === 'tester' ? '<em class="hown">Tester</em>' : '')} &middot; ${esc(hWhen(m.at))}</small><div>${hText(m.text)}</div></div>`).join('')}</div>
         ${t.report ? `<details class="hrep"><summary>Problem report</summary><pre>${esc(t.report)}</pre></details>` : ''}
         <div class="hnotes"><div class="hnt">Team notes &middot; the user never sees these</div>${(t.notes || []).map((x) => `<div class="hn"><small>${esc(x.name || 'Team')}${x.role === 'owner' ? ' &middot; Owner' : x.role === 'founder' ? ' &middot; Founder' : x.role === 'dev' ? ' &middot; Developer' : x.role === 'tester' ? ' &middot; Tester' : ''} &middot; ${esc(hWhen(x.at))}</small>${esc(x.text)}</div>`).join('')}
           <textarea id="dnote" maxlength="2000" rows="2" placeholder="Add a note for the team">${esc(DSK.tn)}</textarea><p class="fbb" style="margin:0"><button class="g" data-d="note" type="button"${DSK.busy ? ' disabled' : ''}>Add note</button></p></div>
@@ -2232,6 +2251,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     keys: AIC('<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14.5 8.5l2 2"/>'),
     log: AIC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
     music: AIC('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+    tabn: AIC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/>'),
   };
   { const ac = document.createElement('style'); ac.textContent = `
 #settings .admtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
@@ -2321,7 +2341,81 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admcards>.admr,#settings .admpane .adml>.admr[data-kid]{padding:10px 12px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;background:rgba(255,255,255,.02)}
 #settings .admpane .adml:has(>.admr[data-kid]){gap:6px}
 @media (max-width:640px){#settings .admfc .admseg{flex-wrap:wrap;width:100%}#settings .admnav{grid-template-columns:1fr 1fr}#settings button.admtile{min-height:0;padding:9px 10px}#settings .admtop{flex-direction:column}}
+
+/* ---- Founder overhaul: header, sidebar, condensed rows ---- */
+#settings .admcard{--fa:var(--g-accent,#e8b84a);padding:0!important}#settings .admcard>.admhead{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#settings .admhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--g-line,#2b2e33);background:linear-gradient(120deg,color-mix(in srgb,var(--fa) 14%,transparent),transparent 60%)}
+#settings .admid{display:flex;align-items:center;gap:12px;min-width:0}
+#settings .admlogo{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--fa) 18%,rgba(0,0,0,.3));border:1px solid color-mix(in srgb,var(--fa) 40%,transparent)}
+#settings .admlogo .admi{color:var(--fa)}
+#settings .admhead h2{margin:0!important;padding:0!important;font-size:20px;line-height:1.15;border:0!important}
+#settings .admhead p{margin:3px 0 0;font-size:13px;color:var(--mute,#9aa1ab);display:flex;align-items:center;gap:8px}
+#settings .admrole{display:inline-flex;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,#35e3cf 18%,transparent);color:#35e3cf;cursor:help}
+#settings .admrole.own{background:color-mix(in srgb,#f2b441 18%,transparent);color:#f2b441}
+#settings .admhb{display:flex;gap:6px;flex:none}
+#settings .admhb button{margin:0;padding:6px 12px;font-size:13px}
+#settings .admcard>.admmsg{margin:10px 18px 0}
+#settings .admlay{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:520px}
+#settings .admnav{display:flex!important;flex-direction:column;gap:2px;margin:0!important;padding:12px 10px;border-right:1px solid var(--g-line,#2b2e33);background:rgba(0,0,0,.16);grid-template-columns:none!important}
+#settings .admng{margin:12px 8px 4px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute,#9aa1ab);opacity:.75}
+#settings button.admtile{position:relative;min-height:0!important;padding:7px 10px!important;gap:10px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important}
+#settings button.admtile:hover{background:rgba(255,255,255,.05)!important}
+#settings button.admtile.on{background:color-mix(in srgb,var(--fa) 13%,transparent)!important;border-color:color-mix(in srgb,var(--fa) 35%,transparent)!important;box-shadow:none!important}
+#settings button.admtile.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--fa)}
+#settings button.admtile .admi{width:18px;height:18px;color:var(--mute,#9aa1ab)}
+#settings button.admtile.on .admi,#settings button.admtile:hover .admi{color:var(--fa)!important}
+#settings button.admtile span{flex:1;gap:0!important}
+#settings button.admtile b{font-size:13.5px!important;font-weight:600!important}
+#settings button.admtile small{font-size:11.5px!important;-webkit-line-clamp:1!important;opacity:.85}
+#settings button.admtile .admbadge{flex:none}
+#settings .admpane{margin:0!important;padding:16px 20px 20px!important;border-top:0!important;min-width:0}
+#settings .admph{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--g-line,#2b2e33)}
+#settings .admph h3.admh{margin:0!important;font-size:18px!important}
+#settings .admph h3.admh small{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mute,#9aa1ab)}
+#settings .admph>span{font-size:12.5px;color:var(--mute,#9aa1ab)}
+#settings .admpane>p.mute:first-of-type{margin-top:0}
+#settings .admpane .admswg{margin:16px 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#9aa1ab)}
+#settings .admpane .admswg:first-child{margin-top:4px}
+#settings .admfg{gap:4px!important}
+#settings .admfc{padding:7px 10px!important;gap:6px 12px!important}
+#settings .admfc .admn b{font-size:13.5px}
+#settings .admfc .admn small{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#settings .admfc:hover .admn small{-webkit-line-clamp:unset}
+#settings .admfc .admseg button{padding:4px 9px!important;font-size:12px!important}
+#settings .admfbar{position:sticky;top:0;z-index:2;padding:6px 0;background:var(--g-solid,#16181d)}
+#settings .admcards>.admr{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:8px 12px!important}
+#settings .admcards>.admr .admn{flex:1 1 260px;min-width:0}
+#settings .admcards>.admr .admn small{font-size:12px}
+#settings .admcards>.admr .admc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+#settings .admcards>.admr .admc select{padding:4px 8px;font-size:12.5px}
+#settings .admcards>.admr .admc>button{padding:4px 10px;font-size:12.5px;margin:0}
+#settings details.admmore{position:relative}
+#settings details.admmore>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:32px;height:30px;padding:0;border-radius:8px;font-size:18px;line-height:1;user-select:none}
+#settings details.admmore>summary::-webkit-details-marker{display:none}
+#settings details.admmore[open]>summary{border-color:var(--fa);color:var(--fa)}
+#settings .admmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:210px;padding:6px;border-radius:12px;border:1px solid var(--g-line,#33363c);background:var(--g-solid,#16181d);box-shadow:0 16px 36px rgba(0,0,0,.55)}
+#settings .admmenu button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--text,#e8ecf2)}
+#settings .admmenu button:hover,#settings .admmenu button:focus-visible{background:rgba(255,255,255,.07)}
+#settings .admmenu button.admdel{color:#ff8a8a;margin-top:4px;border-top:1px solid var(--g-line,#2b2e33);border-radius:0 0 8px 8px}
+#settings .admlog{padding:7px 2px!important}
+#settings .admlog small{min-width:150px;color:var(--mute,#9aa1ab)}
+@media (max-width:820px){#settings .admlay{grid-template-columns:1fr;min-height:0}#settings .admnav{flex-direction:row!important;overflow-x:auto;border-right:0;border-bottom:1px solid var(--g-line,#2b2e33);padding:8px}#settings .admng{display:none}#settings button.admtile{flex:none}#settings button.admtile small{display:none!important}#settings button.admtile.on::before{display:none}#settings .admpane{padding:14px!important}#settings .admhead{flex-wrap:wrap}}
+
+/* sidebar fixes: plain text, top-aligned, no wrapping, no extra rings */
+#settings .admlay{align-items:start}
+#settings .admnav{align-self:stretch;justify-content:flex-start!important;overflow:hidden!important;min-width:0}
+#settings .admnav button.admtile{width:100%;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;letter-spacing:0!important;text-transform:none!important;font:inherit;white-space:nowrap;outline:none;transform:none!important;margin:0!important}
+#settings .admnav button.admtile::after{display:none!important;content:none!important}
+#settings .admnav button.admtile:focus-visible{box-shadow:0 0 0 2px var(--fa)!important}
+#settings .admnav button.admtile span{min-width:0;overflow:hidden}
+#settings .admnav button.admtile b,#settings .admnav button.admtile small{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0!important;text-transform:none!important}
+#settings .admnav button.admtile b{font-size:13.5px!important}
+#settings .admnav button.admtile small{font-size:11.5px!important;font-weight:400}
+#settings .admnav .admng{text-transform:uppercase}
+#settings .admpane .admstats2{margin:0 0 10px!important}
+#settings .admpane .admqa{margin:0 0 16px!important}
 `; document.head.appendChild(ac); }
+  document.addEventListener('click', (e) => { document.querySelectorAll('#settings details.admmore[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.admmenu button')) d.open = false; }); });
   const admWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
   async function admCall(method, path, body) {
     const r = await gt.admCall({ method, path, body, key: ADM.key });
@@ -2378,7 +2472,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
     const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
-    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div><button class="g admref" data-adm="reload" title="Load the latest numbers">${ADM.busy ? 'Refreshing&hellip;' : 'Refresh'}</button></div>
+    return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div></div>
       ${heroH}${cardsH}
       <div class="uchartw"><div class="uch"><b>${R !== '30' ? 'Last 7 days' : nD < 30 ? 'Since counting began (' + nD + ' days)' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
       <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
@@ -2404,7 +2498,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}">
       <div class="admn"><b>${esc(a.display || a.name || '') || '<span class="mute">(name not saved yet)</span>'}</b><small>${a.name ? `Login: <span class="admlg">${ADM.eye ? esc(a.name) : DOTS}</span> &middot; ` : ''}Created ${esc(admWhen(a.created))} &middot; last sign-in ${esc(admWhen(a.lastLogin))}${a.locked ? ' &middot; <span class="bad">locked 15 min</span>' : ''}${a.tmp ? ' &middot; password 123456' : ''}${a.suspended ? ' &middot; <span class="bad">suspended</span>' : ''}</small></div>
       <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${RL[a.role] || 'User'}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.role || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
-      ${may(a.role) ? '<button class="g" data-adm="quick" title="Set the password to 123456">Reset to 123456</button><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button>' : ''}${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete</button>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
+      ${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<details class="admmore"><summary class="g" title="More actions" aria-label="More actions">&#8943;</summary><div class="admmenu"><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="quick" title="Set the password to 123456">Reset password to 123456</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button><button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete account</button></div></details>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
     const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
     const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || (OFFDEF.has(k) ? 'off' : 'on'), fq = (ADM.fq || '').trim().toLowerCase();
     const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
@@ -2431,16 +2525,18 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ['sw', 'Feature switches', limN ? limN + ' not for everyone' : 'Everything is on for everyone'],
       ['help', 'Help requests', helpN === null ? 'Answered in Help desk' : helpN ? helpN + ' waiting' : 'Nothing waiting', helpN],
       ['ann', 'Announcement', ADM.ann ? 'Showing now' : 'Nothing showing'],
+      ['tabn', 'Tab notes', (() => { const n = Object.values(TABN || {}).filter((v) => v && v.text).length; return n ? n + ' showing' : 'None showing'; })()],
       window.gt && gt.muList ? ['music', 'Music player', (ADM.fl['opt-music'] && ADM.fl['opt-music'].level ? LVNAME[ADM.fl['opt-music'].level] || 'Set' : 'Not switched on yet')] : null,
       PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
-    const navH = `<div class="admnav" role="tablist" aria-label="Founder">${VIEWS.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}">${AICO[v] || ''}<span><b>${l}${badge ? `<i class="admbadge">${badge}</i>` : ''}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`;
+    const NGRP = [['', ['home']], ['People', ['acc', 'help', 'keys']], ['App', ['sw', 'music']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
+    const navH = `<nav class="admnav" role="tablist" aria-label="Founder">${NGRP.map(([gn, ids]) => { const its = ids.map((id) => VIEWS.find((v) => v[0] === id)).filter(Boolean); if (!its.length) return ''; return `${gn ? `<div class="admng">${gn}</div>` : ''}${its.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}" title="${esc(sub)}">${AICO[v] || AICO.ann}<span><b>${l}</b><small>${esc(sub)}</small></span>${badge ? `<i class="admbadge">${badge}</i>` : ''}</button>`).join('')}`; }).join('')}</nav>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
-    const homeH = `${useH()}<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
-      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}<button class="g" data-adm="reload">${ADM.busy ? 'Refreshing…' : 'Refresh everything'}</button></div>`;
+    const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${useH()}`;
     const bodies = {
       home: homeH,
       acc: `${rfH}
@@ -2452,7 +2548,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
       <textarea id="admanntext" maxlength="300" rows="2" placeholder="For example: Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
       <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>
-      <div class="admswg" style="margin-top:22px">Tab notes</div>
+      `,
+      tabn: `
       <p class="mute">A note at the top of one tab only, for everyone who opens it (for example how God rolls gets its data). Players can close it. Posting again on the same tab replaces its note.</p>
       ${(() => { const L = Object.entries(TABN || {}).filter(([, v]) => v && v.text); return L.length ? `<div class="adml admcards">${L.map(([k, v]) => `<div class="admr" data-tnk="${esc(k)}"><div class="admn"><b>${esc((window.__gtnav && window.__gtnav.name(k)) || k)}</b><small>${v.level === 'warn' ? 'Warning' : 'Info'} &middot; ${esc(admWhen(v.at))}</small><p style="margin:4px 0 0">${esc(v.text)}</p></div><div class="admc"><button class="g admdel" data-adm="tnclear">Remove</button></div></div>`).join('')}</div>` : '<p class="mute">No tab notes yet.</p>'; })()}
       <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -2462,9 +2559,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       keys: keysH,
       log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
     };
-    return `<div class="card sc admcard"><h2>Founder</h2><div class="admtop"><p class="mute">Signed in as ${PFA.owner ? 'the owner' : 'founder'} ${esc(pdn() || '')}. Passwords are never shown here. ${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'}</p><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div>
+    const who = esc(pdn() || ''), roleN = PFA.owner ? 'Owner' : 'Founder';
+    return `<div class="card sc admcard"><div class="admhead"><div class="admid"><span class="admlogo">${AICO.keys}</span><div><h2>Founder</h2><p><span class="admrole${PFA.owner ? ' own' : ''}" title="${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'} Passwords are never shown here.">${roleN}</span>${who ? ` ${who}` : ''}</p></div></div><div class="admhb"><button class="g" data-adm="reload" title="Load everything again">${ADM.busy ? 'Refreshing…' : 'Refresh'}</button><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div></div>
       ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
-      ${navH}<div class="admpane" role="tabpanel"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3>${bodies[view] || ''}</div></div>`;
+      <div class="admlay">${navH}<div class="admpane" role="tabpanel"><div class="admph"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3><span>${esc(curV[2] || '')}</span></div>${bodies[view] || ''}</div></div></div>`;
   }
   settingsSec.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-adm]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
@@ -2631,7 +2729,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
       ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
         return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Pathfinder Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. DIM Style is the full pop-up, laid out like DIM; Pathfinder Style\'s DIM Style details button opens it too.', opt('wview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + sx('Armor pop-up in Inventory', 'Pathfinder Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. DIM Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Pathfinder Style'], ['classic', 'DIM Style']])) + '</div>'}
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Bray Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. Manta Style is the full pop-up, laid out like DIM; Bray Style\'s Manta Style details button opens it too.', opt('wview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + sx('Armor pop-up in Inventory', 'Bray Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. Manta Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + '</div>'}
       ${tabsCard}
       <div class="thh">Start over</div>
       <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
@@ -3585,7 +3683,7 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
 <h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
 <h5>Move to</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
 <h5>Equip on</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
-<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">${GV.from === 'inv' ? 'DIM Style details' : 'Open in Inventory'}</button></div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">${GV.from === 'inv' ? 'Manta Style details' : 'Open in Inventory'}</button></div>
 </div></div>`;
     }
     const fr = d && !d.err && d.frame ? `<span class="gvfr">${esc(d.frame.n)}</span>` : '';
@@ -3628,7 +3726,7 @@ ${body}</div>`;
 <h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
 <h5>Move to</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
 <h5>Equip on</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
-<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">DIM Style details (change mods)</button></div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">Manta Style details (change mods)</button></div>
 </div></div>`;
     }
     const tier = x.gt ? `<span class="gvfr" title="Gear tier">Tier ${x.gt}</span>` : '';
@@ -4538,6 +4636,24 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   const ent = (id) => D.chars.find((c) => c.id === id);
   const whereOf = (o) => { const c = ent(o.loc); return o.loc === 'vault' ? 'Vault' : (CL[c && c.cls] || '') + (o.e ? ' (equipped)' : ''); };
+  const clarOf = (p) => { if (!p || SET.clarity === 'bungie' || !CLAR) return ''; return CLAR[p.h] || (p.n ? CLAR['n:' + String(p.n).trim().toLowerCase()] : '') || ''; };
+  const boldN = (t) => esc(t).replace(/(^|[\s(+\-x×\[])(\d+(?:\.\d+)?(?:x|%|s|m)?)(?=[\s).,;:!?%x\]]|$)/g, '$1<b>$2</b>');
+  function insightHTML(x, d) {
+    clarLoad();
+    if (!d) return '<p class="dpmu">Loading…</p>';
+    if (d.err || !d.groups) return '';
+    const isA = ARMOR.has(x.b), L = [];
+    const add = (p, kind, desc) => { if (p && p.n && !L.some((q) => q.p.n === p.n && q.kind === kind)) L.push({ p, kind, desc }); };
+    if (d.frame) add(d.frame, isA ? (x.r === 'Exotic' ? 'Exotic perk' : 'Intrinsic') : 'Frame', true);
+    (d.groups || []).forEach((gr) => { if (gr.label !== 'Perks') return; gr.cols.forEach((col) => { const on = col.find((p) => p.on) || col[0]; if (on && !/^(empty|default)\b/i.test(on.n || '')) add(on, isA ? 'Perk' : 'Rolled perk', isA); }); });
+    if (d.set && d.set.perks) d.set.perks.forEach((q) => add(q, (q.rc ? q.rc + '-piece ' : '') + 'set bonus' + (d.set.n ? ' · ' + d.set.n : ''), true));
+    if (d.arche) add(d.arche, 'Archetype', true);
+    const any = L.some((e) => clarOf(e.p));
+    const row = (e) => { const c = clarOf(e.p); if (!c && !e.desc) return ''; return `<div class="dpie">${e.p.i ? `<img src="${esc(icon(e.p.i))}" alt="">` : ''}<div><b>${esc(e.p.n)}</b><em>${esc(e.kind)}</em>${e.desc && e.p.d ? String(e.p.d).split(/\n+/).filter(Boolean).slice(0, 4).map((l) => `<p>${esc(l)}</p>`).join('') : ''}${c ? `<div class="ci"><small>Community Insight</small>${c.split(/\n+/).filter(Boolean).map((l) => `<p>${boldN(l)}</p>`).join('')}</div>` : ''}</div></div>`; };
+    const body = L.map(row).join('');
+    const note = SET.clarity === 'bungie' ? '<p class="dpmu">Community Insight is turned off in Settings &gt; Item display.</p>' : !CLAR ? '<p class="dpmu">Loading Community Insight…</p>' : !any ? '<p class="dpmu">No Community Insight for these perks yet.</p>' : '';
+    return `<div class="dpin">${body}${note}</div>`;
+  }
   function triageHTML(x) {
     const same = D.items.filter((o) => o.h === x.h && o.id !== x.id && !o.pm);
     const sum = (o) => (o.st ? 'Armor stat total ' + o.st.reduce((a, v) => a + v, 0) : o.ep && o.ep.length ? o.ep.slice(0, 6).join(', ') : '');
@@ -4564,7 +4680,6 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!x.ro && x.id) s.push(sbtn('lock', undefined, x.lk ? 'Locked' : 'Lock', x.lk ? '&#128274;' : '&#128275;', !!x.lk, (x.lk ? 'Locked. Click to unlock' : 'Unlocked. Click to lock') + ' (L)'));
     if (!x.ro) { const ct = TG.find((t) => t[0] === TAGS()[x.id]); s.push(`<h6>Tag${ct ? ` <span class="tgn" style="color:${ct[2]}">${ct[3]}</span>` : ''}</h6><div class="tgs">` + TG.map((t) => `<button class="tgb${TAGS()[x.id] === t[0] ? ' on' : ''}" data-a="tag" data-v="${t[0]}" style="--tc:${t[2]}" title="${t[3]}${TAGS()[x.id] === t[0] ? ' (click again to remove)' : ''}">${t[1]}</button>`).join('') + '</div>'); }
     if (!x.ro && window.__gtx) s.push(sbtn('cmp', undefined, 'Compare', '&#8644;', false, 'Compare with similar items'));
-    if (!x.ro && x.id && /^\d+$/.test(String(x.id)) && window.__gth) s.push(window.__gth.btn('item', x.id, x.n, 'side'));
     if (isStack(x)) {
       if (NOMOVE.has(x.b)) s.push('<p class="dpe">This kind of item stays where it is.</p>');
       else {
@@ -4579,9 +4694,9 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }
     if (!x.ro || EQB.has(x.b)) {
       const eq = chars.filter((c) => (x.c === 3 || x.c === undefined || x.c === c.cls) && !(x.e && x.loc === c.id));
-      if (eq.length) { s.push('<h6>Equip on</h6>' + (scol ? '<hr>' : '')); eq.forEach((c) => s.push(sbtn('eq', c.id, esc(CL[c.cls] || 'Character'), scol ? '&#9650;' + esc((CL[c.cls] || '?')[0]) : '&#9650;', false, 'Equip on ' + (CL[c.cls] || '')))); }
+      if (eq.length) { s.push('<h6>Equip on</h6>' + (scol ? '<hr>' : '')); eq.forEach((c) => s.push(sbtn('eq', c.id, esc(CL[c.cls] || 'Character'), CLSV[c.cls] ? `<i class="dpcl">${CLSV[c.cls]}</i>` : '&#9650;', false, 'Equip on ' + (CL[c.cls] || '')))); }
     }
-    if (x.b !== 3284755031) { s.push('<h6>Store in</h6>' + (scol ? '<hr>' : '')); ['vault', ...chars.map((c) => c.id)].filter((t) => t !== x.loc).forEach((t) => s.push(sbtn('mv', t, t === 'vault' ? 'Vault' : esc(CL[ent(t).cls] || ''), scol ? (t === 'vault' ? 'V' : '&#9656;' + esc((CL[ent(t).cls] || '?')[0])) : (t === 'vault' ? '&#9644;' : '&#9656;'), false, 'Store in ' + (t === 'vault' ? 'the vault' : CL[ent(t).cls] || '')))); }
+    if (x.b !== 3284755031 && x.loc !== 'vault') { s.push((scol ? '<hr>' : '<h6>Move</h6>') + sbtn('mv', 'vault', 'Vault', '<i class="dpcl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5"/></svg></i>', false, 'Move to the vault')); }
     return s.join('');
   }
   function roBody(x) {
@@ -4611,8 +4726,8 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       const noteHTML = noteEdit ? `<div class="dpn"><textarea id="vnotebox" placeholder="Notes about this item">${esc(note)}</textarea></div>` : `<div class="dpn" data-a="note">${note ? esc(note) : '&#9998; Add notes'}</div>`;
       const w = wish(x);
       const wl = w.v ? `<div class="dpw" style="border-color:${w.v > 0 ? '#2e7d32' : '#8a2c2c'}"><span class="pwi${w.v < 0 ? ' dn' : ''}">${SV_UP}</span> ${w.v > 0 ? 'Wish list roll' : 'Trash roll'}${w.notes.length ? ': ' + esc(w.notes.join(' / ')) : ''}</div>` : '';
-      const tabs = x.pm ? '' : `<div class="dpt"><span class="${ptab === 'ov' ? 'on' : ''}" data-a="ptab" data-v="ov">Overview</span><span class="${ptab === 'tr' ? 'on' : ''}" data-a="ptab" data-v="tr">Triage</span></div>`;
-      main = tabs + (ptab === 'tr' && !x.pm ? triageHTML(x) : noteHTML + wl + detail + (window.__gtf ? window.__gtf.pop(x) : ''));
+      const tabs = x.pm ? '' : `<div class="dpt"><span class="${ptab === 'ov' ? 'on' : ''}" data-a="ptab" data-v="ov">Overview</span><span class="${ptab === 'tr' ? 'on' : ''}" data-a="ptab" data-v="tr" title="What every perk does, with the Community Insight numbers, plus your other copies">Insight</span></div>`;
+      main = tabs + (ptab === 'tr' && !x.pm ? insightHTML(x, d) + '<div class="dpin"><h4>Your copies and loadouts</h4></div>' + triageHTML(x) : noteHTML + wl + detail + (window.__gtf ? window.__gtf.pop(x) : ''));
     }
     return `<div class="dp${scol ? ' sc' : ''}"><div class="dpm">${head}${main}${PMSG ? `<div class="pmsg${/^Could not|^Failed/.test(PMSG) ? ' bad' : ''}">${esc(PMSG)}</div>` : ''}</div><div class="dps acts">${sideHTML(x)}</div></div>`;
   }
