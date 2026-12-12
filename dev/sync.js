@@ -14,7 +14,8 @@
   const toLocal = (r) => (r === 'loadouts' ? 'gt_dimlo2' + ns() : SHARED.includes(r) ? r : '');
   const meta = () => { try { return JSON.parse(ls.get(METAK())) || {}; } catch (e) { return {}; } };
   const saveMeta = (m) => ls.set(METAK(), JSON.stringify(m));
-  const on = () => ls.get(ONK()) === '1';
+  const on = () => ls.get(ONK()) !== '0';
+  try { if (ls.get('gt.sync.def1') !== '1') { for (let i = localStorage.length - 1; i >= 0; i--) { const k = raw.key.call(localStorage, i); if (k && k.startsWith('gt.sync.on') && ls.get(k) === '0') ls.rm(k); } ls.set('gt.sync.def1', '1'); } } catch (e) {   }
   const status = () => { try { return JSON.parse(ls.get(STK())) || {}; } catch (e) { return {}; } };
   const setStatus = (o) => { ls.set(STK(), JSON.stringify(o)); window.dispatchEvent(new Event('gtsync')); };
   let pushT = 0, applying = false, busy = null;
@@ -67,10 +68,11 @@
   }
   function mergeSettings(rv, lv, lt) {
     const L = parse(lv) || {}, R = parse(rv.v), lk = skt(), rk = rv.kt && typeof rv.kt === 'object' ? rv.kt : {}, out = { ...L };
+    const first = !status().at;
     let took = 0, kept = 0;
     for (const key of new Set([...Object.keys(L), ...Object.keys(R)])) {
-      const a = +lk[key] || 0, b = +rk[key] || 0, useR = a || b ? b > a : rv.t > lt;
-      if (useR) { if (!same(L[key], R[key])) { if (key in R) out[key] = R[key]; else delete out[key]; took++; } if (b > a) lk[key] = b; }
+      const a = +lk[key] || 0, b = +rk[key] || 0, useR = first ? key in R : a || b ? b > a : rv.t > lt;
+      if (useR) { if (!same(L[key], R[key])) { if (key in R) out[key] = R[key]; else delete out[key]; took++; } if (b > a || first) lk[key] = b; }
       else if (!same(L[key], R[key]) || a > b) kept++;
     }
     if (took) ls.set('gt_settings', JSON.stringify(out));

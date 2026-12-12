@@ -273,13 +273,22 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
   }
   function fxCard() {
     const thr = lsGet('gt.pmwarn', 18), fm = st.farm;
-    return `<div class="card fxcard" id="gtfx"><h2>Farming</h2>
-<div class="wr"><div class="nm"><b>Farming mode</b><small>${fm.on ? esc(fm.last || 'Watching…') + ' &middot; ' + fm.moved + ' moved' : 'Every 20 seconds, moves unequipped, unlocked weapons and armor to the vault so your inventory never fills. Needs the Vault tab to have loaded once.'}</small></div><button class="${fm.on ? 'g' : 'b'}" data-fs="farm">${fm.on ? 'Stop' : 'Start'}</button></div>
-<div class="wr"><div class="nm"><b>Postmaster warning</b><small>Show a banner in the vault when a postmaster reaches this many items (0 turns it off).</small></div><input type="number" min="0" max="21" value="${thr}" data-fs="pmthr" style="width:64px"><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="pmnot"${lsGet('gt.pmnotify', true) ? ' checked' : ''}> Desktop alert</label></div></div>
-<div class="card fxcard" id="gtfx3"><h2>Reminders</h2>
-<div class="wr"><div class="nm"><b>Weekly reset</b><small>A desktop alert when the weekly reset happens (Tuesdays 17:00 UTC), with this week's featured raid and dungeon.</small></div><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="remw"${lsGet('gt.rem.w', true) ? ' checked' : ''}> On</label></div>
-<div class="wr"><div class="nm"><b>X&ucirc;r</b><small>A desktop alert when X&ucirc;r arrives on Friday.</small></div><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="remx"${lsGet('gt.rem.x', true) ? ' checked' : ''}> On</label></div>
-<div class="wr"><div class="nm"><b>Daily reset</b><small>A desktop alert at every daily reset (17:00 UTC).</small></div><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="remd"${lsGet('gt.rem.d', false) ? ' checked' : ''}> On</label></div></div>
+    const rt = (() => { const d = new Date(); d.setUTCHours(17, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); })();
+    let fsp = 3; try { fsp = +(JSON.parse(localStorage.getItem('gt_settings') || '{}').farmspaces) || 3; } catch (er) {   }
+    const rem = (k, title, desc) => `<div class="wr"><div class="nm"><b>${title}</b><small>${desc}</small></div><label class="tgl"><input type="checkbox" data-fs="rem" data-k="${k}"${lsGet('gt.rem.' + k, false) ? ' checked' : ''}><i></i></label></div>`;
+    return `<div class="card fxcard" id="gtfx"><h2>Reminders &amp; farming</h2>
+<div class="thh">Farming</div>
+<div class="wr"><div class="nm"><b>Farming mode</b><small>${fm.on ? esc(fm.last || 'Watching…') + ' &middot; ' + fm.moved + ' moved' : 'Every 20 seconds, moves unequipped, unlocked weapons and armor to the vault so your inventory never fills. Also on the Farming button in Inventory.'}</small></div><button class="${fm.on ? 'g' : 'b'}" data-fs="farm">${fm.on ? 'Stop' : 'Start'}</button></div>
+<div class="wr"><div class="nm"><b>Empty spaces to keep</b><small>Farming mode keeps this many slots free in each slot on every character.</small></div><select data-sk="farmspaces" data-num="1" style="width:auto;flex:none;min-width:130px">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${n === fsp ? ' selected' : ''}>${n} space${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
+<div class="wr"><div class="nm"><b>Postmaster warning</b><small>A banner in Inventory when a postmaster reaches this many items (0 turns it off).</small></div><input type="number" min="0" max="21" value="${thr}" data-fs="pmthr" style="width:64px"><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="pmnot"${lsGet('gt.pmnotify', false) ? ' checked' : ''}> Desktop alert</label></div>
+<div class="thh">Reminders <span class="mute" style="text-transform:none;letter-spacing:0;font-weight:400">all off until you turn them on</span></div>
+${rem('w', 'Weekly reset', 'When the weekly reset happens (Tuesdays ' + rt + '), with this week\'s featured raid and dungeon.')}
+${rem('w1', 'Weekly reset in 1 hour', 'An hour before the weekly reset, to finish weekly challenges and pinnacles.')}
+${rem('d', 'Daily reset', 'At every daily reset (' + rt + ').')}
+${rem('x', 'X&ucirc;r', 'When X&ucirc;r arrives on Friday.')}
+${rem('v', 'Vault almost full', 'When your vault has fewer than 25 free spaces (checked when Inventory loads).')}
+${rem('m', 'Bungie maintenance', 'When Bungie posts maintenance or downtime for Destiny 2.')}
+</div>
 <div class="card fxcard" id="gtfx4"><h2>Backup</h2><p class="mute">Saves your loadouts, tags, notes, searches, settings, Shopping list and wish list rolls to a file you can restore anywhere. Your Bungie sign-in isn't included.</p>
 <p><button class="b" data-fs="bkexp">Save a backup…</button> <button class="g" data-fs="bkimp">Restore from a backup…</button> <span class="mute">${esc(st.bkMsg || '')}</span></p></div>
 <div class="fxsub" id="gtfx2"><div class="thh">${esc((window.__gtWlName ? window.__gtWlName() : 'My wish list'))}</div><p class="mute">Your own rolls, kept with your other lists. To add one, open a weapon in Inventory and press <b>Wish list maker</b> at the bottom of its pop-up, then pick the perks you want. They work like any other list: a thumbs up in the vault and on the perks.</p>${mineRows()}<p style="margin-top:8px"><button class="g" data-fs="copy">Copy as DIM wish list</button> <button class="g" data-fs="wipe">Remove all my rolls</button> <span class="mute">${esc(st.mineMsg)}</span></p></div>`;
@@ -321,9 +330,7 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
       const b = e.target.closest('[data-fs]'); if (!b) return;
       if (b.dataset.fs === 'pmthr') lsSet('gt.pmwarn', Math.max(0, Math.min(21, parseInt(e.target.value, 10) || 0)));
       if (b.dataset.fs === 'pmnot') lsSet('gt.pmnotify', e.target.checked);
-      if (b.dataset.fs === 'remw') lsSet('gt.rem.w', e.target.checked);
-      if (b.dataset.fs === 'remx') lsSet('gt.rem.x', e.target.checked);
-      if (b.dataset.fs === 'remd') lsSet('gt.rem.d', e.target.checked);
+      if (b.dataset.fs === 'rem' && /^(w|w1|d|x|v|m)$/.test(b.dataset.k)) lsSet('gt.rem.' + b.dataset.k, e.target.checked);
       if (V() && V().D()) V().render();
     });
     const remTick = async () => {
@@ -339,9 +346,24 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
         let b = body; if (typeof b === 'function') { try { b = await b(); } catch (er) { b = ''; } }
         gt.notify({ title, body: String(b || ' ').slice(0, 190) }).catch(() => {});
       };
-      await once('gt.rem.lw', w, lsGet('gt.rem.w', true), 'Weekly reset', async () => { const r = await gt.actRot({}); const f = ((r && r.feat) || []).map((q) => q.n).slice(0, 3); return f.length ? 'Featured this week: ' + f.join(', ') : 'New weekly rotations are live.'; });
-      if (now >= x) await once('gt.rem.lx', x, lsGet('gt.rem.x', true), 'Xûr has arrived', 'Open Activity > Xûr to see what he is selling this week.');
+      await once('gt.rem.lw', w, lsGet('gt.rem.w', false), 'Weekly reset', async () => { const r = await gt.actRot({}); const f = ((r && r.feat) || []).map((q) => q.n).slice(0, 3); return f.length ? 'Featured this week: ' + f.join(', ') : 'New weekly rotations are live.'; });
+      if (now >= x) await once('gt.rem.lx', x, lsGet('gt.rem.x', false), 'Xûr has arrived', 'Open Activity > Xûr to see what he is selling this week.');
       if (d !== w) await once('gt.rem.ld', d, lsGet('gt.rem.d', false), 'Daily reset', 'New daily rotations are live.');
+      const nw = w + 7 * 864e5, h1 = nw - 3600e3;
+      if (now >= h1 && now < nw) await once('gt.rem.lw1', h1, lsGet('gt.rem.w1', false), 'Weekly reset in 1 hour', 'Last chance for this week\'s challenges and pinnacles.');
+      if (lsGet('gt.rem.v', false) && V() && V().D()) {
+        const D = V().D(), n = (D.items || []).filter((o) => o.loc === 'vault').length;
+        if (n >= 1275 && Date.now() - lsGet('gt.rem.lv', 0) > 12 * 3600e3) { lsSet('gt.rem.lv', Date.now()); gt.notify({ title: 'Vault almost full', body: n + ' of 1,300 spaces used. Vault cleanup in Inventory shows what you could dismantle.' }).catch(() => {}); }
+      }
+      if (lsGet('gt.rem.m', false) && gt.bungieStatus && now - lsGet('gt.rem.lmc', 0) > 15 * 60e3) {
+        lsSet('gt.rem.lmc', now);
+        try {
+          const j = await gt.bungieStatus(), ev = ((j && j.events) || []).filter((q) => q && q.title && Array.isArray(q.rows) && q.rows.length);
+          const seen = lsGet('gt.rem.lm', []), fresh = ev.filter((q) => !seen.includes(String(q.title).slice(0, 80)));
+          if (!lsGet('gt.rem.lm0', false)) { lsSet('gt.rem.lm0', true); lsSet('gt.rem.lm', ev.map((q) => String(q.title).slice(0, 80)).slice(-40)); }
+          else if (fresh.length) { lsSet('gt.rem.lm', [...seen, ...fresh.map((q) => String(q.title).slice(0, 80))].slice(-40)); const r0 = fresh[0].rows[0] || {}; gt.notify({ title: 'Bungie maintenance: ' + String(fresh[0].title).slice(0, 60), body: ((r0.time ? r0.time + ': ' : '') + ((r0.items || [])[0] || 'Bungie posted a maintenance update.')).slice(0, 190) }).catch(() => {}); }
+        } catch (er) {   }
+      }
     };
     setTimeout(remTick, 20000); setInterval(remTick, 60000);
     gt.onFarm((m) => { st.farm = m; drawFx(); });

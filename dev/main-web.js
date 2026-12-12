@@ -933,7 +933,7 @@ H('desk:cannedDel', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq
 H('desk:claim', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/claim', { id: HID(v.id), on: !!v.on }, true)).ticket; });
 H('desk:note', async (e, v) => { staffOnly(); OBJ(v); const text = TXT(v.text, 2000).trim(); if (!text) throw new Error('Write the note first.'); return (await helpReq('/acct/help/note', { id: HID(v.id), text }, true)).ticket; });
 H('desk:block', async (e, v) => { staffOnly(); OBJ(v); return (await helpReq('/acct/help/block', { id: HID(v.id), on: !!v.on }, true)).ticket; });
-let FLAGS = null, FLAGS_AT = 0;
+let FLAGS = null, FLAGS_AT = 0; let FLAGS_ROLES = null, FLAGS_SITE = null, FLAGS_CR = '';
 let FLAGS_CL = {}, FLAGS_MYCL = [];
 let FLAGS_ANN = null, FLAGS_LOOKS = null, FLAGS_MYLOOK = '', FLAGS_TABS = {}, FLAGS_BGS = [], FLAGS_BGMETA = { hide: [], names: {} };
 function clClean(cl) { const o = {}; if (cl && typeof cl === 'object') Object.keys(cl).filter((k) => /^c-[a-f0-9]{8}$/.test(k)).slice(0, 30).forEach((k) => { const v = cl[k] || {}; o[k] = { n: String(v.n || 'Style').slice(0, 24), d: String(v.d || '').slice(0, 90), who: Array.isArray(v.who) ? v.who.map((x) => String(x).slice(0, 40)).slice(0, 8) : [] }; }); return o; }
@@ -1045,7 +1045,7 @@ H('flags:get', async (e, v) => {
     try {
       const r = await fetch(base + '/flags', { headers: { Accept: 'application/json', ...(sess ? { Authorization: 'Bearer ' + sess } : {}) }, signal: ac.signal });
       if (r.ok) {
-        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGMETA = bgMetaClean(j && j.bgmeta); FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_CL = clClean(j && j.cl); FLAGS_MYCL = j && j.me && Array.isArray(j.me.cl) ? j.me.cl.filter((x) => /^c-[a-f0-9]{8}$/.test(x)).slice(0, 30) : sess ? FLAGS_MYCL : []; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
+        const j = await r.json(); FLAGS = j && j.flags && typeof j.flags === 'object' ? j.flags : {}; FLAGS_AT = Date.now(); FLAGS_ROLES = j && j.roles && typeof j.roles === 'object' ? j.roles : null; FLAGS_SITE = j && j.site && typeof j.site === 'object' ? j.site : null; FLAGS_CR = j && j.me && typeof j.me.cr === 'string' ? j.me.cr : ''; FLAGS_LOOKS = j && j.looks && typeof j.looks === 'object' ? j.looks : FLAGS_LOOKS; FLAGS_TABS = j && j.tabs && typeof j.tabs === 'object' ? j.tabs : {}; FLAGS_BGMETA = bgMetaClean(j && j.bgmeta); FLAGS_BGS = j && Array.isArray(j.bgs) ? j.bgs.filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).slice(0, 40).map((x) => ({ id: x.id, n: String(x.n || 'Background').slice(0, 32), by: String(x.by || '').slice(0, 40) })) : [];   FLAGS_MYLOOK = j && j.me && typeof j.me.look === 'string' ? j.me.look : sess ? FLAGS_MYLOOK : ''; FLAGS_CL = clClean(j && j.cl); FLAGS_MYCL = j && j.me && Array.isArray(j.me.cl) ? j.me.cl.filter((x) => /^c-[a-f0-9]{8}$/.test(x)).slice(0, 30) : sess ? FLAGS_MYCL : []; FLAGS_ANN = j && j.ann && typeof j.ann.text === 'string' ? { id: String(j.ann.id || ''), text: j.ann.text.slice(0, 300), level: j.ann.level === 'warn' ? 'warn' : 'info', at: +j.ann.at || 0 } : null;
         if (sess && j && 'me' in j) {
           const c2 = rd();
           if (c2.pfa && c2.pfa.sess === sess) {
@@ -1057,7 +1057,14 @@ H('flags:get', async (e, v) => {
     } catch (er) {   } finally { clearTimeout(tm); }
   }
   const st = pfaStatus();
-  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', cl: FLAGS_CL || {}, mycl: st.on ? FLAGS_MYCL : [], bgs: FLAGS_BGS, bgmeta: FLAGS_BGMETA, bgBase: base ? base + '/bg/' : '' };
+  return { flags: FLAGS || {}, dev: st.dev, role: st.role, on: st.on, ann: FLAGS_ANN, tabs: FLAGS_TABS || {}, looks: FLAGS_LOOKS || {}, mylook: st.on ? FLAGS_MYLOOK : '', cl: FLAGS_CL || {}, mycl: st.on ? FLAGS_MYCL : [], bgs: FLAGS_BGS, bgmeta: FLAGS_BGMETA, bgBase: base ? base + '/bg/' : '', roles: FLAGS_ROLES, site: FLAGS_SITE, cr: st.on ? FLAGS_CR : '' };
+});
+H('pfa:key', async (e, v) => {
+  OBJ(v); const c = rd(); if (!c.pfa || !c.pfa.sess) throw new Error('Sign in to your Pathfinder account first.');
+  const key = TXT(v.key, 80).trim(); if (!/^pfk_[A-Za-z0-9_-]{20,60}$/.test(key)) throw new Error('That is not an access key. Keys start with pfk_.');
+  const r = await pfaReq('POST', '/key', { key }, c.pfa.sess);
+  const c2 = rd(); if (c2.pfa && typeof r.role === 'string') { c2.pfa.role = r.role; wr(c2); } FLAGS_AT = 0;
+  return { ok: true, role: r.role || '', cr: r.cr || '' };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
@@ -1065,7 +1072,7 @@ H('bungie:status', async () => {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
   try { const r = await fetch(base + '/bungie-status', { headers: { Accept: 'application/json' }, signal: ac.signal }); return r.ok ? await r.json() : null; } catch (er) { return null; } finally { clearTimeout(tm); }
 });
-const ADMP = { 'GET /ping': 1, 'GET /usage': 1, 'GET /keys': 1, 'POST /keys': 1, 'POST /keyrevoke': 1, 'GET /accounts': 1, 'POST /find': 1, 'POST /quickreset': 1, 'POST /rename': 1, 'POST /role': 1, 'POST /unlock': 1, 'POST /delete': 1, 'GET /flags': 1, 'PUT /flags': 1, 'POST /signout': 1, 'GET /log': 1, 'GET /announce': 1, 'POST /announce': 1, 'POST /suspend': 1, 'GET /help/blocks': 1, 'POST /help/unblock': 1, 'GET /backup': 1 };
+const ADMP = { 'GET /ping': 1, 'GET /usage': 1, 'GET /keys': 1, 'POST /keys': 1, 'POST /keyrevoke': 1, 'GET /accounts': 1, 'POST /find': 1, 'POST /quickreset': 1, 'POST /rename': 1, 'POST /role': 1, 'POST /unlock': 1, 'POST /delete': 1, 'GET /flags': 1, 'PUT /flags': 1, 'POST /signout': 1, 'GET /log': 1, 'GET /announce': 1, 'POST /announce': 1, 'POST /suspend': 1, 'GET /help/blocks': 1, 'POST /help/unblock': 1, 'GET /backup': 1, 'GET /roles': 1, 'PUT /roles': 1, 'GET /site': 1, 'PUT /site': 1 };
 const admRemKey = (c) => { const r = c && c.admRem; return r && r.k && r.exp > Date.now() && c.pfa && r.who === pfaName(c.pfa).toLowerCase() ? r.k : ''; };
 H('adm:rem', (e, v) => { OBJ(v); const c = rd(); if (v.forget) { if (c.admRem) { delete c.admRem; wr(c); } return false; } const k = TXT(v.key, 200); if (!k || !c.pfa) return false; c.admRem = { k, exp: Date.now() + 30 * 864e5, who: pfaName(c.pfa).toLowerCase() }; wr(c); return true; });
 H('adm:remHas', () => !!admRemKey(rd()));
@@ -1483,12 +1490,13 @@ H('item:detail', async (e, v) => { await ensureM();
     if (act && /intrinsic/i.test(act.c || '') && !out.frame) out.frame = { h: s.plugHash, n: act.n, i: act.i, d: act.d };
     if (act && (/archetype/i.test(act.c || '') || (isArmor && ARCHN.has(String(act.n || '').toLowerCase())))) { if (!out.arche) out.arche = { h: s.plugHash, n: act.n, i: act.i, d: act.d }; return; }
     if (act && COS.test(act.c || '') && !/memento|tracker/i.test(act.c || '')) { out.cos.push({ h: s.plugHash, si: idx, n: act.n, i: act.i, d: act.d, c: act.c }); return; }
-    if (!act || /intrinsic/i.test(act.c || '') || (!isSub && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
+    const emptyMod = !isSub && act && /^empty\b/i.test(act.n) && (isArmor || MODS.test(act.c || '') || /mod/i.test(act.n));
+    if (!act || /intrinsic/i.test(act.c || '') || (!isSub && !emptyMod && /^(empty|default)\b/i.test(act.n)) || (HIDE.test(act.c || '') && !(isSub && /super|abilit|movement|jump|melee|grenade|aspect|totem|fragment|trinket/i.test(act.c || '')))) return;
     const opts = (rp[idx] || []).map((o) => ({ h: o.plugItemHash, ci: o.canInsert !== false && o.enabled !== false, ...df.p[o.plugItemHash] })).filter((o) => o.n);
     if (subOpts[idx]) { const have = new Set(opts.map((o) => o.h)); subOpts[idx].forEach((ci, k) => { if (!have.has(k) && df.p[k] && df.p[k].n && !/^(empty|default)\b/i.test(df.p[k].n)) opts.push({ h: k, ci, ...df.p[k] }); }); }
     if (!opts.some((o) => o.h === s.plugHash)) opts.unshift({ h: s.plugHash, ci: false, ...act });
     const col = opts.map((o) => ({ h: o.h, si: idx, ci: !!o.ci, n: o.n, i: o.i, d: o.d, s: o.s || [], c: o.c || '', on: o.h === s.plugHash }));
-    (isSub ? perks : perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
+    (isSub ? perks : emptyMod ? mods : perkIdx.size ? (perkIdx.has(idx) ? perks : mods) : MODS.test(act.c || '') ? mods : perks).push(col);
   });
   if (perks.length) out.groups.push({ label: 'Perks', cols: perks });
   if (mods.length) out.groups.push({ label: 'Mods', cols: mods });
