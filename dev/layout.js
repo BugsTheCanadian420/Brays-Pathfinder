@@ -93,7 +93,8 @@
   const setNarrowCls = () => html.classList.toggle('gtnarrow', narrow.matches);
   const HIDK = 'gt.nav.hide';
   const hidSet = () => { try { const a = JSON.parse(localStorage.getItem(HIDK)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
-  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report', 'music'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
+  try { if (localStorage.getItem('gt.nav.mus1') !== '1') { const a = hidSet(); if (a.delete('music')) localStorage.setItem(HIDK, JSON.stringify([...a])); const s0 = JSON.parse(localStorage.getItem('gt.nav.defhid') || '[]'); if (!s0.includes('music')) localStorage.setItem('gt.nav.defhid', JSON.stringify(s0.concat('music'))); localStorage.setItem('gt.nav.mus1', '1'); } } catch (e) {   }
+  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
   let HID = hidSet();
   const hidden = (id) => (HID.has(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.toggle('gthide', hidden(b.dataset.t))); }
@@ -125,7 +126,7 @@
     tight = false; setNarrowCls();
     const all = shownAll();
     if (narrow.matches) { applyProm(0); sync(); return; }
-    const nb = slot.querySelectorAll('.vbar button').length || 7, need = Math.min(240 + nb * 37, 420);
+    const nb = slot.querySelectorAll('.vbar button').length || 7, need = Math.min(230 + nb * 36, 520);
     html.classList.remove('gtwide');
     const fits = () => (!need || slot.getBoundingClientRect().width >= need) && hd.scrollWidth <= hd.clientWidth + 1;
     let best = -1;
@@ -168,6 +169,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', () => { close(); fitSoon(); });
   if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(hd);
+  new MutationObserver(fitSoon).observe(slot, { childList: true, subtree: true });
   window.addEventListener('gtflags', () => { const a = active(); if (a && window.__gtTabLocked && window.__gtTabLocked(a.dataset.t)) { const v = btn('vault'); if (v) v.click(); } fit(); window.dispatchEvent(new Event('gtnavchange')); });
   window.__gtnav = {
     name: (id) => NAME[id] || '',
@@ -254,6 +256,7 @@ header.gtbar nav button.gtset{order:6;width:42px;padding:0!important;display:inl
 #gtsrch{order:5;flex:1 1 200px;min-width:0;display:flex;justify-content:flex-end;align-items:center;margin-left:8px}
 #gtsrch .vbar{display:flex;align-items:center;gap:5px;width:100%;max-width:680px}
 html:not([data-gtab="vault"]) #gtsrch .vbar .vtg{display:none!important}
+html:not([data-gtab="vault"]) #gtsrch{visibility:hidden;pointer-events:none} /* the search box is for Inventory only; its space stays so the tabs don't move when you switch pages */
 #gtsrch .vbar input{flex:1;min-width:70px;width:auto;margin:0;height:32px;padding:0 10px 0 32px;font-size:13.5px;color:#fff;background:var(--g-deep,#0f1012) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9ea5' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 10px center/15px;border:1px solid #3a3d43;border-radius:3px}
 #gtsrch .vbar input:focus{outline:0;border-color:var(--g-accent,#7ab8e8)}
 #gtsrch .vbar .vnm{display:none;flex:none;max-width:min(300px,16vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:0;text-transform:none;color:#8d9097;margin-right:4px}
