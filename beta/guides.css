@@ -166,7 +166,8 @@
 #guides .gx-tags .gtg-up{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 #guides .gx-arm{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
 #guides .gx-armc{background:var(--panel);border:1px solid var(--line);border-radius:var(--gx-r);padding:10px 12px}
-#guides .gx-armh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+#guides .gx-armh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px}
+#guides .gx-armh b{line-height:1.2}#guides .gx-armh b span,#guides .gx-armh small span{display:block}#guides .gx-armh small{text-align:right;line-height:1.45} 
 #guides .gx-armh small{color:var(--mute);font-size:12.5px}
 #guides .gx-armor img{cursor:pointer}
 #guides .gx-armor img.miss{filter:grayscale(.85);opacity:.55}
