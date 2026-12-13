@@ -1148,7 +1148,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .mpg div{display:flex;align-items:center;gap:6px;font-size:12px;color:#e3e5e9;min-width:0}.mpg b{min-width:28px;text-align:right;font-weight:600}.mpg img{width:18px;height:18px}.mpg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Tighter spacing (Settings): clearly smaller gaps between items, buckets and sections, in every theme (kept last so it wins) */
 :root[data-gcompact="1"] .dc,:root[data-gcompact="1"] .dc.v,:root[data-gcompact="1"] .xg,:root[data-gcompact="1"] .ltiles{gap:2px!important}
-:root[data-gcompact="1"] .dc{padding:1px 0 3px!important;min-height:0!important}
+:root[data-gcompact="1"] .dc{padding-top:1px!important;padding-bottom:3px!important;min-height:0!important} /* top/bottom only: the 6px side room that stops edge tiles and their hover ring being cut off stays */
+/* Tighter spacing also packs the tiles and narrows each character column to fit them (the columns kept their full width before, so the room saved only turned into a wider gap between characters) */
+:root[data-gcompact="1"] .inv{gap:calc(var(--t)*.06)!important}
+:root[data-gcompact="1"] .dgrid:not(.phone):not(.sep){grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px)) minmax(240px,1fr)!important}
+:root[data-gcompact="1"] .dgrid.under:not(.phone):not(.sep){grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px))!important}
+:root[data-gcompact="1"] .dgrid.sep>.dsl{grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px))!important}
 :root[data-gcompact="1"] .dsec{margin:4px 0 2px!important}
 :root[data-gcompact="1"] .dgrid{column-gap:8px!important;row-gap:0!important}
 /* Emblems: the name starts after the emblem's own picture (its left square), like DIM, so both stay readable */
@@ -2806,6 +2811,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Show emblems on characters', '', tgl('emblems'))}
       ${sx('Show postmaster', '', tgl('postmaster'))}
       ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
+      ${sx('Keep characters packed together', 'The vault gets its own column, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Only when the vault is beside the characters.', tgl('vaultsep'))}
       ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
       ${sx('Sort characters by', '', csort + charList, true)}
       ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
@@ -2814,7 +2820,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Community perk ratings', 'Shows how often each perk turns up on a weapon across the community (public equipped gear plus Pathfinder players who share), like light.gg.', tgl('commrate'))}
       ${sx('Share my kept rolls anonymously', 'Helps the community ratings: sends only the weapon and perk numbers of weapons you lock, tag favorite or keep, or have equipped. Nothing about you or your account. Off unless you turn it on.', tgl('sharerolls'))}
       ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
-      ${sx('Keep characters packed together', 'The vault gets its own column, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Only when the vault is beside the characters.', tgl('vaultsep'))}
       ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
       ${sx('Character inventory width', '', opt('invw', [[3, '3 items'], [4, '4 items'], [5, '5 items'], [6, '6 items']]))}
       ${sx('Hide the Collect Postmaster button', '', tgl('hidecollect'))}

@@ -104,8 +104,8 @@
 #guides .gx-item small{color:var(--mute);font-size:12.5px}
 #guides .gx-item .own{color:var(--ok)}
 #guides .gx-armor{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
-#guides .gx-armor img{width:34px;height:34px;border-radius:3px;border:1px solid var(--line)}
-#guides .gx-armor img.own{outline:2px solid var(--ok);outline-offset:-2px}
+#guides .gx-armor img{width:42px;height:42px;min-height:0;border-radius:3px;border:1px solid var(--line);object-fit:cover;box-sizing:border-box} 
+#guides .gx-armor img.own,#guides .gx-armor img.gx-inv{box-shadow:0 0 0 2px var(--arc)} 
 #guides .gx-table{width:100%;border-collapse:collapse;font-size:15px}
 #guides .gx-table th{text-align:left;font-weight:600;padding:8px 10px 8px 0;vertical-align:top;white-space:nowrap;color:var(--text);width:1%}
 #guides .gx-table td{padding:6px 0;border-top:1px solid var(--line)}
@@ -170,7 +170,7 @@
 #guides .gx-armh small{color:var(--mute);font-size:12.5px}
 #guides .gx-armor img{cursor:pointer}
 #guides .gx-armor img.miss{filter:grayscale(.85);opacity:.55}
-#guides .gx-armor img.inv{box-shadow:0 0 0 2px var(--arc)}
+
 
 
 .gx-wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0 0}
