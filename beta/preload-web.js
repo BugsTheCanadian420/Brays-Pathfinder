@@ -66,7 +66,7 @@ contextBridge.exposeInMainWorld('gt', {
   pfaLogout: () => ipcRenderer.invoke('pfa:logout'),
   pfaDelete: () => ipcRenderer.invoke('pfa:delete'),
   pfaAvatar: (v) => ipcRenderer.invoke('pfa:avatar', v),
-  pfaProfile: (v) => ipcRenderer.invoke('pfa:profile', v), pfaChangePw: (v) => ipcRenderer.invoke('pfa:changepw', v), pfaLoginName: (v) => ipcRenderer.invoke('pfa:loginname', v),
+  pfaProfile: (v) => ipcRenderer.invoke('pfa:profile', v), pfaChangePw: (v) => ipcRenderer.invoke('pfa:changepw', v), pfaLoginName: (v) => ipcRenderer.invoke('pfa:loginname', v), pfaKey: (v) => ipcRenderer.invoke('pfa:key', v),
   flagsGet: (v) => ipcRenderer.invoke('flags:get', v), usageGet: () => ipcRenderer.invoke('usage:get'), streamMe: () => ipcRenderer.invoke('stream:me'), usageSet: (v) => ipcRenderer.invoke('usage:set', !!v),
   bungieStatus: () => ipcRenderer.invoke('bungie:status'),
   devTools: () => ipcRenderer.invoke('dev:tools'),

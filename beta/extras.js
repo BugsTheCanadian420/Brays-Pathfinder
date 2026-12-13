@@ -506,7 +506,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
       if (token !== OP.run) return;
       OP.busy = false; OP.res = R;
       const secs = ((performance.now() - t0) / 1000).toFixed(1), set = OP.sets.some((s) => s.sh) ? ' with that set bonus' : '';
-      OP.msg = R.why ? R.why : R.sets.length ? `Best ${R.sets.length} of ${R.total.toLocaleString()} combinations (${secs} s).` : R.near && R.near.length ? `No set reaches every minimum${set}. The ${R.near.length} closest:` : `No set fits those settings${set}.`;
+      OP.msg = R.why ? R.why : R.sets.length ? `Best ${R.sets.length} of ${R.total.toLocaleString()} combinations${+secs >= 1 ? ` (${secs} s)` : ''}.` : R.near && R.near.length ? `No set reaches every minimum${set}. The ${R.near.length} closest:` : `No set fits those settings${set}.`;
       drawOpt(); return;
     }
     if (t.id === 'pstop') { OP.run++; OP.busy = false; OP.msg = 'Stopped.'; drawOpt(); return; }
@@ -640,6 +640,13 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
   document.head.appendChild(st);
   const { esc } = X, icon = X.icon;
   const hw = {}, RW = {};
+  function fillIcons() {
+    try {
+      const par = {}; for (const k in DEF.node) (DEF.node[k].c || []).forEach((c) => { par[c] = k; });
+      const ni = (k, d) => { const n = DEF.node[k]; if (!n || d > 6) return ''; return n.i || ni(par[k], d + 1); };
+      for (const k in DEF.node) (DEF.node[k].r || []).forEach((h) => { const r = DEF.rec[h]; if (r && !r.i) { const i = ni(k, 0); if (i) r.i = i; } });
+    } catch (e) {   }
+  }
   let DEF = null, S = null, tab = 'seal', filt = 'all', q = '', open = {}, loading = false, err = '', sortM = 'game', sealOpen = 0;
   const PIN = () => { try { return JSON.parse(localStorage.getItem('gt_tpin')) || []; } catch (e) { return []; } };
   const savePIN = (a) => { try { localStorage.setItem('gt_tpin', JSON.stringify(a)); } catch (e) {   } };
@@ -720,7 +727,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
       const [oh, p, m] = ob, od = DEF.obj[oh] || {}, mm = m || od.m || 1, pc = Math.round(obFrac(h, ob) * 100);
       return `<div class="ob"><span>${esc(od.d || '')} ${mm > 1 ? esc(p + ' / ' + mm) : ''}</span><div class="bar"><i style="width:${pc}%"></i></div></div>`;
     }).join('');
-    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until unlocked.') : esc(r.d)}</div>${catWhat(r)}${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2"><button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button><button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
+    return `<div class="tr${done ? ' done' : ''}" data-r="${h}"><div class="ti">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : ''}</div><div class="tb"><div class="tt">${obs && !/catalyst/i.test(r.n) ? '???' : esc(r.n)}${r.s ? `<span class="pts">${r.s} pts</span>` : ''}${done ? '<span class="ck">&#10003;</span>' : ''}</div><div class="td">${obs ? (/catalyst/i.test(r.n) ? 'Not found yet: the catalyst first has to drop, or come from the weapon\'s quest.' : 'Hidden until unlocked.') : esc(r.d)}</div>${catWhat(r)}${obj ? `<div class="to">${obj}</div>` : ''}${hw[h] ? howHTML(h) : ''}</div><div class="acts2">${done && !pins ? '' : `<button class="pin${pins ? ' on' : ''}" data-pin="${h}" title="${pins ? 'Stop tracking' : 'Track: keeps it in Tracked, the side column and the Inventory page'}"><i class="tkd"></i>${pins ? 'Tracked' : 'Track'}</button>`}<button class="how${hw[h] ? ' on' : ''}" data-how="${h}" title="What you have to do to get this">How to get</button></div></div>`;
   }
   const pass = (h) => { const r = DEF.rec[h]; if (!r || hidden(h)) return false; const d = isDone(h); if (filt === 'todo' && d) return false; if (filt === 'done' && !d) return false; return true; };
   function nodeHTML(nh, depth) {
@@ -891,9 +898,10 @@ html:has(#exom){overflow:hidden}
     if (window.innerWidth < 1500 || q) return '';
     if (!SIDEC || SIDEC.s !== S) {
       const all = [...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set())].filter((h) => DEF.rec[h] && !hidden(h) && !isDone(h) && !((state(h) || [0])[0] & 8));
-      SIDEC = { s: S, near: all.map((h) => [h, pct(h)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10).map((x) => x[0]) };
+      const seen = new Set();
+      SIDEC = { s: S, near: [...new Set(all)].map((h) => [h, pct(h)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).filter((x) => { const n = String(DEF.rec[x[0]].n || '').toLowerCase(); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 10).map((x) => x[0]) };
     }
-    const trk = [...new Set([...S.tracked, ...PIN()])].filter((h) => DEF.rec[h]).slice(0, 8);
+    const trk = [...new Set([...[...PIN()].reverse(), ...S.tracked])].filter((h) => DEF.rec[h]).sort((a, b) => (isDone(a) ? 1 : 0) - (isDone(b) ? 1 : 0)).slice(0, 12);
     const row = (h) => { const r = DEF.rec[h], p = isDone(h) ? 1 : pct(h); return `<div class="tsr" data-rd="${h}" title="${esc(r.d)}">${r.i ? `<img src="${esc(icon(r.i))}" alt="">` : '<i></i>'}<div><b>${esc(r.n)}</b><div class="sbar"><i class="${p >= 1 ? 'dn' : ''}" style="width:${Math.round(p * 100)}%"></i></div></div><em>${Math.round(p * 100)}%</em></div>`; };
     return `<aside class="tside"><div class="card"><div class="tcol">Tracked</div>${trk.length ? trk.map(row).join('') : '<p class="mute">Press Track on any triumph to keep it here and on the Inventory page.</p>'}</div><div class="card"><div class="tcol">Closest to done</div>${SIDEC.near.map(row).join('') || '<p class="mute">Nothing in progress.</p>'}</div></aside>`;
   }
@@ -1032,7 +1040,7 @@ html:has(#exom){overflow:hidden}
   async function load(force) {
     if (loading) return; loading = true; err = ''; draw();
     try {
-      if (!DEF) DEF = await window.gt.trDefs();
+      if (!DEF) { DEF = await window.gt.trDefs(); fillIcons(); }
       S = await window.gt.trState(); Object.keys(memo).forEach((k) => delete memo[k]);
     } catch (e) { err = 'Could not load triumphs: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     loading = false; draw();
@@ -1348,7 +1356,7 @@ html:has(#exom){overflow:hidden}
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    up: '<path d="M7 14l5-5 5 5"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    up: '<path d="M7 14l5-5 5 5"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   };
   const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -1364,44 +1372,55 @@ html:has(#exom){overflow:hidden}
 input.mu-rng{background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important;height:4px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:4px!important;box-shadow:none!important;margin:0!important;flex:1 1 auto}
 .mu-rng{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%));outline:none;margin:0;cursor:pointer}
 .mu-rng::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .12s}.mu-rng:hover::-webkit-slider-thumb,.mu-rng:focus-visible::-webkit-slider-thumb{opacity:1}
-input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
+input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
 :is(#gtmu,#music) .muctl{display:flex;align-items:center;justify-content:center;gap:14px}
-.mub{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#c9cdd4}.mub:hover{color:#fff;transform:scale(1.06)}.mub:focus-visible{outline:2px solid #1ed760}.mub.on{color:#1ed760}.mub.on1::after{content:"1";position:absolute;font-size:8px;font-weight:800;margin:14px 0 0 14px}
+.mub{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#c9cdd4}.mub:hover{color:#fff;transform:scale(1.06)}.mub:focus-visible{outline:2px solid var(--g-accent,#1ed760)}.mub.on{color:var(--g-accent,#1ed760)}.mub.on1::after{content:"1";position:absolute;font-size:8px;font-weight:800;margin:14px 0 0 14px}
 .mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
 :is(#gtmu,#music) .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}:is(#gtmu,#music) .muvol .mu-rng{max-width:160px}
 :is(#gtmu,#music) .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
 :is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
 :is(#gtmu,#music) .muq{padding:0 12px 16px;overflow:auto;flex:1}
 :is(#gtmu,#music) .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
-:is(#gtmu,#music) .mur:hover{background:rgba(255,255,255,.06)}:is(#gtmu,#music) .mur.on{background:rgba(30,215,96,.08)}:is(#gtmu,#music) .mur.on b{color:#1ed760}
+:is(#gtmu,#music) .mur:hover{background:rgba(255,255,255,.06)}:is(#gtmu,#music) .mur.on{background:color-mix(in srgb,var(--g-accent,#1ed760) 8%,transparent)}:is(#gtmu,#music) .mur.on b{color:var(--g-accent,#1ed760)}
 :is(#gtmu,#music) .mur i{font-style:normal;text-align:right;font-size:13px;color:#8b929c;font-variant-numeric:tabular-nums}:is(#gtmu,#music) .mur em{font-style:normal;text-align:right;font-size:12.5px;color:#8b929c;font-variant-numeric:tabular-nums}
 :is(#gtmu,#music) .mur .muth{width:40px;height:40px;border-radius:5px;object-fit:cover}:is(#gtmu,#music) .mur b{display:block;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#gtmu,#music) .mur small{display:block;font-size:12.5px;color:#8b929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#gtmu,#music) .mur:hover i span{display:none}:is(#gtmu,#music) .mur i svg{display:none}:is(#gtmu,#music) .mur:hover i svg,:is(#gtmu,#music) .mur.on.pl i svg{display:inline}:is(#gtmu,#music) .mur.on.pl i span{display:none}
 :is(#gtmu,#music) .muempty{padding:40px 20px;text-align:center;color:#8b929c}
+#music .mufind{margin:18px 12px 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+#music .mufind h3{margin:0 0 10px;font-size:18px;color:#fff}
+#music .mufind .muqs{width:min(360px,100%);margin:0 0 10px!important}
+#music .mufrow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:6px 8px;border-radius:6px}
+#music .mufrow:hover{background:rgba(255,255,255,.06)}
+#music .mufrow .muth{width:40px;height:40px;border-radius:4px}
+#music .mufrow b{display:block;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music .mufrow small{color:#a0a6af}
+#music .mufrow .g{border-radius:999px!important;padding:5px 16px!important;background:transparent!important;border:1px solid #8b929c!important;color:#fff!important}
+#music .mufrow .g:hover{border-color:#fff!important;transform:scale(1.04)}
+#music .mufnone{color:#8b929c;padding:6px 8px}
 .mufake{display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h),55%,38%),hsl(calc(var(--h) + 50),60%,22%));color:rgba(255,255,255,.75)}.mufake svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.6}
 #gtmumini{position:fixed;left:14px;bottom:14px;z-index:9300;display:flex;align-items:center;gap:10px;width:min(420px,calc(100vw - 150px));padding:8px 10px 8px 8px;border-radius:14px;background:rgba(18,20,24,.96);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff}
 /* row buttons (heart, add to playlist, remove): shown on hover; a heart that is on always shows */
 .muacts{display:flex;align-items:center;gap:2px}.muacts .mub{width:30px;height:30px;opacity:0;transition:opacity .12s}.mur:hover .muacts .mub,.mur:focus-within .muacts .mub,.muacts .mub.muhf.on{opacity:1}
-.mub.muhf.on{color:#1ed760}
+.mub.muhf.on{color:var(--g-accent,#1ed760)}
 /* up next, under the controls */
 .muup2{flex:1 1 auto;min-height:0;overflow:auto;margin:2px -6px 0;padding:0 6px}.muup2 h4{margin:4px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#aeb4bd}.muup2 h4 small{text-transform:none;letter-spacing:0;color:#7d8590;font-size:12px;margin-left:4px}.muup2 p{margin:0;color:#8b929c;font-size:13px}
 .muupr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}.muupr:hover{background:rgba(255,255,255,.06)}.muupr .muth{width:36px;height:36px;border-radius:5px;object-fit:cover}.muupr b{display:block;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muupr small{display:block;color:#8b929c;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the Music tab: now playing | list | your library, filling the page */
 #music{max-width:none!important;margin:0!important;zoom:1!important;padding:12px 16px 16px;box-sizing:border-box}
-#music .mut{display:grid;grid-template-columns:var(--mul,26%) 14px minmax(360px,1fr) 14px var(--mur,22%);gap:0;width:100%;height:calc(100vh - 108px);min-height:520px;box-sizing:border-box}
-#music .mut>div{border-radius:16px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);min-height:0}
+#music .mut{display:grid;grid-template-columns:clamp(240px,var(--mul,26%),42%) 14px minmax(320px,1fr) 14px clamp(200px,var(--mur,22%),34%);gap:0;width:100%;height:calc(100vh - 108px);min-height:520px;box-sizing:border-box}
+#music .mut>div{max-height:100%;border-radius:16px;overflow:hidden;background:#121418;border:1px solid rgba(255,255,255,.08);min-height:0}
 #music .mutn{display:flex;flex-direction:column;gap:14px;padding:22px}
 #music .mutn .mubig{width:min(100%,58vh);max-width:100%;height:auto;align-self:center}
-#music .musplit{position:relative;cursor:col-resize;touch-action:none}#music .musplit::after{content:'';position:absolute;top:50%;left:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:rgba(255,255,255,.14);transition:background .12s,height .12s}#music .musplit:hover::after,#music .musplit.on::after{background:#1ed760;height:80px;margin-top:-40px}#music .mut.musz{user-select:none;cursor:col-resize}
+#music .musplit{position:relative;cursor:col-resize;touch-action:none}#music .musplit::after{content:'';position:absolute;top:50%;left:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:rgba(255,255,255,.14);transition:background .12s,height .12s}#music .musplit:hover::after,#music .musplit.on::after{background:var(--g-accent,#1ed760);height:80px;margin-top:-40px}#music .mut.musz{user-select:none;cursor:col-resize}
 #music .mutc{display:flex;flex-direction:column}
 #music .mutlh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px 10px}
 #music .mutlt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;min-width:0}#music .mutlt h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}#music .mutlt small{color:#8b929c}
-#music .mutlb{display:flex;gap:6px;flex-wrap:wrap}#music .mutlb .g{display:inline-flex;align-items:center;gap:6px;height:32px}#music .mutlb .g.bad{border-color:#ff6b61;color:#ff9b93}
+#music .mutlb{display:flex;gap:6px;flex-wrap:nowrap}#music .mutlb .g{display:inline-flex;align-items:center;gap:6px;height:32px}#music .mutlb .g.bad{border-color:#ff6b61;color:#ff9b93}
 #music .muqs{width:220px;max-width:100%;height:34px;margin:0!important}
 #music .mutl{flex:1;overflow:auto;padding:0 12px 16px}
 #music .mutsd{display:flex;flex-direction:column;gap:6px;padding:18px 14px}#music .mutsd h3{margin:0 6px 6px;font-size:16px;color:#fff;border:0!important;padding:0!important}
 #music .mutsdl{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;flex:0 1 auto}
-.mulib{all:unset;box-sizing:border-box;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;color:#c9cdd4;font-size:14px}.mulib:hover{background:rgba(255,255,255,.06)}.mulib.on{background:rgba(30,215,96,.1);color:#fff}.mulib.pl svg{color:#1ed760}.mulib span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mulib small{color:#7d8590;font-size:12px}.mulib:focus-visible{outline:2px solid #1ed760}
+.mulib{all:unset;box-sizing:border-box;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;color:#c9cdd4;font-size:14px}.mulib:hover{background:rgba(255,255,255,.06)}.mulib.on{background:color-mix(in srgb,var(--g-accent,#1ed760) 10%,transparent);color:#fff}.mulib.pl svg{color:var(--g-accent,#1ed760)}.mulib span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mulib small{color:#7d8590;font-size:12px}.mulib:focus-visible{outline:2px solid var(--g-accent,#1ed760)}
 .mulibh{margin:12px 10px 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7d8590}.mulibn{margin:6px 10px;font-size:12.5px;color:#7d8590;line-height:1.45}
 .mupf{display:flex;gap:6px;margin:10px 4px 0}.mupf input{flex:1;min-width:0;height:34px;margin:0!important}.mupf .g{height:34px}
 @media (max-width:1180px){#music .musplit{display:none}#music .mut{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:14px;height:auto}#music .mutn,#music .mutc{height:calc(100vh - 110px)}#music .mutsd{grid-column:1/-1}}
@@ -1409,14 +1428,14 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
 /* add to a playlist */
 #mupop{position:fixed;z-index:9700;width:240px;max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#171a1f;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#c9cdd4;font-size:13.5px}
 #mupop b{display:block;margin:2px 4px 8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mupop p{margin:4px;color:#8b929c}
-#mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:#1ed760}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:var(--g-accent,#1ed760)}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mupop form{display:flex;gap:6px;margin-top:8px}#mupop input{flex:1;min-width:0;height:32px;margin:0!important}#mupop .g{height:32px}
 #gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
 #gtmumini .mumv{display:flex;align-items:center;gap:4px;width:110px}
-#gtmumini .mumprog::before{content:'';position:absolute;left:0;right:0;bottom:-4px;height:14px}#gtmumini .mumprog{cursor:pointer;touch-action:none;z-index:1;transition:height .1s}#gtmumini .mumprog:hover,#gtmumini .mumprog.on{height:5px!important}#gtmumini .mumprog{position:absolute;left:12px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:#1ed760;width:0}
+#gtmumini .mumprog::before{content:'';position:absolute;left:0;right:0;bottom:-4px;height:14px}#gtmumini .mumprog{cursor:pointer;touch-action:none;z-index:1;transition:height .1s}#gtmumini .mumprog:hover,#gtmumini .mumprog.on{height:5px!important}#gtmumini .mumprog{position:absolute;left:12px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:var(--g-accent,#1ed760);width:0}
 #gtmumini{overflow:hidden;user-select:none;padding-left:4px!important;box-sizing:border-box}#gtmumini.mudrag,#gtmumini.muresz{box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini.mudrag .mumgrip{cursor:grabbing}
 #gtmumini .mumgrip{flex:none;display:grid;place-items:center;width:18px;align-self:stretch;cursor:grab;color:#6f7680;touch-action:none;border-radius:6px}#gtmumini .mumgrip:hover{color:#fff;background:rgba(255,255,255,.06)}
 #gtmumini .mumrs{position:absolute;touch-action:none;z-index:2}#gtmumini .mumrs.e{top:0;right:0;width:7px;height:100%;cursor:ew-resize}#gtmumini .mumrs.c{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.28) 60%,transparent 60%,transparent 72%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.28) 82%,transparent 82%)}
@@ -1425,18 +1444,113 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
 :root[data-anim="off"] .mub:hover{transform:none}
 /* Founder > Music player */
 #gtmuadm .mudz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px;border:2px dashed rgba(255,255,255,.18);border-radius:14px;text-align:center;cursor:pointer;color:#c9cdd4;transition:border-color .15s,background .15s}
-#gtmuadm .mudz b{color:#fff;font-size:15px}#gtmuadm .mudz small{color:#8b929c}#gtmuadm .mudz svg{width:30px;height:30px;color:#1ed760}
-#gtmuadm .mudz.over,#gtmuadm .mudz:hover{border-color:#1ed760;background:rgba(30,215,96,.06)}
-#gtmuadm .mumeter{margin:12px 0;font-size:12.5px;color:#9aa1ab}#gtmuadm .mumeter div{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}#gtmuadm .mumeter i{display:block;height:100%;background:#1ed760}
+#gtmuadm .mudz b{color:#fff;font-size:15px}#gtmuadm .mudz small{color:#8b929c}#gtmuadm .mudz svg{width:30px;height:30px;color:var(--g-accent,#1ed760)}
+#gtmuadm .mudz.over,#gtmuadm .mudz:hover{border-color:var(--g-accent,#1ed760);background:color-mix(in srgb,var(--g-accent,#1ed760) 6%,transparent)}
+#gtmuadm .mumeter{margin:12px 0;font-size:12.5px;color:#9aa1ab}#gtmuadm .mumeter div{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}#gtmuadm .mumeter i{display:block;height:100%;background:var(--g-accent,#1ed760)}
 #gtmuadm .muup{display:flex;flex-direction:column;gap:4px;margin:8px 0}#gtmuadm .muup div{font-size:12.5px;color:#c9cdd4}#gtmuadm .muup .bad{color:#ff9b93}#gtmuadm .muup .ok{color:#7fe0a3}
 #gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
-#gtmuadm .muar.dragging{opacity:.4}#gtmuadm .muar.over{outline:2px dashed #1ed760}
+#gtmuadm .muar.dragging{opacity:.4}#gtmuadm .muar.over{outline:2px dashed var(--g-accent,#1ed760)}
 #gtmuadm .muar .grip{cursor:grab;color:#6f7680;letter-spacing:-2px}#gtmuadm .muar .muth{width:40px;height:40px;border-radius:5px;object-fit:cover;cursor:pointer}
 #gtmuadm .muar input{height:32px;margin:0!important;font-size:13px;min-width:0}
-#gtmuadm .mucovb{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}#gtmuadm .muar.covover{outline:2px dashed #1ed760;background:rgba(30,215,96,.06)}#gtmuadm .muok{color:#7fe0a3}
+#gtmuadm .mucovb{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}#gtmuadm .muar.covover{outline:2px dashed var(--g-accent,#1ed760);background:color-mix(in srgb,var(--g-accent,#1ed760) 6%,transparent)}#gtmuadm .muok{color:#7fe0a3}
 #gtmuadm .muar small{color:#8b929c;font-size:12px;white-space:nowrap}
-#gtmuadm .muupb{display:flex;gap:8px;margin-top:4px}#gtmuadm .mumore{height:28px;padding:0 12px;font-size:12.5px}#gtmuadm .muar~.mumore{display:block;margin:4px auto 0}#gtmuadm .muar .grip{cursor:grab;padding:6px 2px}#gtmuadm .muedbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}#gtmuadm .muedbar .g.on{border-color:#1ed760;color:#1ed760}
+#gtmuadm .muupb{display:flex;gap:8px;margin-top:4px}#gtmuadm .mumore{height:28px;padding:0 12px;font-size:12.5px}#gtmuadm .muar~.mumore{display:block;margin:4px auto 0}#gtmuadm .muar .grip{cursor:grab;padding:6px 2px}#gtmuadm .muedbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}#gtmuadm .muedbar .g.on{border-color:var(--g-accent,#1ed760);color:var(--g-accent,#1ed760)}
 #gtmuadm .muar.ro .mut{color:#fff;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtmuadm .muar.ro .mua{color:#b3b9c2;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtmuadm .muar.ro .muth{cursor:default}
+/* ---- phones (760px and under): laid out like Spotify / Kindred, in the app's own colours (--g-accent, --g-solid) ----
+   the list fills the screen, your library is a row of chips, a now-playing bar sits at the bottom, and tapping it opens the
+   full-screen player (big cover, seek, controls, up next). The phone-only parts are hidden on bigger screens. */
+:is(#gtmu,#music) .munow .mubig.mufake{display:grid!important;place-items:center}
+.mumbar,.mumchips,.mufullh,.mumnew{display:none}.mumbarw{display:contents}
+@media (max-width:760px){
+:is(#gtmu,#music,#gtmumini){--mua:var(--g-accent,#1ed760);--muon:var(--g-on-accent,#0a0d12)}
+input.mu-rng:hover{background:linear-gradient(90deg,var(--mua) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
+:is(#gtmu,#music) .mu-rng::-webkit-slider-thumb{opacity:1}
+:is(#gtmu,#music) .mub:focus-visible{outline-color:var(--mua)}:is(#gtmu,#music) .mub.on,:is(#gtmu,#music) .mub.muhf.on{color:var(--mua)}
+/* song rows: cover | title | heart and +, always visible (no hover on a phone); number and length hidden */
+:is(#gtmu,#music) .mur{grid-template-columns:48px minmax(0,1fr) auto;gap:12px;padding:6px 4px;border-radius:6px}
+:is(#gtmu,#music) .mur>i,:is(#gtmu,#music) .mur>em{display:none}
+:is(#gtmu,#music) .mur .muth{width:48px;height:48px;border-radius:4px}
+:is(#gtmu,#music) .mur b{font-size:15px;font-weight:500}:is(#gtmu,#music) .mur.on b{color:var(--mua)}
+:is(#gtmu,#music) .mur.on{background:transparent}:is(#gtmu,#music) .mur:hover{background:transparent}:is(#gtmu,#music) .mur:active{background:rgba(255,255,255,.07)}
+:is(#gtmu,#music) .muacts .mub{opacity:1;width:38px;height:38px;color:#9aa1ab}:is(#gtmu,#music) .muacts .mub.muhf.on{color:var(--mua)}
+/* the Music tab: one column that scrolls with the page */
+#music{padding:6px 14px calc(92px + env(safe-area-inset-bottom,0px))!important}
+#music .mut{display:block!important;height:auto!important;min-height:0}
+#music .mut>div{border:0;background:transparent;border-radius:0;overflow:visible}
+#music .musplit,#music .mutsd{display:none!important}
+#music .mutc{height:auto!important}
+#music .mutl{overflow:visible;padding:0 0 8px}
+#music .mutlh{padding:10px 0 6px;flex-direction:column;align-items:stretch;gap:12px}
+#music .mutlt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}
+#music .mutlt h2{font-size:26px;font-weight:700;letter-spacing:-.01em;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music .mutlt>small{grid-column:1;grid-row:2;font-size:13px}
+#music .mutlb{grid-column:2;grid-row:1/span 2;flex-wrap:nowrap;align-items:center;gap:10px}
+#music .mutlb .g{height:auto;border:0!important;background:none!important;padding:0!important;font-size:0;gap:0}
+#music .mutlb .g svg{width:24px;height:24px}
+#music .mutlb .g[data-muplay=shuffle]{color:#c9cdd4}
+#music .mutlb .g[data-muplay=list]{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--mua)!important;color:var(--muon)!important;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#music .mutlb .g[data-muplay=list] svg{width:22px;height:22px;margin-left:2px}
+#music .mutlb .g[data-mupdel]{font-size:12px;padding:6px 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px;color:#c9cdd4}
+#music .mutlb .g[data-mupdel].bad{border-color:#ff6b61!important;color:#ff9b93}
+#music .muqs{width:100%;height:40px;border-radius:8px!important}
+/* library chips (All songs, Favourites, playlists, + New) */
+.mumchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -14px 0;padding:2px 14px 6px}.mumchips::-webkit-scrollbar{display:none}
+.mumchip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#e6e7ea;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;max-width:200px}
+.mumchip span{overflow:hidden;text-overflow:ellipsis}.mumchip svg{flex:none}.mumchip.on{background:var(--mua);color:var(--muon)}.mumchip:focus-visible{outline:2px solid var(--mua)}
+.mumnew:not([hidden]){display:flex;gap:8px;margin:2px 0 4px}.mumnew input{flex:1;min-width:0;height:38px;margin:0!important}.mumnew .g{height:38px}
+/* the bottom bar: what is playing, tap it for the full player */
+.mumbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9300;display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;height:58px;padding:0 6px 0 8px;border-radius:10px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(90deg,hsl(var(--h,210) 38% 22%),hsl(var(--h,210) 30% 15%));box-shadow:0 10px 30px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+.mumbar .mumart{width:42px;height:42px;border-radius:5px;object-fit:cover}
+.mumbar b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mumbar small{display:block;font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mumbar .mub{width:40px;height:40px;color:#fff}.mumbar .mub.muhf.on{color:var(--mua)}.mumbar .mub.mupp{width:40px;height:40px;background:none;color:#fff}
+.mumbp{position:absolute;left:8px;right:8px;bottom:0;height:2px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.mumbp i{display:block;height:100%;width:0;background:var(--mua)}
+/* the full-screen player: shown only after tapping the bar */
+:is(#gtmu,#music) :is(.mut,.mup):not(.mufull) .munow{display:none!important}
+:is(#gtmu,#music) .mufull .mumbar{display:none}
+:is(#gtmu,#music) .mufull .munow{display:flex!important;position:fixed;inset:0;z-index:9600;height:auto!important;flex-direction:column;flex-wrap:nowrap;gap:16px;padding:calc(10px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;border-radius:0;background:linear-gradient(180deg,hsl(var(--h,210) 42% 30%) 0%,var(--g-solid,#0f1319) 72%),#0f1319!important;animation:muup .22s ease-out}
+@keyframes muup{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+:root[data-anim="off"] :is(#gtmu,#music) .mufull .munow{animation:none}
+.mufull .mufullh{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;text-align:center;flex:none}
+.mufullh .mub{width:40px;height:40px;color:#fff}.mufullh small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}.mufullh b{display:block;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#gtmu,#music) .mufull .munow .mubig{width:min(100%,46vh)!important;max-width:100%;max-height:none!important;align-self:center;border-radius:8px;flex:none;margin-top:4px}
+:is(#gtmu,#music) .mufull .munow h3{font-size:22px;font-weight:700}:is(#gtmu,#music) .mufull .munow small{font-size:15px}
+:is(#gtmu,#music) .mufull .muctl{justify-content:space-between;gap:4px}:is(#gtmu,#music) .mufull .muctl .mub{width:44px;height:44px}
+:is(#gtmu,#music) .mufull .muctl .mub.mupp{width:64px;height:64px;background:#fff;color:#111}
+:is(#gtmu,#music) .mufull .mubar{grid-template-columns:1fr 1fr;row-gap:6px}:is(#gtmu,#music) .mufull .mubar .mu-rng{grid-column:1/-1;grid-row:1}:is(#gtmu,#music) .mufull .mubar span{grid-row:2}
+:is(#gtmu,#music) .mufull .muup2{flex:none;overflow:visible;margin-top:6px;padding:14px;border-radius:12px;background:rgba(0,0,0,.25)}
+:is(#gtmu,#music) .mufull .muvol{display:none}
+/* the pop-up player (menu > Music) fills the phone */
+#gtmu{padding:0;backdrop-filter:none;background:var(--g-solid,#0f1319)}
+#gtmu .mup{display:block;width:100%;height:100%;height:100dvh;border-radius:0;border:0;box-shadow:none;background:var(--g-solid,#0f1319)}
+#gtmu .mulist{height:100%}#gtmu .muhd{padding:calc(14px + env(safe-area-inset-top,0px)) 14px 10px}
+#gtmu .muq{padding:0 14px calc(84px + env(safe-area-inset-bottom,0px))}
+/* the mini player on other tabs: docked along the bottom like the bar */
+#gtmumini{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:58px!important;padding:0 4px 0 8px!important;border-radius:10px}
+#gtmumini .mumgrip,#gtmumini .mumrs,#gtmumini .mumv,#gtmumini .mub[data-mua=prev]{display:none!important}
+#gtmumini .mumart,#gtmumini.sized .mumart{width:42px;height:42px;border-radius:5px}#gtmumini.sized .mumt b{font-size:13.5px}
+#gtmumini .mub.mupp{background:none;color:#fff;width:40px;height:40px}#gtmumini .mub{width:38px;height:38px}
+#gtmumini .mumprog{left:8px;right:8px;bottom:0;height:2px}#gtmumini .mumprog i{background:var(--mua)}
+/* the corner buttons move up out of the bar's way */
+body:has(#gtmumini,#music.on .mumbar,#gtmu .mumbar) :is(#gtnfab,#gthfab,#gtfnfab,#gtmufab){transform:translateY(-66px)}
+body:has(#gtmu) :is(#gtnfab,#gtmufab,#gthfab,#gtfnfab){visibility:hidden}
+}
+/* ---- Pathfinder gradient in the music player (the same solar / void / arc colours as the ring around the selected tab).
+   Only colours change: the playing song, progress and volume bars, the big play button, switched-on buttons and the selected
+   library item. --pf-ring is the tab ring (beta.css); the copies here keep it working in the Classic look too. ---- */
+:is(#gtmu,#music,#gtmumini,#mupop){--mupg:linear-gradient(90deg,#7b4dff 0%,#c06bff 20%,#ffb23e 40%,#ff6a2b 55%,#3a7bff 78%,#5cd6f5 100%);--mupr:var(--pf-ring,conic-gradient(from 225deg,#7b4dff 0deg,#c06bff 60deg,#ffb23e 100deg,#ff6a2b 165deg,#3a7bff 230deg,#5cd6f5 300deg,#7b4dff 360deg))}
+:is(#gtmu,#music,#mupop,#gtmumini) input.mu-rng,:is(#gtmu,#music,#mupop,#gtmumini) input.mu-rng:hover{background:linear-gradient(90deg,transparent var(--p,0%),#3a3d45 var(--p,0%)),var(--mupg)!important}
+:is(#gtmu,#music,#mupop) .mu-rng::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 2px rgba(123,77,255,.55)}
+#gtmumini .mumprog i,.mumbp i{background:var(--mupg)!important}
+:is(#gtmu,#music) .mur.on{background:linear-gradient(90deg,rgba(123,77,255,.16),rgba(255,138,43,.08) 55%,rgba(58,123,255,.10))!important}
+:is(#gtmu,#music) .mur.on b{background:var(--mupg);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+:is(#gtmu,#music) .mur.on .muth{box-shadow:0 0 0 1.5px rgba(192,107,255,.7),0 0 12px -2px rgba(255,138,43,.5)}
+:is(#gtmu,#music) .munow .mupp,:is(#gtmu,#music) .mufull .munow .mupp{background:linear-gradient(#fff,#fff) padding-box,var(--mupr) border-box!important;border:2px solid transparent!important;color:#111!important;box-shadow:0 0 16px -4px rgba(123,77,255,.6),0 0 20px -8px rgba(255,138,43,.55)}
+:is(#gtmu,#music,#gtmumini,#mupop) .mub.on,:is(#gtmu,#music) .muctl .mub.on{color:#fff!important;border:1.5px solid transparent!important;background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--mupr) border-box!important;box-shadow:0 0 12px -4px rgba(123,77,255,.55),0 0 14px -6px rgba(255,138,43,.45)!important}
+:is(#gtmu,#music) .mub.muhf.on{border:0!important;background:none!important;box-shadow:none!important;color:#ff6a2b!important}
+:is(#gtmu,#music) .mulib.on,:is(#gtmu,#music) button.mulib.on{color:#fff!important;border:1.5px solid transparent!important;background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--mupr) border-box!important;box-shadow:0 0 14px -4px rgba(123,77,255,.5),0 0 18px -8px rgba(255,138,43,.45)!important}
+:is(#gtmu,#music) .mulib.on svg{color:#ffb23e!important}
+.mumchip.on{color:#fff!important;border:1.5px solid transparent;background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--mupr) border-box!important}
+#music .mutlb .g[data-muplay=list]{background:linear-gradient(#fff,#fff) padding-box,var(--mupr) border-box!important;border:2px solid transparent!important;color:#111!important}
 `;
   document.head.appendChild(css);
 
@@ -1464,7 +1578,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   }
   function prev() {
     if (A.currentTime > 3) { A.currentTime = 0; return; }
-    const h = M.hist.pop(); if (h && M.songs.some((x) => x.id === h)) { M.cur = ''; play(h); M.hist.pop(); return; }
+    const h = M.hist.pop(); if (h && M.songs.some((x) => x.id === h)) { M.cur = ''; play(h); return; }
     const ids = playOrder(), i = ids.indexOf(M.cur); if (ids.length) play(ids[(i - 1 + ids.length) % ids.length]);
   }
   function setVol(v) { A.volume = Math.max(0, Math.min(1, v)); muted = A.volume === 0; ls('gt.mu.vol', A.volume); A.muted = false; draw(); }
@@ -1487,6 +1601,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
     document.querySelectorAll('[data-mut]').forEach((x) => { x.textContent = fmt(t); });
     document.querySelectorAll('[data-mud]').forEach((x) => { x.textContent = fmt(d); });
     const mp = document.querySelector('#gtmumini .mumprog i'); if (mp) mp.style.width = p + '%';
+    document.querySelectorAll('.mumbp i').forEach((x) => { x.style.width = p + '%'; });
   }
   const LIBK = 'gt.mu.lib', SID = /^[a-f0-9]{12}$/;
   const rid = () => Math.random().toString(36).slice(2, 10);
@@ -1509,7 +1624,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   }
   const viewName = (v) => (v === 'fav' ? 'Favourites' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
   function playOrder() { const ids = viewIds(M.ctx || 'all'); return ids.length && (!M.cur || ids.includes(M.cur)) ? ids : order(); }
-  M.view = 'all'; M.ctx = 'all'; M.q = '';
+  M.view = 'all'; M.ctx = 'all'; M.q = ''; M.fq = '';
   const volH = () => `<button type="button" class="mub" data-mua="mute" aria-label="${muted || A.volume === 0 ? 'Unmute' : 'Mute'}">${ic(muted || A.volume === 0 ? 'mute' : 'vol')}</button><input type="range" class="mu-rng" data-muvol min="0" max="1" step="0.01" value="${muted ? 0 : A.volume}" style="--p:${(muted ? 0 : A.volume) * 100}%" aria-label="Volume">`;
   const ppH = (big) => `<button type="button" class="mub mupp" data-mua="pp" aria-label="${A.paused ? 'Play' : 'Pause'}">${ic(A.paused ? 'play' : 'pause', big ? 22 : 16)}</button>`;
   const emptyH = () => (M.err && !M.songs.length ? `<div class="muempty">${esc(M.err)}</div>` : `<div class="muempty">${M.busy || !M.at ? 'Loading…' : 'No songs yet.' + (['owner', 'founder'].includes((window.__gtRole && window.__gtRole()) || '') ? ' Add some in Settings > Founder > Music player.' : '')}</div>`);
@@ -1529,27 +1644,48 @@ input.mu-rng:hover{background:linear-gradient(90deg,#1ed760 var(--p,0%),rgba(255
   }
   function nowH() {
     const s = song(), d = A.duration || (s && s.d) || 0;
-    return `${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
+    return `<div class="mufullh"><button type="button" class="mub" data-mua="unfull" aria-label="Close the player">${ic('down', 26)}</button><span><small>Playing from</small><b>${esc(viewName(M.ctx || 'all'))}</b></span><span></span></div>${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
 <div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
 <div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}</div>
 ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
+  const mob = () => window.matchMedia('(max-width:760px)').matches;
+  function barH() {
+    const s = song(); if (!s) return '';
+    const d = A.duration || s.d || 0, p = d ? (A.currentTime / d) * 100 : 0, fav = isFav(s.id);
+    return `<div class="mumbar" data-mua="full" role="button" tabindex="0" aria-label="Open the player" style="--h:${hue(s)}">${art(s, 'mumart')}<div><b>${esc(s.t)}</b><small>${esc(s.a || 'Unknown artist')}</small></div><button type="button" class="mub muhf${fav ? ' on' : ''}" data-mufav="${s.id}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ic(fav ? 'heartf' : 'heart', 20)}</button>${ppH(0).replace(ic(A.paused ? 'play' : 'pause', 16), ic(A.paused ? 'play' : 'pause', 22))}<div class="mumbp"><i style="width:${p}%"></i></div></div>`;
+  }
+  function chipsH() {
+    const L = lib(), c = (v, name, icon) => `<button type="button" class="mumchip${M.view === v ? ' on' : ''}" data-muv="${esc(v)}">${icon ? ic(icon, 14) : ''}<span>${esc(name)}</span></button>`;
+    return c('all', 'All songs') + c('fav', 'Favourites', 'heartf') + L.pl.map((p) => c('pl:' + p.id, p.n, 'list')).join('')
+      + `<button type="button" class="mumchip${M.newPl ? ' on' : ''}" data-mua="newpl" aria-expanded="${!!M.newPl}">${ic('plus', 14)}<span>New playlist</span></button>`;
+  }
+  const newPlH = () => `<form class="mumnew" data-muplnew${M.newPl ? '' : ' hidden'}><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form>`;
   function panel() {
     const s = song();
     const list = !M.songs.length ? emptyH() : M.songs.map((x, i) => rowH(x, i, 'all')).join('');
-    return `<div class="mup" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
-<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div></div>`;
+    return `<div class="mup${M.full ? ' mufull' : ''}" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
+<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
   }
   function tabListH() {
     if (!M.songs.length) return emptyH();
     const v = M.view, q = M.q.trim().toLowerCase(), ids = viewIds(v);
     let xs = ids.map((id) => M.songs.find((x) => x.id === id)).filter(Boolean);
     if (q) xs = xs.filter((x) => (x.t + ' ' + (x.a || '')).toLowerCase().includes(q));
-    if (!ids.length) return `<div class="muempty">${v === 'fav' ? 'No favourites yet. Press the heart on a song to add it here.' : 'This playlist is empty. Press + on any song to add it.'}</div>`;
-    if (!xs.length) return `<div class="muempty">No songs match "${esc(M.q.trim())}".</div>`;
-    return xs.map((x, i) => rowH(x, i, v)).join('');
+    const fnd = v.startsWith('pl:') ? findH(ids) : '';
+    if (!ids.length) return v === 'fav' ? '<div class="muempty">No favourites yet. Press the heart on a song to add it here.</div>' : fnd;
+    if (!xs.length) return `<div class="muempty">No songs match "${esc(M.q.trim())}".</div>` + fnd;
+    return xs.map((x, i) => rowH(x, i, v)).join('') + fnd;
   }
+  function findRowsH(ids) {
+    const have = new Set(ids), q = M.fq.trim().toLowerCase();
+    let xs = M.songs.filter((x) => !have.has(x.id));
+    if (q) xs = xs.filter((x) => (x.t + ' ' + (x.a || '')).toLowerCase().includes(q));
+    if (!xs.length) return `<p class="mufnone">${q ? `No songs match "${esc(M.fq.trim())}".` : 'Every song is already in this playlist.'}</p>`;
+    return xs.slice(0, q ? 30 : 8).map((x) => `<div class="mufrow">${art(x, 'muth')}<div><b>${esc(x.t)}</b><small>${esc(x.a || 'Unknown artist')}</small></div><button type="button" class="g" data-mupladd="${x.id}">Add</button></div>`).join('');
+  }
+  const findH = (ids) => `<div class="mufind"><h3>${ids.length ? 'Find more for this playlist' : "Let's find something for your playlist"}</h3><input type="search" class="muqs" data-mufq placeholder="Search for songs or artists" value="${esc(M.fq)}" aria-label="Search songs to add"><div class="mufr">${findRowsH(ids)}</div></div>`;
   function tabHeadH() {
     const v = M.view, n = viewIds(v).length, pl = v.startsWith('pl:');
     return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
@@ -1562,18 +1698,22 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   function tabHTML() {
     const s = song();
     let cw = null; try { cw = JSON.parse(localStorage.getItem('gt.mu.cols') || 'null'); } catch (e) {   }
-    const cst = cw && cw.l && cw.r ? ` style="--mul:${Math.round(cw.l)}px;--mur:${Math.round(cw.r)}px"` : '';
-    return `<div class="mut"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
-<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
-<div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div></div>`;
+    const cst = cw && cw.f && cw.l > 0 && cw.r > 0 ? ` style="--mul:${(cw.l * 100).toFixed(2)}%;--mur:${(cw.r * 100).toFixed(2)}%"` : '';
+    return `<div class="mut${M.full ? ' mufull' : ''}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div><div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div><div class="mumbarw">${barH()}</div></div>`;
   }
   function tabDraw(tb) {
     const s = song(), root = tb.querySelector('.mut');
     if (!root) { tb.innerHTML = tabHTML(); return; }
-    const n = root.querySelector('.mutn'); if (n) { n.style.setProperty('--h', hue(s)); n.innerHTML = nowH(); }
+    const n = root.querySelector('.mutn'); if (n) { const fy = n.scrollTop; n.style.setProperty('--h', hue(s)); n.innerHTML = nowH(); n.scrollTop = fy; }
     const h = root.querySelector('.mutlt'); if (h) h.innerHTML = tabHeadH();
-    const l = root.querySelector('.mutl'); if (l) { const y = l.scrollTop; l.innerHTML = tabListH(); l.scrollTop = y; }
+    const l = root.querySelector('.mutl'); if (l) { const y = l.scrollTop, fq = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-mufq]'); l.innerHTML = tabListH(); l.scrollTop = y; if (fq) { const f = l.querySelector('[data-mufq]'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
     const sd = root.querySelector('.mutsdl'); if (sd) sd.innerHTML = tabSideH();
+    root.classList.toggle('mufull', !!M.full);
+    const ch = root.querySelector('.mumchips'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = chipsH(); ch.scrollLeft = x; }
+    const nf = root.querySelector('.mumnew'); if (nf) nf.hidden = !M.newPl;
+    const bw = root.querySelector('.mumbarw'); if (bw) bw.innerHTML = barH();
   }
   let popFor = '', popAt = null;
   function popClose() { const p = document.getElementById('mupop'); if (p) p.remove(); popFor = ''; }
@@ -1599,7 +1739,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const tb = document.getElementById('music');
     if (tb && tabOn() && allowed()) tabDraw(tb);
     let p = document.getElementById('gtmu');
-    if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; }
+    if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; const fy = (p.querySelector('.munow') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; const fn = p.querySelector('.munow'); if (fn) fn.scrollTop = fy; }
     else if (p) p.remove();
     let m = document.getElementById('gtmumini');
     if (!M.open && !tabOn() && song() && allowed() && miniOn()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
@@ -1708,14 +1848,14 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   if (!window.__GT_WEB__ && gt.onMuCmd) gt.onMuCmd((a) => { if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev(); else if (/^seek:(0|1|0\.\d{1,6})$/.test(a)) seekTo(Number(a.slice(5))); });
   A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
-  function close() { M.open = false; draw(); }
+  function close() { M.open = false; M.full = false; draw(); }
   window.__gtMusic = { open, can: allowed };
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
     if (nav && vsec) {
       const sec = document.createElement('section'); sec.id = 'music'; sec.className = 'gdark'; vsec.parentNode.appendChild(sec);
       const tb = document.createElement('button'); tb.textContent = 'Music'; tb.dataset.t = 'music'; nav.appendChild(tb);
-      tb.onclick = () => { window.show('music'); draw(); load(); };
+      tb.onclick = () => { M.full = false; window.show('music'); draw(); load(); };
       new MutationObserver(() => draw()).observe(sec, { attributes: true, attributeFilter: ['class'] });
       let sp = null;
       sec.addEventListener('pointerdown', (e) => {
@@ -1725,11 +1865,11 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
         b.classList.add('on'); g.classList.add('musz'); try { b.setPointerCapture(e.pointerId); } catch (er) {   }
       });
       sec.addEventListener('pointermove', (e) => {
-        if (!sp || e.pointerId !== sp.id) return; const r = sp.g.getBoundingClientRect(), room = r.width - 28 - 360;
-        if (sp.side === 'l') sp.L = Math.max(260, Math.min(room - sp.R, e.clientX - r.left - 7)); else sp.R = Math.max(220, Math.min(room - sp.L, r.right - e.clientX - 7));
-        sp.g.style.setProperty('--mul', Math.round(sp.L) + 'px'); sp.g.style.setProperty('--mur', Math.round(sp.R) + 'px');
+        if (!sp || e.pointerId !== sp.id) return; const r = sp.g.getBoundingClientRect(), room = r.width - 28 - 320;
+        if (sp.side === 'l') sp.L = Math.max(240, Math.min(room - sp.R, r.width * 0.42, e.clientX - r.left - 7)); else sp.R = Math.max(200, Math.min(room - sp.L, r.width * 0.34, r.right - e.clientX - 7));
+        sp.W = r.width; sp.g.style.setProperty('--mul', (sp.L / r.width * 100).toFixed(2) + '%'); sp.g.style.setProperty('--mur', (sp.R / r.width * 100).toFixed(2) + '%');
       });
-      const spEnd = (e) => { if (!sp || e.pointerId !== sp.id) return; sp.b.classList.remove('on'); sp.g.classList.remove('musz'); try { localStorage.setItem('gt.mu.cols', JSON.stringify({ l: Math.round(sp.L), r: Math.round(sp.R) })); } catch (er) {   } sp = null; };
+      const spEnd = (e) => { if (!sp || e.pointerId !== sp.id) return; sp.b.classList.remove('on'); sp.g.classList.remove('musz'); try { const W = sp.W || sp.g.getBoundingClientRect().width || 1; localStorage.setItem('gt.mu.cols', JSON.stringify({ f: 1, l: +(sp.L / W).toFixed(4), r: +(sp.R / W).toFixed(4) })); } catch (er) {   } sp = null; };
       sec.addEventListener('pointerup', spEnd); sec.addEventListener('pointercancel', spEnd);
       sec.addEventListener('dblclick', (e) => { if (!e.target.closest('.musplit')) return; try { localStorage.removeItem('gt.mu.cols'); } catch (er) {   } const g = sec.querySelector('.mut'); if (g) { g.style.removeProperty('--mul'); g.style.removeProperty('--mur'); } });
       const prevLock = window.__gtTabLocked;
@@ -1743,33 +1883,39 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const fv = e.target.closest('[data-mufav]'); if (fv) { const id = fv.dataset.mufav, L = lib(), k = L.fav.indexOf(id); if (k < 0) L.fav.unshift(id); else L.fav.splice(k, 1); saveLib(L); draw(); return; }
     const ad = e.target.closest('[data-muadd]'); if (ad) { if (popFor === ad.dataset.muadd) { popClose(); return; } popFor = ad.dataset.muadd; const b = ad.getBoundingClientRect(); popAt = { x: b.right, y: b.bottom }; popDraw(); popDraw(); return; }
     const pt = e.target.closest('[data-mupt]'); if (pt) { const L = lib(), p = L.pl.find((x) => x.id === pt.dataset.mupt); if (p) { const k = p.s.indexOf(popFor); if (k < 0) p.s.push(popFor); else p.s.splice(k, 1); saveLib(L); } popDraw(); draw(); return; }
+    const pa2 = e.target.closest('[data-mupladd]'); if (pa2) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p && !p.s.includes(pa2.dataset.mupladd)) { p.s.push(pa2.dataset.mupladd); saveLib(L); } draw(); return; }
     const rm = e.target.closest('[data-murm]'); if (rm) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p) { p.s = p.s.filter((x) => x !== rm.dataset.murm); saveLib(L); } draw(); return; }
-    const lv = e.target.closest('[data-muv]'); if (lv) { M.view = lv.dataset.muv; M.delArm = ''; const l = document.querySelector('#music .mutl'); if (l) l.scrollTop = 0; draw(); return; }
+    const lv = e.target.closest('[data-muv]'); if (lv) { M.view = lv.dataset.muv; M.fq = ''; M.delArm = ''; const l = document.querySelector('#music .mutl'); if (l) l.scrollTop = 0; draw(); return; }
     const pd = e.target.closest('[data-mupdel]'); if (pd) { const v = 'pl:' + pd.dataset.mupdel; if (M.delArm !== v) { M.delArm = v; draw(); return; } const L = lib(); L.pl = L.pl.filter((x) => x.id !== pd.dataset.mupdel); saveLib(L); M.delArm = ''; if (M.ctx === v) M.ctx = 'all'; M.view = 'all'; draw(); return; }
     const pa = e.target.closest('[data-muplay]'); if (pa) { const ids = viewIds(M.view); if (!ids.length) return; M.ctx = M.view; if (pa.dataset.muplay === 'shuffle') { M.shuffle = true; ls('gt.mu.sh', 1); play(ids[Math.floor(Math.random() * ids.length)]); } else { if (M.shuffle) { M.shuffle = false; ls('gt.mu.sh', 0); } play(ids[0]); } return; }
-    const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) toggle(); else play(p.dataset.mup); return; }
+    const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) { if (e.detail < 2) toggle(); } else play(p.dataset.mup); return; }
     const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
     if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
     else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
     else if (a === 'rp') { M.rep = M.rep === 'off' ? 'all' : M.rep === 'all' ? 'one' : 'off'; ls('gt.mu.rp', M.rep); draw(); }
     else if (a === 'mute') { if (muted || A.volume === 0) { muted = false; if (A.volume === 0) A.volume = 0.5; A.muted = false; } else { muted = true; A.muted = true; } draw(); }
-    else if (a === 'close') close(); else if (a === 'open') open();
+    else if (a === 'close') close(); else if (a === 'open') { if (mob()) M.full = true; open(); }
+    else if (a === 'full') { M.full = true; draw(); } else if (a === 'unfull') { M.full = false; draw(); }
+    else if (a === 'newpl') { M.newPl = !M.newPl; draw(); if (M.newPl) { const f = document.querySelector('#music .mumnew input'); if (f) f.focus(); } }
     else if (a === 'stop') { A.pause(); A.removeAttribute('src'); A.load(); M.cur = ''; draw(); }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && popFor) { popClose(); return; }
+    if (e.key === 'Escape' && M.full) { M.full = false; draw(); return; }
     if (e.key === 'Escape' && M.open) { close(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.mumbar')) { e.preventDefault(); M.full = true; draw(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest(':is(#gtmu,#music) [data-mup]') && e.target.matches('[data-mup]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('submit', (e) => {
     const f = e.target.closest && e.target.closest('[data-muplnew],[data-mupnew]'); if (!f) return; e.preventDefault();
     const inp = f.querySelector('input'), p = newList(inp && inp.value, f.hasAttribute('data-mupnew') ? popFor : '');
     if (!p) return; if (inp) inp.value = '';
-    if (f.hasAttribute('data-mupnew')) popDraw(); else M.view = 'pl:' + p.id;
+    if (f.hasAttribute('data-mupnew')) popDraw(); else { M.view = 'pl:' + p.id; M.newPl = false; }
     draw();
   });
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.mufq !== undefined) { M.fq = t.value; const r = document.querySelector('#music .mufr'); if (r) r.innerHTML = findRowsH(viewIds(M.view)); return; }
     if (t.dataset && t.dataset.muq !== undefined) { M.q = t.value; const l = document.querySelector('#music .mutl'); if (l) l.innerHTML = tabListH(); return; }
     if (t.dataset && t.dataset.muvol !== undefined) { A.volume = Number(t.value); muted = false; A.muted = false; ls('gt.mu.vol', A.volume); document.querySelectorAll('[data-muvol]').forEach((x) => { if (x !== t) x.value = t.value; x.style.setProperty('--p', Number(t.value) * 100 + '%'); }); return; }
     if (t.dataset && t.dataset.museek !== undefined) { M.seek = true; t.style.setProperty('--p', (Number(t.value) / Number(t.max || 1)) * 100 + '%'); document.querySelectorAll('[data-mut]').forEach((x) => { x.textContent = fmt(Number(t.value)); }); }

@@ -21,6 +21,8 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .ov.col{flex-direction:column;width:360px}
 #wrap.al-e .ov.col{align-items:stretch}
 .ov.mini{flex-direction:row;align-items:center;gap:8px}
+
+
 .p{position:relative;display:flex;align-items:center;min-width:0;padding:11px 16px 11px 15px;border-radius:12px;overflow:hidden;
   background:linear-gradient(155deg,rgba(30,33,45,.90) 0%,rgba(13,14,20,.92) 62%);border:1px solid var(--line);
   box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -63,6 +65,8 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .ov.bar .pk span{background:none;border:0;padding:0;color:rgba(242,244,248,.82)}
 .ov.bar .pk img{width:18px;height:18px}
 .ov.bar .pk{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+
+
 .p.g{padding:0;min-width:300px;align-items:stretch;background-color:#10121a;background-size:cover;background-position:left center}
 .p.g::after{background:linear-gradient(90deg,rgba(8,9,14,.25) 0%,rgba(8,9,14,.55) 45%,rgba(8,9,14,.88) 100%)}
 .p.g::before{background:var(--ac);box-shadow:0 0 12px rgba(var(--acr),.9)}
@@ -76,11 +80,15 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .pw b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;color:var(--ac);letter-spacing:.01em;text-shadow:0 0 18px rgba(var(--acr),.45),0 1px 3px rgba(0,0,0,.8)}
 .pw b::before{content:'\25C6';font-size:15px;vertical-align:5px;margin-right:4px;opacity:.9}
 .pw small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:3px}
+
+
 .p.x{background-size:cover;background-position:center}
 .p.x::after{background:linear-gradient(90deg,rgba(10,11,16,.94) 0%,rgba(10,11,16,.80) 55%,rgba(10,11,16,.55) 100%)}
 .live{width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 0 rgba(255,77,94,.7);animation:pulse 1.8s infinite;flex:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.65)}70%{box-shadow:0 0 0 7px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
 .tm{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.04em}
+
+
 .p.t{flex-direction:column;align-items:stretch;padding:10px 16px 11px 15px}
 .th{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .th .tm{font-size:14px;color:var(--mute)}
@@ -91,6 +99,8 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .st .hi b{color:var(--ac);text-shadow:0 0 14px rgba(var(--acr),.4)}
 .st b.bump{animation:bump .9s ease-out}
 @keyframes bump{0%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
+
+
 .ov.mini .p{padding:6px;border-radius:12px}
 .ov.mini .p::before{display:none}
 .ov.mini .grp{display:flex;gap:7px;align-items:center}
@@ -98,6 +108,8 @@ body{font-family:'Barlow Semi Condensed',system-ui,sans-serif;color:var(--ink);-
 .mi .ic{width:48px;height:48px}
 .mi .mp{position:absolute;right:-5px;bottom:-5px;display:flex;gap:1px}
 .mi .mp img{width:19px;height:19px;border-radius:50%;background:rgba(9,11,16,.95);box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+
+
 .p.in{animation:cin .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .p.out{animation:cout .3s ease-in both}
@@ -113,5 +125,5 @@ body.pv .msg.on{display:inline-block}
 <body>
 <div class="msg" id="msg"></div>
 <div id="wrap"><div id="ov" class="ov"></div></div>
-<script src="overlay.js?v=0.3.69-beta.3"></script>
+<script src="overlay.js?v=0.3.70-beta.1"></script>
 </body></html>

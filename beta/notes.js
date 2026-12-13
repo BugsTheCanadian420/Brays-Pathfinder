@@ -10,7 +10,7 @@
 
   const norm = (D, first) => {
     if (!D || !Array.isArray(D.pages)) D = { pages: [], cur: '' };
-    D.pages = D.pages.filter((p) => p && typeof p.id === 'string' && typeof p.b === 'string').slice(0, MAXP).map((p) => ({ id: p.id.slice(0, 20), t: String(p.t || 'Untitled').slice(0, 60), b: p.b.slice(0, MAXB), at: +p.at || Date.now() }));
+    D.pages = D.pages.filter((p) => p && typeof p.id === 'string' && typeof p.b === 'string').slice(0, MAXP).map((p) => ({ id: p.id.slice(0, 20), t: String(p.t || 'Untitled').slice(0, 60), b: p.b.slice(0, MAXB), at: +p.at || Date.now(), ...(p.k === 'list' || p.k === 'text' ? { k: p.k } : {}) }));
     if (!D.pages.length) D.pages.push({ id: uid(), t: first, b: '', at: Date.now() });
     if (!D.pages.some((p) => p.id === D.cur)) D.cur = D.pages[0].id;
     return D;
@@ -28,45 +28,47 @@
   window.addEventListener('beforeunload', () => LB.flush());
 
   function mk(root, side, key, B) {
-    let mode = lsGet('gt.notes.mode.' + key, 'edit'), delT = 0;
-    root.innerHTML = `<div class="nt-wrap${side ? ' side' : ''}">${side ? '<div class="nt-pages"></div>' : ''}<div class="nt-main"><div class="nt-top">${side ? '' : '<select class="nt-sel" aria-label="Page"></select>'}<input class="nt-title" maxlength="60" aria-label="Page title" placeholder="Page title"><button data-n="new" title="New page">+ Page</button><button data-n="del" title="Delete this page">Delete</button></div><div class="nt-bar"><button data-n="item" title="Start a checklist item on this line">&#9744; Add item</button><button data-n="clean" title="Remove ticked items">Clear done</button><span class="sp"></span><button data-n="mode"></button><button data-n="copy" title="Copy this page">Copy</button></div><textarea class="nta" spellcheck="false" placeholder="Type here. Start a line with - [ ] to make a checklist item."></textarea><div class="ntv" hidden></div><div class="nt-foot"></div></div></div>`;
-    const q = (s) => root.querySelector(s), ta = q('.nta'), view = q('.ntv'), title = q('.nt-title'), foot = q('.nt-foot'), sel = q('.nt-sel'), pages = q('.nt-pages');
+    let delT = 0;
+    const kindOf = (p) => p.k === 'list' || p.k === 'text' ? p.k : (() => { const l = p.b.split('\n').filter((x) => x.trim()); return l.length && l.every((x) => LI.test(x)) ? 'list' : 'text'; })();
+    root.innerHTML = `<div class="nt-wrap${side ? ' side' : ''}">${side ? '<div class="nt-pages"></div>' : ''}<div class="nt-main"><div class="nt-top">${side ? '' : '<select class="nt-sel" aria-label="Page"></select>'}<input class="nt-title" maxlength="60" aria-label="Page title" placeholder="Page title"><button data-n="new" data-k="text" title="New note">+ Note</button><button data-n="new" data-k="list" title="New checklist">+ Checklist</button></div><div class="nt-bar"><span class="nt-kind"><button data-n="kind" data-k="text">Note</button><button data-n="kind" data-k="list">Checklist</button></span><span class="sp"></span><button data-n="clean" title="Remove ticked items">Clear done</button><button data-n="copy" title="Copy this page">Copy</button><button data-n="del" title="Delete this page">Delete</button></div><textarea class="nta" spellcheck="true" placeholder="Write anything here."></textarea><div class="ntck" hidden></div><div class="nt-foot"></div></div></div>`;
+    const q = (s) => root.querySelector(s), ta = q('.nta'), ck = q('.ntck'), title = q('.nt-title'), foot = q('.nt-foot'), sel = q('.nt-sel'), pages = q('.nt-pages');
     const api = {};
     const lines = () => B.cur().b.split('\n');
+    const setLines = (l) => { B.cur().b = l.join('\n').slice(0, MAXB); };
     const touch = () => { B.cur().at = Date.now(); B.save(); B.sync(api); stat(); };
-    const stat = () => { const b = B.cur().b, w = (b.match(/\S+/g) || []).length, tot = lines().filter((l) => LI.test(l)).length, done = lines().filter((l) => /^\s*[-*]\s\[[xX]\]/.test(l)).length; foot.textContent = `${w} words${tot ? ` · ${done}/${tot} items done` : ''} · ${B.foot()}`; };
-    function drawView() {
-      view.textContent = '';
+    const stat = () => { const b = B.cur().b, w = (b.match(/\S+/g) || []).length, tot = lines().filter((l) => LI.test(l)).length, done = lines().filter((l) => /^\s*[-*]\s\[[xX]\]/.test(l)).length; foot.textContent = `${tot ? `${done}/${tot} done` : `${w} words`} · ${B.foot()}`; };
+    function drawList() {
+      const rows = [];
       lines().forEach((l, i) => {
-        const m = LI.exec(l), d = document.createElement(m ? 'label' : 'div');
-        if (m) {
-          d.className = 'ntl li' + (m[2] !== ' ' ? ' done' : ''); d.style.paddingLeft = Math.min(m[1].length, 8) * 8 + 'px';
-          const c = document.createElement('input'); c.type = 'checkbox'; c.checked = m[2] !== ' '; c.dataset.i = i; d.appendChild(c);
-          const s = document.createElement('span'); s.textContent = m[3]; d.appendChild(s);
-        } else { d.className = 'ntl'; d.textContent = l || ' '; }
-        view.appendChild(d);
+        const m = LI.exec(l);
+        if (m) rows.push(`<div class="nck-r${m[2] !== ' ' ? ' done' : ''}" style="padding-left:${Math.min(m[1].length, 8) * 8}px"><input type="checkbox" data-ci="${i}"${m[2] !== ' ' ? ' checked' : ''} aria-label="Done"><input class="nck-t" data-ti="${i}" value="${esc(m[3])}" maxlength="300" aria-label="Item"><button class="nck-x" data-cx="${i}" title="Remove" aria-label="Remove">&times;</button></div>`);
+        else if (l.trim()) rows.push(`<div class="nck-h"><input class="nck-t" data-hi="${i}" value="${esc(l)}" aria-label="Heading"><button class="nck-x" data-cx="${i}" title="Remove" aria-label="Remove">&times;</button></div>`);
       });
+      ck.innerHTML = rows.join('') + '<div class="nck-add"><span>+</span><input class="nck-new" placeholder="Add an item (Enter)" maxlength="300" aria-label="Add an item"></div>';
     }
+    const focusItem = (i, end) => { const f = ck.querySelector(`[data-ti="${i}"],[data-hi="${i}"]`); if (f) { f.focus(); const n = end ? f.value.length : 0; f.setSelectionRange(n, n); } else { const a = ck.querySelector('.nck-new'); if (a) a.focus(); } };
     function draw() {
-      const p = B.cur();
+      const p = B.cur(), k = kindOf(p);
       if (document.activeElement !== title) title.value = p.t;
       if (document.activeElement !== ta && ta.value !== p.b) ta.value = p.b;
-      ta.hidden = mode !== 'edit'; view.hidden = mode === 'edit';
-      q('[data-n=mode]').textContent = mode === 'edit' ? 'Check mode' : 'Edit mode';
-      if (mode !== 'edit') drawView();
-      if (sel) { sel.innerHTML = B.D.pages.map((x) => `<option value="${esc(x.id)}"${x.id === B.D.cur ? ' selected' : ''}>${esc(x.t)}</option>`).join(''); }
-      if (pages) { pages.innerHTML = B.D.pages.map((x) => `<button data-p="${esc(x.id)}" class="${x.id === B.D.cur ? 'on' : ''}"><b>${esc(x.t)}</b><small>${esc((x.b.split('\n').find((l) => l.trim()) || 'Empty').replace(LI, '$3').slice(0, 40))}</small></button>`).join(''); }
+      ta.hidden = k !== 'text'; ck.hidden = k !== 'list';
+      root.querySelectorAll('[data-n=kind]').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+      q('[data-n=clean]').hidden = !lines().some((l) => /^\s*[-*]\s\[[xX]\]/.test(l));
+      if (k === 'list' && !ck.contains(document.activeElement)) drawList();
+      if (sel) { sel.innerHTML = B.D.pages.map((x) => `<option value="${esc(x.id)}"${x.id === B.D.cur ? ' selected' : ''}>${kindOf(x) === 'list' ? '☑ ' : ''}${esc(x.t)}</option>`).join(''); }
+      if (pages) { pages.innerHTML = B.D.pages.map((x) => `<button data-p="${esc(x.id)}" class="${x.id === B.D.cur ? 'on' : ''}"><b>${kindOf(x) === 'list' ? '☑ ' : ''}${esc(x.t)}</b><small>${esc((x.b.split('\n').find((l) => l.trim()) || 'Empty').replace(LI, '$3').slice(0, 40))}</small></button>`).join(''); }
       const dl = q('[data-n=del]'); dl.textContent = delT ? 'Really delete?' : 'Delete'; dl.classList.toggle('warn', !!delT);
       stat();
     }
     api.pull = (remote) => {
       if (remote && document.activeElement === ta && ta.value !== B.cur().b) { const a = ta.selectionStart, z = ta.selectionEnd; ta.value = B.cur().b; ta.setSelectionRange(Math.min(a, ta.value.length), Math.min(z, ta.value.length)); }
-      if (remote || (document.activeElement !== ta && document.activeElement !== title)) draw(); else stat();
+      if (remote && ck.contains(document.activeElement)) { const f = document.activeElement, i = f.dataset.ti || f.dataset.hi; drawList(); if (i !== undefined) focusItem(i, true); else focusItem(-1); }
+      if (remote || (document.activeElement !== ta && document.activeElement !== title && !ck.contains(document.activeElement))) draw(); else stat();
     };
     api.stat = stat;
-    api.draw = draw; api.focus = () => { (mode === 'edit' ? ta : view).focus(); };
+    api.draw = draw; api.focus = () => { if (kindOf(B.cur()) === 'list') focusItem(-1); else ta.focus(); };
     ta.addEventListener('input', () => { B.cur().b = ta.value.slice(0, MAXB); touch(); });
-    title.addEventListener('input', () => { B.cur().t = title.value.slice(0, 60) || 'Untitled'; touch(); if (sel) sel.querySelector('option:checked').textContent = B.cur().t; if (pages) { const b = pages.querySelector('button.on b'); if (b) b.textContent = B.cur().t; } });
+    title.addEventListener('input', () => { B.cur().t = title.value.slice(0, 60) || 'Untitled'; touch(); if (sel) sel.querySelector('option:checked').textContent = (kindOf(B.cur()) === 'list' ? '☑ ' : '') + B.cur().t; if (pages) { const b = pages.querySelector('button.on b'); if (b) b.textContent = (kindOf(B.cur()) === 'list' ? '☑ ' : '') + B.cur().t; } });
     ta.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing) return;
       const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s), m = LI.exec(line);
@@ -76,34 +78,49 @@
       else { ta.setRangeText('\n' + m[1] + '- [ ] ', s, s, 'end'); }
       ta.dispatchEvent(new Event('input'));
     });
+    ck.addEventListener('input', (e) => {
+      const t = e.target, l = lines();
+      if (t.dataset.ti !== undefined) { const i = +t.dataset.ti, m = LI.exec(l[i] || ''); if (m) { l[i] = m[1] + '- [' + m[2] + '] ' + t.value; setLines(l); touch(); } }
+      else if (t.dataset.hi !== undefined) { l[+t.dataset.hi] = t.value; setLines(l); touch(); }
+    });
+    ck.addEventListener('keydown', (e) => {
+      const t = e.target; if (e.isComposing) return;
+      if (t.classList.contains('nck-new') && e.key === 'Enter') {
+        e.preventDefault(); const v = t.value.trim(); if (!v) return;
+        const l = lines().filter((x, i, a) => !(i === a.length - 1 && !x.trim())); l.push('- [ ] ' + v); setLines(l); touch(); drawList(); draw(); const a = ck.querySelector('.nck-new'); if (a) a.focus(); return;
+      }
+      if (t.dataset.ti === undefined) return;
+      const i = +t.dataset.ti, l = lines(), m = LI.exec(l[i] || ''); if (!m) return;
+      if (e.key === 'Enter') { e.preventDefault(); l.splice(i + 1, 0, m[1] + '- [ ] '); setLines(l); touch(); drawList(); focusItem(i + 1); }
+      else if (e.key === 'Backspace' && !t.value) { e.preventDefault(); l.splice(i, 1); setLines(l); touch(); drawList(); let j = i - 1; while (j >= 0 && !lines()[j].trim()) j--; focusItem(j, true); }
+    });
+    ck.addEventListener('focusout', () => setTimeout(() => { if (!ck.contains(document.activeElement)) draw(); }, 0));
     root.addEventListener('click', (e) => {
       const pb = e.target.closest('[data-p]'); if (pb) { B.D.cur = pb.dataset.p; B.flush(); B.sync(null); draw(); return; }
-      const cb = e.target.closest('.ntl input[type=checkbox]');
-      if (cb) { const L = lines(), i = +cb.dataset.i, m = LI.exec(L[i] || ''); if (m) { L[i] = m[1] + '- [' + (cb.checked ? 'x' : ' ') + '] ' + m[3]; B.cur().b = L.join('\n'); touch(); draw(); } return; }
+      const cb = e.target.closest('.ntck input[type=checkbox]');
+      if (cb) { const l = lines(), i = +cb.dataset.ci, m = LI.exec(l[i] || ''); if (m) { l[i] = m[1] + '- [' + (cb.checked ? 'x' : ' ') + '] ' + m[3]; setLines(l); touch(); const r = cb.closest('.nck-r'); if (r) r.classList.toggle('done', cb.checked); q('[data-n=clean]').hidden = !lines().some((x) => /^\s*[-*]\s\[[xX]\]/.test(x)); } return; }
+      const cx = e.target.closest('[data-cx]'); if (cx) { const l = lines(); l.splice(+cx.dataset.cx, 1); setLines(l); touch(); drawList(); draw(); return; }
       const b = e.target.closest('[data-n]'); if (!b) return;
       const n = b.dataset.n;
       if (n !== 'del') { clearTimeout(delT.t); delT = 0; }
       if (n === 'new') {
         if (B.D.pages.length >= MAXP) return;
-        const p = { id: uid(), t: 'Untitled', b: '', at: Date.now() }; B.D.pages.push(p); B.D.cur = p.id; B.flush(); B.sync(null); mode = 'edit'; lsSet('gt.notes.mode.' + key, mode); draw(); title.focus(); title.select();
+        const list = b.dataset.k === 'list', p = { id: uid(), t: list ? 'Checklist' : 'Untitled', b: '', k: list ? 'list' : 'text', at: Date.now() }; B.D.pages.push(p); B.D.cur = p.id; B.flush(); B.sync(null); draw(); title.focus(); title.select();
+      } else if (n === 'kind') {
+        const p = B.cur(), to = b.dataset.k; if (kindOf(p) === to) return;
+        if (to === 'list') setLines(lines().filter((l) => l.trim()).map((l) => (LI.test(l) ? l : '- [ ] ' + l.trim())));
+        p.k = to; touch(); draw(); api.focus();
       } else if (n === 'del') {
         if (!delT) { delT = { t: setTimeout(() => { delT = 0; draw(); }, 3000) }; draw(); return; }
         clearTimeout(delT.t); delT = 0;
         B.D.pages = B.D.pages.filter((p) => p.id !== B.D.cur);
         if (!B.D.pages.length) B.D.pages.push({ id: uid(), t: B.first, b: '', at: Date.now() });
         B.D.cur = B.D.pages[0].id; B.flush(); B.sync(null); draw();
-      } else if (n === 'item') {
-        mode = 'edit'; lsSet('gt.notes.mode.' + key, mode); draw();
-        const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1, le = (v.indexOf('\n', s) + 1 || v.length + 1) - 1, line = v.slice(ls, le);
-        if (!LI.test(line)) { ta.setRangeText('- [ ] ', ls, ls, 'end'); ta.setSelectionRange(le + 6, le + 6); }
-        ta.focus(); ta.dispatchEvent(new Event('input'));
       } else if (n === 'clean') {
-        B.cur().b = lines().filter((l) => !/^\s*[-*]\s\[[xX]\]/.test(l)).join('\n'); touch(); draw();
-      } else if (n === 'mode') {
-        mode = mode === 'edit' ? 'check' : 'edit'; lsSet('gt.notes.mode.' + key, mode); draw();
+        setLines(lines().filter((l) => !/^\s*[-*]\s\[[xX]\]/.test(l))); touch(); drawList(); draw();
       } else if (n === 'copy') {
         const t = B.cur().b, g = window.gt;
-        const done = () => { b.textContent = 'Copied'; setTimeout(draw, 1200); };
+        const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); };
         if (g && g.writeClipboard) g.writeClipboard(t).then(done).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => {});
       }
     });
@@ -287,6 +304,23 @@
 .ntl.li input{width:17px;height:17px;margin:3px 0 0;flex:none;accent-color:#4caf50;cursor:pointer}
 .ntl.li.done span{text-decoration:line-through;color:#7b8089}
 .nt-foot{color:var(--mute,#9aa0a8);font-size:11px}
+.nt-kind{display:inline-flex;border:1px solid #3a3d43;border-radius:6px;overflow:hidden}
+.nt-wrap .nt-kind button{border:0;border-radius:0;background:transparent;padding:5px 12px}
+.nt-wrap .nt-kind button.on{background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff)}
+.nt-wrap button[hidden]{display:none}
+.ntck{flex:1;min-height:160px;overflow:auto;background:var(--g-inp,#0f1114);border:1px solid #3a3d43;border-radius:2px;padding:6px 6px 10px}
+.ntck[hidden]{display:none}
+.nck-r,.nck-h,.nck-add{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px}
+.nck-r:hover,.nck-h:hover{background:rgba(255,255,255,.04)}
+.nck-r input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--g-accent,#4caf50);cursor:pointer}
+.nck-t,.nck-new{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid transparent;color:#e6e7ea;font:inherit;font-size:14px;padding:5px 2px;outline:none}
+.nck-t:focus,.nck-new:focus{border-bottom-color:var(--g-accent,#8fb3d9)}
+.nck-r.done .nck-t{color:#7d828a;text-decoration:line-through}
+.nck-h .nck-t{font-weight:700;color:#fff;font-size:13px}
+.nck-add{margin-top:4px;color:#8b929c}.nck-add span{width:18px;text-align:center;font-size:18px;line-height:1}
+.nt-wrap .nck-x{visibility:hidden;border:0;background:none;color:#8b929c;font-size:18px;line-height:1;padding:2px 6px}
+.nck-r:hover .nck-x,.nck-h:hover .nck-x,.nck-r:focus-within .nck-x{visibility:visible}
+.nt-wrap .nck-x:hover{color:#ff7b7b}
 #gtnfab{position:fixed;right:14px;bottom:14px;z-index:44;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #gtnfab:hover,#gtnfab.on{border-color:#8fb3d9;background:#26324a}
 :is(#gtnp,#gtfnp){position:fixed;z-index:45;display:flex;flex-direction:column;background:var(--g-panel,#16181c);border:1px solid #4a4d54;box-shadow:0 14px 40px rgba(0,0,0,.65);resize:both;overflow:hidden;min-width:260px;min-height:240px;border-radius:4px}
@@ -303,6 +337,7 @@
 :is(#gtnp,#gtfnp) .nt-wrap button{padding:4px 8px;font-size:11px}
 :is(#gtnp,#gtfnp) .nt-top,:is(#gtnp,#gtfnp) .nt-bar{gap:5px;flex-wrap:nowrap}
 :is(#gtnp,#gtfnp) .nt-main{gap:6px}
+:is(#gtnp,#gtfnp) .nt-bar{flex-wrap:wrap}:is(#gtnp,#gtfnp) .nck-t,:is(#gtnp,#gtfnp) .nck-new{font-size:13px}
 body.ovl #gtnfab,body.ovl #gtfnfab{display:none}
 #gtfnfab{position:fixed;right:14px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:var(--g-accent,#e6e7ea);border:1px solid #4a4d54;border-radius:18px;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #gtfnfab[hidden]{display:none}

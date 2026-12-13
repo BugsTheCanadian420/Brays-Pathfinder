@@ -168,7 +168,7 @@
     const c = document.getElementById('gtab'); if (c && document.getElementById('settings') && document.getElementById('settings').classList.contains('on')) drawCard();
   }
   window.__gtLog = log;
-  window.addEventListener('error', (e) => { if (e && (e.message || e.error)) log((e.error && e.error.message) || e.message, (e.filename || '').split('/').pop() + (e.lineno ? ':' + e.lineno : '')); });
+  window.addEventListener('error', (e) => { if (e && /ResizeObserver loop/i.test(e.message || '')) return;   if (e && (e.message || e.error)) log((e.error && e.error.message) || e.message, (e.filename || '').split('/').pop() + (e.lineno ? ':' + e.lineno : '')); });
   window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; log((r && r.message) || r || 'Unknown error', 'promise'); });
 
   let VER = window.__GT_VER__ || '', UPD = {};
@@ -367,12 +367,21 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
   }
 
   const setEl = document.getElementById('settings');
+  const TEAM0 = [{ n: 'Bray', r: 'Owner', c: '#f2b441' }, { n: 'Manta', r: 'Owner', c: '#4fd1b5' }, { n: 'Frosty', r: 'Founder', c: '#e8b84a' }, { n: 'Zeb', r: 'Dev', c: '#7ab8e8' }, { n: 'Aman', r: 'Feedback/Ideas, Testing', c: '' }, { n: 'Ryu', r: 'Feedback/Ideas', c: '' }];
+  const ABOUT0 = "Hey, I'm Bray, the owner of Pathfinder. We built this as Destiny players, for Destiny players: the companion we wanted for our own vaults, loadouts and god rolls, kept free and shaped by the people who use it.";
+  function aboutH() {
+    const st = (window.__gtSite && window.__gtSite()) || {}, team = Array.isArray(st.team) && st.team.length ? st.team : TEAM0;
+    const paras = String(st.about || ABOUT0).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p class="gtabout">${esc(l)}</p>`).join('');
+    const chips = team.map((m) => `<span class="gtteam"${/^#[0-9a-f]{6}$/i.test(m.c || '') ? ` style="--tc:${m.c}"` : ''}><b>${esc(m.n)}</b>${m.r ? `<small>${esc(m.r)}</small>` : ''}</span>`).join('');
+    return `${paras}<p class="gtabout" style="margin-bottom:6px">A big thank you to the team below and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p><div class="gtteaml">${chips}</div>`;
+  }
+  window.addEventListener('gtsite', () => { if (document.getElementById('gtab')) drawCard(); });
+  { const tc = document.createElement('style'); tc.textContent = '.gtteaml{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.gtteam{display:inline-flex;align-items:baseline;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--tc,#9aa1ab) 45%,transparent)}.gtteam b{color:var(--tc,#fff);font-size:13.5px}.gtteam small{color:#9aa1ab;font-size:12px}'; document.head.appendChild(tc); }
   function cardHTML() {
     return `<div class="card sc" id="gtab"><h2>About &amp; help</h2><p class="mute">Pathfinder ${esc(VER || '')} &middot; ${isWeb() ? 'website' : 'PC app'}. Not made by or affiliated with Bungie.</p>
 <h3 class="gth">Updates</h3><p class="mute">${esc(updLine())}</p>${!isWeb() && UPD.canUpdate ? `<p>${UPD.state === 'ready' ? '<button class="b" data-ab="install">Restart to install</button>' : '<button class="g" data-ab="check">Check for updates</button>'}</p>` : ''}
 <h3 class="gth">About Pathfinder</h3>
-<p class="gtabout">Hey, I'm Bray, the owner of Pathfinder. We built this as Destiny players, for Destiny players: the companion we wanted for our own vaults, loadouts and god rolls, kept free and shaped by the people who use it.</p>
-<p class="gtabout">A big thank you to <b>Frosty</b> (Founder), <b>Manta</b> (Founder), <b>Zeb</b> (Dev), <b>Aman</b> (Feedback/Ideas, Testing), <b>Ryu</b> (Feedback/Ideas) and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p>
+${aboutH()}
 <p><a class="gtdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener" data-ab="discord">Join our Discord</a></p>
 <h3 class="gth">Help</h3><p class="mute">Questions, bugs or ideas: <a href="mailto:${HELP}" data-ab="mail">${HELP}</a></p>
 <p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new${(+lsGet('gt_news_seen', 0) || 0) < LATEST ? ' <em class="gtnd">new</em>' : ''}</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>

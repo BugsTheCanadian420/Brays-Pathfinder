@@ -367,16 +367,14 @@ html:has(#lsm){overflow:hidden}
     const block = async (where, title, none) => {
       const list = got.filter((g) => g.v.where === where && !subs.has(g.v.h));
       if (!list.length) return `<h3 class="sec xsec">${title}</h3>` + noteCard(none);
-      let out = `<h3 class="sec xsec">${title}</h3>`;
-      for (const g of list) {
-        if (g.err) { out += head(g.v) + noteCard('Could not load: ' + esc(g.err)); continue; }
-        if (g.r.off || !g.r.items.length) { out += head(g.v) + noteCard(esc(g.v.n) + ' is not selling anything right now.'); continue; }
-        out += head(g.v) + await catsHTML(g.r, force, 0, '');
-      }
-      return out;
+      const parts = await Promise.all(list.map(async (g) => {
+        if (g.err) return head(g.v) + noteCard('Could not load: ' + esc(g.err));
+        if (g.r.off || !g.r.items.length) return head(g.v) + noteCard(esc(g.v.n) + ' is not selling anything right now.');
+        return head(g.v) + await catsHTML(g.r, force, 0, '');
+      }));
+      return `<h3 class="sec xsec">${title}</h3>` + parts.join('');
     };
-    const tower = await block('tower', 'X&ucirc;r &middot; Tower (weekly)', 'Xûr is not in the Tower right now. He arrives at Friday reset and leaves at the weekly reset on Tuesday.');
-    const dares = await block('dares', 'X&ucirc;r &middot; Dares of Eternity', 'Bungie is not listing Xûr\'s Dares of Eternity offers for this character right now.');
+    const [tower, dares] = await Promise.all([block('tower', 'X&ucirc;r &middot; Tower (weekly)', 'Xûr is not in the Tower right now. He arrives at Friday reset and leaves at the weekly reset on Tuesday.'), block('dares', 'X&ucirc;r &middot; Dares of Eternity', 'Bungie is not listing Xûr\'s Dares of Eternity offers for this character right now.')]);
     return tower + dares;
   };
   RENDER.ven = async (force) => {
@@ -384,7 +382,7 @@ html:has(#lsm){overflow:hidden}
     const list = L.vendors.slice().sort((a, b) => { const pa = PIN.findIndex((r) => r.test(a.n)), pb = PIN.findIndex((r) => r.test(b.n)); return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb) || a.n.localeCompare(b.n); });
     if (!list.length) return msg('Bungie did not list any vendors for this character right now.');
     if (!list.some((v) => v.h === st.vh)) st.vh = (list.find((v) => /^xûr|^xur/i.test(v.n)) || list[0]).h;
-    const pins = list.filter((v) => PIN.some((r) => r.test(v.n))).slice(0, 10), rest = list.filter((v) => !pins.includes(v));
+    const pins = list.filter((v) => PIN.some((r) => r.test(v.n))).slice(0, 10), rest = list.filter((v) => !pins.includes(v) && (v.k || 'npc') === 'npc');
     const chips = `<div class="chipb">${pins.map((v) => `<button data-v="${v.h}" class="${st.vh === v.h ? 'on' : ''}">${esc(v.n)}</button>`).join('')}${rest.length ? `<select id="avsel"><option value="">More vendors…</option>${VGROUPS.map(([k, label]) => { const g = rest.filter((v) => (v.k || 'npc') === k).sort((x, y) => x.n.localeCompare(y.n)); return g.length ? `<optgroup label="${esc(label)}">${g.map((v) => `<option value="${v.h}"${st.vh === v.h ? ' selected' : ''}>${esc(v.n)}${v.sub ? ' - ' + esc(v.sub) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>` : ''}<input type="search" id="avq" placeholder="Search this vendor" value="${esc(st.vq)}"></div>`;
     const r = await vendOf(st.vh, force);
     const cur = list.find((v) => v.h === st.vh);
