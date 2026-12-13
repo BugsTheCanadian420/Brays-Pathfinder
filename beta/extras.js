@@ -1346,6 +1346,8 @@ html:has(#exom){overflow:hidden}
   const A = new Audio(); A.preload = 'metadata';
   A.volume = Math.max(0, Math.min(1, Number(ls('gt.mu.vol') || 0.6)));
   let muted = false;
+  const canPop = () => !window.__GT_WEB__ && !!(window.gt && gt.muPop);
+  const popH = (sz) => canPop() ? `<button type="button" class="mub mupop${M.popped ? ' on' : ''}" data-mua="popout" aria-pressed="${!!M.popped}" aria-label="${M.popped ? 'Close the pop-out player' : 'Pop out the player'}" title="${M.popped ? 'Close the pop-out player' : 'Pop out the player (stays on top of other windows)'}">${ic('popout', sz)}</button>` : '';
   const src = (s) => `${M.base}/music/${s.id}?tk=${encodeURIComponent(M.tk)}`;
   const cov = (s) => (s && s.c ? `${M.base}/music/c/${s.id}?tk=${encodeURIComponent(M.tk)}&v=${s.c}` : '');
   const song = () => M.songs.find((x) => x.id === M.cur) || null;
@@ -1356,7 +1358,7 @@ html:has(#exom){overflow:hidden}
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    up: '<path d="M7 14l5-5 5 5"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    up: '<path d="M7 14l5-5 5 5"/>', popout: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   };
   const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -1433,7 +1435,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 #gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gtmumini .mub{width:32px;height:32px}#gtmumini .mub.mupp{width:36px;height:36px}
+#gtmumini .mub{width:32px;height:32px}#gtmumini .mupop.on,#music .mupop.on,#gtmu .mupop.on{color:#c06bff}#gtmumini .mub.mupp{width:36px;height:36px}
 #gtmumini .mumv{display:flex;align-items:center;gap:4px;width:110px}
 #gtmumini .mumprog::before{content:'';position:absolute;left:0;right:0;bottom:-4px;height:14px}#gtmumini .mumprog{cursor:pointer;touch-action:none;z-index:1;transition:height .1s}#gtmumini .mumprog:hover,#gtmumini .mumprog.on{height:5px!important}#gtmumini .mumprog{position:absolute;left:12px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#gtmumini .mumprog i{display:block;height:100%;background:var(--g-accent,#1ed760);width:0}
 #gtmumini{overflow:hidden;user-select:none;padding-left:4px!important;box-sizing:border-box}#gtmumini.mudrag,#gtmumini.muresz{box-shadow:0 14px 40px rgba(0,0,0,.6)}#gtmumini.mudrag .mumgrip{cursor:grabbing}
@@ -1550,7 +1552,53 @@ body:has(#gtmu) :is(#gtnfab,#gtmufab,#gthfab,#gtfnfab){visibility:hidden}
 :is(#gtmu,#music) .mulib.on,:is(#gtmu,#music) button.mulib.on{color:#fff!important;border:1.5px solid transparent!important;background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--mupr) border-box!important;box-shadow:0 0 14px -4px rgba(123,77,255,.5),0 0 18px -8px rgba(255,138,43,.45)!important}
 :is(#gtmu,#music) .mulib.on svg{color:#ffb23e!important}
 .mumchip.on{color:#fff!important;border:1.5px solid transparent;background:linear-gradient(rgba(22,24,34,.96),rgba(22,24,34,.96)) padding-box,var(--mupr) border-box!important}
-#music .mutlb .g[data-muplay=list]{background:linear-gradient(#fff,#fff) padding-box,var(--mupr) border-box!important;border:2px solid transparent!important;color:#111!important}
+#music .mutlb .g[data-muplay=list]{background:linear-gradient(#fff,#fff) padding-box,var(--mupr) border-box!important;border:2px solid transparent!important;color:#111!important}/* ---- the player bar along the bottom (replaces the old floating mini player) ---- */
+#gtmumini .mbl{display:flex;align-items:center;gap:10px;min-width:0}
+#gtmumini .mbart{flex:none;display:block;cursor:pointer;line-height:0}#gtmumini .mbart .mumart{width:48px;height:48px;border-radius:6px}
+#gtmumini .mumt{flex:0 1 auto;min-width:0;cursor:pointer}#gtmumini .mumt:hover b{text-decoration:underline}
+#gtmumini .mbc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+#gtmumini .mbb{display:flex;align-items:center;gap:8px}
+#gtmumini .mbp{display:flex;align-items:center;gap:8px;width:100%;max-width:620px;font-size:11px;color:#9aa1ab;font-variant-numeric:tabular-nums}
+#gtmumini .mbp span{flex:none;min-width:34px;text-align:center}
+#gtmumini .mbp .mumprog{position:relative;left:auto;right:auto;bottom:auto;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:visible}
+#gtmumini .mbp .mumprog:hover,#gtmumini .mbp .mumprog.on{height:6px!important}
+#gtmumini .mbp .mumprog i{border-radius:2px}
+#gtmumini .mbr{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+#gtmumini .mbr .mumv{display:flex;align-items:center;gap:4px;width:130px}
+#gtmumini .mub.muhf.on{color:#ff6a2b!important;border:0!important;background:none!important;box-shadow:none!important}
+#gtmumini .mub.on1{position:relative}#gtmumini .mub.on1::after{content:'1';position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;line-height:1}
+@media (min-width:761px){
+#gtmumini{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:72px!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.6fr) minmax(0,1fr);gap:16px;padding:0 16px!important;border-radius:0!important;border:0!important;border-top:1px solid rgba(255,255,255,.08)!important;background:rgba(10,12,16,.96)!important;box-shadow:0 -10px 30px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:mbin .22s ease-out}
+@keyframes mbin{from{transform:translateY(100%)}to{transform:none}}
+:root[data-anim=off] #gtmumini{animation:none}
+body:has(#gtmumini) main{padding-bottom:80px}
+body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-74px)}
+}
+@media (min-width:761px) and (max-width:1000px){#gtmumini .mbr .mumv{width:90px}#gtmumini .mbb{gap:2px}}
+/* phones: like Spotify's, a rounded bar tinted with the song's colour sitting just above the tab bar; the whole bar opens the
+   full player, with the heart and play/pause on the right and a thin progress line along its bottom edge */
+@media (max-width:760px){
+#gtmumini{touch-action:pan-x;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;height:64px!important;padding:0 8px 0 10px!important;border-radius:12px!important;border:0!important;cursor:pointer;background:linear-gradient(90deg,hsl(var(--h,210) 40% 24%),hsl(var(--h,210) 32% 16%))!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;-webkit-tap-highlight-color:transparent;animation:mbup .2s ease-out;transition:background .4s}
+@keyframes mbup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+:root[data-anim=off] #gtmumini{animation:none}
+#gtmumini:active{filter:brightness(.92)}
+#gtmumini .mbl{gap:12px}#gtmumini .mbart .mumart{width:44px!important;height:44px!important;border-radius:6px}
+#gtmumini .mumt{flex:1}#gtmumini .mumt b{font-size:14.5px;font-weight:600;line-height:1.3}#gtmumini .mumt small{font-size:12.5px;line-height:1.35;margin-top:1px;color:rgba(255,255,255,.72)}#gtmumini .mumt:hover b{text-decoration:none}
+#gtmumini .mbl .muhf{flex:none;width:40px!important;height:40px!important;color:#fff}
+#gtmumini .mbb{gap:0}#gtmumini .mbb .mub:not(.mupp),#gtmumini .mbp span,#gtmumini .mbr{display:none!important}
+#gtmumini .mub.mupp{width:44px!important;height:44px!important;background:none!important;color:#fff!important;border:0!important;box-shadow:none!important}#gtmumini .mub.mupp svg{width:22px;height:22px}
+#gtmumini .mbp{position:absolute;left:12px;right:12px;bottom:3px;max-width:none;pointer-events:none}
+#gtmumini .mbp .mumprog,#gtmumini .mbp .mumprog:hover{height:2px!important;border-radius:1px;background:rgba(255,255,255,.22)}#gtmumini .mbp .mumprog i{background:#fff!important}
+/* the website's tab bar along the bottom: the player bars sit just above it instead of on top of it */
+body:has(#gtw-tabs) #gtmumini,body:has(#gtw-tabs) #music .mumbar{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+#music .mumbar{height:64px;padding:0 8px 0 10px;border-radius:12px;gap:12px;grid-template-columns:44px minmax(0,1fr) auto auto}#music .mumbar .mumart{width:44px;height:44px;border-radius:6px}#music .mumbar b{font-size:14.5px;line-height:1.3}#music .mumbar small{font-size:12.5px}
+body:has(#gtw-tabs):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-80px)!important}
+body:has(#gtmumini) main{padding-bottom:84px}
+:is(#music,#gtmu) .mumbar .mub.mupp{border:0!important;box-shadow:none!important;background:none!important;color:#fff!important}
+/* the website's "Install Pathfinder" card (install.js) stacks above the player bar, and Notes/Help above both */
+body:has(#gtw-tabs):has(#gtmumini,#music.on .mumbar) #gtinstb{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
+body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-172px)!important}
+}
 `;
   document.head.appendChild(css);
 
@@ -1647,7 +1695,7 @@ body:has(#gtmu) :is(#gtnfab,#gtmufab,#gthfab,#gtfnfab){visibility:hidden}
     return `<div class="mufullh"><button type="button" class="mub" data-mua="unfull" aria-label="Close the player">${ic('down', 26)}</button><span><small>Playing from</small><b>${esc(viewName(M.ctx || 'all'))}</b></span><span></span></div>${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
 <div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
-<div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}</div>
+<div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}${popH()}</div>
 ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   const mob = () => window.matchMedia('(max-width:760px)').matches;
@@ -1730,8 +1778,15 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const p = { id: rid(), n, s: withSong ? [withSong] : [] }; L.pl.push(p); saveLib(L); return p;
   }
   function mini() {
-    const s = song();
-    return `<span class="mumgrip" title="Drag to move (double-click: back to the corner, normal size)" aria-hidden="true">${ic('grip', 16)}</span>${s ? art(s, 'mumart') : ''}<div class="mumt" data-mua="open" title="Open the player"><b>${esc(s ? s.t : '')}</b><small>${esc(s ? s.a || 'Unknown artist' : '')}</small></div><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next', 16)}</button><div class="mumv">${volH()}</div><button type="button" class="mub" data-mua="stop" aria-label="Stop and close the mini player" title="Stop">${ic('x', 15)}</button><div class="mumprog" data-museek2 title="Click or drag to jump"><i></i></div><span class="mumrs e" data-murs="e" title="Drag to resize" aria-hidden="true"></span><span class="mumrs c" data-murs="c" title="Drag to resize" aria-hidden="true"></span>`;
+    const s = song(); if (!s) return '';
+    const fav = isFav(s.id), rpL = M.rep === 'one' ? 'Repeat: this song' : M.rep === 'all' ? 'Repeat: all songs' : 'Repeat: off';
+    return `<div class="mbl"><span class="mbart" data-mua="show" title="Go to it in Music">${art(s, 'mumart')}</span><div class="mumt" data-mua="show" title="Go to it in Music"><b>${esc(s.t)}</b><small>${esc(s.a || 'Unknown artist')}</small></div>`
+      + `<button type="button" class="mub muhf${fav ? ' on' : ''}" data-mufav="${s.id}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ic(fav ? 'heartf' : 'heart', 16)}</button></div>`
+      + `<div class="mbc"><div class="mbb"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh', 16)}</button>`
+      + `<button type="button" class="mub" data-mua="prev" aria-label="Back" title="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip" title="Skip">${ic('next', 16)}</button>`
+      + `<button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="${rpL}" title="${rpL}">${ic('rp', 16)}</button></div>`
+      + `<div class="mbp"><span data-mut>${fmt(A.currentTime)}</span><div class="mumprog" data-museek2 title="Click or drag to jump"><i></i></div><span data-mud>${fmt(A.duration || s.d || 0)}</span></div></div>`
+      + `<div class="mbr"><div class="mumv">${volH()}</div>${popH(16)}<button type="button" class="mub" data-mua="stop" aria-label="Stop" title="Stop">${ic('x', 15)}</button></div>`;
   }
   const tabOn = () => { const t = document.getElementById('music'); return !!(t && t.classList.contains('on')); };
   function draw() {
@@ -1742,91 +1797,27 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     if (M.open && allowed()) { if (!p) { p = document.createElement('div'); p.id = 'gtmu'; document.body.appendChild(p); } const y = (p.querySelector('.muq') || {}).scrollTop || 0; const fy = (p.querySelector('.munow') || {}).scrollTop || 0; p.innerHTML = panel(); const q = p.querySelector('.muq'); if (q) q.scrollTop = y; const fn = p.querySelector('.munow'); if (fn) fn.scrollTop = fy; }
     else if (p) p.remove();
     let m = document.getElementById('gtmumini');
-    if (!M.open && !tabOn() && song() && allowed() && miniOn()) { const fresh = !m; if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.title = 'Drag to move'; document.body.appendChild(m); } m.innerHTML = mini(); if (fresh) mPlace(m); }
+    if (!A.paused) M.played = true;
+    if (!M.open && !M.popped && !tabOn() && song() && M.played && allowed() && barOn()) { if (!m) { m = document.createElement('div'); m.id = 'gtmumini'; m.setAttribute('role', 'region'); m.setAttribute('aria-label', 'Now playing'); document.body.appendChild(m); } m.innerHTML = mini(); m.style.setProperty('--h', hue(song())); if (mob()) m.dataset.mua = 'show'; else delete m.dataset.mua; }
     else if (m) m.remove();
     if (!allowed() && !A.paused) A.pause();
-    prog(); muFab();
+    prog(); noFab();
   }
-  const muSS = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, String(v)); } catch (e) {   } return null; };
-  try { localStorage.removeItem('gt.mu.mini'); } catch (e) {   }
-  function miniOn() { return muSS('gt.mu.mini') === '1'; }
-  function muFab() {
-    let f = document.getElementById('gtmufab');
-    if (!allowed()) { if (f) { f.remove(); const n = document.getElementById('gtnfab'); if (n) n.style.right = ''; } return; }
-    if (!f) {
-      f = document.createElement('button'); f.id = 'gtmufab'; f.type = 'button'; f.innerHTML = ic('note', 17);
-      f.onclick = () => {
-        const on = !miniOn(); muSS('gt.mu.mini', on ? '1' : '0');
-        if (on && !song() && !tabOn()) M.open = true;
-        draw();
-      };
-      document.body.appendChild(f);
-    }
-    const on = miniOn(), t = on ? 'Hide the mini player' : 'Show the mini player';
-    f.classList.toggle('on', on); f.setAttribute('aria-pressed', String(on));
-    if (f.title !== t) { f.title = t; f.setAttribute('aria-label', t); }
-    fabSpot(f);
-  }
-  function fabSpot(f) {
-    const gap = 8;
-    const edge = (id) => { const b = document.getElementById(id); if (!b || b.hidden) return 0; const cs = getComputedStyle(b); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; return (parseFloat(cs.right) || 0) + b.offsetWidth; };
-    const used = Math.max(edge('gthfab'), edge('gtfnfab'));
-    const right = used ? used + gap : 14;
-    if (f.style.right !== right + 'px') f.style.right = right + 'px';
-    const n = document.getElementById('gtnfab'), nr = right + f.offsetWidth + gap;
-    if (n && n.style.right !== nr + 'px') n.style.right = nr + 'px';
-  }
-  setInterval(() => { const f = document.getElementById('gtmufab'); if (f) fabSpot(f); else if (allowed()) muFab(); }, 1500);
-  window.addEventListener('resize', () => { const f = document.getElementById('gtmufab'); if (f) fabSpot(f); });
-  const MSZ = 'gt.mu.size', MINW = 300, MAXW = 900, MINH = 56, MAXH = 150;
-  function mSize(m) {
-    let z = null; try { z = JSON.parse(localStorage.getItem(MSZ) || 'null'); } catch (er) {   }
-    if (!z || !Number.isFinite(z.w)) { m.style.width = ''; m.style.height = ''; m.classList.remove('sized', 'tight'); return; }
-    const w = Math.max(MINW, Math.min(Math.min(MAXW, innerWidth - 12), z.w)), h = Math.max(MINH, Math.min(MAXH, z.h || 60));
-    m.style.width = w + 'px'; m.style.height = h + 'px'; m.style.setProperty('--mh', h + 'px'); m.classList.add('sized'); m.classList.toggle('tight', w < 380);
-  }
-  function mPlace(m) {
-    mSize(m);
-    let p = null; try { p = JSON.parse(localStorage.getItem('gt.mu.pos') || 'null'); } catch (er) {   }
-    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) { m.style.left = m.style.top = m.style.bottom = ''; return; }
-    const w = m.offsetWidth || 420, h = m.offsetHeight || 60;
-    m.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, p.x * innerWidth))) + 'px';
-    m.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, p.y * innerHeight))) + 'px'; m.style.bottom = 'auto';
-  }
-  { let drag = null;
-    document.addEventListener('pointerdown', (e) => {
-      const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || e.button !== 0) return;
-      const rs = e.target.closest('[data-murs]'), gp = e.target.closest('.mumgrip'); if (!rs && !gp) return;
-      e.preventDefault();
-      const r = m.getBoundingClientRect();
-      drag = { m, id: e.pointerId, mode: rs ? rs.dataset.murs : 'move', dx: e.clientX - r.left, dy: e.clientY - r.top, w0: r.width, h0: r.height, sx: e.clientX, sy: e.clientY };
-      m.classList.add(rs ? 'muresz' : 'mudrag'); try { m.setPointerCapture(e.pointerId); } catch (er) {   }
-      if (rs) { m.style.left = r.left + 'px'; m.style.top = r.top + 'px'; m.style.bottom = 'auto'; }
-    });
-    document.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return; const m = drag.m;
-      if (drag.mode === 'move') {
-        const w = m.offsetWidth, h = m.offsetHeight;
-        m.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - drag.dx)) + 'px';
-        m.style.top = Math.max(6, Math.min(innerHeight - h - 6, e.clientY - drag.dy)) + 'px'; m.style.bottom = 'auto';
-        return;
-      }
-      const left = parseFloat(m.style.left) || 0, top = parseFloat(m.style.top) || 0;
-      const w = Math.max(MINW, Math.min(Math.min(MAXW, innerWidth - left - 6), drag.w0 + e.clientX - drag.sx));
-      m.style.width = w + 'px'; m.classList.add('sized'); m.classList.toggle('tight', w < 380);
-      if (drag.mode === 'c') { const h = Math.max(MINH, Math.min(Math.min(MAXH, innerHeight - top - 6), drag.h0 + e.clientY - drag.sy)); m.style.height = h + 'px'; m.style.setProperty('--mh', h + 'px'); }
-    });
+  const barOn = () => ls('gt.mu.bar') !== '0';
+  function barSet(on) { ls('gt.mu.bar', on ? '1' : '0'); if (on && !song() && !tabOn()) M.open = true; draw(); }
+  try { localStorage.removeItem('gt.mu.mini'); sessionStorage.removeItem('gt.mu.mini'); localStorage.removeItem('gt.mu.pos'); localStorage.removeItem('gt.mu.size'); } catch (e) {   }
+  function noFab() { const f = document.getElementById('gtmufab'); if (f) { f.remove(); const n = document.getElementById('gtnfab'); if (n) n.style.right = ''; } }
+  function stopAll() { A.pause(); A.removeAttribute('src'); A.load(); M.cur = ''; M.played = false; draw(); }
+  { let sw = null;
+    document.addEventListener('pointerdown', (e) => { const m = e.target.closest && e.target.closest('#gtmumini'); if (!m || !mob() || e.target.closest('button')) return; sw = { m, id: e.pointerId, y: e.clientY, dy: 0 }; });
+    document.addEventListener('pointermove', (e) => { if (!sw || e.pointerId !== sw.id) return; sw.dy = Math.max(0, e.clientY - sw.y); if (sw.dy > 6) { sw.m.style.transition = 'none'; sw.m.style.transform = 'translateY(' + sw.dy + 'px)'; sw.m.style.opacity = String(Math.max(.2, 1 - sw.dy / 120)); } });
     const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return; const m = drag.m, mode = drag.mode; drag = null; m.classList.remove('mudrag', 'muresz');
-      const r = m.getBoundingClientRect();
-      try {
-        localStorage.setItem('gt.mu.pos', JSON.stringify({ x: +(r.left / innerWidth).toFixed(4), y: +(r.top / innerHeight).toFixed(4) }));
-        if (mode !== 'move') localStorage.setItem(MSZ, JSON.stringify({ w: Math.round(r.width), h: Math.round(r.height) }));
-      } catch (er) {   }
+      if (!sw || e.pointerId !== sw.id) return; const { m, dy } = sw; sw = null;
+      if (dy > 6) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 300); }
+      if (dy > 50) { m.style.transition = 'transform .15s,opacity .15s'; m.style.transform = 'translateY(110%)'; m.style.opacity = '0'; setTimeout(stopAll, 150); return; }
+      m.style.transition = 'transform .15s,opacity .15s'; m.style.transform = ''; m.style.opacity = '';
     };
     document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-    document.addEventListener('dblclick', (e) => { const g = e.target.closest && e.target.closest('#gtmumini .mumgrip'); if (!g) return; try { localStorage.removeItem('gt.mu.pos'); localStorage.removeItem(MSZ); } catch (er) {   } mPlace(g.closest('#gtmumini')); });
-    window.addEventListener('resize', () => { const m = document.getElementById('gtmumini'); if (m) mPlace(m); });
   }
   const seekTo = (f) => { const d = A.duration || (song() && song().d) || 0; if (!d || !song()) return; A.currentTime = Math.max(0, Math.min(d - 0.25, f * d)); prog(); pushState(true); };
   { let sk = null;
@@ -1840,16 +1831,34 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   function pushState(force) {
     if (window.__GT_WEB__ || !gt.muState) return;
     const s = allowed() ? song() : null;
-    const st = s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), h: hue(s), p: !A.paused, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null;
-    const k = st ? st.t + '|' + st.c + '|' + st.p : '';
+    const st = s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), h: hue(s), p: !A.paused, cur: A.currentTime || 0, d: A.duration || s.d || 0,
+      f: isFav(s.id), sh: !!M.shuffle, rp: M.rep, v: A.volume, m: !!(muted || A.muted) } : null;
+    const k = st ? [st.t, st.c, st.p, st.f, st.sh, st.rp, st.v.toFixed(2), st.m].join('|') : '';
     if (!force && k === stK && Date.now() - stT < 1000) return;
     stK = k; stT = Date.now(); try { gt.muState(st); } catch (e) {   }
   }
-  if (!window.__GT_WEB__ && gt.onMuCmd) gt.onMuCmd((a) => { if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev(); else if (/^seek:(0|1|0\.\d{1,6})$/.test(a)) seekTo(Number(a.slice(5))); });
+  let volT = 0;
+  const muCmd = (a) => {
+    if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
+    else if (a === 'show') { const nb = document.querySelector('nav button[data-t=music]'); if (nb && nb.offsetParent) nb.click(); else open(); }
+    else if (/^seek:(0|1|0\.\d{1,6})$/.test(a)) seekTo(Number(a.slice(5)));
+    else if (a === 'fav') { const s = song(); if (!s) return; const L = lib(), k = L.fav.indexOf(s.id); if (k < 0) L.fav.unshift(s.id); else L.fav.splice(k, 1); saveLib(L); draw(); }
+    else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
+    else if (a === 'rp') { M.rep = M.rep === 'off' ? 'all' : M.rep === 'all' ? 'one' : 'off'; ls('gt.mu.rp', M.rep); draw(); }
+    else if (a === 'mute') { if (muted || A.volume === 0) { muted = false; if (A.volume === 0) A.volume = 0.5; A.muted = false; } else { muted = true; A.muted = true; } draw(); }
+    else if (/^vol:(0|1|0\.\d{1,6})$/.test(a)) {
+      A.volume = Math.max(0, Math.min(1, Number(a.slice(4)))); muted = false; A.muted = false; ls('gt.mu.vol', A.volume);
+      document.querySelectorAll('[data-muvol]').forEach((x) => { x.value = A.volume; x.style.setProperty('--p', A.volume * 100 + '%'); });
+      clearTimeout(volT); volT = setTimeout(draw, 250); pushState(true);
+    }
+  };
+  if (!window.__GT_WEB__ && gt.onMuCmd) gt.onMuCmd(muCmd);
+  if (canPop() && gt.onMuPop) gt.onMuPop((on) => { M.popped = on; draw(); });
+  A.addEventListener('volumechange', () => pushState(false));
   A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; M.full = false; draw(); }
-  window.__gtMusic = { open, can: allowed };
+  window.__gtMusic = { open, can: allowed, barOn, barSet };
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
     if (nav && vsec) {
@@ -1891,13 +1900,15 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) { if (e.detail < 2) toggle(); } else play(p.dataset.mup); return; }
     const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
     if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
+    else if (a === 'popout') { if (!canPop()) return; if (!M.popped && !song()) { M.err = 'Play a song first, then pop the player out.'; draw(); return; } pushState(true); gt.muPop(!M.popped); }
     else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
     else if (a === 'rp') { M.rep = M.rep === 'off' ? 'all' : M.rep === 'all' ? 'one' : 'off'; ls('gt.mu.rp', M.rep); draw(); }
     else if (a === 'mute') { if (muted || A.volume === 0) { muted = false; if (A.volume === 0) A.volume = 0.5; A.muted = false; } else { muted = true; A.muted = true; } draw(); }
     else if (a === 'close') close(); else if (a === 'open') { if (mob()) M.full = true; open(); }
+    else if (a === 'show') { const nb = document.querySelector('nav button[data-t=music]'); if (nb && nb.offsetParent && !mob()) nb.click(); else { if (mob()) M.full = true; open(); } }
     else if (a === 'full') { M.full = true; draw(); } else if (a === 'unfull') { M.full = false; draw(); }
     else if (a === 'newpl') { M.newPl = !M.newPl; draw(); if (M.newPl) { const f = document.querySelector('#music .mumnew input'); if (f) f.focus(); } }
-    else if (a === 'stop') { A.pause(); A.removeAttribute('src'); A.load(); M.cur = ''; draw(); }
+    else if (a === 'stop') stopAll();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && popFor) { popClose(); return; }

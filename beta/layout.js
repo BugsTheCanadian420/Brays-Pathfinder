@@ -93,7 +93,8 @@
   const setNarrowCls = () => html.classList.toggle('gtnarrow', narrow.matches);
   const HIDK = 'gt.nav.hide';
   const hidSet = () => { try { const a = JSON.parse(localStorage.getItem(HIDK)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
-  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report', 'music'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
+  try { if (localStorage.getItem('gt.nav.mus1') !== '1') { const a = hidSet(); if (a.delete('music')) localStorage.setItem(HIDK, JSON.stringify([...a])); const s0 = JSON.parse(localStorage.getItem('gt.nav.defhid') || '[]'); if (!s0.includes('music')) localStorage.setItem('gt.nav.defhid', JSON.stringify(s0.concat('music'))); localStorage.setItem('gt.nav.mus1', '1'); } } catch (e) {   }
+  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
   let HID = hidSet();
   const hidden = (id) => (HID.has(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.toggle('gthide', hidden(b.dataset.t))); }

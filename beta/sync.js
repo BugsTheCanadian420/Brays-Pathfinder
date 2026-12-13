@@ -124,7 +124,7 @@
       try {
         const r = await pull();
         if (r.needPush) await push(); else setStatus({ at: Date.now(), err: '' });
-        if (r.changed && (opts && opts.reload)) reloadOnce();
+        if (r.changed && (opts && opts.reload)) r.reloading = reloadOnce();
         return r;
       } catch (e) { setStatus({ ...status(), err: clean(e) }); throw e; } finally { busy = null; }
     })();
@@ -133,9 +133,12 @@
   function reloadOnce() {
     let done = false; try { done = sessionStorage.getItem('gt.sync.rl') === '1'; sessionStorage.setItem('gt.sync.rl', '1'); } catch (e) { done = true; }
     if (!done) location.reload();
+    return !done;
   }
+  let firstR = null; const first = new Promise((res) => { firstR = res; });
   window.__gtsync = {
     on,
+    first,
     status,
     async set(v) {
       ls.set(ONK(), v ? '1' : '0'); window.dispatchEvent(new Event('gtsync'));
@@ -144,7 +147,11 @@
     now: () => now({ reload: true }),
   };
   const auto = () => { if (on() && !document.hidden) now({ reload: true }).catch(() => {}); };
-  setTimeout(auto, 2500);
+  setTimeout(() => {
+    if (!on()) { firstR({}); return; }
+    const go = (again) => now({ reload: true }).then((r) => firstR(r || {}), (e) => { if (again && !/Not signed in|sync_unavailable/i.test(String((e && e.message) || e))) setTimeout(() => go(false), 1200); else firstR({}); });
+    go(true);
+  }, 150);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (on() && pushT) { push().catch(() => {}); } } else auto(); });
   setInterval(auto, 600000);
 })();

@@ -204,3 +204,61 @@
   #guides .gx-intro{max-width:110ch}
   #guides .gx-hero{min-height:280px}
 }
+
+
+#guides .gx-hdrops{display:none}
+@media (min-width:1000px){
+  #guides .gx-page.gx-hd .gx-hero{min-height:300px;align-items:stretch}
+  #guides .gx-page.gx-hd .gx-hero .gx-hc{align-self:stretch;flex:1;min-width:0;width:auto}
+
+  #guides .gx-hero .gx-hdrops{display:flex;flex-direction:column;gap:8px;flex:none;align-self:flex-end;margin:54px 14px 14px 0;width:min(48%,640px);box-sizing:border-box;padding:12px 14px;border-radius:12px;background:rgba(8,10,14,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+  #guides .gx-hdrops>b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+  #guides .gx-hdr{display:grid;grid-template-columns:minmax(80px,max-content) 1fr;gap:6px 12px;align-items:start;padding-top:7px;border-top:1px solid rgba(255,255,255,.1)}
+  #guides .gx-hdr:first-child{border-top:0;padding-top:0}
+  #guides .gx-hdr>span{font-weight:700;font-size:14px;padding-top:3px;white-space:nowrap}
+  #guides .gx-hdr>div{display:flex;flex-wrap:wrap;gap:4px}
+  #guides .gx-hdr .gx-chip{font-size:12.5px;padding:2px 7px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#fff}
+  #guides .gx-hdr .gx-chip img{width:18px;height:18px}
+  #guides .gx-page.gx-hd .gx-dropsin{display:none}
+}
+
+
+:root[data-ui] #guides .gx-hero h2,#guides .gx-hero h2{font-size:clamp(30px,3.1vw,60px)!important;line-height:1.02!important;margin:0 0 12px!important;letter-spacing:-.01em}
+#guides .gx-hero .gx-kind{font-size:clamp(12px,.8vw,15px);padding:3px 10px}
+#guides .gx-hero .gx-facts{font-size:clamp(14px,1vw,18px);gap:8px 26px}
+#guides .gx-hero .gx-facts small{font-size:clamp(11px,.7vw,13px)}
+#guides .gx-hero .gx-hc{padding:24px 26px}
+
+
+@media (min-width:1000px){
+  #guides .gx-hero{align-items:stretch}
+  #guides .gx-hero .gx-hc{display:flex;flex-direction:column;justify-content:space-between;gap:18px;flex:1;min-width:0;width:auto;align-self:stretch}
+  #guides .gx-hero .gx-facts{font-size:clamp(16px,1.15vw,22px);gap:10px 30px}
+  #guides .gx-hero .gx-facts small{font-size:clamp(12px,.75vw,14px)}
+}
+#guides .gx-hsym{display:none}
+@media (min-width:1400px){
+  #guides .gx-hero .gx-hsym{display:flex;flex-direction:column;gap:8px;flex:none;align-self:center;margin:54px 16px 14px 0;width:min(26%,480px);box-sizing:border-box;padding:12px 14px;border-radius:12px;background:rgba(8,10,14,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+  #guides .gx-hsym>b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+  #guides .gx-hsyml{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  #guides .gx-hsym .gx-shot{width:auto;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.16);border-radius:8px;transition:border-color .15s,transform .15s}
+  #guides .gx-hsym .gx-shot:hover{border-color:var(--cat,#fff);transform:translateY(-1px)}
+  #guides .gx-hsym .gx-shot img{height:auto;aspect-ratio:16/9;object-fit:cover}
+  #guides .gx-hsym .gx-shot span{color:#fff}
+  #guides .gx-page.gx-hs .gx-symsec{display:none}
+}
+
+#gx-lb{cursor:default;overflow:hidden;user-select:none}
+#gx-lb .gx-lbv{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#gx-lb img{max-width:100%;max-height:100%;transform-origin:0 0;cursor:zoom-in;will-change:transform;touch-action:none}
+#gx-lb.zoomed img{cursor:grab}
+#gx-lb.zoomed img:active{cursor:grabbing}
+#gx-lb .gx-lbt{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(20,22,28,.85);border:1px solid rgba(255,255,255,.14)}
+#gx-lb .gx-lbt button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 8px;box-sizing:border-box;display:grid;place-items:center;border-radius:999px;color:#e6e9ee;font-size:15px;font-weight:600}
+#gx-lb .gx-lbt button:hover{background:rgba(255,255,255,.12);color:#fff}
+#gx-lb .gx-lbp{min-width:46px;text-align:center;color:#aab1bb;font-size:13px;font-variant-numeric:tabular-nums}
+
+
+#guides .gx-route>.gx-wp,#guides .gx-basics>li,#guides .gx-lmrules>div,#guides .gx-loot>*,#guides .gx-arm>*{align-self:start}
+#guides .gx-mason{grid-auto-rows:1px!important;row-gap:0!important;align-items:start}
+#guides .gx-mason>.gx-wp>.gx-in{height:auto}

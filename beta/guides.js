@@ -24,7 +24,34 @@
   const card0 = document.querySelector('#ghub>.card');
   if (card0) card0.outerHTML = '<div class="gx-top"><h2>Guides</h2><input id="gsearch" type="search" placeholder="Search raids, dungeons, missions, bosses" autocomplete="off" aria-label="Search guides"></div><div id="gchips" class="gx-seg" role="tablist" aria-label="Guide categories"></div>';
   let lb = $('gx-lb');
-  if (!lb) { lb = document.createElement('div'); lb.id = 'gx-lb'; lb.hidden = true; lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb); lb.onclick = () => { lb.hidden = true; }; }
+  if (!lb) { lb = document.createElement('div'); lb.id = 'gx-lb'; lb.hidden = true; document.body.appendChild(lb); }
+  lb.innerHTML = '<div class="gx-lbv"><img alt="" draggable="false"></div><p></p><div class="gx-lbt" role="toolbar" aria-label="Zoom"><button type="button" data-z="-" title="Zoom out (−)" aria-label="Zoom out">−</button><span class="gx-lbp">100%</span><button type="button" data-z="+" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" data-z="fit" title="Fit to screen (0)">Fit</button><button type="button" data-z="x" title="Close (Esc)" aria-label="Close">✕</button></div>';
+  const LB = { s: 1, x: 0, y: 0, drag: null, moved: false };
+  const lbImg = lb.querySelector('img');
+  const lbBase = () => { const r = lbImg.getBoundingClientRect(); return { l: r.left - LB.x, t: r.top - LB.y }; };
+  const lbApply = () => { lbImg.style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.s})`; lb.classList.toggle('zoomed', LB.s > 1.001); lb.querySelector('.gx-lbp').textContent = Math.round(LB.s * 100) + '%'; };
+  const lbZoom = (ns, cx, cy) => {
+    ns = Math.max(1, Math.min(8, ns));
+    if (ns <= 1.001) { LB.s = 1; LB.x = 0; LB.y = 0; lbApply(); return; }
+    const b = lbBase(); if (cx === undefined) { const r = lbImg.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+    const u = (cx - b.l - LB.x) / LB.s, v = (cy - b.t - LB.y) / LB.s;
+    LB.x = cx - b.l - u * ns; LB.y = cy - b.t - v * ns; LB.s = ns; lbApply();
+  };
+  const lbClose = () => { lb.hidden = true; LB.s = 1; LB.x = 0; LB.y = 0; lbApply(); };
+  const lbOpen = (src, cap) => { LB.s = 1; LB.x = 0; LB.y = 0; lbApply(); lbImg.src = src; lbImg.alt = cap || ''; lb.querySelector('p').textContent = cap || ''; lb.hidden = false; };
+  lb.addEventListener('wheel', (e) => { if (lb.hidden) return; e.preventDefault(); lbZoom(LB.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+  lbImg.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); LB.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: LB.x, oy: LB.y }; LB.moved = false; try { lbImg.setPointerCapture(e.pointerId); } catch (er) {   } });
+  lbImg.addEventListener('pointermove', (e) => { const d = LB.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 4) LB.moved = true; if (LB.s > 1 && LB.moved) { LB.x = d.ox + dx; LB.y = d.oy + dy; lbApply(); } });
+  const lbUp = (e) => { const d = LB.drag; if (!d || d.id !== e.pointerId) return; LB.drag = null; if (!LB.moved && LB.s <= 1.001) lbZoom(2.5, e.clientX, e.clientY); };
+  lbImg.addEventListener('pointerup', lbUp); lbImg.addEventListener('pointercancel', () => { LB.drag = null; });
+  lbImg.addEventListener('dblclick', (e) => { e.preventDefault(); if (LB.s > 1.001) lbZoom(1); else lbZoom(2.5, e.clientX, e.clientY); });
+  lb.addEventListener('click', (e) => {
+    const z = e.target.closest('[data-z]');
+    if (z) { const k = z.dataset.z; if (k === 'x') lbClose(); else if (k === 'fit') lbZoom(1); else lbZoom(LB.s * (k === '+' ? 1.4 : 1 / 1.4)); return; }
+    if (e.target === lbImg || e.target.closest('.gx-lbt')) return;
+    lbClose();
+  });
+  document.addEventListener('keydown', (e) => { if (lb.hidden) return; if (e.key === 'Escape') lbClose(); else if (e.key === '+' || e.key === '=') lbZoom(LB.s * 1.4); else if (e.key === '-') lbZoom(LB.s / 1.4); else if (e.key === '0') lbZoom(1); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) lb.hidden = true; });
 
   const art = (g) => { const o = baseOf(g); return ART.img[o.id] || (o.b && typeof thumbOf === 'function' ? thumbOf(o.b) : '') || ''; };
@@ -63,7 +90,7 @@
   const WISHES = ['Ethereal key for the treasure room', 'Chest between the 3rd and 4th encounters', '"Numbers of Power" emblem', 'Warp to Shuro Chi', 'Warp to Morgeth', 'Warp to the Vault', 'Warp to Riven', 'Plays "Hope for the Future"', 'Failsafe voice lines', 'Drifter voice lines', 'Grunt birthday party', 'Effects on fireteam heads', '"Petra\'s Run" (flawless mode)', 'Ahamkara eggs', '"This one you shall cherish."'];
   const wishHTML = (all) => `<div class="gx-sec gx-wishsec"><h3>The Wall of Wishes</h3><p class="gx-sub">Each wish shows the plate pattern to enter on the wall, where its plate is and what it does. Tap one to enlarge it. Made by /u/Tiredness.</p><div class="gx-wishes">${WISHES.map((t, i) => { const n = i + 1, cap = 'Wish ' + n + ': ' + t, u = 'g/wish-' + String(n).padStart(2, '0') + '.webp'; return `<div class="gx-shot gx-wish" role="button" tabindex="0" data-full="${E(u)}" data-cap="${E(cap)}"><img src="${E(u)}" alt="${E(cap)}" loading="lazy"><span><b>Wish ${n}</b> ${E(t)}</span></div>`; }).join('')}${all ? `<div class="gx-shot gx-wish all" role="button" tabindex="0" data-full="${E(all)}" data-cap="The whole Wall of Wishes"><img src="${E(all)}" alt="The whole Wall of Wishes" loading="lazy"><span><b>The whole wall</b> All 15 in one picture</span></div>` : ''}</div></div>`;
   function shots(g) {
-    const F = g.b && full(g.b); const out = { by: {}, top: [], loot: [], chest: [], rest: [] }, seen = new Set(), pl = g.pl || {};
+    const F = g.b && full(g.b); const out = { by: {}, top: [], loot: [], chest: [], rest: [], sym: [] }, seen = new Set(), pl = g.pl || {};
     if (!F || !F.sections) return out;
     F.sections.forEach((s, i) => {
       if (/still needs maps/i.test(s.t || '')) return;
@@ -148,11 +175,12 @@
       }
       h += `<p class="gx-note">Bungie's own loot list for this activity, read live from the game's data. Tap a weapon to open your best copy, or to search your inventory for it.</p>`;
     } else if (ART.state === 'loading') h += window.gtLoader ? window.gtLoader('Loading the official loot list from Bungie', { size: 'sm' }) : '<div class="gx-wait">Loading the official loot list from Bungie…</div>';
-    if (g.loot) h += `<table class="gx-table" style="margin-top:12px"><caption class="gx-note" style="text-align:left;caption-side:top;margin:0 0 6px">Drops by encounter</caption>${Object.keys(g.loot).map((k) => `<tr><th scope="row">${E(k)}</th><td>${g.loot[k].map((n) => chip(g, n)).join('')}</td></tr>`).join('')}</table>`;
+    if (g.loot) h += `<div class="gx-dropsin"><table class="gx-table" style="margin-top:12px"><caption class="gx-note" style="text-align:left;caption-side:top;margin:0 0 6px">Drops by encounter</caption>${Object.keys(g.loot).map((k) => `<tr><th scope="row">${E(k)}</th><td>${g.loot[k].map((n) => chip(g, n)).join('')}</td></tr>`).join('')}</table></div>`;
     else if (!L.length && g.lootAll) h += `<div class="gx-drops">${g.lootAll.map((n) => chip(g, n)).join('')}</div>`;
     if (g.lootNote) h += `<p class="gx-note">${E(g.lootNote)}</p>`;
     return h;
   }
+  const heroDrops = (g) => !g.loot ? '' : Object.keys(g.loot).map((k) => `<div class="gx-hdr"><span>${E(k)}</span><div>${g.loot[k].map((n) => chip(g, n)).join('')}</div></div>`).join('');
   function openLoot(name, ih) {
     const cp = inv().filter((o) => !o.pm && (o.h === ih || norm(o.n) === norm(name))).sort((a, b) => (b.p || 0) - (a.p || 0));
     const nb = document.querySelector('nav button[data-t=vault]'); if (nb) nb.click();
@@ -168,22 +196,25 @@
     cur = id; page.dataset.cur = g.b || g.n;
     const LM = g.type === 'Low man';
     const a = art(g), S = shots(g), save = window.__gth && window.__gth.btn ? window.__gth.btn('guide', g.b || g.n, g.n) : '';
+    if (Array.isArray(g.symShots)) S.sym = S.sym.concat(g.symShots);
+    const hd = !!g.loot && !(LM && baseOf(g) !== g);
     let h = `<button class="g gx-back" id="gback">← All guides</button>`;
-    h += `<div class="gx-hero${a ? '' : ' ph'}" style="--cat:${catVar(g.type)}${a ? `;background-image:url('${E(B(a))}')` : ''}"><div class="gx-hc"><span class="gx-kind">${E(g.type)}</span><h2>${E(g.n)}</h2><div class="gx-facts">${(g.facts || [['Fireteam', team(g)], ['Location', g.loc], ['Released', g.rel]]).map((f) => `<div><small>${E(f[0])}</small>${E(f[1])}</div>`).join('')}</div></div>${save ? `<span class="gx-save">${save}</span>` : ''}${LM && baseOf(g) !== g ? `<button type="button" class="gx-hfull" data-full-guide="${E(g.base)}" title="Every mechanic, explained for a full team">Full ${E(baseOf(g).n)} guide <span aria-hidden="true">→</span></button>` : ''}</div>`;
+    h += `<div class="gx-hero${a ? '' : ' ph'}" style="--cat:${catVar(g.type)}${a ? `;background-image:url('${E(B(a))}')` : ''}"><div class="gx-hc"><div class="gx-ht"><span class="gx-kind">${E(g.type)}</span><h2>${E(g.n)}</h2></div><div class="gx-facts">${(g.facts || [['Fireteam', team(g)], ['Location', g.loc], ['Released', g.rel]]).map((f) => `<div><small>${E(f[0])}</small>${E(f[1])}</div>`).join('')}</div></div>${save ? `<span class="gx-save">${save}</span>` : ''}${S.sym.length ? `<div class="gx-hsym"><b>Symbols</b><div class="gx-hsyml">${S.sym.map((x) => `<div class="gx-shot" role="button" tabindex="0" data-full="${E(x.u)}" data-cap="${E(x.cap)}" title="Open full screen (zoom with the mouse wheel)"><img src="${E(x.u)}" alt="${E(x.cap)}" loading="lazy"><span>${E(x.cap)}</span></div>`).join('')}</div></div>` : ''}${hd ? `<div class="gx-hdrops" aria-label="Loot by encounter"><b>Loot by encounter</b><div id="gx-hdbox">${heroDrops(g)}</div></div>` : ''}${LM && baseOf(g) !== g ? `<button type="button" class="gx-hfull" data-full-guide="${E(g.base)}" title="Every mechanic, explained for a full team">Full ${E(baseOf(g).n)} guide <span aria-hidden="true">→</span></button>` : ''}</div>`;
     h += `<p class="gx-intro">${E(g.intro)}</p>`;
+    h += `<div class="gx-sec" id="gx-loot" style="--cat:${catVar(g.type)}"><h3>Loot</h3><div id="gx-lootbox">${lootHTML(g)}</div>${shotHTML(S.loot)}</div>`;
     if (LM && g.basics && g.basics.length) h += `<div class="gx-lmrules" style="--cat:${catVar(g.type)}">${g.basics.map((b) => { const i = b.indexOf(': '); return i > 0 && i < 24 ? `<div><b>${E(b.slice(0, i))}</b><span>${E(b.slice(i + 2))}</span></div>` : `<div><span>${E(b)}</span></div>`; }).join('')}</div>`;
-    else if (g.basics && g.basics.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Before you start</h3><ul class="gx-basics">${g.basics.map((b) => `<li>${E(b)}</li>`).join('')}</ul>${shotHTML(S.top)}</div>`;
+    else if (g.basics && g.basics.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>General mechanics</h3><ul class="gx-basics">${g.basics.map((b) => `<li>${E(b)}</li>`).join('')}</ul>${shotHTML(S.top)}</div>`;
     else if (S.top.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Cheat sheets</h3>${shotHTML(S.top)}</div>`;
-    h += `<div class="gx-toc" role="navigation" aria-label="Jump to">${g.enc.map((e, i) => `<a href="#gx-e${i}" data-jump="${i}" class="${e.kind === 'enc' ? 'e' : ''}"><i></i>${E(e.n)}</a>`).join('')}${g.chests && g.chests.length ? '<a href="#gx-chests" data-jump="chests">Hidden chests</a>' : ''}<a href="#gx-loot" data-jump="loot">Loot</a></div>`;
+    if (S.sym.length) h += `<div class="gx-sec gx-symsec" style="--cat:${catVar(g.type)}"><h3>Symbols</h3>${shotHTML(S.sym)}</div>`;
+    h += `<div class="gx-toc" role="navigation" aria-label="Jump to"><a href="#gx-loot" data-jump="loot">Loot</a>${g.enc.map((e, i) => `<a href="#gx-e${i}" data-jump="${i}" class="${e.kind === 'enc' ? 'e' : ''}"><i></i>${E(e.n)}</a>`).join('')}${g.chests && g.chests.length ? '<a href="#gx-chests" data-jump="chests">Hidden chests</a>' : ''}</div>`;
     h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>${LM ? 'Solo route' : 'The route'}</h3><div class="gx-route">${g.enc.map((e, i) => wpHTML(g, e, i, S)).join('')}</div></div>`;
     if (g.chests && g.chests.length) h += `<div class="gx-sec" id="gx-chests" style="--cat:${catVar(g.type)}"><h3>Hidden chests</h3><ul class="gx-list">${g.chests.map((c) => `<li>${E(c)}</li>`).join('')}</ul>${shotHTML(S.chest)}</div>`;
     if (g.extra) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>${E(g.extra.t)}</h3><ul class="gx-list">${g.extra.b.map((c) => `<li>${E(c)}</li>`).join('')}</ul></div>`;
-    h += `<div class="gx-sec" id="gx-loot" style="--cat:${catVar(g.type)}"><h3>Loot</h3><div id="gx-lootbox">${lootHTML(g)}</div>${shotHTML(S.loot)}</div>`;
     if (S.wish) h += wishHTML(S.wish).replace('<div class="gx-sec gx-wishsec">', `<div class="gx-sec gx-wishsec" style="--cat:${catVar(g.type)}">`);
     if (S.rest.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>More maps and cheat sheets</h3>${shotHTML(S.rest)}</div>`;
     if (S.loot.length || S.rest.length || Object.keys(S.by).length) h += '<p class="gx-note">Maps and cheat sheets are community-made; the creator credit is on each image. Tap one to enlarge it.</p>';
     h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Sources</h3><ol class="gx-src">${g.src.map((s) => `<li><a href="${E(s[1])}" target="_blank" rel="noopener">${E(s[0])}</a></li>`).join('')}</ol><p class="gx-note">${g.srcNote ? E(g.srcNote) : 'Every step above was checked against these sources. Where they disagreed, the guide only says what they agree on.'}</p></div>`;
-    page.innerHTML = h; page.classList.toggle('gx-lm', LM);
+    page.innerHTML = h; page.classList.toggle('gx-lm', LM); page.classList.toggle('gx-hd', hd); page.classList.toggle('gx-hs', S.sym.length > 0);
     if (fresh) { page.classList.remove('in'); void page.offsetWidth; page.classList.add('in'); }
   }
   function show(id) {
@@ -202,8 +233,25 @@
     const li = t.closest('[data-li]');
     if (li) { openLoot(li.dataset.li, +li.dataset.lh); return; }
     const s = t.closest('.gx-shot');
-    if (s) { lb.querySelector('img').src = s.dataset.full; lb.querySelector('img').alt = s.dataset.cap; lb.querySelector('p').textContent = s.dataset.cap; lb.hidden = false; }
+    if (s) lbOpen(s.dataset.full, s.dataset.cap);
   };
+
+  const MAS = '.gx-route,.gx-basics,.gx-lmrules,.gx-loot,.gx-arm';
+  function packAll() {
+    page.querySelectorAll(MAS).forEach((el) => {
+      const cs = getComputedStyle(el), kids = [...el.children];
+      if (cs.display !== 'grid') { el.classList.remove('gx-mason'); kids.forEach((k) => { k.style.gridRowEnd = ''; }); return; }
+      el.classList.add('gx-mason');
+      const gap = parseFloat(cs.columnGap) || 8;
+      kids.forEach((k) => { const h = k.getBoundingClientRect().height; k.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil(h + gap)); });
+    });
+  }
+  let packQ = 0;
+  const schedulePack = () => { if (packQ) return; packQ = requestAnimationFrame(() => { packQ = 0; if (!page.hidden) packAll(); }); };
+  try { let lastW = 0; new ResizeObserver((en) => { const w = Math.round(en[0].contentRect.width); if (w !== lastW) { lastW = w; schedulePack(); } }).observe(page); } catch (e) {   }
+  try { new MutationObserver(schedulePack).observe(page, { childList: true, subtree: true }); } catch (e) {   }
+  page.addEventListener('load', schedulePack, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedulePack);
 
   const find = (name) => GG.find((g) => g.id === name || g.b === name || g.n === name) || GG.find((g) => norm(g.n) === norm(name) || norm(g.b) === norm(name) || g.k.some((k) => norm(k) === norm(name)));
   const newOpen = function (name) {
