@@ -1975,7 +1975,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   (() => {
     let seen = false; try { seen = sessionStorage.getItem('gt.bg.ok') === '1'; } catch (e) {   }
     const sy = window.__gtsync;
-    BGH.flags = !(LOCK[SET.ui] && window.gt && gt.flagsGet);
+    BGH.flags = !(LOCK[SET.ui] && window.gt && window.gt.flagsGet);
     BGH.sync = !(sy && sy.first && sy.on());
     if (seen || !look().bg || (BGH.sync && BGH.flags)) { BGH.done = true; return; }
     document.documentElement.setAttribute('data-bghold', '1');
