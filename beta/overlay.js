@@ -15,7 +15,8 @@
   ov.className = 'ov ' + LAY + (LOOK ? ' ' + LOOK : ''); ov.style.setProperty('--z', Z);
   if (AC) { var root = document.documentElement.style; root.setProperty('--ac', '#' + AC); root.setProperty('--acr', [0, 2, 4].map(function (i) { return parseInt(AC.substr(i, 2), 16); }).join(',')); }
   var on = function (k) { return SHOW.indexOf(k) >= 0; };
-  var msg = function (t) { msgEl.textContent = t || ''; msgEl.classList.toggle('on', !!t); };
+  var msg = function (t) { msgEl.textContent = t || ''; msgEl.classList.toggle('on', !!t); tell(); };
+  function tell() { if (!PREVIEW || window.parent === window) return; try { window.parent.postMessage({ pfov: 1, cards: ov.children.length, msg: msgEl.textContent }, '*'); } catch (e) {   } }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var B = 'https://www.bungie.net', KEY = '';
   var BK = { sub: 3284755031, kin: 1498876634, en: 2465295065, pow: 953998645, arm: [3448274439, 3551918588, 14239492, 20886954, 1585787867] };
@@ -109,15 +110,15 @@
     var sock = (pr.itemComponents && pr.itemComponents.sockets && pr.itemComponents.sockets.data) || {};
     var bucket = function (b) { return eq.filter(function (i) { return i.bucketHash === b; })[0]; };
     var ui = (pr.profile && pr.profile.data && pr.profile.data.userInfo) || {};
-    var out = { ch: ch, name: ui.bungieGlobalDisplayName || ui.displayName || '', gr: (pr.profile && pr.profile.data && pr.profile.data.currentGuardianRank) || 0 };
+    var out = { ch: ch, name: 'D2Pathfinder.com', gr: (pr.profile && pr.profile.data && pr.profile.data.currentGuardianRank) || 0 };
 
     if (on('g') && ch.titleRecordHash) { var td = await def('DestinyRecordDefinition', ch.titleRecordHash); if (td) out.title = ch.genderType === 1 ? td.tf : td.tm; }
     if (on('s')) {
       var sc = bucket(BK.sub);
       if (sc) {
         var sd = await def('DestinyInventoryItemDefinition', sc.itemHash);
-        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects|totems)$/.test(c); });
-        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /(aspects|totems)$/.test(d.c); }) };
+        var sp = await sockets(sock[sc.itemInstanceId] && sock[sc.itemInstanceId].sockets, function (c) { return /\.(supers|aspects|totems|fragments)$/.test(c); });
+        out.sub = { h: sc.itemHash, d: sd, sup: sp.filter(function (d) { return /supers$/.test(d.c); })[0], asp: sp.filter(function (d) { return /(aspects|totems)$/.test(d.c); }), fr: sp.filter(function (d) { return /fragments$/.test(d.c); }) };
       }
     }
     if (on('w')) {
@@ -125,9 +126,12 @@
         var it = bucket(b); if (!it) return null;
         var d = await def('DestinyInventoryItemDefinition', it.itemHash), ins = inst[it.itemInstanceId] || {};
         var dt = ins.damageTypeHash ? await def('DestinyDamageTypeDefinition', ins.damageTypeHash) : null;
-        var pk = on('k') ? await sockets(sock[it.itemInstanceId] && sock[it.itemInstanceId].sockets, function (c) { return isTrait(c) || (d && d.x && c === 'intrinsics'); }) : [];
+        var all = await sockets(sock[it.itemInstanceId] && sock[it.itemInstanceId].sockets, function () { return true; });
+        var pk = on('k') ? all.filter(function (p) { return isTrait(p.c) || (d && d.x && p.c === 'intrinsics'); }) : [];
+        var mw = !!(it.state & 4);
+        var cat = d && d.x ? all.filter(function (p) { return /masterwork$|exotic\.masterwork|masterworks\.exotic|catalyst/i.test(p.c) && !/\.stat\.|tracker|empty/i.test(p.c) && !/^(empty|upgrade masterwork)/i.test(p.n); })[0] || null : null;
         pk.sort(function (a, b2) { return (a.c === 'intrinsics' ? 0 : 1) - (b2.c === 'intrinsics' ? 0 : 1); });
-        return { h: it.itemHash + ':' + it.itemInstanceId, d: d, dm: ins.damageType || (d && d.dm) || 1, di: (dt && dt.i) || '', dn: (dt && dt.n) || '', pk: pk.slice(0, 3) };
+        return { h: it.itemHash + ':' + it.itemInstanceId + (mw ? ':mw' : '') + (cat ? ':' + cat.n : ''), d: d, dm: ins.damageType || (d && d.dm) || 1, di: (dt && dt.i) || '', dn: (dt && dt.n) || '', pk: pk.slice(0, 3), mw: mw, cat: cat ? { n: cat.n, i: cat.i, off: !mw } : (d && d.x && mw ? { n: 'Catalyst', i: '' } : null) };
       }));
       out.w = out.w.filter(Boolean);
     }
@@ -149,7 +153,9 @@
   }
 
   function img(i, cls) { var c = cls === undefined ? 'ic' : cls; return i ? '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + B + esc(i) + '" alt="">' : (c ? '<span class="' + c + '"></span>' : ''); }
-  function perks(list) { return list && list.length ? '<div class="pk">' + list.map(function (p) { return '<span>' + img(p.i, '') + esc(p.n) + '</span>'; }).join('') + '</div>' : ''; }
+  var CATI = '<svg class="cti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="currentColor"/></svg>';
+  function perks(list, cat) { var l = (list || []).map(function (p) { return '<span>' + img(p.i, '') + esc(p.n) + '</span>'; }); if (cat) l.push('<span class="cat' + (cat.off ? ' off' : '') + '" title="' + (cat.off ? 'Catalyst not finished yet' : 'Catalyst') + '">' + CATI + (cat.i ? img(cat.i, '') : '') + esc(cat.n) + '</span>'); return l.length ? '<div class="pk">' + l.join('') + '</div>' : ''; }
+  function frags(list) { return list && list.length ? '<div class="fr">' + list.map(function (p) { return img(p.i, '').replace('<img ', '<img title="' + esc(p.n) + '" '); }).join('') + '</div>' : ''; }
   function clock(ms) {
     var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
@@ -170,15 +176,15 @@
     if (o.sub) {
       var s = o.sub, sd = s.d || {}, pr = /prismatic/i.test(sd.n), se = pr ? PRISM : (DMG[sd.dm] || DMG[1]);
       if (mini) parts.push(card('s', 's' + s.h + (s.sup ? s.sup.n : ''), '', se, '<div class="grp"><div class="mi">' + img(sd.i, 'ic sub') + '</div>' + (s.sup ? '<div class="mi">' + img(s.sup.i, 'ic sub') + '</div>' : '') + '</div>'));
-      else parts.push(card('s', 's' + s.h + '|' + (s.sup ? s.sup.n : '') + '|' + (s.asp || []).map(function (x) { return x.n; }).join(','), '', se,
-        '<div class="it">' + img(sd.i, 'ic sub') + '<div class="tx"><div class="lb">' + esc(sd.n) + (CLS[o.ch.classType] ? ' · ' + esc(CLS[o.ch.classType]) : '') + '</div><div class="nm">' + esc(s.sup ? s.sup.n : sd.n) + '</div>' + perks(s.asp) + '</div></div>'));
+      else parts.push(card('s', 's' + s.h + '|' + (s.sup ? s.sup.n : '') + '|' + (s.asp || []).concat(s.fr || []).map(function (x) { return x.n; }).join(','), '', se,
+        '<div class="it">' + img(sd.i, 'ic sub') + '<div class="tx"><div class="lb">' + esc(sd.n) + (CLS[o.ch.classType] ? ' · ' + esc(CLS[o.ch.classType]) : '') + '</div><div class="nm">' + esc(s.sup ? s.sup.n : sd.n) + '</div>' + perks(s.asp) + frags(s.fr) + '</div></div>'));
     }
     (o.w || []).forEach(function (w, i) {
       var d = w.d || {}, e = DMG[w.dm] || DMG[1], ex = !!d.x;
       var lab = '<div class="lb' + (ex ? ' exo' : '') + '">' + (w.di ? img(w.di, '') : '') + esc(ex ? 'Exotic · ' + d.t : d.t) + '</div>';
-      if (mini) parts.push(card('w' + i, w.h + '|' + w.pk.map(function (p) { return p.n; }).join(','), '', e, '<div class="mi"><div class="icw">' + img(d.i, 'ic' + (ex ? ' exo' : '')) + '</div>' + (w.pk.length ? '<div class="mp">' + w.pk.slice(-2).map(function (p) { return img(p.i, ''); }).join('') + '</div>' : '') + '</div>'));
+      if (mini) parts.push(card('w' + i, w.h + '|' + w.pk.map(function (p) { return p.n; }).join(','), '', e, '<div class="mi"><div class="icw">' + img(d.i, 'ic' + (ex ? ' exo' : '') + (w.mw ? ' mw' : '')) + '</div>' + (w.pk.length ? '<div class="mp">' + w.pk.slice(-2).map(function (p) { return img(p.i, ''); }).join('') + '</div>' : '') + '</div>'));
       else parts.push(card('w' + i, w.h + '|' + w.pk.map(function (p) { return p.n; }).join(','), 'w', e,
-        '<div class="it"><div class="icw">' + img(d.i, 'ic' + (ex ? ' exo' : '')) + '</div><div class="tx">' + lab + '<div class="nm">' + esc(d.n) + '</div>' + perks(w.pk) + '</div></div>'));
+        '<div class="it"><div class="icw">' + img(d.i, 'ic' + (ex ? ' exo' : '') + (w.mw ? ' mw' : '')) + '</div><div class="tx">' + lab + '<div class="nm">' + esc(d.n) + '</div>' + perks(w.pk, ex ? w.cat : null) + '</div></div>'));
     });
     if (o.arm) {
       var a = o.arm, ae = [240, 198, 74];
@@ -232,7 +238,7 @@
       e.classList.add('out'); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 320);
     });
     ov.classList.toggle('away', HIDE && !!o.orbit && !PREVIEW);
-    first = false; ticks(); fit(); setTimeout(fit, 400);
+    first = false; ticks(); fit(); setTimeout(fit, 400); tell();
   }
   function fit() {
     ov.style.setProperty('--z', Z);
