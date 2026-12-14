@@ -1,5 +1,75 @@
 var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
 (() => {
+  const nat = { c: window.confirm && window.confirm.bind(window), a: window.alert && window.alert.bind(window), p: window.prompt && window.prompt.bind(window) };
+  const st = document.createElement('style'); st.id = 'gtask-css';
+  st.textContent = `
+#gtask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:gtaskf .14s ease-out}
+#gtask .gtaskb{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:20px 20px 16px;border-radius:14px;background:#15181e;color:#e8eaed;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);font:inherit;animation:gtasku .16s ease-out}
+#gtask .gtaskm{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#gtask .gtaskm b{display:block;font-size:16px;margin-bottom:6px}
+#gtask .gtaski{width:100%;box-sizing:border-box;margin-top:12px;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0d0f13;color:inherit;font:13px/1.4 ui-monospace,Consolas,monospace}
+#gtask .gtaskr{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+#gtask button{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;padding:8px 16px;border-radius:9px;font-weight:700;font-size:14px;text-align:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e8eaed}
+#gtask button:hover{background:rgba(255,255,255,.11)}
+#gtask button.y{border-color:transparent;background:var(--g-accent,#7ab8e8);color:var(--g-on-accent,#111)}
+#gtask button.y.bad{background:#d9534f;color:#fff}
+#gtask button:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:2px}
+@keyframes gtaskf{from{opacity:0}}@keyframes gtasku{from{opacity:0;transform:translateY(8px) scale(.98)}}
+:root[data-anim=off] #gtask,:root[data-anim=off] #gtask .gtaskb{animation:none}
+@media (max-width:760px){#gtask{align-items:flex-end;padding:10px}#gtask .gtaskr button{flex:1}}`;
+  (document.head || document.documentElement).appendChild(st);
+  const YES = [[/^Delete\b/, 'Delete', 1], [/^Remove\b/, 'Remove', 1], [/^Sign (\S+ )?out\b/, 'Sign out', 1], [/^Take back\b/, 'Take it back', 1], [/^Suspend\b/, 'Suspend', 1], [/^Block\b/, 'Block', 1],
+    [/^Put every setting back\b/, 'Reset', 1], [/^Set the password\b/, 'Set password', 1], [/^Restore\b/, 'Restore', 1], [/^Replace\b/, 'Replace', 0], [/^Make\b/, 'Yes, make it', 0],
+    [/^Change\b/, 'Change', 0], [/^Rename\b/, 'Rename', 0], [/^Create\b/, 'Create', 0], [/^Move\b/, 'Move', 0], [/^Show\b/, 'Rename', 0]];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let cur = null;
+  function box(msg, kind, val) {
+    return new Promise((res) => {
+      if (cur) cur.done(false);
+      const text = String(msg == null ? '' : msg), m = kind === 'ask' ? YES.find((y) => y[0].test(text)) : null;
+      const parts = text.split(/\n\n/), head = parts.length > 1 ? `<b>${esc(parts[0])}</b>${esc(parts.slice(1).join('\n\n'))}` : esc(text);
+      const w = document.createElement('div'); w.id = 'gtask'; w.setAttribute('role', kind === 'ask' ? 'alertdialog' : 'dialog'); w.setAttribute('aria-modal', 'true');
+      w.innerHTML = `<div class="gtaskb"><p class="gtaskm" id="gtaskm">${head}</p>${kind === 'copy' ? `<input class="gtaski" readonly value="${esc(val || '')}" aria-label="Text to copy">` : ''}<div class="gtaskr">${kind === 'ask' ? '<button type="button" class="n">Cancel</button>' : ''}${kind === 'copy' ? '<button type="button" class="c">Copy</button>' : ''}<button type="button" class="y${m && m[2] ? ' bad' : ''}">${kind === 'ask' ? esc(m ? m[1] : 'OK') : kind === 'copy' ? 'Done' : 'OK'}</button></div></div>`;
+      w.setAttribute('aria-labelledby', 'gtaskm');
+      const back = document.activeElement;
+      const done = (v) => { if (!cur || cur.w !== w) return; cur = null; w.remove(); document.removeEventListener('keydown', key, true); try { if (back && back.focus && back.isConnected) back.focus({ preventScroll: true }); } catch (e) {   } res(v); };
+      const key = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('n'))) { e.preventDefault(); e.stopPropagation(); done(true); }
+        else if (e.key === 'Tab') { const bs = [...w.querySelectorAll('button,input')]; const i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+        else e.stopPropagation();
+      };
+      w.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) { if (e.target === w) done(false); return; }
+        if (b.classList.contains('c')) { const i = w.querySelector('input'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { try { document.execCommand('copy'); b.textContent = 'Copied'; } catch (er) {   } }); return; }
+        done(b.classList.contains('y'));
+      });
+      cur = { w, done }; document.addEventListener('keydown', key, true); document.body.appendChild(w);
+      const f = w.querySelector(m && m[2] ? 'button.n' : kind === 'copy' ? 'input' : 'button.y'); if (f) { f.focus({ preventScroll: true }); if (f.select) f.select(); }
+    });
+  }
+  window.gtAsk = (msg) => box(msg, 'ask');
+  const ok = new Map();
+  window.confirm = function (msg) {
+    const text = String(msg == null ? '' : msg), t = ok.get(text);
+    if (t && Date.now() - t < 5000) { ok.delete(text); return true; }
+    const ev = window.event, el = ev && ev.target;
+    if (!el || !el.dispatchEvent || !(ev.type === 'click' || ev.type === 'change')) return nat.c ? nat.c(text) : false;
+    const type = ev.type, val = type === 'change' && 'value' in el ? el.value : null;
+    box(text, 'ask').then((yes) => {
+      if (!yes || !el.isConnected) return;
+      ok.set(text, Date.now());
+      if (type === 'change') { if (val !== null) el.value = val; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      ok.delete(text);
+    });
+    return false;
+  };
+  window.alert = function (msg) { box(msg, 'note'); };
+  window.prompt = function (msg, val) { box(msg, 'copy', val); return null; };
+})();
+(() => {
   const css = document.createElement('style'); css.id = 'gtld-css';
   css.textContent = `
 .gtld{--gtld:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:56px 16px;min-height:280px;text-align:center;opacity:0;animation:gtld-in .35s cubic-bezier(.2,.7,.2,1) var(--gtld-wait,.45s) forwards}
@@ -919,6 +989,18 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .dgrid.sep .vsl{font-size:12px;color:var(--mute,#9aa1ab);margin:8px 0 3px}
 .dgrid.sep .dsr>.dsec+.vsl{margin-top:2px}
 .dgrid.sep .dsr>.dc.v{min-height:calc(var(--t) + 6px)!important;height:auto!important}
+.dgrid.sep.under{grid-template-columns:minmax(0,1fr)!important}.dgrid.sep.under>.dsr{margin-top:14px}.dgrid.sep.phone>.dsl{grid-template-columns:minmax(0,1fr)!important}
+/* touch drag (phones and tablets): the bar of places to drop on, and no browser long-press menu or text selection on items */
+#vgrid .vt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.vtdrag{overscroll-behavior:none}
+#vtdock{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;gap:6px;padding:6px;border-radius:14px;background:rgba(12,14,18,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.55);animation:tdin .16s ease-out}
+body:has(#gtw-tabs) #vtdock{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+#vtdock .tdk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 4px;border-radius:10px;border:2px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--cc,#2a2f38) 55%,transparent),rgba(255,255,255,.03));text-align:center}
+#vtdock .tdk.v{--cc:#3b4250}
+#vtdock .tdk b{font-size:13px;line-height:1.2}#vtdock .tdk small{font-size:10.5px;color:#aeb4bd}
+#vtdock .tdk.on{border-color:var(--g-accent,#e8b84a);transform:translateY(-2px)}
+#vtdock .tdk.no{opacity:.38}
+@keyframes tdin{from{opacity:0;transform:translateY(12px)}}
 .ch{display:flex;flex-direction:column;gap:8px;min-width:0;padding-bottom:6px}
 .chb{display:flex;align-items:stretch;gap:3px}
 .cht{position:relative;flex:1;min-width:0;height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 9px;background:linear-gradient(90deg,var(--cc,#3a3d43),rgba(0,0,0,0) 92%) left center/cover;border:0;text-shadow:0 1px 3px #000;overflow:hidden}
@@ -1166,7 +1248,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -1891,8 +1973,265 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const st = (FLG && FLG.site) || {}, tabs = st.tabs || {};
     document.querySelectorAll('#nav button[data-t]').forEach((b) => { const id = b.dataset.t; if (!b.dataset.gtn0) b.dataset.gtn0 = b.textContent; const want = tabs[id] || b.dataset.gtn0; if (b.textContent !== want && !b.children.length) b.textContent = want; });
     const sa = /^#[0-9a-f]{6}$/i.test(st.accent || '') ? st.accent : ''; if (siteApply.acc !== sa) { siteApply.acc = sa; try { applySet(); } catch (e) {   } }
+    if (window.__gtEdits) window.__gtEdits.apply();
     window.dispatchEvent(new Event('gtsite'));
   }
+  const SEK = 'gt.sedit.draft', SEON = 'gt.sedit.on';
+  const SE0 = () => ({ t: {}, h: [], o: {} });
+  const seNorm = (e) => ({ t: (e && e.t && typeof e.t === 'object') ? e.t : {}, h: Array.isArray(e && e.h) ? e.h : [], o: (e && e.o && typeof e.o === 'object') ? e.o : {} });
+  const SEd = { on: false, paused: false, draft: null, orig: new WeakMap(), busy: false, raf: 0, hov: null, edit: null };
+  try { SEd.on = localStorage.getItem(SEON) === '1'; SEd.draft = SEd.on ? seNorm(JSON.parse(localStorage.getItem(SEK) || 'null')) : null; } catch (e) { SEd.on = false; }
+  const sePub = () => seNorm(FLG && FLG.site && FLG.site.edits);
+  const seCur = () => (SEd.on && SEd.draft ? SEd.draft : sePub());
+  const seCount = (e) => Object.keys(e.t).length + e.h.length + Object.keys(e.o).length;
+  const SKIP = '#vgrid .vt,#vtdock,.vghost,#gtask,#gtse,#gtsechip,script,style,textarea,input,select,option,svg,[contenteditable="true"]';
+  const seScope = (el) => { const s = el.closest && el.closest('main>section[id]'); if (s) return el.closest('.admcard') ? '' : s.id; if (el.closest && el.closest('#nav,header')) return 'top'; return 'page'; };
+  const seTxt = (n) => (SEd.orig.has(n) ? SEd.orig.get(n) : n.nodeValue);
+  const SECX = '⟩';
+  function seCtx(el) {
+    for (let x = el; x && x !== document.body && !x.matches('main>section'); x = x.parentElement) {
+      if (x.id && !/^gt(se|ask)/.test(x.id)) return '#' + x.id;
+      for (const a of ['t', 'ssec', 'si', 'ni', 'uis', 'sk']) if (x.dataset && x.dataset[a]) return a + ':' + x.dataset[a];
+      const hd = x.querySelector && x.querySelector(':scope > h2, :scope > h3, :scope > .thh'); if (hd && x.children.length > 1) return 'h:' + seSigText(hd);
+    }
+    return '';
+  }
+  const seTKey = (host, o) => seScope(host) + '|' + seCtx(host) + SECX + o;
+  const seTextFor = (E, sc, host, o) => { const a = E.t[sc + '|' + seCtx(host) + SECX + o]; return a != null ? a : E.t[sc + '|' + o]; };
+  function seShow(n, v, sp0) {
+    const sp = sp0 || (n && n.parentElement && n.parentElement.classList.contains('gtse-t') ? n.parentElement : null);
+    if (v == null) { if (sp) { if (n) sp.replaceWith(n); else sp.remove(); } return; }
+    if (!sp) { const p = n.parentElement, cs = getComputedStyle(p), s2 = document.createElement('span'); s2.className = 'gtse-t'; s2.style.setProperty('--gtse-fs', cs.fontSize); s2.style.setProperty('--gtse-ls', cs.letterSpacing); n.replaceWith(s2); s2.appendChild(n); s2.dataset.v = v; return; }
+    if (sp.dataset.v !== v) sp.dataset.v = v;
+  }
+  function seSigText(el) { let s = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && s.length < 80) s += seTxt(n); return s.replace(/\s+/g, ' ').trim().slice(0, 60); }
+  const seCls = (el) => [...el.classList].filter((x) => !/^(on|son|open|over|dragging|active|sel|gtse-)/.test(x)).sort()[0] || el.tagName.toLowerCase();
+  function seSig(el) {
+    if (el.id && !/^gt(se|ask)/.test(el.id)) return '#' + el.id;
+    const k = el.querySelector && el.querySelector(':scope input[data-sk]'); if (el.classList.contains('sx') && k) return 'sx:' + k.dataset.sk;
+    for (const a of ['t', 'ssec', 'si', 'ni', 'uis']) if (el.dataset && el.dataset[a]) return a + ':' + el.dataset[a];
+    const c = seCls(el);
+    const hd = el.children.length > 1 && el.querySelector(':scope > h2, :scope > h3, :scope > h4, :scope > .thh, :scope > .admswg'); if (hd) return c + ':' + seSigText(hd);
+    return c + ':' + seSigText(el);
+  }
+  function seBoxSig(el) {
+    if (el.id && !/^gt(se|ask)/.test(el.id)) return '#' + el.id;
+    const hd = el.children.length > 1 && el.querySelector(':scope > h2, :scope > h3, :scope > h4, :scope > .thh, :scope > .admswg'); if (hd) return seCls(el) + ':' + seSigText(hd);
+    return seCls(el) + ':~' + [...el.children].map((x) => seSig(x).slice(0, 24)).sort().slice(0, 3).join('·');
+  }
+  function seSel(sig) {
+    if (sig[0] === '#') return '#' + CSS.escape(sig.slice(1));
+    const p = sig.slice(0, sig.indexOf(':')); if (!p) return null;
+    if (p === 'sx') return '.sx'; if (['t', 'ssec', 'si', 'ni', 'uis'].includes(p)) return '[data-' + p + ']';
+    return '.' + CSS.escape(p) + (/^[a-z][a-z0-9]*$/.test(p) ? ', ' + p : '');
+  }
+  const seKind = (el) => el.tagName + '.' + seCls(el);
+  const seRun = (el) => { const p = el.parentElement; if (!p) return [el]; const all = [...p.children].filter((x) => x === el || (x.getClientRects().length && !x.classList.contains('gtse-x'))), i = all.indexOf(el), k = seKind(el);   let a = i, b = i; while (a > 0 && seKind(all[a - 1]) === k) a--; while (b < all.length - 1 && seKind(all[b + 1]) === k) b++; return all.slice(a, b + 1); };
+  const seOk = (el) => el && el.nodeType === 1 && el !== document.body && !el.closest(SKIP) && !el.matches('main,main>section,body>*:not(#nav):not(header)') && seScope(el) && !el.closest('.admcard,#gtse,#gtsechip');
+  function seBlock(t, up) {
+    let el = t && (t.nodeType === 3 ? t.parentElement : t), lv = 0, own = null, ownLv = 0; const list = [];
+    while (el && el !== document.body) {
+      if (seOk(el)) { const d = getComputedStyle(el).display, p = el.parentElement; if (d !== 'inline' && d !== 'contents' && p && el.getBoundingClientRect().height > 8) { if ([...p.children].filter((x) => seKind(x) === seKind(el)).length > 1) list.push([el, lv]); else if (!own && [...el.childNodes].some((x) => x.nodeType === 3 && x.nodeValue.trim())) { own = el; ownLv = lv; } } }
+      el = el.parentElement; lv++;
+    }
+    if (own && (!list.length || list[0][1] - ownLv > 4)) list.unshift([own, ownLv]);
+    const x = list[up || 0]; return x ? x[0] : null;
+  }
+  const seKey = (el, s) => seScope(el) + '|' + s;
+  function seApply(root) {
+    const E = seCur(); if (!seCount(E) && !SEd.on && !document.querySelector('.gtse-t,.gtse-h,.gtse-x')) return;
+    SEd.busy = true;
+    try {
+      const r = root && root.nodeType === 1 ? root : document.body;
+      const want = new Map(); Object.keys(E.t).forEach((k) => { const o = k.slice(k.indexOf(SECX) >= 0 ? k.indexOf(SECX) + 1 : k.indexOf('|') + 1); want.set(o, true); });
+      if (!(r.closest && r.closest(SKIP))) {
+        if (want.size) {
+          const w = document.createTreeWalker(r, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeType === 1 ? (n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+          let n; const todo = [];
+          while ((n = w.nextNode())) { const o = n.nodeValue.trim(); if (!want.has(o)) continue; const host = n.parentElement.classList.contains('gtse-t') ? n.parentElement.parentElement : n.parentElement, sc = seScope(host); if (!sc) continue; const v = seTextFor(E, sc, host, o); todo.push([n, v == null ? null : n.nodeValue.replace(o, v)]); }
+          todo.forEach(([x, v]) => seShow(x, v));
+        }
+        (r.matches && r.matches('.gtse-t') ? [r] : []).concat([...r.querySelectorAll('.gtse-t')]).forEach((sp) => { const n = sp.firstChild; if (!n || !want.has(n.nodeValue.trim())) seShow(n, null, sp); });
+      }
+      const H = new Set(E.h.filter((k) => k[0] !== '!')), R = new Set(E.h.filter((k) => k[0] === '!').map((k) => k.slice(1)));
+      const sels = new Set(); E.h.forEach((k) => { const s = seSel(k.slice(k.indexOf('|') + 1)); if (s) sels.add(s); });
+      document.querySelectorAll('.gtse-h,.gtse-x').forEach((x) => { if (r.contains(x) || x.contains(r)) sels.add(x.id ? '#' + CSS.escape(x.id) : seSel(seSig(x)) || '.gtse-h'); });
+      if (sels.size) {
+        const q = [...sels].join(','), cand = (r.matches && r.matches(q) ? [r] : []).concat([...r.querySelectorAll(q)]);
+        cand.forEach((b) => { if (b.closest('#vgrid .vt') || b.closest(SKIP)) return; const sc = seScope(b); if (!sc) return; const key = sc + '|' + seSig(b), hid = H.has(key), rem = R.has(key); if (b.classList.contains('gtse-h') !== hid) b.classList.toggle('gtse-h', hid); if (b.classList.contains('gtse-x') !== rem) b.classList.toggle('gtse-x', rem); });
+      }
+      Object.entries(E.o).forEach(([key, list]) => {
+        const [sc, csig] = [key.slice(0, key.indexOf('|')), key.slice(key.indexOf('|') + 1)];
+        const sec = sc === 'page' || sc === 'top' ? document.body : document.getElementById(sc); if (!sec || !(r === document.body || sec.contains(r) || r.contains(sec))) return;
+        const q = seSel(csig); if (!q) return;
+        const box = [...(sec.matches(q) ? [sec] : []), ...sec.querySelectorAll(q)].find((x) => x.children.length > 1 && !x.closest('#vgrid .vt') && seScope(x) === sc && seBoxSig(x) === csig); if (!box) return;
+        const by = new Map(); [...box.children].forEach((x) => { const s = seSig(x); if (!by.has(s)) by.set(s, x); });
+        const want = list.map((s) => by.get(s)).filter(Boolean); if (want.length < 2) return;
+        const slots = [...box.children].filter((x) => want.includes(x)); if (slots.every((x, i) => x === want[i])) return;
+        const marks = slots.map((x) => { const m = document.createComment('se'); box.insertBefore(m, x); return m; });
+        want.forEach((x, i) => box.insertBefore(x, marks[i])); marks.forEach((m) => m.remove());
+      });
+    } finally { SEd.busy = false; }
+  }
+  const SEQ = new Set();
+  const seObs = new MutationObserver((ms) => {
+    if (SEd.busy) return; const E = seCur(); if (!seCount(E) && !SEd.on) return;
+    for (const m of ms) { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (t && !(t.closest && t.closest('#vgrid .vt,#gtse,#gtsechip,#vtdock,.gtse-line'))) SEQ.add(t); }
+    if (!SEQ.size || SEd.raf) return;
+    SEd.raf = requestAnimationFrame(() => { SEd.raf = 0; const roots = [...SEQ].filter((x, i, a) => x.isConnected && !a.some((y) => y !== x && y.contains(x))); SEQ.clear(); roots.forEach((x) => seApply(x)); if (SEd.on) seBar(); });
+  });
+  seObs.observe(document.documentElement, { childList: true, subtree: true, characterData: false });
+  function seSave() { try { localStorage.setItem(SEK, JSON.stringify(SEd.draft)); } catch (e) {   } seBar(); }
+  function seBar() {
+    let b = document.getElementById('gtse');
+    if (SEd.on && PFA && PFA.on && !PFA.owner) { SEd.on = false; SEd.draft = null; try { localStorage.removeItem(SEK); localStorage.removeItem(SEON); } catch (e) {   } }
+    if (!SEd.on) { if (b) b.remove(); const c = document.getElementById('gtsechip'); if (c) c.remove(); document.documentElement.classList.remove('gtse-on', 'gtse-pause'); return; }
+    document.documentElement.classList.add('gtse-on');
+    if (!b) { b = document.createElement('div'); b.id = 'gtse'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Site Edits'); document.body.appendChild(b); }
+    const n = seCount(SEd.draft);
+    const h = `<b>Site Edits</b><span>Click to use the app as normal &middot; <em>double-click</em> text to change it &middot; hover anything to move, hide or remove it</span><span class="gtsen">${n} change${n === 1 ? '' : 's'}</span><button type="button" data-se="undo"${seHist.length ? '' : ' disabled'}>Undo last</button><button type="button" data-se="discard">Discard</button><button type="button" class="y" data-se="lock">Lock &amp; publish</button>`;
+    if (b.innerHTML !== h) b.innerHTML = h;
+  }
+  const seHist = [];
+  function seSet(fn) { seHist.push(JSON.stringify(SEd.draft)); if (seHist.length > 50) seHist.shift(); fn(SEd.draft); seSave(); seApply(); }
+  function seHov(bk) { if (SEd.hov && SEd.hov !== bk) SEd.hov.classList.remove('gtse-hv'); SEd.hov = bk; if (bk) bk.classList.add('gtse-hv'); seChip(bk); }
+  function seChip(bk) {
+    let c = document.getElementById('gtsechip');
+    if (!bk || SEd.edit || SEd.drag) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement('div'); c.id = 'gtsechip'; document.body.appendChild(c); }
+    const hid = bk.classList.contains('gtse-h'), many = seRun(bk).length > 1, outer = seBlock(bk.parentElement);
+    const h = `${many ? '<span class="gr" data-se="grip" title="Drag to move it up or down in its section">&#10303; Move</span>' : ''}<button type="button" data-se="hide" title="${hid ? 'Show it again' : 'Hidden for everyone else; you still see it striped while unlocked'}">${hid ? 'Show' : 'Hide'}</button><button type="button" data-se="remove" title="Gone for everyone, you too. Bring it back from Owner &gt; Site Edits">Remove</button>${outer ? '<button type="button" data-se="outer" title="Pick the bigger box around this">&#8689; Bigger</button>' : ''}`;
+    if (c.innerHTML !== h) c.innerHTML = h;
+    const r = bk.getBoundingClientRect(), cw = c.offsetWidth || 220; c.style.left = Math.max(4, Math.min(innerWidth - cw - 4, r.right - cw)) + 'px'; c.style.top = (r.top > 40 ? r.top - 32 : Math.min(innerHeight - 40, r.bottom + 4)) + 'px'; c._bk = bk;
+  }
+  function seDeep(el, x, y) {
+    for (let i = 0; i < 12 && el; i++) {
+      const k = [...el.children].find((c) => { if (c.matches('script,style') || c.closest(SKIP)) return false; const r = c.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+      if (!k) break; el = k;
+    }
+    return el;
+  }
+  let seMv = null;
+  document.addEventListener('pointermove', (e) => {
+    if (!SEd.on || SEd.drag || SEd.edit || e.pointerType === 'touch') return;
+    const tg = e.target, x = e.clientX, y = e.clientY; if (seMv) return;
+    seMv = requestAnimationFrame(() => {
+      seMv = null; if (!SEd.on || SEd.drag || SEd.edit) return;
+      if (tg.closest && tg.closest('#gtse,#gtsechip,#gtask')) return;
+      if (SEd.pin && SEd.pin.isConnected && SEd.pin.contains(tg)) return;
+      SEd.pin = null; const bk = seBlock(seDeep(tg, x, y)); if (bk !== SEd.hov) seHov(bk);
+    });
+  }, true);
+  window.addEventListener('scroll', () => { if (SEd.on && SEd.hov && document.getElementById('gtsechip')) seChip(SEd.hov); }, true);
+  function seTextEl(t) { let el = t && (t.nodeType === 3 ? t.parentElement : t); while (el && el !== document.body) { if (el.closest(SKIP) || !seScope(el) || el.closest('.admcard')) return null; if ([...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) return el; el = el.parentElement; } return null; }
+  function seEditText(el, at) {
+    if (el.classList.contains('gtse-t')) { at = el.firstChild; el = el.parentElement; }
+    const nodes = [...el.childNodes].map((x) => (x.nodeType === 1 && x.classList.contains('gtse-t') ? x.firstChild : x)).filter((x) => x && x.nodeType === 3 && x.nodeValue.trim()); if (!nodes.length) return;
+    const n = (at && nodes.includes(at)) ? at : nodes.sort((a, b) => b.nodeValue.trim().length - a.nodeValue.trim().length)[0], o = n.nodeValue.trim(), key = seTKey(el, o);
+    const shown = n.parentElement.classList.contains('gtse-t') ? n.parentElement : n, now = shown === n ? o : (shown.dataset.v || '').trim();
+    const span = document.createElement('span'); span.className = 'gtse-ed'; span.contentEditable = 'true'; span.spellcheck = true; span.textContent = now;
+    SEd.edit = { n, span }; shown.replaceWith(span); seChip(null);
+    const r = document.createRange(); r.selectNodeContents(span); const s = getSelection(); s.removeAllRanges(); s.addRange(r); span.focus();
+    const done = (keep) => {
+      if (!SEd.edit || SEd.edit.span !== span) return; SEd.edit = null;
+      const v = span.textContent.replace(/\s+/g, ' ').trim(); span.replaceWith(shown);
+      if (keep && v !== now) seSet((d) => { delete d.t[seScope(el) + '|' + o]; if (!v || v === o) delete d.t[key]; else d.t[key] = v; });
+    };
+    span.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') { e.preventDefault(); done(false); } e.stopPropagation(); });
+    ['keyup', 'keypress', 'input'].forEach((t) => span.addEventListener(t, (e) => e.stopPropagation()));
+    span.addEventListener('blur', () => done(true));
+  }
+  const seReplayed = new WeakSet(); let seWait = null;
+  const seFree = (t) => !t.closest || t.closest('#gtask,.admcard,[data-ssec="Owner"]');
+  document.addEventListener('click', (e) => {
+    if (!SEd.on || seReplayed.has(e)) return;
+    const sb = e.target.closest && e.target.closest('#gtse [data-se],#gtsechip [data-se]');
+    if (sb) { e.preventDefault(); e.stopPropagation(); return seAct(sb.dataset.se, sb); }
+    if (e.target.closest && e.target.closest('#gtse,#gtsechip')) return;
+    if (e.target.closest && e.target.closest('.gtse-ed')) { e.preventDefault(); e.stopPropagation(); return; }
+    if (seFree(e.target) || !seTextEl(e.target)) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (seWait) { clearTimeout(seWait.t); seWait = null; }
+    if (e.detail > 1) return;
+    const tgt = e.target, init = { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey };
+    seWait = { t: setTimeout(() => { seWait = null; if (!tgt.isConnected) return; const ev = new MouseEvent('click', init); seReplayed.add(ev); tgt.dispatchEvent(ev); }, 260) };
+  }, true);
+  document.addEventListener('dblclick', (e) => {
+    if (!SEd.on || seFree(e.target) || (e.target.closest && e.target.closest('#gtse,#gtsechip,.gtse-ed'))) return;
+    const t = seTextEl(e.target) || seTextEl(seDeep(e.target, e.clientX, e.clientY)); if (!t) return;
+    e.preventDefault(); e.stopPropagation(); if (seWait) { clearTimeout(seWait.t); seWait = null; }
+    let at = null; try { const cp = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (cp && cp.startContainer.nodeType === 3 && cp.startContainer.parentElement === t) at = cp.startContainer; } catch (er) {   }
+    seEditText(t, at);
+  }, true);
+  async function seAct(a, b) {
+    const ch = document.getElementById('gtsechip'), bk = ch && ch._bk;
+    if (a === 'undo') { const p = seHist.pop(); if (p) { SEd.draft = seNorm(JSON.parse(p)); seSave(); seApply(); document.querySelectorAll('.gtse-x').forEach((x) => seApply(x.parentElement || document.body)); } return; }
+    if (a === 'outer') { const o = bk && seBlock(bk.parentElement); if (o) { SEd.pin = o; seHov(o); } return; }
+    if (a === 'hide') { if (!bk) return; const k = seKey(bk, seSig(bk)); seSet((d) => { const i = d.h.indexOf(k); if (i >= 0) d.h.splice(i, 1); else d.h.push(k); }); seChip(bk); return; }
+    if (a === 'remove') { if (!bk) return; const k = '!' + seKey(bk, seSig(bk)); seSet((d) => { d.h = d.h.filter((x) => x !== k.slice(1)); if (!d.h.includes(k)) d.h.push(k); }); seHov(null); return; }
+    if (a === 'discard') { if (!(await window.gtAsk('Discard your unpublished site edits?\n\nThe app goes back to what everyone sees now.'))) return; seLock(false); return; }
+    if (a === 'lock') {
+      const n = seCount(SEd.draft);
+      if (!(await window.gtAsk('Lock and publish your site edits?\n\n' + n + ' change' + (n === 1 ? '' : 's') + ' go to every copy of Pathfinder (stable, beta, dev and the PC app) within 10 minutes.'))) return;
+      b.disabled = true; b.textContent = 'Publishing…';
+      try {
+        const base = JSON.parse(JSON.stringify((ADM && ADM.site) || (FLG && FLG.site) || {})); delete base.by; delete base.at;
+        const r = await admCall('PUT', '/site', { site: { ...base, edits: SEd.draft } });
+        if (!r || !r.site || (seCount(SEd.draft) && !r.site.edits)) throw new Error('The server did not keep the edits. Its token service needs the Site Edits update.');
+        if (ADM) ADM.site = r.site; FLG.site = r.site; seLock(true); siteApply(); flagsLoad(true);
+        alert('Published. Every copy of Pathfinder shows your edits within 10 minutes.');
+      } catch (er) { b.disabled = false; b.textContent = 'Lock & publish'; alert('Could not publish: ' + clean(er)); }
+    }
+  }
+  function seLock(kept) { SEd.on = false; SEd.draft = null; SEd.pin = null; seHist.length = 0; if (seWait) { clearTimeout(seWait.t); seWait = null; } try { localStorage.removeItem(SEK); localStorage.removeItem(SEON); } catch (e) {   } if (SEd.hov) SEd.hov.classList.remove('gtse-hv'); seBar(); seApply(); try { aDraw(); } catch (e) {   } const E = seCur(); document.querySelectorAll('.gtse-h,.gtse-x').forEach((x) => { const k = seKey(x, seSig(x)); if (!E.h.includes(k)) x.classList.remove('gtse-h'); if (!E.h.includes('!' + k)) x.classList.remove('gtse-x'); }); if (!kept) location.reload(); }
+  function seUnlock() { SEd.on = true; SEd.draft = JSON.parse(JSON.stringify(sePub())); try { localStorage.setItem(SEON, '1'); } catch (e) {   } seSave(); seApply(); }
+  document.addEventListener('pointerdown', (e) => {
+    const g = SEd.on && e.target.closest && e.target.closest('#gtsechip [data-se="grip"]'); if (!g) return;
+    const bk = document.getElementById('gtsechip')._bk; if (!bk) return; e.preventDefault();
+    const run = seRun(bk).filter((x) => !x.classList.contains('gtse-x')), line = document.createElement('div'); line.className = 'gtse-line'; document.body.appendChild(line);
+    const r0 = run[0].getBoundingClientRect(), r1 = run[1] && run[1].getBoundingClientRect(), vert = !r1 || r1.top >= r0.bottom - 4;
+    SEd.drag = { bk, box: bk.parentElement, run, vert, line, ref: null, end: false }; bk.classList.add('gtse-dr'); seChip(null);
+    try { g.setPointerCapture(e.pointerId); } catch (er) {   }
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    const d = SEd.drag; if (!d) return; e.preventDefault();
+    const kids = d.run.filter((x) => x !== d.bk), rs = kids.map((x) => x.getBoundingClientRect()); if (!kids.length) return;
+    let i;
+    if (d.vert) { i = rs.findIndex((r) => e.clientY < r.top + r.height / 2); } else { let bd = 1e9; rs.forEach((r, j) => { const dd = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (dd < bd) { bd = dd; i = j; } }); if (e.clientX > rs[i].left + rs[i].width / 2) i = i + 1 < kids.length && rs[i + 1].top < rs[i].bottom ? i + 1 : (i === kids.length - 1 ? -1 : i + 1); }
+    d.ref = i < 0 ? null : kids[i]; d.end = i < 0;
+    const r = i < 0 ? rs[rs.length - 1] : rs[i], edge = i < 0 ? (d.vert ? r.bottom : r.right) : (d.vert ? r.top : r.left);
+    d.line.style.cssText = d.vert ? `left:${r.left}px;top:${edge - 2}px;width:${r.width}px;height:4px` : `left:${edge - 2}px;top:${r.top}px;width:4px;height:${r.height}px`;
+    if (e.clientY < 70) scrollBy(0, -12); else if (e.clientY > innerHeight - 90) scrollBy(0, 12);
+  }, true);
+  const seDrop = () => {
+    const d = SEd.drag; if (!d) return; SEd.drag = null; d.line.remove(); d.bk.classList.remove('gtse-dr');
+    if (!d.ref && !d.end) return;
+    const kids = d.run.filter((x) => x !== d.bk), last = d.run[d.run.length - 1] === d.bk ? kids[kids.length - 1] : d.run[d.run.length - 1];
+    d.box.insertBefore(d.bk, d.ref || last.nextSibling);
+    const all = [...d.box.children].filter((x) => seKind(x) === seKind(d.bk)), key = seKey(d.box, seBoxSig(d.box));
+    seSet((dr) => { dr.o[key] = all.map(seSig); });
+  };
+  document.addEventListener('pointerup', seDrop, true); document.addEventListener('pointercancel', () => { const d = SEd.drag; if (d) { d.ref = null; d.end = false; seDrop(); } }, true);
+  window.__gtEdits = { on: () => SEd.on, unlock: seUnlock, lock: () => seAct('lock', document.querySelector('#gtse [data-se="lock"]') || document.createElement('button')), count: () => seCount(seCur()), list: () => seCur(), apply: seApply,
+    drop: (kind, key) => { seSet((d) => { if (kind === 't') delete d.t[key]; else if (kind === 'o') delete d.o[key]; else d.h = d.h.filter((x) => x !== key); }); seApply(); } };
+  const seCss = document.createElement('style'); seCss.id = 'gtse-css';
+  seCss.textContent = `:root:not(.gtse-on) .gtse-h,.gtse-x{display:none!important}
+:root.gtse-on .gtse-h{opacity:.35;background-image:repeating-linear-gradient(135deg,rgba(255,80,80,.18) 0 6px,transparent 6px 12px)!important}
+:root.gtse-on .gtse-hv{outline:2px dashed var(--g-accent,#e8b84a)!important;outline-offset:2px}
+.gtse-ed{outline:2px solid var(--g-accent,#e8b84a);outline-offset:2px;border-radius:3px;background:rgba(255,255,255,.06);min-width:1ch;display:inline-block;cursor:text;-webkit-user-select:text!important;user-select:text!important}
+.gtse-t{font-size:0!important;letter-spacing:0!important}.gtse-t::after{content:attr(data-v);font-size:var(--gtse-fs);letter-spacing:var(--gtse-ls)}
+.gtse-dr{opacity:.45}.gtse-line{position:fixed;z-index:2147482999;background:var(--g-accent,#e8b84a);border-radius:2px;pointer-events:none;box-shadow:0 0 8px var(--g-accent,#e8b84a)}
+#gtse{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147482990;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:8px 10px 8px 14px;border-radius:14px;background:#15181e;color:#e8eaed;border:2px solid var(--g-accent,#e8b84a);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px}
+#gtse b{color:var(--g-accent,#e8b84a)}#gtse span{color:#aeb4bd}#gtse em{color:#e8eaed;font-style:normal;font-weight:700}#gtse .gtsen{color:#e8eaed;font-weight:700}
+#gtse button,#gtsechip button,#gtsechip .gr{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-weight:700}
+#gtse button:hover,#gtsechip button:hover,#gtsechip .gr:hover{background:rgba(255,255,255,.12)}#gtse button[disabled]{opacity:.4;cursor:default}
+#gtse button.y{background:var(--g-accent,#e8b84a);color:var(--g-on-accent,#111);border-color:transparent}
+#gtsechip{position:fixed;z-index:2147482995;display:flex;gap:4px;align-items:center;padding:3px;border-radius:9px;background:#15181e;border:1px solid var(--g-accent,#e8b84a);box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:12px;color:#e8eaed;white-space:nowrap}
+#gtsechip .gr{cursor:grab;touch-action:none;user-select:none;color:var(--g-accent,#e8b84a)}
+#gtsechip [data-se="remove"]{color:#ff8a80}
+body:has(#gtse){padding-bottom:70px}`;
+  document.head.appendChild(seCss);
+  setTimeout(() => { if (SEd.on) seBar(); seApply(); }, 0);
   let FLG = { flags: {}, dev: false, role: '', cr: '', roles: null, site: null };
   const ROLEDEF = { '': ['User', '#9aa1ab'], tester: ['Tester', '#4fd1b5'], dev: ['Developer', '#7ab8e8'], founder: ['Founder', '#e8b84a'], owner: ['Owner', '#f2b441'] };
   const madeRoles = () => ((FLG.roles && Array.isArray(FLG.roles.c)) ? FLG.roles.c : []);
@@ -1975,7 +2314,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   (() => {
     let seen = false; try { seen = sessionStorage.getItem('gt.bg.ok') === '1'; } catch (e) {   }
     const sy = window.__gtsync;
-    BGH.flags = !(LOCK[SET.ui] && window.gt && gt.flagsGet);
+    BGH.flags = !(LOCK[SET.ui] && window.gt && window.gt.flagsGet);
     BGH.sync = !(sy && sy.first && sy.on());
     if (seen || !look().bg || (BGH.sync && BGH.flags)) { BGH.done = true; return; }
     document.documentElement.setAttribute('data-bghold', '1');
@@ -2617,13 +2956,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const SE = ADM.sedit || (ADM.sedit = (() => { const s0 = JSON.parse(JSON.stringify(ADM.site || FLG.site || {})); if (!Array.isArray(s0.team) || !s0.team.length) s0.team = TEAM0.map((m) => ({ ...m })); if (!s0.tabs) s0.tabs = {}; return s0; })());
     const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []);
     const siteH = PFA.owner ? `${stripH([[SE.team.length, 'people in the team list', '#e8b84a'], [Object.keys(SE.tabs || {}).length, 'tabs renamed', '#7ab8e8'], [SE.about ? 1 : 0, SE.about ? 'custom About text' : 'default About text', '#b98cf0']], AICO.ann || null)}
+      <div class="admswg">Edit the app</div><div class="admr admrl gtseu"><div class="admn"><b>${window.__gtEdits && window.__gtEdits.on() ? 'Unlocked' : 'Locked'}</b><small>${window.__gtEdits && window.__gtEdits.on() ? 'The app works as normal: click your way around. Double-click any text to change it. Hover anything for Move (drag it up or down in its section), Hide (gone for everyone else, you still see it striped), Remove (gone for everyone, you too; undo it in the list below) and Bigger (pick the box around it). Only you see changes until you press Lock &amp; publish on the bar at the bottom; then every copy (stable, beta, dev, PC app) gets them within 10 minutes.' : 'Unlock to change text, order and what shows anywhere in the app. Nothing changes for anyone else until you lock it again.'}</small></div><div class="admc"><label class="tgl"><input type="checkbox" data-adm="seon"${window.__gtEdits && window.__gtEdits.on() ? ' checked' : ''}><i></i></label></div></div>
+      ${(() => { const E = window.__gtEdits ? window.__gtEdits.list() : { t: {}, h: [], o: {} }, rows = [...Object.entries(E.t).map(([k, v]) => ['t', k, `<b>${esc(k.slice(k.indexOf('\u27e9') >= 0 ? k.indexOf('\u27e9') + 1 : k.indexOf('|') + 1))}</b> &rarr; ${esc(v)}`]), ...E.h.map((k) => ['h', k, (k[0] === '!' ? 'Removed: <b>' : 'Hidden: <b>') + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, '')) + '</b>']), ...Object.keys(E.o).map((k) => ['o', k, 'New order in <b>' + esc(k.slice(0, k.indexOf('|'))) + '</b>: ' + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, ''))])]; return rows.length ? `<div class="adml admcards gtsel">${rows.map(([kd, k, h]) => `<div class="admr"><div class="admn"><small>${esc(k.slice(k[0] === '!' ? 1 : 0, k.indexOf('|')))}</small><span>${h}</span></div>${window.__gtEdits.on() ? `<div class="admc"><button class="g" data-adm="sedrop" data-sek="${esc(kd)}" data-sev="${esc(k)}">${kd === 'h' && k[0] === '!' ? 'Bring back' : 'Undo'}</button></div>` : ''}</div>`).join('')}</div>` : ''; })()}
       <p class="mute">Changes here show in every copy of Pathfinder and the website within 10 minutes, no publish needed.${ADM.site && ADM.site.at ? ' Last saved ' + esc(admWhen(ADM.site.at)) + (ADM.site.by ? ' by ' + esc(ADM.site.by) : '') + '.' : ''}</p>
       <div class="admswg">About text</div><textarea id="admabout" maxlength="2000" rows="4" placeholder="Leave empty for the standard About text. New lines are kept.">${esc(SE.about || '')}</textarea>
       <div class="admswg">Team list <span class="mute">(shown in About, top to bottom)</span></div><div class="adml admcards">${SE.team.map((m, i) => `<div class="admr admrl" data-tm="${i}"><span class="admrdot" style="--rc:${m.c || '#9aa1ab'}"></span><div class="admc admtm"><input type="text" maxlength="32" data-tmn="${i}" value="${esc(m.n || '')}" placeholder="Name" aria-label="Name"><input type="text" maxlength="40" data-tmr="${i}" value="${esc(m.r || '')}" placeholder="What they do (for example Owner, Dev)" aria-label="Role"><input type="color" data-tmc="${i}" value="${esc(m.c || '#9aa1ab')}" aria-label="Colour"><button class="g" data-adm="tmup" data-i="${i}"${i ? '' : ' disabled'} aria-label="Move up">&uarr;</button><button class="g" data-adm="tmdn" data-i="${i}"${i < SE.team.length - 1 ? '' : ' disabled'} aria-label="Move down">&darr;</button><button class="g admdel" data-adm="tmdel" data-i="${i}" aria-label="Remove">&times;</button></div></div>`).join('')}</div>
       <div class="admrow"><button class="g" data-adm="tmadd"${SE.team.length >= 20 ? ' disabled' : ''}>+ Add someone</button></div>
       <div class="admswg">Tab names <span class="mute">(empty keeps the normal name)</span></div><div class="admtabs">${navL.map(([id, n]) => `<label><span>${esc((document.querySelector('#nav button[data-t="' + id + '"]') || {}).dataset ? ((document.querySelector('#nav button[data-t="' + id + '"]').dataset.gtn0) || n) : n)}</span><input type="text" maxlength="24" data-stab="${esc(id)}" value="${esc((SE.tabs || {})[id] || '')}" placeholder="${esc(n)}"></label>`).join('')}</div>
       <div class="admswg">Default accent colour</div><div class="admrow"><input type="color" id="admsacc" value="${esc(SE.accent || '#7ab8e8')}" aria-label="Default accent"><label class="admkl"><input type="checkbox" id="admsaccon"${SE.accent ? ' checked' : ''}> Use it for everyone who never picked their own accent</label></div>
-      <div class="admrow"><button class="b" data-adm="ssave">Save site text</button><button class="g" data-adm="sreset">Undo changes</button></div>` : '';
+      <div class="admrow"><button class="b" data-adm="ssave">Save About, team and tabs</button><button class="g" data-adm="sreset">Undo changes</button></div>` : '';
     const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
     const VIEWS = [
       ['home', 'Overview', 'Numbers at a glance'],
@@ -2635,7 +2976,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       window.gt && gt.muList ? ['music', 'Music player', (ADM.fl['opt-music'] && ADM.fl['opt-music'].level ? LVNAME[ADM.fl['opt-music'].level] || 'Set' : 'Not switched on yet')] : null,
       PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
       PFA.owner ? ['roles', 'Roles', (RE.c.length ? RE.c.length + ' of your own' : 'Built-in roles only')] : null,
-      PFA.owner ? ['site', 'Site text', ADM.site && ADM.site.at ? 'Saved ' + admWhen(ADM.site.at) : 'About, team list, tab names'] : null,
+      PFA.owner ? ['site', 'Site Edits', window.__gtEdits && window.__gtEdits.on() ? 'Unlocked: editing' : ADM.site && ADM.site.at ? 'Saved ' + admWhen(ADM.site.at) : 'Edit the app, About, team list, tab names'] : null,
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
@@ -2691,7 +3032,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'rsave') { const R = ADM.redit; if (!R) return; return run(async () => { const r = await admCall('PUT', '/roles', { roles: R }); ADM.roles = r.roles || R; ADM.redit = null; FLG.roles = ADM.roles; flagsLoad(true); }, 'Roles saved. Every copy of Pathfinder follows within 10 minutes.'); }
     if (/^tm(up|dn|del|add)$/.test(a)) { const T = ADM.sedit && ADM.sedit.team; if (!T) return; const i = +b.dataset.i; if (a === 'tmadd') T.push({ n: '', r: '', c: '' }); else if (a === 'tmdel') T.splice(i, 1); else { const j = a === 'tmup' ? i - 1 : i + 1; if (T[j]) [T[i], T[j]] = [T[j], T[i]]; } aDraw(); return; }
     if (a === 'sreset') { ADM.sedit = null; ADM.msg = ''; aDraw(); return; }
-    if (a === 'ssave') { const S0 = ADM.sedit; if (!S0) return; const on = !!(document.getElementById('admsaccon') || {}).checked; const S = { about: S0.about || '', team: (S0.team || []).filter((m) => (m.n || '').trim()), tabs: Object.fromEntries(Object.entries(S0.tabs || {}).filter(([, v]) => (v || '').trim())), ...(on && /^#[0-9a-f]{6}$/i.test(S0.accent || '#7ab8e8') ? { accent: S0.accent || '#7ab8e8' } : {}) }; return run(async () => { const r = await admCall('PUT', '/site', { site: S }); ADM.site = r.site || S; ADM.sedit = null; FLG.site = ADM.site; siteApply(); flagsLoad(true); }, 'Site text saved. Every copy of Pathfinder follows within 10 minutes.'); }
+    if (a === 'sedrop') { window.__gtEdits.drop(b.dataset.sek, b.dataset.sev); aDraw(); return; }
+    if (a === 'ssave') { const S0 = ADM.sedit; if (!S0) return; const on = !!(document.getElementById('admsaccon') || {}).checked; const keep0 = (ADM.site || FLG.site || {}), S = { about: S0.about || '', team: (S0.team || []).filter((m) => (m.n || '').trim()), tabs: Object.fromEntries(Object.entries(S0.tabs || {}).filter(([, v]) => (v || '').trim())), ...(on && /^#[0-9a-f]{6}$/i.test(S0.accent || '#7ab8e8') ? { accent: S0.accent || '#7ab8e8' } : {}), ...(keep0.text ? { text: keep0.text } : {}), ...(keep0.edits ? { edits: keep0.edits } : {}) };  return run(async () => { const r = await admCall('PUT', '/site', { site: S }); ADM.site = r.site || S; ADM.sedit = null; FLG.site = ADM.site; siteApply(); flagsLoad(true); }, 'Saved. Every copy of Pathfinder follows within 10 minutes.'); }
     if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; }
     if (a === 'rf') { ADM.rf = b.dataset.rf; aDraw(); return; }
     if (a === 'logmore') { ADM.logN = ADM.logN > 5 ? 5 : 20; aDraw(); return; }
@@ -2732,6 +3074,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (t.id === 'admkrole') { ADM.kr = t.value; return; }
     if (ADM.redit && t.dataset && t.dataset.rcb !== undefined && ADM.redit.c[+t.dataset.rcb]) { ADM.redit.c[+t.dataset.rcb].base = t.value; aDraw(); return; }
     if (!t.dataset || !t.dataset.adm) return;
+    if (t.dataset.adm === 'seon') { if (t.checked) { window.__gtEdits.unlock(); aDraw(); } else { t.checked = true; window.__gtEdits.lock(); } return; }
     if (t.dataset.adm === 'role') {
       const row = t.closest('[data-aid]'), acc = ADM.acc.find((x) => x.id === row.dataset.aid); if (!acc) return;
       const back = acc.cr ? 'cr:' + acc.cr : acc.role || '', nm2 = acc.display || acc.name || 'this account';
@@ -2830,11 +3173,13 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Show emblems on characters', '', tgl('emblems'))}
       ${sx('Show postmaster', '', tgl('postmaster'))}
       ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
-      ${sx('Keep characters packed together', 'The vault gets its own column, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Only when the vault is beside the characters.', tgl('vaultsep'))}
+      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
+      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
       ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
       ${sx('Sort characters by', '', csort + charList, true)}
       ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
       ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
+      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
       ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
       ${sx('Community perk ratings', 'Shows how often each perk turns up on a weapon across the community (public equipped gear plus Pathfinder players who share), like light.gg.', tgl('commrate'))}
       ${sx('Share my kept rolls anonymously', 'Helps the community ratings: sends only the weapon and perk numbers of weapons you lock, tag favorite or keep, or have equipped. Nothing about you or your account. Off unless you turn it on.', tgl('sharerolls'))}
@@ -3152,6 +3497,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (k === 'farmspaces' && window.gt && gt.farmSet) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
     if (k === 'clarity') clarLoad();
     if (k === 'helpfab') helpFab();
+    if (k === 'pmkeep') { SET.pmmin = SET.pmkeep && !pmOpen; saveSet(); }
     if (k === 'keyson') drawSettings();
     if (k === 'starttab') { try { localStorage.setItem('gt.home.start', JSON.stringify(SET.starttab === 'home')); } catch (er) {   } }
   });
@@ -4031,7 +4377,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const badge = lockH || tagH ? `<div class="br">${lockH}${tagH}</div>` : '';
     return `<div class="vt ${esc(x.r)}${x.of && SET.ornaments !== false ? ' of' : ''}${x.b === ENGR || x.eg ? ' eng' : ''}${x.mx && x.q >= x.mx ? ' full' : ''}${foot ? ' hf' : ''}${x.mw ? ' mw' : ''}${window.__gtf && window.__gtf.isSel(x.id) ? ' bsel' : ''}${q && !match(x) ? ' fade' : ''}"${(x.pm || noDrag(x)) ? '' : ' draggable="true"'} data-id="${esc(x.id)}" title="${esc(x.n)} - ${esc(x.r)} ${esc(x.t)}${w.v ? (w.v > 0 ? ' - WISH LIST ROLL' : ' - trash roll') : ''}${w.notes.length ? ' - ' + esc(w.notes.join(' / ')) : ''}${x.orn ? ' (ornament: ' + esc(x.orn) + ')' : ''}"><img src="${esc(icon(SET.ornaments === false && x.bi ? x.bi : x.i))}" alt="" draggable="false">${x.wm ? `<img class="wm" src="${esc(icon(x.wm))}" alt="" draggable="false">` : ''}${x.fr && x.r !== 'Exotic' ? `<span class="fr"><img src="${esc(icon(x.fr))}" alt="" draggable="false"></span>` : ''}${ARMOR.has(x.b) && x.c >= 0 && x.c < 3 ? `<span class="cl" title="${CL[x.c] || ''}">${CLSV[x.c]}</span>` : ''}${x.gt > 0 || x.cr ? `<u class="tp${x.cr ? ' cr' : ''}">${x.gt > 0 ? '<i></i>'.repeat(Math.min(5, x.gt)) : ''}${x.cr ? CRSVG : ''}</u>` : ''}${badge}${foot}</div>`;
   };
-  let plast = null, pmOpen = true;
+  let plast = null, pmOpen = !(SET.pmkeep && SET.pmmin);
 
   const STL = [['W', 'Weapons'], ['H', 'Health'], ['C', 'Class'], ['G', 'Grenade'], ['S', 'Super'], ['M', 'Melee']];
   const SV_HELM = '<svg class="hm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-4.6 0-7.8 3.3-7.8 7.9v5.6c0 .7.3 1.3.8 1.7l3.2 2.4h7.6l3.2-2.4c.5-.4.8-1 .8-1.7v-5.6c0-4.6-3.2-7.9-7.8-7.9z"/><path d="M7.4 10h9.2v2.3l-1.7 1.7h-1.5v2.6h-2.8V14H9.1l-1.7-1.7z" fill="#0c0d10"/></svg>';
@@ -4202,7 +4548,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!sec.classList.contains('on') && g('vgrid') && g('vgrid').firstChild) { gridDirty = true; return; }
     const y = window.scrollY, el = g('vgrid'); if (!el || !D) return;
     const vc = D.items.filter((x) => x.loc === 'vault').length, vis = visChars(), under = SET.vaultunder || PHONE.matches;
-    const sep = !!SET.vaultsep && !under;
+    const sep = !!SET.vaultsep;
     let L = '', R = '';
     const add = (left, right) => { if (sep) { L += left; R += right || ''; } else h += left + (right || ''); };
     let h = `<div class="dgrid${under ? ' under' : ''}${sep ? ' sep' : ''}${PHONE.matches ? ' phone' : ''}" style="--n:${vis.length};--iw:${SET.invw}">`;
@@ -4516,7 +4862,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const lightZones = (it) => { dzEls = [...sec.querySelectorAll('#vgrid .dc[data-b="' + it.b + '"]')].filter((z) => z.dataset.drop === 'vault' || dropInfo(z) || z.dataset.loc === it.loc); dzEls.forEach((z) => { z.classList.add('dz'); const q = z.querySelector(':scope > .eq'); if (q && dropInfo(q)) { q.classList.add('eqok'); dzEls.push(q); } }); };
   sec.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || !D) return;
-    if (e.pointerType === 'touch' && PHONE.matches) return;
+    if (e.pointerType === 'touch') return;
     const t = e.target.closest && e.target.closest('#vgrid .vt'); if (!t) return;
     const it = byId(t.dataset.id); if (!it || noDrag(it) || (it.pm && !(pmCanSend(it) && (WEAPON.has(it.b) || ARMOR.has(it.b))))) return;
     pd = { id: it.id, t, x: e.clientX, y: e.clientY, on: false, g: null, raf: 0, lx: e.clientX, ly: e.clientY };
@@ -4557,6 +4903,81 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   window.addEventListener('pointercancel', (e) => pdEnd(e, true));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pd && pd.on) pdEnd(e, true); });
   sec.addEventListener('click', (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
+  const TD_HOLD = 380, TD_SLOP = 10, TD_EDGE = 80;
+  let td = null;
+  const tdOn = () => SET.touchdrag !== false;
+  function tdDock(it) {
+    let d = document.getElementById('vtdock'); if (d) d.remove();
+    d = document.createElement('div'); d.id = 'vtdock'; d.setAttribute('aria-hidden', 'true');
+    const can = (loc) => (it.pm ? pmCanSend(it) : it.loc !== loc);
+    const ch = sortedChars().map((c) => `<div class="tdk${can(c.id) ? '' : ' no'}" data-tdloc="${esc(c.id)}" style="--cc:${CC[c.cls] || '#3a3d43'}"><b>${esc(CL[c.cls] || 'Guardian')}</b><small>${it.loc === c.id ? 'Here now' : 'Move here'}</small></div>`).join('');
+    d.innerHTML = `<div class="tdk v${can('vault') && !it.pm ? '' : ' no'}" data-tdloc="vault"><b>Vault</b><small>${it.loc === 'vault' ? 'Here now' : 'Move here'}</small></div>${ch}`;
+    document.body.appendChild(d); return d;
+  }
+  function tdPick() {
+    if (!td || td.on) return;
+    const it = byId(td.id); if (!it) { td = null; return; }
+    td.on = true; dragId = it.id; td.t.classList.add('dragging'); document.body.classList.add('vdragging', 'vtdrag'); lightZones(it);
+    const r = td.t.getBoundingClientRect(), g = td.t.cloneNode(true); g.classList.add('vghost'); g.classList.remove('dragging');
+    g.style.cssText = 'position:fixed;left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:9999;pointer-events:none;opacity:.92;transition:none';
+    td.ox = r.width / 2; td.oy = r.height + 14; td.g = g; document.body.appendChild(g);
+    td.dock = tdDock(it);
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {   }
+    tdDraw();
+  }
+  function tdHit(x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const k = el.closest && el.closest('#vtdock [data-tdloc]');
+    if (k) return k.classList.contains('no') ? null : { dock: k, info: { kind: 'move', loc: k.dataset.tdloc } };
+    return zoneAt({ target: el, clientX: x, clientY: y });
+  }
+  function tdDraw() {
+    if (!td || !td.on) return;
+    td.g.style.transform = 'translate3d(' + (td.lx - td.ox) + 'px,' + (td.ly - td.oy) + 'px,0) scale(1.08)';
+    const r = tdHit(td.lx, td.ly);
+    td.dock.querySelectorAll('.tdk.on').forEach((k) => { if (!r || r.dock !== k) k.classList.remove('on'); });
+    if (r && r.dock) { r.dock.classList.add('on'); clearOver(); }
+    else if (!r) clearOver(); else if (overEl !== r.z) { clearOver(); r.z.classList.add('over'); overEl = r.z; }
+  }
+  function tdScroll() {
+    if (!td || !td.on) return;
+    const top = (document.querySelector('header') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
+    const bot = td.dock ? td.dock.getBoundingClientRect().top : window.innerHeight;
+    let v = 0;
+    if (td.ly < top + TD_EDGE) v = -Math.ceil(18 * Math.min(1, (top + TD_EDGE - td.ly) / TD_EDGE));
+    else if (td.ly > bot - TD_EDGE && td.ly < bot) v = Math.ceil(18 * Math.min(1, (td.ly - (bot - TD_EDGE)) / TD_EDGE));
+    if (v) { window.scrollBy(0, v); tdDraw(); }
+    td.raf = requestAnimationFrame(tdScroll);
+  }
+  function tdEnd(drop) {
+    const p = td; td = null; if (!p) return;
+    clearTimeout(p.timer); if (p.raf) cancelAnimationFrame(p.raf);
+    if (!p.on) return;
+    const r = drop ? tdHit(p.lx, p.ly) : null, it = byId(dragId);
+    if (p.g) p.g.remove(); if (p.dock) p.dock.remove(); p.t.classList.remove('dragging'); document.body.classList.remove('vdragging', 'vtdrag');
+    clearOver(); clearDz(); dragId = null;
+    if (r && it) { r.info.kind === 'equip' ? doEquip(it, r.info.loc) : doMove(it, r.info.loc); }
+    if (dragPend) { dragPend = false; renderGrid(); }
+  }
+  sec.addEventListener('touchstart', (e) => {
+    if (td) tdEnd(false);
+    if (!tdOn() || !D || e.touches.length !== 1) return;
+    const t = e.target.closest && e.target.closest('#vgrid .vt'); if (!t) return;
+    const it = byId(t.dataset.id); if (!it || noDrag(it) || (it.pm && !(pmCanSend(it) && (WEAPON.has(it.b) || ARMOR.has(it.b))))) return;
+    const p = e.touches[0];
+    td = { id: it.id, t, x: p.clientX, y: p.clientY, lx: p.clientX, ly: p.clientY, on: false, raf: 0 };
+    td.timer = setTimeout(() => { tdPick(); if (td && td.on) td.raf = requestAnimationFrame(tdScroll); }, TD_HOLD);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!td) return;
+    const p = e.touches[0]; if (!p) return;
+    if (!td.on) { if (Math.abs(p.clientX - td.x) + Math.abs(p.clientY - td.y) > TD_SLOP) tdEnd(false); return; }
+    e.preventDefault();
+    td.lx = p.clientX; td.ly = p.clientY; tdDraw();
+  }, { passive: false });
+  document.addEventListener('touchend', (e) => { if (td && td.on) e.preventDefault(); tdEnd(true); }, { passive: false });
+  document.addEventListener('touchcancel', () => tdEnd(false));
+  sec.addEventListener('contextmenu', (e) => { if (td && e.target.closest && e.target.closest('#vgrid .vt')) e.preventDefault(); });
   sec.addEventListener('dragstart', (e) => {
     if (e.isTrusted && e.target.closest && e.target.closest('#vgrid .vt')) { e.preventDefault(); return; }
     const t = e.target.closest && e.target.closest('.vt'); if (!t || !D) return;
@@ -5057,7 +5478,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const ptb = e.target.closest('[data-a="ptab"]');
     if (ptb && sel) { ptab = ptb.dataset.v; renderPop(); return; }
     const tg = e.target.closest('[data-tg]');
-    if (tg && D) { pmOpen = !pmOpen; renderGrid(); return; }
+    if (tg && D) { pmOpen = !pmOpen; if (SET.pmkeep) { SET.pmmin = !pmOpen; saveSet(); } renderGrid(); return; }
     const sbk = e.target.closest('[data-sbk]');
     if (sbk && sel) { pex = pex === 'sb' + sbk.dataset.sbk ? '' : 'sb' + sbk.dataset.sbk; renderPop(); return; }
     const sbp = e.target.closest('[data-sbp]');

@@ -318,7 +318,7 @@ ${rem('m', 'Bungie maintenance', 'When Bungie posts maintenance or downtime for 
         }
         else if (a === 'bkimp') {
           const r = await gt.bkImport(); if (!r || !r.ok) return;
-          if (!confirm('Restore this backup? Your current loadouts, tags, notes and settings are replaced by the ones in the file.')) return;
+          if (!(await (window.gtAsk || ((m) => Promise.resolve(confirm(m))))('Restore this backup? Your current loadouts, tags, notes and settings are replaced by the ones in the file.'))) return;
           try { Object.keys(r.ls).forEach((k) => localStorage.setItem(k, r.ls[k])); } catch (er) { st.bkMsg = 'Could not write the restored data.'; drawFx(); return; }
           location.reload(); return;
         }
