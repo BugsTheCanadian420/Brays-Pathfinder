@@ -6,157 +6,209 @@
   const SITE = 'https://d2pathfinder.com';
 
   const ALL = [
-    { id: 20, draft: true, date: 'Dec 2026', items: [
-      'New Collections tab: every weapon, armor piece, ship, sparrow, ghost shell, emblem and badge in the game, with what you have, how far along you are in each section, search, and a Missing filter. Click anything to see where it comes from.',
-      'Finder looks up armor too: search any piece to see its exotic perk, its 2-piece and 4-piece set bonuses and where it drops.',
-      'Rotations: today\'s lost sectors (from d2lostsector.report) sit at the bottom, and clicking one shows its armor set bonuses, the pieces in the set, its rewards and modifiers.',
-      'Featured dungeons and Pantheon show even when only another account on the same device has played this week.',
-      'Clan: every member shows their full Bungie name with the number (Name#1234). Click a name to copy it for an in-game invite.',
-      'Triumphs: Catalysts lists every exotic catalyst, owned or not, with what the weapon does with and without it, and search works inside that tab. Click an exotic under Exotics to see what it does.',
-      'Finder and Wish list maker show weapon stats with the perks you pick, like crafting a weapon.',
-      'The team can put a short note at the top of a single tab (for example how God rolls gets its data).',
-      'God rolls, Builds and Finder use the full width of big screens.',
-      'Website on phones: signing in and your accounts show straight away instead of waiting for the saved item data to load.',
-      'Stream overlay for streamers: Settings > Stream overlay makes a link you add to OBS (or Streamlabs) as a Browser Source. It shows your subclass, weapons and their perks, exotic armor and what you are playing, over your stream with a see-through background, and updates by itself within about 20 seconds (a swapped weapon lights up). Pick a character or let it follow whoever you are playing, and choose Bar, Column or Icons. Pathfinder doesn\'t need to be open while you stream.',
-      'Loadout Optimizer: drag the bar next to each stat to set its minimum and maximum.',
-      'Loadout Optimizer: pick Build for PvE or PvP to set a recommended stat order, minimums and caps, with a short reason for each stat. Change anything to make it your own.',
-      'Wish list maker saves every roll at once, so adding a roll on a phone no longer leaves a blank page or loses the roll.',
-      'Finder shows only the current version of each weapon, with every perk it can roll today (The Slammer showed an old copy with one fixed perk per column), and fixes item data that had saved only the fixed perks.',
-      'Finder and Wish list maker keep up with fast typing (letters no longer go missing), and the Finder weapon pop-up scrolls smoothly on phones and stays in place when you tap a perk.',
-      'Finder How to get reads Bungie\'s attunement lists and activity loot tables, so it says where each weapon drops today (and how to attune for a much higher drop chance), and it picks the newest reissue of a weapon by its real release (Eyasluna showed an old copy).',
-      'The Pathfinder Classic style is gone. If you used it, you are moved to Custom with your colours kept.',
-      'Create build: make a build in the Builds tab with any weapon or armor in the game, even gear you do not own yet, then share it.',
-      'Every build has its own page with the loadout picture, plus how to play it and its strengths and weaknesses when the person who shared it adds them. Owners can edit the name, tags, notes, strengths and weaknesses.',
-      'Refreshing keeps you on the page you were on, including an open build.',
-      'Builds: a new tab of builds shared by the community. Filter by class, subclass and what a build is good for (raids, Grandmasters, PvP and more), sort by popular, newest, most liked or most imported, and import one straight into your loadouts. Like or dislike builds with a Pathfinder account; builds people like and import rise to the top.',
-      'Share to Builds: in Loadouts, a loadout\'s Share menu can now post it to the Builds tab with a name, tags and notes on how to play it (needs a Pathfinder account). Delete your own builds from the Builds tab at any time.',
-      'Finder searches weapon frames: type a frame (for example Lightweight, Aggressive or Rapid-Fire) to see every weapon with it, or add a weapon type to narrow it down (lightweight hand cannon).',
-      'A new look for God rolls: big filter tiles for God rolls, S rated, Keepers, Not keepers and Not rated yet, search and sort, and a card for each weapon with its grade, main perks and which perks your wish list wants.',
+    { id: 70, v: '0.3.70', date: 'Dec 13, 2026', items: [
+      { need: 'music', t: 'The music player can pop out into its own little window that stays on top of everything, even your game. Drag it around, resize it from a thin bar up to a big cover, and play, skip, like, shuffle, repeat, seek and change the volume right from it. Click the song to jump back to it in Pathfinder.' },
+      { need: 'music', t: 'With the player popped out you can close Pathfinder and the music keeps going. Open Pathfinder from the little window to bring it back.' },
+      { need: 'music', t: 'The mini player is now a bar along the bottom of every tab, with everything the big player has: like, shuffle, back, play, skip, repeat, the progress bar, volume and pop-out. Click the song to jump to it in Music. Turn it on or off in the menu in the top right.' },
+      { need: 'music', t: 'Music sits on the tab bar like every other tab now.' },
+      { need: 'music', t: 'Empty playlists let you search for songs and add them right there.' },
+      { need: 'music', t: 'Music on phones got its own layout, with a bar along the bottom that opens a full-screen player.' },
+      'Guides: loot is right at the top now, and loot by encounter sits in the banner, including Last Wish, Pit of Heresy and The Shattered Throne.',
+      'Guides: Vow of the Disciple, Sundered Doctrine and Dual Destiny show their symbols in the banner. Click any picture in a guide to open it full screen and zoom in.',
+      'Guides: Fire and Ice tells you which challenge unlocks which Praxic Blade catalyst. "Before you start" is now called General mechanics, and the cards fit together without big gaps.',
+      'Bray Style item pop-up has Overview, Mods and Insight tabs, and you can change your mods straight from it.',
+      'Notes: every page is either a note or a checklist. Hit Enter to add the next item.',
+      'Reminders & farming is one spot in Settings now: weekly reset (and an hour before), daily reset, Xûr, vault almost full and Bungie maintenance. They\'re all off until you turn them on. Farming mode moved into each character\'s ··· menu.',
+      'Questions like "Delete this loadout?" now pop up inside Pathfinder instead of as browser pop-ups, and the button says what it does.',
+      'Phones and tablets: press and hold an item for a moment to pick it up, then drag it. A normal swipe always scrolls, so scrolling never grabs anything. While you hold an item a bar along the bottom has the vault and every character, and the page scrolls when you get near the top or bottom. You can turn it off in Settings > Inventory display.',
+      'Keep characters packed together now works on a phone held upright (and with the vault under the characters): your character\'s gear stays together and the vault comes after it.',
+      'Guides: Paracausality\'s guides are now in the sources of every raid and dungeon guide they cover.',
+      'Stream overlay: subclass cards show your fragments, masterworked weapons get a gold frame, and exotic weapons show their catalyst (dimmed until it is finished). The name card reads D2Pathfinder.com.',
+      'Stream overlay settings: the live preview now sits beside the settings (and stays in view as you scroll), with a Close-up view for the small Icons layout, a dashed outline showing the Browser Source, and Line up moves it in the preview. It says when your gear is still loading or if something is wrong.',
+      'Keep Postmaster minimized (Settings > Inventory display): once you minimize the Postmaster it stays that way when Pathfinder loads, until you open it again. It\'s off unless you turn it on.',
+      'Moving an item now tells you when it\'s done.',
+      'The search box only shows on Inventory.',
+      'Xûr and vendors load faster, and the vendor list only shows actual vendors.',
+      'Home lets you know the first load can take a minute.',
+      'You can redeem a key in Settings > Accounts.',
+      'Sync across devices is on by default.',
+      'Patch notes live here in Settings now instead of popping up on you.',
+      { need: 'music', t: 'Fixed Back in the music player skipping a song, and double-clicking a song playing and then pausing it.' },
+      'Fixed triumphs showing twice in the side list, finished triumphs having a Track button, and triumphs with no icon.',
+      'Fixed the hover outline getting cut off on the left-most item, and items getting clipped at the edges.',
+      'Fixed About & help going mostly blank if you sat on it for a few minutes.',
+      'Fixed an old background showing for a second when Pathfinder starts, before your current one loaded.',
+    ] },
+    { id: 69, v: '0.3.69', date: 'Dec 11, 2026', items: [
+      { need: 'music', t: 'Music tab: favourites, your own playlists, Up next, and panels you can resize.' },
+      'Hover over any item in your inventory or in the loadout editor and you get a tooltip with its perks, stats and the armor set bonus, plus the community numbers so you know what actually does what.',
+      'New Insight tab in the item pop-up for all the community numbers.',
+      'Item side panel: bigger tag buttons, class icons for Equip on, and one Move to Vault button.',
+      'The two item styles have new names: Bray Style and Manta Style.',
+      'Stream overlay got a cleaner look, with a now playing card and a This stream card. Column is the default layout now.',
+      'New Low man section in Guides.',
+      'Pages fill wide screens, and tabs light up when you hover over them.',
+      'Clan tab doesn\'t keep asking you to sign in to Bungie anymore.',
+      'Security tightened up across the app and the website.',
+      { need: 'music', t: 'Fixed the music stuttering and skipping.' },
+    ] },
+    { id: 68, v: '0.3.68', date: 'Dec 10, 2026', items: [
+      'Finder: pick the perks you want and it finds every weapon that can drop with all of them at once.',
+      'Switching to a Bungie account whose sign-in ran out tells you first that it\'ll ask you to sign in again.',
+    ] },
+    { id: 67, v: '0.3.67', date: 'Dec 10, 2026', items: [
+      'Settings is a menu now: the sections are on the left, each with a line on what\'s in it.',
+      'Reminders for the weekly reset, Xûr and the daily reset.',
+      'Collections tells you when something can\'t drop anymore, was cut from the game, or only comes from an event like Solstice.',
+      'If Bungie takes too long to answer for an item, Pathfinder says so instead of just sitting there.',
+    ] },
+    { id: 65, v: '0.3.65', date: 'Dec 9, 2026', items: [
+      'Player lookup shows Crucible and Trials stats, and the loadout on their last played character.',
+      'Guides show Bungie\'s official loot list for each raid and dungeon.',
+      'Collections and Triumphs tell you the first load can take a minute.',
+      'Drag or use the arrow keys to line up your profile picture.',
+    ] },
+    { id: 64, v: '0.3.64', date: 'Dec 8, 2026', items: [
+      'Finder How to get knows the full loot pool of every raid, dungeon and activity, and where Adept copies come from.',
+    ] },
+    { id: 63, v: '0.3.63', date: 'Dec 8, 2026', items: [
+      'Player lookup: search anyone by Bungie name to see their raid and dungeon clears, fastest times, lowmans and flawless runs.',
+      'Pathfinder Tools has a line on what every tab does.',
+      'Finder How to get covers Banshee-44\'s daily stock, focusing at Master Rahool and Arms Week.',
+      'Get my accounts brings in the Bungie accounts saved to your Pathfinder account.',
+    ] },
+    { id: 62, v: '0.3.62', date: 'Dec 8, 2026', items: [
+      'Builds: tick Any set for builds that work with any armor set.',
+      'You can sign out of a Bungie account and your tags, notes and loadouts stay put.',
+    ] },
+    { id: 61, v: '0.3.61', date: 'Dec 8, 2026', items: [
+      'Lost sectors show their world armor sets, and which ones to run on Master for Tier 5 pieces.',
+    ] },
+    { id: 60, v: '0.3.60', date: 'Dec 8, 2026', items: [
+      'New Collections tab: every weapon, armor piece, ship, sparrow, ghost shell, emblem and badge in the game, what you have, how far along you are, search, and a Missing filter. Click anything to see where it comes from.',
+      'Finder works for armor too: search any piece to see its exotic perk, its set bonuses and where it drops.',
+      'Finder and the Wish list maker show weapon stats with the perks you pick.',
+      'Rotations shows today\'s lost sectors. Click one for its armor set, rewards and modifiers.',
+      'Triumphs has every exotic catalyst, owned or not, with what the weapon does with and without it.',
+      'Clan shows everyone\'s full Bungie name. Click one to copy it for an invite.',
+      'Featured dungeons and Pantheon show up even if only another account on the same device played them this week.',
+      'The Hub is now Pathfinder Tools: every tab in one place, live timers for the resets and Xûr, and a Join our Discord button. Tabs you hide from the top bar live here too.',
+      'God rolls, Builds and Finder use the whole width of big screens.',
+      'On phones, signing in and your accounts show up right away.',
+    ] },
+    { id: 54, v: '0.3.54', date: 'Dec 7, 2026', items: [
+      'Stream overlay for streamers: Settings > Stream overlay gives you a link to add to OBS or Streamlabs. It shows your subclass, weapons and perks, exotic armor and what you\'re playing, and updates by itself.',
+      'Loadout Optimizer: pick PvE or PvP and it sets a recommended stat order, minimums and caps, with a reason for each stat.',
+    ] },
+    { id: 50, v: '0.3.50', date: 'Nov 30, 2026', items: [
+      'Loadout Optimizer: drag the bar next to each stat to set its min and max.',
+    ] },
+    { id: 49, v: '0.3.49', date: 'Nov 29, 2026', items: [
+      'Finder only shows the current version of each weapon with every perk it can roll today, and How to get tells you where it drops right now and how to attune for it.',
+      'Finder and the Wish list maker keep up when you type fast.',
+      'The Pathfinder Classic style is gone. If you used it, you\'re on Custom with your colours kept.',
+      'Fixed the Wish list maker losing your roll on phones.',
+    ] },
+    { id: 46, v: '0.3.46', date: 'Nov 26, 2026', items: [
+      'Builds tab: browse builds people shared, filter by class, subclass and what they\'re good for, sort them, and import one straight into your loadouts. Like the good ones so they rise to the top.',
+      'Make your own build with any weapon or armor in the game, even stuff you don\'t have yet, or share one of your loadouts to Builds. Every build gets its own page with how to play it.',
+      'Finder searches weapon frames, like Lightweight or Rapid-Fire.',
+      'Refreshing keeps you on the page you were on.',
+    ] },
+    { id: 45, v: '0.3.45', date: 'Nov 25, 2026', items: [
+      'Inventory search results show up in their own panel next to the Postmaster, so you can grab them right from there.',
+    ] },
+    { id: 43, v: '0.3.43', date: 'Nov 23, 2026', items: [
+      'Loadout pictures have a QR code: point your phone camera at it to open the loadout.',
+    ] },
+    { id: 42, v: '0.3.42', date: 'Nov 23, 2026', items: [
+      'Fixed changing a setting on one device putting your other settings back.',
+    ] },
+    { id: 40, v: '0.3.40', date: 'Nov 23, 2026', items: [
+      'Finder How to get tells you what to actually do (which encounters, Master for Adept copies, Trials Flawless and so on) and what you need to finish before an exotic quest opens up.',
+    ] },
+    { id: 36, v: '0.3.36', date: 'Nov 22, 2026', items: [
+      'Phones: Finder and God rolls fit under the status bar and close when you switch tabs.',
+    ] },
+    { id: 35, v: '0.3.35', date: 'Nov 22, 2026', items: [
+      'God rolls got a whole new look: filter tiles, search and sort, a card for each weapon, and a PvE/PvP switch. Click a weapon to see every perk column and what your wish list wants.',
+      'God rolls are stricter: a weapon only counts as a god roll when every column has the top pick.',
+      'New Finder tab: search any weapon to see every perk it can roll, or a perk to see every weapon that rolls it.',
+      'New Clan tab: your clan\'s roster, ranks, who\'s online, clan XP, and admin tools for promoting, inviting and editing the clan.',
+      'Your account is in the top right now with your profile picture and display name. You sign in with a private login name.',
+      'Checklist ticks itself as you finish this week\'s and today\'s activities.',
+      'Drag the tabs along the top bar into your own order.',
+      'Loadout pictures can be imported: paste or drop a picture made with Pathfinder, even after Discord re-saves it.',
+      'Five more exotic missions in Guides, and fuller walkthroughs for the rest.',
+      'Changing a perk waits for Bungie to confirm it, and tells you if it didn\'t go through.',
+      'A headphones button next to Notes opens Help from any tab.',
+      'Five new background pictures in Settings > Appearance.',
+    ] },
+    { id: 33, v: '0.3.33', date: 'Nov 20, 2026', items: [
+      'Loadouts: pick mods while you build or edit a loadout and they go into free sockets when you apply it.',
+      'DIM loadout links keep their armor mods now.',
+      'Phones: a search button in the top bar and bigger buttons for your fingers.',
+    ] },
+    { id: 30, v: '0.3.30', date: 'Nov 20, 2026', items: [
       'The Helpful tab is now called Guides.',
-      'Your account in the top right: your profile picture (add one in Settings > Accounts, then drag, zoom and turn it to fit the circle) and display name. Click it for Settings, Help & support, Get the app and Sign out. The gear button is gone, and the Beta switch sits next to your account.',
-      'A lock by the accent colours in Settings > Appearance keeps your look as it is. Bray and Manta unlock their own styles to change anything about them, and locking sends the new look to everyone using that style.',
-      'Hidden login names and passwords always show 12 dots, whatever their length.',
-      'A headphones button next to Notes opens Help from any tab (turn it off in Settings > About & help). Help now comes before Problems there.',
-      'Keyboard shortcuts can be switched off in Settings > Shortcuts. Quick notes open with Shift+N (Ctrl+Shift+N opens a private window in browsers).',
-      'The Weapon pop-up option "God roll style" is now called Pathfinder Style, Settings sections are in a new order (Appearance comes second), and Keyboard shortcuts and Founder panel are now just Shortcuts and Founder.',
-      'Help desk (team): an open request updates by itself every few seconds, shows who else on the team has it open and whether they are typing, and a reply you send after someone else already answered waits so you can read theirs first (Send anyway sends it).',
-      'Phones: the weapon views (Finder and God rolls) start below the status bar so their X can always be reached, cover the tab bar, and close when you switch tabs. Signing in to Bungie from Pathfinder on the home screen no longer waits for ever: Get my accounts brings your Bungie accounts in from your Pathfinder account.',
-      'Finder: How to get says what to do, not just where (finish the raid or dungeon encounters, Master for Adept copies, the weekly Nightfall weapon, Trials Flawless and so on), lists what has to be done before an exotic quest opens (like finishing a campaign), and weapons that no longer drop are tagged on the card and in the weapon view.',
-      'Loadout pictures have a QR code of the share link: point your phone camera at it to open the loadout in Pathfinder, or paste the picture into Import loadout on PC as before. On a phone\'s browser, the shared loadout has a Copy link button for pasting it into Pathfinder on your home screen. Older pictures still import.',
-      'Sync across devices keeps each setting you change: changing one setting on one device no longer puts back your other settings from that device (like the weapon pop-up going back to Classic).',
-      'Inventory: what you search for now shows up in its own results panel in the vault column, beside the Postmaster (click, drag or move them from there), while the rest of your inventory still fades what does not match. The vault counts move onto one line with the results count, the panel grows with the results and then scrolls, and an × clears the search. The magnifier button by the vault is gone; G still opens the God roll finder.',
-      'Loadout pictures now import even after Discord or another app re-saves them: copy the picture in Discord and paste it into Import loadout (Ctrl+V or the Paste button). New pictures have a small black-and-white code in the bottom corner for this.',
-      'The Hub is now Pathfinder Tools: every tab in one place with a line on what it does, live timers for the daily and weekly reset and Xûr, and a Join our Discord button. The outside sites it used to list are gone, since Pathfinder now does all of it itself.',
-      'Tabs you hide in Settings > Appearance move into the Hub, so you can still open them (or put them back on the top bar) without going into Settings.',
-      'About Pathfinder: who makes it and the people who helped, in Settings, About & help and on d2pathfinder.com.',
-      'Loadouts: choose mods while you build or edit a loadout. Select mods picks from every mod that fits your armor (the same one more than once if you like) and puts each in a free socket when you apply it, or click one socket to pick exactly what goes there.',
-      'DIM loadout links keep their armor mods now (before, a link that also had shaders or ornaments lost its mods).',
-      'Loadout pictures can be imported: a picture made with Pathfinder carries its loadout, so choose or drop it in Import. Each picture also shows a short link for when an app re-saved it or someone took a screenshot. Sharing an in-game loadout now brings its mods, subclass and your artifact too.',
-      'Drag the tabs along the top bar to put them in your own order (drop one on More to send it to the end).',
-      'Settings uses more of a big screen, and still fits phones.',
-      'Phones: a search button in the top bar opens a full-width search, text boxes no longer zoom the page in on iPhone, bigger buttons for fingers, and Notes, Home, the Optimizer, the Organizer, the loadout editor and the item pop-up all fit small screens properly.',
-      'Help: when you are not signed in to a Pathfinder account, the help form offers to sign you in so the team knows who they are talking to.',
-      'Checklist ticks itself: this week\'s and today\'s activities from the game get their own sections and tick on each character as you finish them, and Weekly Nightfall ticks itself too. Click any item to choose an in-game activity that ticks it.',
-      'New Clan tab: your clan\'s banner, level and weekly clan XP, the full roster with ranks, who is online and what they are playing, power and when they joined, and how much clan XP each member earned this week.',
-      'Clan admins can promote, demote, remove and ban members, hand over founder, approve or decline join requests, invite players by Bungie name, cancel invites, unban, and edit the clan\'s name, tag, motto, about text and who can join. Not in a clan? Search for one by name.',
-      'Guides: five more exotic missions (Derealize, Heliostat, Fire and Ice, Dual Destiny and the Oblation missions), much fuller walkthroughs for Seraph\'s Shield, Starcrossed (with its hidden chests), Vox Obscura and Presage, and guide cards now show their pictures instead of plain colour.',
-      'The top bar no longer moves when you switch tabs, and the search box is on every page: type in it from anywhere to search your Inventory.',
-      'No more flash when the app opens: it goes straight to your start page instead of showing Inventory for a moment or fading the page in twice, and pages no longer shift sideways when a scrollbar appears.',
-      'Loadouts: if your browser blocks copying a share link, Pathfinder now says so and selects the link for you to copy.',
-      'Polish everywhere: clearer stats on phones (Crucible, Play time, Personal bests), a cleaner Xûr countdown, a tidier Checklist on phones, and the Checklist, Roll Tracker and Organizer on the same glass panels as the rest of the beta look.',
-      'God rolls: clicking a weapon opens its own God roll view (in the same style as the cards) with every perk column, which perks your wish list wants and what is in now. Pick perks or press Pick my wish list perks, then Apply. Tag, move, equip and lock from the same view.',
-      'Changing perks now checks with Bungie: Pathfinder only shows the new perk once Bungie confirms it, and tells you if the change did not go through (perk changes only work in orbit, a social space or offline). The God roll card updates straight away too.',
-      'Stricter God rolls: a weapon is only a god roll when the perk in every column right now (barrel, magazine, both traits; rail and bolts on combat bows; the origin trait when it matters) is the top pick from a best-perk-per-column list for an S tier weapon (Aegis), or from a roll its curator tags as a god roll. S tier weapons that are not there yet go in the new S rated group (search is:srated), and the God roll view says which columns miss the top perk and whether Apply can fix it.',
-      'New option in Settings > Appearance: Weapon pop-up in Inventory. Pick Pathfinder Style and clicking a weapon in your inventory opens the God roll view (every perk column, wish list picks, Apply, tag, move, equip). Its Classic details button still opens the full pop-up, and armour keeps the classic one.',
-      'Pathfinder account: a Bungie account you add on the website now also works in the PC app and the other way round (no second sign-in), and your Pathfinder account syncs every time Pathfinder opens or you come back to it, so new accounts show up on your other devices straight away.',
-      'New Finder tab (like destiny.report): search any weapon in the game to see every perk it can roll today, column by column (perks that no longer drop are left out), or search a perk to see every weapon that can roll it and in which column. Filter by weapon type, see which ones you own, and jump to your copies or the Wish list maker.',
-      'God rolls: every God roll and S rated weapon now says whether it is a PvE or PvP roll, and a new All / PvE / PvP switch at the top shows only the ones you are hunting for (Aegis lists count as PvE; other lists go by their pve/pvp tags).',
-      'Five new background pictures in Settings > Appearance: Shrouded Statue, Frozen Array, Europa Pyramid, Tower Sunrise and Open Valley.',
-      'Pathfinder accounts now work like Steam: a display name everyone sees and a private login name you sign in with. Click your name at the top for Account settings, where you can change your display name, login name and password. Your login name stays hidden as dots unless you press the eye (handy on stream).',
-      'Forgot your password? The Accounts page now sends you to the Help Desk, where the team can reset it for you.',
+      'About Pathfinder: who makes it and everyone who helped, in Settings > About & help.',
     ] },
-    { id: 19, date: 'Nov 2026', items: [
-      'When Bungie is down, the vault you loaded last stays on screen (read-only) with a line saying when it is from, and Pathfinder tries again every 2 minutes. A bar under the tabs shows Bungie\'s maintenance timeline in your own time.',
-      'Help: ask a question, report a bug or suggest an idea in Settings, About & help. The team answers right there; open conversations update by themselves.',
-      'A notification when the team answers your help request (PC app, and the website while it is open).',
-      'Optimizer: stat mods can be +5 or +10, and when no set reaches every minimum you get the closest ones, with how far short each stat is.',
-      'A short tour for new players, and this list can now be switched off (Settings, About & help).',
-      'The status page shows Bungie\'s maintenance timeline. Announcements from the Pathfinder team show at the top of the app.',
+    { id: 27, v: '0.3.27', date: 'Nov 20, 2026', items: [
+      'Help is built in: ask a question, report a bug or suggest an idea in Settings > About & help and we answer you right there. You get a notification when we do.',
+      'When Bungie is down, the vault you loaded last stays up (read only), and you can see Bungie\'s maintenance times in your own time zone.',
+      'See every device signed in to your Pathfinder account and sign one out.',
+      'Optimizer: stat mods can be +5 or +10, and if nothing hits every minimum you get the closest sets.',
+      'A short tour for new players.',
     ] },
-    { id: 18, date: 'Nov 2026', items: [
-      'Beta interface style, second pass: rounded glass panels with depth, modern lettering, the current tab as a soft pill, and gentle accent light over the contour map.',
-      'A beta copy of the website can now be published at d2pathfinder.com/beta to try changes before everyone gets them. When one is up, Settings, About and help shows "Try the beta".',
+    { id: 15, v: '0.3.15', date: 'Nov 16, 2026', items: [
+      'The Beta look got its own style: rounded glass panels, a contour map background and the current tab as a soft pill.',
+      'A beta copy of the website at d2pathfinder.com/beta to try new stuff before everyone else.',
     ] },
-    { id: 17, date: 'Nov 2026', items: [
-      'More small animations: buttons give a little when pressed, cards rise slightly under the pointer, item tiles brighten, windows like the god roll finder and What\'s new settle into place, menus fade in, and the progress bars on Home fill up. Settings, Appearance, Animations: Off, Subtle or Full.',
-      'Fixed: a dragged item trailed slightly behind the pointer. It follows exactly again.',
+    { id: 14, v: '0.3.14', date: 'Nov 15, 2026', items: [
+      'Little animations all over (turn them down or off in Settings > Appearance).',
+      'Fixed a dragged item lagging behind your mouse.',
     ] },
-    { id: 16, date: 'Nov 2026', items: [
-      'Pop-ups fit and sit in the right place at any Interface scale, window size and position: the item pop-up opens next to its item, stays below the top bar and above the phone tab bar, and shrinks to fit a small window instead of running off the edge.',
-      'Menus and info boxes (right-click menu, search suggestions, mod info, equip picker) are always kept inside the window.',
-      'Interface scale above 100% no longer makes a page wider than the window. Phones and tablets used to shrink the whole page to compensate, so everything came out smaller; now the page is shown as large as fits.',
+    { id: 13, v: '0.3.13', date: 'Nov 15, 2026', items: [
+      'Postmaster: send an item straight to the vault or another character.',
+      'New drops show up as a little card in the corner over the game (PC app).',
+      'Status page at d2pathfinder.com/status to see if Pathfinder and Bungie are up.',
+      'Pop-ups and menus always fit on screen, at any size.',
     ] },
-    { id: 15, date: 'Nov 2026', items: [
-      'Postmaster: send an item straight to the vault or to another character, from its pop-up, the right-click menu or by dragging it. Pathfinder pulls it out first (making room in that slot if it is full) and then moves it on, like DIM.',
-      'New drops over the game (PC app): a small card in the bottom-right corner for a few seconds while the game is in front, in windowed or borderless mode. Switch it off in Settings, Wish lists.',
-      'Status page: d2pathfinder.com/status shows whether Pathfinder, its sign-in service and Bungie\'s API are working (About and help, Status).',
+    { id: 12, v: '0.3.12', date: 'Nov 13, 2026', items: [
+      'Loadouts: click an ability, aspect or fragment on the Equipped card to swap it right there.',
+      'Keyboard shortcuts you can change.',
+      'Rotations refreshes by itself at reset.',
+      'Fixed an armor stat that tuning takes to -5 showing as 0.',
     ] },
-    { id: 14, date: 'Nov 2026', items: [
-      'Beta interface style is now Pathfinder\'s own look, "Trail map": a contour-map background, a route line with a diamond waypoint on the tab you are on and on every section heading, and road-sign lettering. Settings, Appearance, Interface style, Beta.',
-      'Loadouts: on the Equipped card, click a subclass ability, aspect or fragment to see the options and equip another one right there.',
-      'Keyboard shortcuts you can change (Settings, Keyboard shortcuts). New ones: H, I, O and A switch tabs, G opens the god roll finder.',
-      'Rotations: the page reloads by itself when a reset happens, and last week\'s featured raid or dungeon can no longer linger after the weekly reset.',
-      'Fixed: an armor stat that tuning takes to -5 showed as 0 in the item pop-up, which made the total 5 too high.',
+    { id: 11, v: '0.3.11', date: 'Nov 13, 2026', items: [
+      'God roll finder: every legendary weapon graded against your wish lists. S is a god roll, A is a keeper, C and D are safe to shard.',
+      'New drop alerts while you\'re in the game.',
+      'Collect Postmaster makes room first and grabs engrams too.',
+      'New subclass pop-up: click an ability, aspect or fragment to see the options and equip one.',
+      'Arc, Solar and Void marks show in their element colours.',
     ] },
-    { id: 13, date: 'Nov 2026', items: [
-      'God roll finder (thumbs-up button above the vault): every legendary weapon graded with your wish lists. S = god roll, A = keeper, C/D = safe to dismantle, ? = not rated yet.',
-      'Weapons that no wish list mentions get a small ? instead of nothing, so a blank tile always means "not a keeper". Search is:unrated, is:godroll, is:keeper or is:notkeeper.',
-      'New drop alerts: while you are in the game, Pathfinder checks every 10 seconds and pops up each new weapon as God roll, Keeper, Not a keeper or Not yet rated. Bungie\'s API only, like DIM.',
-      'Collect Postmaster now makes room like DIM (moves your least wanted gear in that slot to the vault first) and pulls engrams too. Phones now show the status line above the tab bar.',
-      'Subclass pop-up laid out like DIM: super, abilities, aspects and fragments. Click one to see the options, click an option to equip it.',
-      'Arc, Solar and Void marks on item tiles are in their element colors. A refreshed Hub, activity-colored glows and new Settings: animations, activity pictures, glow strength and the tab the app opens on.',
+    { id: 10, v: '0.3.10', date: 'Nov 7, 2026', items: [
+      'Wish lists pick the first roll that fits, and weapon perks show traits on top and barrels at the bottom.',
+      'Loadouts: click any item, ability or mod to see what it does.',
+      'Moves you make in the game show up as soon as Bungie has them.',
     ] },
-    { id: 12, date: 'Nov 2026', items: [
-      'Wish lists now pick the same roll as DIM (the first roll in your lists that fits), so the thumbs, the note and Preview Wishlist Perks match DIM.',
-      'Item pop-up: weapon perks in DIM\'s order (traits at the top, barrel at the bottom), only real perks in the list, and mods and cosmetics in one row at the bottom. Tier 5 armor shows its tuning (+5 / -5), including a stat that goes to -5.',
-      'Loadouts: click an item to open its pop-up, or an ability, mod or artifact perk to see what it does.',
-      'Loadout picture: all six stats for every armor piece in the game\'s order, with the tuning marked; the subclass in the game\'s order.',
-      'Settings: two columns, faster, Tabs inside Display, My wish list inside Wish lists, Updates and help@d2pathfinder.com in About & help.',
-      'Moves made in the game or in DIM show up as soon as Bungie has them (they could stay hidden for minutes). No more flash of the plain page when it loads.',
+    { id: 9, v: '0.3.9', date: 'Nov 7, 2026', items: [
+      'Sharing your equipped loadout includes your armor mods, subclass and artifact.',
+      'Loadout pictures have a card for every armor piece with its stats and mods.',
     ] },
-    { id: 11, date: 'Nov 2026', items: [
-      'Sharing Equipped (link, picture or code) now includes your armor mods, subclass setup and artifact, like a saved loadout.',
-      'Fragments in slots your aspects do not open (greyed out in game) no longer show up in loadouts, pictures or shares. Older saved loadouts are cleaned up automatically.',
-      'The loadout picture has a card for each armor piece: its archetype (Paragon, Brawler…), tier, set, its own stats and its mods, plus a bigger stats panel and larger perk icons.',
-    ] },
-    { id: 10, date: 'Nov 2026', items: [
-      'Website: on a phone, Pathfinder offers to install itself to your home screen so it opens full-screen like an app.',
-      'Website on a Windows PC: a Get the app button downloads the newest PC app from d2pathfinder.com/download.',
-    ] },
-    { id: 9, date: 'Nov 2026', items: [
-      'Share links show a preview card in Discord and other apps: the loadout picture, its name and a summary of the gear.',
-      'Vault cleanup (the bin button in Inventory) replaces the junk finder: tabs for trash rolls and duplicates, low armor stats, low power and tagged junk, with checkboxes and bulk Tag junk, Move to vault and Keep.',
-      'About & help in Settings: this list, a log of problems you can copy into a bug report, and the privacy page.',
-      'Windows: the taskbar right-click menu gets the new Pathfinder icon (it can take a restart of the app to show).',
-    ] },
-    { id: 8, date: 'Nov 2026', items: [
-      'Equipped weapons and armor can be dragged to another character or the vault: something else is equipped in their place first, like DIM.',
-      'Moves stay correct while Bungie catches up, even after a restart.',
-      'The loadout picture gives every subclass icon a background in your element colour.',
-    ] },
-    { id: 7, date: 'Nov 2026', items: [
-      'Wish lists sync between the PC app and the website (links, pasted lists and My wish list).',
-      'The website no longer crashes on phones while it downloads item data.',
-      'The item popup fits phone screens.',
-    ] },
-    { id: 6, date: 'Nov 2026', items: [
-      'Settings are laid out in balanced columns, and Appearance is split into Appearance and Display.',
-      'Removed: the pinned quests strip, the This Week tab and App open for.',
-      'Crucible play time counts your matches even when Bungie\'s summary is empty.',
+    { id: 8, v: '0.3.8', date: 'Nov 7, 2026', items: [
+      'Share links show a preview in Discord.',
+      'Vault cleanup (the bin button in Inventory) finds trash rolls, duplicates and low stat armor.',
+      'Drag equipped gear to another character or the vault.',
+      'Wish lists sync between the PC app and the website.',
+      'Add the website to your phone\'s home screen, or grab the PC app with Get the app.',
     ] },
   ];
-  const CHANGES = ALL.filter((c) => !c.draft);
-  const LATEST = CHANGES[0].id;
+  const vnum = (s) => (String(s || '').match(/\d+\.\d+\.\d+/) || ['0.0.0'])[0].split('.').map(Number);
+  const vle = (a, b) => { const A = vnum(a), B = vnum(b); for (let i = 0; i < 3; i++) if (A[i] !== B[i]) return A[i] < B[i]; return true; };
+  const canSee = (it) => typeof it === 'string' || !it.need || !(window.__gtTabLocked && window.__gtTabLocked(it.need));
+  const wnList = () => (VER ? ALL.filter((c) => !c.draft && (!c.v || vle(c.v, VER))) : [])
+    .map((c) => ({ ...c, items: c.items.filter(canSee).map((it) => (typeof it === 'string' ? it : it.t)) })).filter((c) => c.items.length);
 
   const LOGK = 'gt_errlog', MAXLOG = 60;
   function log(msg, where) {
@@ -168,7 +220,8 @@
     const c = document.getElementById('gtab'); if (c && document.getElementById('settings') && document.getElementById('settings').classList.contains('on')) drawCard();
   }
   window.__gtLog = log;
-  window.addEventListener('error', (e) => { if (e && (e.message || e.error)) log((e.error && e.error.message) || e.message, (e.filename || '').split('/').pop() + (e.lineno ? ':' + e.lineno : '')); });
+  try { const L0 = lsGet(LOGK, []); const L1 = L0.filter((x) => !/ResizeObserver loop/i.test((x && x.m) || '')); if (L1.length !== L0.length) lsSet(LOGK, L1); } catch (e) {}
+  window.addEventListener('error', (e) => { if (e && /ResizeObserver loop/i.test(e.message || '')) return;   if (e && (e.message || e.error)) log((e.error && e.error.message) || e.message, (e.filename || '').split('/').pop() + (e.lineno ? ':' + e.lineno : '')); });
   window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; log((r && r.message) || r || 'Unknown error', 'promise'); });
 
   let VER = window.__GT_VER__ || '', UPD = {};
@@ -199,28 +252,7 @@
   }
   const openLink = (u) => { try { window.open(u, '_blank', 'noopener'); } catch (e) {   } };
 
-  function showNews(all) {
-    let m = document.getElementById('gtnews'); if (m) m.remove();
-    const seen = +lsGet('gt_news_seen', 0) || 0;
-    const list = all ? CHANGES : CHANGES.filter((c) => c.id > seen).slice(0, 3);
-    if (!list.length) return;
-    m = document.createElement('div'); m.id = 'gtnews';
-    m.innerHTML = `<div class="gtn" role="dialog" aria-label="What's new"><div class="gtnh"><b>What's new in Pathfinder</b><button class="g" data-nw="x" title="Close">&#10005;</button></div>
-${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}
-<p class="gtnb"><button class="b" data-nw="ok">Got it</button>${all ? '' : ' <button class="g" data-nw="all">Older changes</button>'}</p></div>`;
-    m.onclick = (e) => {
-      const b = e.target.closest('[data-nw]');
-      if (e.target === m || (b && (b.dataset.nw === 'x' || b.dataset.nw === 'ok'))) { lsSet('gt_news_seen', LATEST); m.remove(); if (document.getElementById('gtab')) drawCard(); return; }
-      if (b && b.dataset.nw === 'all') { lsSet('gt_news_seen', LATEST); showNews(true); }
-    };
-    document.body.appendChild(m);
-  }
-  const auto = () => lsGet('gt_news_auto', true) !== false;
-  setTimeout(() => {
-    const seen = lsGet('gt_news_seen', null);
-    if (seen == null) { lsSet('gt_news_seen', LATEST); return; }
-    if (auto() && (+lsGet('gt_news_seen', 0) || 0) < LATEST && !/Welcome to Pathfinder/.test((document.getElementById('vault') || {}).textContent || '')) showNews(false);
-  }, 2500);
+  const goWhatsNew = () => { if (window.show) window.show('settings'); setTimeout(() => { const n = document.querySelector('#settings .sni[data-ssec="What\'s new"]'); if (n) n.click(); }, 60); };
 
 
   const TABS = {
@@ -255,7 +287,7 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     ['Shortcuts', 'Keyboard shortcuts. Click one to change its key.'],
     ['Stream overlay', 'Your subclass, weapons, perks and exotic on stream, updated live.'],
     ['Backup', 'Save loadouts, tags, notes, settings and wish list rolls to a file and restore them anywhere.'],
-    ['About & help', 'Version and updates, this tour, What\'s new, the beta, status and the problem log.'],
+    ['About & help', 'Version and updates, this tour, the beta, status and the problem log. Patch notes are in What\'s new, just above it.'],
   ];
   const vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
   const one = (...qs) => () => { for (const q of qs) { const el = [...document.querySelectorAll(q)].find(vis); if (el) return [el]; } return []; };
@@ -367,16 +399,36 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
   }
 
   const setEl = document.getElementById('settings');
+  const TEAM0 = [{ n: 'Bray', r: 'Owner', c: '#f2b441' }, { n: 'Manta', r: 'Owner', c: '#4fd1b5' }, { n: 'Frosty', r: 'Founder', c: '#e8b84a' }, { n: 'Zeb', r: 'Dev', c: '#7ab8e8' }, { n: 'Aman', r: 'Feedback/Ideas, Testing', c: '' }, { n: 'Ryu', r: 'Feedback/Ideas', c: '' }];
+  const ABOUT0 = "Hey, I'm Bray, the owner of Pathfinder. We built this as Destiny players, for Destiny players: the companion we wanted for our own vaults, loadouts and god rolls, kept free and shaped by the people who use it.";
+  function aboutH() {
+    const st = (window.__gtSite && window.__gtSite()) || {}, team = Array.isArray(st.team) && st.team.length ? st.team : TEAM0;
+    const paras = String(st.about || ABOUT0).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p class="gtabout">${esc(l)}</p>`).join('');
+    const chips = team.map((m) => `<span class="gtteam"${/^#[0-9a-f]{6}$/i.test(m.c || '') ? ` style="--tc:${m.c}"` : ''}><b>${esc(m.n)}</b>${m.r ? `<small>${esc(m.r)}</small>` : ''}</span>`).join('');
+    return `${paras}<p class="gtabout" style="margin-bottom:6px">A big thank you to the team below and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p><div class="gtteaml">${chips}</div>`;
+  }
+  window.addEventListener('gtsite', () => { if (document.getElementById('gtab')) drawCard(); });
+  { const tc = document.createElement('style'); tc.textContent = '.gtteaml{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.gtteam{display:inline-flex;align-items:baseline;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--tc,#9aa1ab) 45%,transparent)}.gtteam b{color:var(--tc,#fff);font-size:13.5px}.gtteam small{color:#9aa1ab;font-size:12px}'; document.head.appendChild(tc); }
   function cardHTML() {
     return `<div class="card sc" id="gtab"><h2>About &amp; help</h2><p class="mute">Pathfinder ${esc(VER || '')} &middot; ${isWeb() ? 'website' : 'PC app'}. Not made by or affiliated with Bungie.</p>
 <h3 class="gth">Updates</h3><p class="mute">${esc(updLine())}</p>${!isWeb() && UPD.canUpdate ? `<p>${UPD.state === 'ready' ? '<button class="b" data-ab="install">Restart to install</button>' : '<button class="g" data-ab="check">Check for updates</button>'}</p>` : ''}
 <h3 class="gth">About Pathfinder</h3>
-<p class="gtabout">Hey, I'm Bray, the owner of Pathfinder. We built this as Destiny players, for Destiny players: the companion we wanted for our own vaults, loadouts and god rolls, kept free and shaped by the people who use it.</p>
-<p class="gtabout">A big thank you to <b>Frosty</b> (Founder), <b>Manta</b> (Founder), <b>Zeb</b> (Dev), <b>Aman</b> (Feedback/Ideas, Testing), <b>Ryu</b> (Feedback/Ideas) and everyone else who helped with ideas, input and testing. Pathfinder is what it is because of you.</p>
+${aboutH()}
 <p><a class="gtdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener" data-ab="discord">Join our Discord</a></p>
-<h3 class="gth">Help</h3><p class="mute">Questions, bugs or ideas: <a href="mailto:${HELP}" data-ab="mail">${HELP}</a></p>
-<p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new${(+lsGet('gt_news_seen', 0) || 0) < LATEST ? ' <em class="gtnd">new</em>' : ''}</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>
-<div class="sx gtna"><div class="sxt"><b>Show What's new after updates</b><small>The list of changes after each update. What's new above always shows it.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="auto"${auto() ? ' checked' : ''}><i></i></label></div></div>${window.gt && window.gt.usageGet ? `<div class="sx gtna"><div class="sxt"><b>Help count how many people use Pathfinder</b><small>Once a day Pathfinder sends a random number made on this device, app or website, the version and whether you are signed in to a Pathfinder account (with a scrambled code from it, so you count once across your devices). Never your name or Bungie account.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="usage"${window.__gtUsage === false ? '' : ' checked'}><i></i></label></div></div>` : ''}</div>`;
+<h3 class="gth">Contact &amp; links</h3><p class="mute">Questions, bugs or ideas: <a href="mailto:${HELP}" data-ab="mail">${HELP}</a></p>
+<p><button class="g" data-ab="tour">Take the tour</button> <button class="g" data-ab="news">What's new</button> ${window.__gtbetaInfo ? '<button class="g" data-ab="beta" title="Try the next version early. Same sign-in and settings; you can come back any time.">Try the beta</button> ' : window.__GT_BETA__ ? '<button class="g" data-ab="unbeta">Back to the regular site</button> ' : ''}${betaAppBtn()}<button class="g" data-ab="status" title="Is Pathfinder, its sign-in service and Bungie's API working right now?">Status</button> <button class="g" data-ab="privacy">Privacy</button>${isWeb() && window.__GT_DL__ ? ' <button class="g" data-ab="pcapp">Get the PC app</button>' : ''}</p>
+${window.gt && window.gt.usageGet ? `<div class="sx gtna"><div class="sxt"><b>Help count how many people use Pathfinder</b><small>Once a day Pathfinder sends a random number made on this device, app or website, the version and whether you are signed in to a Pathfinder account (with a scrambled code from it, so you count once across your devices). Never your name or Bungie account.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-ab="usage"${window.__gtUsage === false ? '' : ' checked'}><i></i></label></div></div>` : ''}</div>`;
+  }
+  const WNOPEN = new Set(); let wnTop = '';
+  document.addEventListener('toggle', (e) => { const d = e.target; if (!d || !d.classList || !d.classList.contains('gtwnd')) return; d.open ? WNOPEN.add(d.dataset.v) : WNOPEN.delete(d.dataset.v); }, true);
+  function wnHTML() {
+    const ul = (c) => `<ul class="gtwnl">${c.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    const list = wnList();
+    if (!list.length) return `<div class="card sc" id="gtwn"><h2>What's new</h2><p class="mute">Loading…</p></div>`;
+    if (list[0].v !== wnTop) { wnTop = list[0].v; WNOPEN.add(wnTop); }
+    const hd = (c) => { const d = c.date || (/-/.test(VER) ? 'In beta' : ''); return 'v' + esc(c.v) + (d ? ' <span>&middot; ' + esc(d) + '</span>' : ''); };
+    return `<div class="card sc" id="gtwn"><h2>What's new</h2><p class="mute">What changed in each version, newest first.</p>
+${list.map((c) => `<details class="gtwnd" data-v="${esc(c.v)}"${WNOPEN.has(c.v) ? ' open' : ''}><summary>${hd(c)}</summary>${ul(c)}</details>`).join('')}</div>`;
   }
   function probHTML() {
     const L = lsGet(LOGK, []).slice(-6).reverse();
@@ -386,16 +438,15 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
   }
   function drawCard() {
     if (!setEl) return;
-    [['gtab', cardHTML], ['gtprob', probHTML]].forEach(([id, f]) => { const old = document.getElementById(id), tmp = document.createElement('div'); tmp.innerHTML = f(); if (old) old.replaceWith(tmp.firstChild); else setEl.appendChild(tmp.firstChild); });
+    [['gtab', cardHTML], ['gtwn', wnHTML], ['gtprob', probHTML]].forEach(([id, f]) => { const old = document.getElementById(id), tmp = document.createElement('div'); tmp.innerHTML = f(); const n = tmp.firstElementChild; if (old) { if (old.classList.contains('son')) n.classList.add('son'); old.replaceWith(n); } else setEl.appendChild(n); });
   }
   if (setEl) {
-    new MutationObserver(() => { if ((!document.getElementById('gtab') || !document.getElementById('gtprob')) && setEl.querySelector('.card')) drawCard(); }).observe(setEl, { childList: true });
+    new MutationObserver(() => { if ((!document.getElementById('gtab') || !document.getElementById('gtwn') || !document.getElementById('gtprob')) && setEl.querySelector('.card')) drawCard(); }).observe(setEl, { childList: true });
     setEl.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-ab]'); if (!b) return;
       const a = b.dataset.ab, msg = (t) => { const s = document.getElementById('gtabm'); if (s) s.textContent = t; };
-      if (a === 'news') { showNews((+lsGet('gt_news_seen', 0) || 0) >= LATEST); setTimeout(drawCard, 0); return; }
+      if (a === 'news') { goWhatsNew(); return; }
       if (a === 'tour') { if (window.show) window.show('vault'); setTimeout(() => tour(0), 400); return; }
-      if (a === 'auto') { lsSet('gt_news_auto', !!b.checked); return; }
       if (a === 'usage') { window.__gtUsage = !!b.checked; if (window.gt && window.gt.usageSet) window.gt.usageSet(!!b.checked); return; }
       if (a === 'beta') { location.href = 'beta/'; return; }
       if (a === 'betaapp') { window.open(BETA_APP_URL, '_blank', 'noopener'); return; }
@@ -418,6 +469,8 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     + '#gtnews .gtnh{display:flex;align-items:center;gap:12px}#gtnews .gtnh b{font-size:17px;color:#fff}#gtnews .gtnh button{margin-left:auto}'
     + '#gtnews .gtnv{margin-top:12px}#gtnews .gtnv small{color:var(--acc,#e8b84a);font-size:11.5px;letter-spacing:0;text-transform:none}#gtnews ul{margin:6px 0 0;padding-left:20px}#gtnews li{margin:5px 0;line-height:1.45;color:#d7dae0}'
     + '#gtnews .gtnb{margin:16px 0 0}'
+    + '#gtwn .gth{font-size:14px;margin:14px 0 4px;color:#fff;letter-spacing:.04em}#gtwn .gtwnl{margin:4px 0 6px;padding-left:20px;max-width:820px}#gtwn .gtwnl li{margin:6px 0;line-height:1.55;color:#d7dae0;font-size:13.5px}'
+    + '#gtwn .gtwnd{margin:10px 0 0;border-top:1px solid var(--g-line,#2b2e33);padding-top:8px}#gtwn .gtwnd summary{cursor:pointer;color:#fff;font-weight:700;font-size:14px;letter-spacing:.04em}#gtwn .gtwnd summary:hover{color:var(--g-accent,#e8b84a)}#gtwn .gth span,#gtwn .gtwnd summary span{color:#9aa0a8;font-weight:600;letter-spacing:0}'
     + ':is(#gtab,#gtprob) a{color:var(--acc,#e8b84a)}#gtab .gth{font-size:13px;margin:14px 0 2px;color:#fff;letter-spacing:.04em}#gtprob .gtl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:220px;overflow:auto}'
     + '#gtprob .gtl div{font-size:12.5px;color:#d7dae0;border-left:2px solid #d9534f;padding:2px 8px;word-break:break-word}#gtprob .gtl small{display:block;color:#9aa0a8;font-size:11px}'
     + '#gtab .gtabout{color:#cfd3da;font-size:13.5px;line-height:1.6;margin:6px 0;max-width:720px}#gtab .gtabout b{color:#fff}#gtab a.gtdisc{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#5865f2;color:#fff;font-weight:700;font-size:13.5px;text-decoration:none}#gtab a.gtdisc:hover{background:#4752c4}'
@@ -440,5 +493,5 @@ ${list.map((c) => `<div class="gtnv"><small>${esc(c.date)}</small><ul>${c.items.
     + '@media (max-width:640px){#gttour .gttc.mid{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#gttour .gttg,#gttour .gttc.mid .gtts{grid-template-columns:1fr}#gttour .gttb button{flex:1 1 auto}#gttour .gttb span{display:none}}'
     + '@media (max-width:640px){#gtnews{padding:12px 8px}#gtnews .gtn{max-height:calc(100dvh - 110px);padding:14px}}';
   document.head.appendChild(css);
-  window.__gtnews = { show: showNews, log, report, CHANGES };
+  window.__gtnews = { show: goWhatsNew, log, report, wnList };
 })();

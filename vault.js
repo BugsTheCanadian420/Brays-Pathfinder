@@ -1,5 +1,75 @@
 var GT_HERE = window.__GT_WEB__ ? 'this device' : 'this computer';
 (() => {
+  const nat = { c: window.confirm && window.confirm.bind(window), a: window.alert && window.alert.bind(window), p: window.prompt && window.prompt.bind(window) };
+  const st = document.createElement('style'); st.id = 'gtask-css';
+  st.textContent = `
+#gtask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:gtaskf .14s ease-out}
+#gtask .gtaskb{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:20px 20px 16px;border-radius:14px;background:#15181e;color:#e8eaed;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55);font:inherit;animation:gtasku .16s ease-out}
+#gtask .gtaskm{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#gtask .gtaskm b{display:block;font-size:16px;margin-bottom:6px}
+#gtask .gtaski{width:100%;box-sizing:border-box;margin-top:12px;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0d0f13;color:inherit;font:13px/1.4 ui-monospace,Consolas,monospace}
+#gtask .gtaskr{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+#gtask button{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;padding:8px 16px;border-radius:9px;font-weight:700;font-size:14px;text-align:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e8eaed}
+#gtask button:hover{background:rgba(255,255,255,.11)}
+#gtask button.y{border-color:transparent;background:var(--g-accent,#7ab8e8);color:var(--g-on-accent,#111)}
+#gtask button.y.bad{background:#d9534f;color:#fff}
+#gtask button:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:2px}
+@keyframes gtaskf{from{opacity:0}}@keyframes gtasku{from{opacity:0;transform:translateY(8px) scale(.98)}}
+:root[data-anim=off] #gtask,:root[data-anim=off] #gtask .gtaskb{animation:none}
+@media (max-width:760px){#gtask{align-items:flex-end;padding:10px}#gtask .gtaskr button{flex:1}}`;
+  (document.head || document.documentElement).appendChild(st);
+  const YES = [[/^Delete\b/, 'Delete', 1], [/^Remove\b/, 'Remove', 1], [/^Sign (\S+ )?out\b/, 'Sign out', 1], [/^Take back\b/, 'Take it back', 1], [/^Suspend\b/, 'Suspend', 1], [/^Block\b/, 'Block', 1],
+    [/^Put every setting back\b/, 'Reset', 1], [/^Set the password\b/, 'Set password', 1], [/^Restore\b/, 'Restore', 1], [/^Replace\b/, 'Replace', 0], [/^Make\b/, 'Yes, make it', 0],
+    [/^Change\b/, 'Change', 0], [/^Rename\b/, 'Rename', 0], [/^Create\b/, 'Create', 0], [/^Move\b/, 'Move', 0], [/^Show\b/, 'Rename', 0]];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let cur = null;
+  function box(msg, kind, val) {
+    return new Promise((res) => {
+      if (cur) cur.done(false);
+      const text = String(msg == null ? '' : msg), m = kind === 'ask' ? YES.find((y) => y[0].test(text)) : null;
+      const parts = text.split(/\n\n/), head = parts.length > 1 ? `<b>${esc(parts[0])}</b>${esc(parts.slice(1).join('\n\n'))}` : esc(text);
+      const w = document.createElement('div'); w.id = 'gtask'; w.setAttribute('role', kind === 'ask' ? 'alertdialog' : 'dialog'); w.setAttribute('aria-modal', 'true');
+      w.innerHTML = `<div class="gtaskb"><p class="gtaskm" id="gtaskm">${head}</p>${kind === 'copy' ? `<input class="gtaski" readonly value="${esc(val || '')}" aria-label="Text to copy">` : ''}<div class="gtaskr">${kind === 'ask' ? '<button type="button" class="n">Cancel</button>' : ''}${kind === 'copy' ? '<button type="button" class="c">Copy</button>' : ''}<button type="button" class="y${m && m[2] ? ' bad' : ''}">${kind === 'ask' ? esc(m ? m[1] : 'OK') : kind === 'copy' ? 'Done' : 'OK'}</button></div></div>`;
+      w.setAttribute('aria-labelledby', 'gtaskm');
+      const back = document.activeElement;
+      const done = (v) => { if (!cur || cur.w !== w) return; cur = null; w.remove(); document.removeEventListener('keydown', key, true); try { if (back && back.focus && back.isConnected) back.focus({ preventScroll: true }); } catch (e) {   } res(v); };
+      const key = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('n'))) { e.preventDefault(); e.stopPropagation(); done(true); }
+        else if (e.key === 'Tab') { const bs = [...w.querySelectorAll('button,input')]; const i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+        else e.stopPropagation();
+      };
+      w.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) { if (e.target === w) done(false); return; }
+        if (b.classList.contains('c')) { const i = w.querySelector('input'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { try { document.execCommand('copy'); b.textContent = 'Copied'; } catch (er) {   } }); return; }
+        done(b.classList.contains('y'));
+      });
+      cur = { w, done }; document.addEventListener('keydown', key, true); document.body.appendChild(w);
+      const f = w.querySelector(m && m[2] ? 'button.n' : kind === 'copy' ? 'input' : 'button.y'); if (f) { f.focus({ preventScroll: true }); if (f.select) f.select(); }
+    });
+  }
+  window.gtAsk = (msg) => box(msg, 'ask');
+  const ok = new Map();
+  window.confirm = function (msg) {
+    const text = String(msg == null ? '' : msg), t = ok.get(text);
+    if (t && Date.now() - t < 5000) { ok.delete(text); return true; }
+    const ev = window.event, el = ev && ev.target;
+    if (!el || !el.dispatchEvent || !(ev.type === 'click' || ev.type === 'change')) return nat.c ? nat.c(text) : false;
+    const type = ev.type, val = type === 'change' && 'value' in el ? el.value : null;
+    box(text, 'ask').then((yes) => {
+      if (!yes || !el.isConnected) return;
+      ok.set(text, Date.now());
+      if (type === 'change') { if (val !== null) el.value = val; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      ok.delete(text);
+    });
+    return false;
+  };
+  window.alert = function (msg) { box(msg, 'note'); };
+  window.prompt = function (msg, val) { box(msg, 'copy', val); return null; };
+})();
+(() => {
   const css = document.createElement('style'); css.id = 'gtld-css';
   css.textContent = `
 .gtld{--gtld:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:56px 16px;min-height:280px;text-align:center;opacity:0;animation:gtld-in .35s cubic-bezier(.2,.7,.2,1) var(--gtld-wait,.45s) forwards}
@@ -221,7 +291,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 #settings{zoom:var(--gt-z,1)}
 #vault .card{background:var(--g-panel);border:1px solid var(--g-line);border-radius:3px;box-shadow:none;margin-bottom:8px;padding:10px 12px}
 #vault .card::before,#vault .card::after{display:none!important}
-#vault .vbar{display:flex;gap:8px;align-items:center}
+#vault .vbar{display:flex;gap:8px;align-items:center} .vbar .g.ib.ibw{width:auto!important;padding:0 10px!important;display:inline-flex;align-items:center;gap:6px;font-size:12px}.vbar .g.ib.ibw.on{border-color:var(--g-accent,#7ab8e8);color:var(--g-accent,#7ab8e8)} #gtsrch .vbar button.g.ib.ibw{width:auto;padding:0 9px 0 7px!important;gap:5px;font-size:12px;font-weight:600}#gtsrch .vbar button.g.ib.ibw span{pointer-events:none}@media (max-width:1100px){#gtsrch .vbar button.g.ib.ibw span{display:none}#gtsrch .vbar button.g.ib.ibw{width:30px;padding:0!important}}
 #vault .vbar span{font-size:12px;letter-spacing:0;color:var(--mute);text-transform:none;white-space:nowrap}
 #vault .vbar input{flex:1;margin:0;background:var(--g-deep);border:1px solid #3a3d43;border-radius:3px;padding:6px 10px;font-size:14px;color:#fff}
 #vault .vbar input:focus{outline:0;border-color:var(--g-accent)}
@@ -438,7 +508,8 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .pfdots{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;height:1em}.pfdots i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 #settings .card{max-width:760px;margin-left:auto;margin-right:auto}#settings .acl{display:flex;flex-direction:column;gap:6px;margin:10px 0}#settings .pfrows{display:flex;flex-direction:column;gap:2px;margin:6px 0 8px;border:1px solid var(--g-line,#2b2e33);border-radius:12px;overflow:hidden}#settings .pfrow{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.025)}#settings .pfrow+.pfrow{border-top:1px solid var(--g-line,#2b2e33)}#settings .pfk{width:110px;flex:none;color:var(--mut,#9aa3b2);font-size:13px}#settings .pfv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#settings .pfv small{display:block;white-space:normal;line-height:1.35;margin-top:4px}#settings .pflg{letter-spacing:.08em;font-variant-numeric:tabular-nums}.pfeye{display:inline-flex!important;align-items:center;justify-content:center;width:34px;min-width:34px;padding:0!important}.pfeye[aria-pressed="true"]{color:var(--g-accent,#7ab8e8)!important}.pfmask:not(.show){-webkit-text-security:disc;text-security:disc}
 #gtpfn{order:8;flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;max-width:220px;height:34px;margin:0 6px 0 auto;padding:0 10px 0 3px!important;border-radius:999px!important;border:1px solid var(--g-line,#33363c)!important;background:rgba(255,255,255,.04)!important;color:#e8ecf2!important;font-size:13px;font-weight:700;letter-spacing:0!important;text-transform:none!important;cursor:pointer}header.gtbar:has(#gtbeta) #gtpfn{margin-left:8px}#gtpfn[hidden]{display:none}#gtpfn:hover,#gtpfn[aria-expanded="true"]{border-color:var(--g-accent,#7ab8e8)!important}#gtpfn.out{padding-right:8px!important}.gtav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;font-size:12px;font-weight:800;color:var(--g-on-accent,#0d1015);background:var(--g-accent,#7ab8e8)}.gtav img{width:100%;height:100%;object-fit:cover;display:block}.gtav.out{background:rgba(255,255,255,.08);color:#cfd5de}.gtav svg{width:16px!important;height:16px!important;opacity:1!important}.gtav.big{width:40px;height:40px;font-size:17px}.gtav.big svg{width:22px!important;height:22px!important}.gtav.pfavb{width:44px;height:44px;font-size:18px;margin-right:10px;vertical-align:middle}#gtpfn>svg{width:12px!important;height:12px!important;flex:none;opacity:.7}#gtpfn .gtpft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtpfn.gtdot::after{content:"";position:absolute;top:1px;left:23px;width:9px;height:9px;border-radius:50%;background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 2px var(--g-panel,#1a1c20)}header.gtbar nav button.gtset{display:none!important}header.gtbar #gtbeta{order:7!important;margin-left:auto!important}#gtdl{display:none!important}
-#gtpfm{position:fixed;z-index:9700;min-width:220px;padding:6px;border-radius:14px;border:1px solid var(--g-line,#33363c);background:var(--g-solid,#16181d);box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}#gtpfm .gtpfh{padding:8px 10px 8px;border-bottom:1px solid var(--g-line,#2b2e33);margin-bottom:4px}#gtpfm .gtpfh b{display:block;color:#fff;font-size:14px}#gtpfm .gtpfh small{color:var(--mut,#9aa3b2);font-size:12px}#gtpfm button{display:block;width:100%;text-align:left;padding:9px 10px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#dfe4ea!important;font-size:13.5px;font-weight:600;letter-spacing:0!important;text-transform:none!important;cursor:pointer}#gtpfm button:hover,#gtpfm button:focus-visible{background:rgba(255,255,255,.07)!important;outline:none}#gtpfm .gtpfh{display:flex;align-items:center;gap:10px}#gtpfm .gtpfh>div{min-width:0}#gtpfm .gtpfh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtpfm{max-width:min(300px,calc(100vw - 16px))}#gtpfm button{display:flex!important;align-items:center;gap:10px}#gtpfm button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}#gtpfm button span{flex:1}#gtpfm button[data-pfm=signout]{color:#ffb4ae!important}#gtpfm .gtpfb{font-style:normal;font-size:11px;font-weight:800;color:var(--g-on-accent,#111);background:var(--g-accent,#7ab8e8);border-radius:9px;padding:1px 7px}#gthfab{position:fixed;right:14px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:var(--g-accent,#e6e7ea);border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gthfab:hover{border-color:var(--g-accent,#8fb3d9);background:#26324a}body.gtfn #gthfab{right:58px}body.gthf #gtnfab{right:58px}body.gtfn.gthf #gtnfab{right:102px}body.ovl #gthfab{display:none}body:has(#vsheet .dp) #gthfab{visibility:hidden}#gthfab.gtdot::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 2px #1d2026}@media (max-width:760px){html.gtweb #gthfab{bottom:calc(62px + env(safe-area-inset-bottom,0px));right:64px!important;width:44px;height:44px;border-radius:50%}html.gtweb #gthfab svg{width:20px;height:20px}html.gtweb #gtfnfab{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;right:64px!important;width:44px!important;height:44px!important;border-radius:50%!important;z-index:44}html.gtweb body.gthf #gtfnfab{right:116px!important}html.gtweb #gtfnfab svg{width:20px;height:20px}}
+#gtpfm{position:fixed;z-index:9700;min-width:220px;padding:6px;border-radius:14px;border:1px solid var(--g-line,#33363c);background:var(--g-solid,#16181d);box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}#gtpfm .gtpfh{padding:8px 10px 8px;border-bottom:1px solid var(--g-line,#2b2e33);margin-bottom:4px}#gtpfm .gtpfh b{display:block;color:#fff;font-size:14px}#gtpfm .gtpfh small{color:var(--mut,#9aa3b2);font-size:12px}#gtpfm button{display:block;width:100%;text-align:left;padding:9px 10px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#dfe4ea!important;font-size:13.5px;font-weight:600;letter-spacing:0!important;text-transform:none!important;cursor:pointer}#gtpfm button:hover,#gtpfm button:focus-visible{background:rgba(255,255,255,.07)!important;outline:none}#gtpfm .gtpfh{display:flex;align-items:center;gap:10px}#gtpfm .gtpfh>div{min-width:0}#gtpfm .gtpfh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gtpfm{max-width:min(300px,calc(100vw - 16px))}#gtpfm button{display:flex!important;align-items:center;gap:10px}#gtpfm button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}#gtpfm button span{flex:1}#gtpfm button[data-pfm=signout]{color:#ffb4ae!important}#gtpfm .gtpfb{font-style:normal;font-size:11px;font-weight:800;color:var(--g-on-accent,#111);background:var(--g-accent,#7ab8e8);border-radius:9px;padding:1px 7px}
+.gtpfsw{font-style:normal;font-size:11px;font-weight:800;color:#aeb4bd;background:rgba(255,255,255,.1);border-radius:9px;padding:1px 8px}.gtpfsw.on{color:var(--g-on-accent,#111);background:var(--g-accent,#7ab8e8)}#gthfab{position:fixed;right:14px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:var(--g-accent,#e6e7ea);border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gthfab:hover{border-color:var(--g-accent,#8fb3d9);background:#26324a}body.gtfn #gthfab{right:58px}body.gthf #gtnfab{right:58px}body.gtfn.gthf #gtnfab{right:102px}body.ovl #gthfab{display:none}body:has(#vsheet .dp) #gthfab{visibility:hidden}#gthfab.gtdot::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--g-accent,#7ab8e8);box-shadow:0 0 0 2px #1d2026}@media (max-width:760px){html.gtweb #gthfab{bottom:calc(62px + env(safe-area-inset-bottom,0px));right:64px!important;width:44px;height:44px;border-radius:50%}html.gtweb #gthfab svg{width:20px;height:20px}html.gtweb #gtfnfab{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;right:64px!important;width:44px!important;height:44px!important;border-radius:50%!important;z-index:44}html.gtweb body.gthf #gtfnfab{right:116px!important}html.gtweb #gtfnfab svg{width:20px;height:20px}}
 @media (max-width:560px){#settings .pfrow{flex-wrap:wrap;row-gap:4px}#settings .pfk{width:100%;font-size:12px}}@media (max-width:760px){#gtpfn{max-width:44px;padding:0 3px!important}#gtpfn .gtpft,#gtpfn>svg{display:none}}@media (max-width:560px){html[data-gtab="vault"] #gtpfn{margin-left:6px}html[data-gtab="vault"] header.gtbar #gtbeta{margin-left:6px!important}}
 #settings .acr>b{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#settings .acr>b .acfrom2{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;color:#9fc4e8;background:rgba(122,184,232,.1);border:1px solid rgba(122,184,232,.25);padding:2px 8px 2px 6px;border-radius:999px;line-height:1.3}#settings .acr>b .acfrom2 svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
 #settings .acfrom{display:inline-block;width:max-content;max-width:100%;flex:none;align-self:center;margin:0;font-size:11.5px;color:var(--mut,#9aa3b2);padding:1px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.12)}#settings .acr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--g-line,#2b2e33);border-radius:6px;background:rgba(255,255,255,.03)}#settings .acr.on{border-color:var(--g-accent,#7ab8e8)}#settings .acr b{flex:1;min-width:140px;color:#fff}#settings .acr b span{color:#8b8f97;font-weight:400;margin-left:2px}#settings .acr em{font-style:normal;font-size:12px;color:var(--g-accent,#7ab8e8)}#settings .syst{color:#cfd2d8}#settings .acr small{flex-basis:100%;color:#e0b64a;font-size:11.5px}.acswm{position:fixed;inset:0;z-index:100000;background:rgba(8,9,12,.85);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;letter-spacing:1px}#settings .navtg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#settings .navtg .chip{opacity:.55}#settings .navtg .chip.on{opacity:1}#settings .navtg .chip:disabled{cursor:default;opacity:.8}
@@ -529,7 +600,9 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 /* the footer (champion, element, power) used to overflow narrow tiles and cut the champion icon off; keep it all inside */
 .vt .ft{gap:calc(var(--t)*.02);padding:0 calc(var(--t)*.04) 0 calc(var(--t)*.03);font-size:calc(var(--t)*.19);letter-spacing:-.04em;overflow:hidden}.vt .ft .wl svg{width:calc(var(--t)*.16);height:calc(var(--t)*.16)}
 .vt .tp.cr{background:linear-gradient(90deg,rgba(214,64,56,.5),rgba(214,64,56,.18))}.vt .tp .crf{display:block;flex:none;width:calc(var(--t)*.17);height:calc(var(--t)*.17);color:#ff8a80;filter:drop-shadow(0 0 1px #000)}.vt .tp .crf svg{display:block;width:100%;height:100%}
-#vault .dgrid>div{content-visibility:auto;contain-intrinsic-size:auto 120px} /* only the Inventory groups on screen are laid out and drawn: coming back to Inventory went from ~160 ms to ~65 ms */
+#vault .dgrid>div{content-visibility:auto;contain-intrinsic-size:auto 120px}
+/* content-visibility also clips at the cell's edge: give each cell 6px of drawing room on the sides (pulled back with margins so nothing moves), so tiles at the left/right edge and their hover glow aren't cut off */
+#vault .dgrid>div{padding-left:6px;padding-right:6px;margin-left:-6px;margin-right:-6px} /* only the Inventory groups on screen are laid out and drawn: coming back to Inventory went from ~160 ms to ~65 ms */
 .vt .fr{position:absolute;top:calc(var(--t)*.03);right:calc(var(--t)*.03);width:calc(var(--t)*.26);height:calc(var(--t)*.26);box-sizing:border-box;padding:calc(var(--t)*.02);background:#fff;border-radius:calc(var(--t)*.045);pointer-events:none;z-index:1}.vt .fr img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) invert(1) contrast(2.2)}
 .vt .ft .elv{display:block;flex:none;width:calc(var(--t)*.16);height:calc(var(--t)*.16)}.vt .ft .elv svg{display:block;width:100%;height:100%;color:inherit}
 .vt.mw .ft .elv[style],.vt.Exotic .ft .elv[style]{filter:drop-shadow(0 0 1px rgba(0,0,0,.85))}
@@ -916,6 +989,18 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .dgrid.sep .vsl{font-size:12px;color:var(--mute,#9aa1ab);margin:8px 0 3px}
 .dgrid.sep .dsr>.dsec+.vsl{margin-top:2px}
 .dgrid.sep .dsr>.dc.v{min-height:calc(var(--t) + 6px)!important;height:auto!important}
+.dgrid.sep.under{grid-template-columns:minmax(0,1fr)!important}.dgrid.sep.under>.dsr{margin-top:14px}.dgrid.sep.phone>.dsl{grid-template-columns:minmax(0,1fr)!important}
+/* touch drag (phones and tablets): the bar of places to drop on, and no browser long-press menu or text selection on items */
+#vgrid .vt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.vtdrag{overscroll-behavior:none}
+#vtdock{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;gap:6px;padding:6px;border-radius:14px;background:rgba(12,14,18,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.55);animation:tdin .16s ease-out}
+body:has(#gtw-tabs) #vtdock{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+#vtdock .tdk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 4px;border-radius:10px;border:2px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--cc,#2a2f38) 55%,transparent),rgba(255,255,255,.03));text-align:center}
+#vtdock .tdk.v{--cc:#3b4250}
+#vtdock .tdk b{font-size:13px;line-height:1.2}#vtdock .tdk small{font-size:10.5px;color:#aeb4bd}
+#vtdock .tdk.on{border-color:var(--g-accent,#e8b84a);transform:translateY(-2px)}
+#vtdock .tdk.no{opacity:.38}
+@keyframes tdin{from{opacity:0;transform:translateY(12px)}}
 .ch{display:flex;flex-direction:column;gap:8px;min-width:0;padding-bottom:6px}
 .chb{display:flex;align-items:stretch;gap:3px}
 .cht{position:relative;flex:1;min-width:0;height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 9px;background:linear-gradient(90deg,var(--cc,#3a3d43),rgba(0,0,0,0) 92%) left center/cover;border:0;text-shadow:0 1px 3px #000;overflow:hidden}
@@ -1003,6 +1088,22 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 #gvm .avsp div{display:flex;flex-direction:column;gap:2px}#gvm .avsp b{color:#fff;font-size:13.5px}#gvm .avsp span{color:#c4cad3;font-size:12.5px;line-height:1.4}
 #gvm .aven{margin:0 0 10px}#gvm .aven b{display:block;font-size:12px;color:#cfd5de;margin-bottom:5px}#gvm .aven div{display:flex;gap:3px}#gvm .aven i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.12)}#gvm .aven i.u{background:#e8ecf2}#gvm .aven i.x{background:rgba(255,255,255,.03)}
 #gvm .avmods{display:flex;flex-wrap:wrap;gap:8px}#gvm .avm{width:46px;height:46px;border-radius:8px;overflow:hidden;background:#0d0f13;border:1px solid rgba(255,255,255,.16)}#gvm .avm img{width:100%;height:100%;display:block}#gvm .avm.em{opacity:.45;border-style:dashed}
+/* Bray Style tabs: Overview | Mods | Insight */
+#gvm .gvtabs{display:flex;gap:4px;margin:16px 0 4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--g-line,#2b2e33);width:max-content;max-width:100%;overflow-x:auto}
+#gvm .gvtabs button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;border-radius:9px;font-size:13px;font-weight:700;color:#a3aab4;white-space:nowrap;transition:background-color .15s,color .15s}
+#gvm .gvtabs button:hover{color:#fff;background:rgba(255,255,255,.05)}#gvm .gvtabs button.on{color:#0b0d11;background:var(--gc)}#gvm .gvtabs button:focus-visible{outline:2px solid var(--gc)}
+#gvm .gvtabs i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+#gvm .gvmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px;align-items:start}
+#gvm .gvmd{border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--g-line,#2b2e33);overflow:hidden}#gvm .gvmd.open{grid-column:1/-1;border-color:color-mix(in srgb,var(--gc) 45%,var(--g-line,#2b2e33))}
+#gvm .gvmh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 12px}#gvm .gvmh:hover{background:rgba(255,255,255,.04)}#gvm .gvmh:focus-visible{outline:2px solid var(--gc);outline-offset:-2px}
+#gvm .gvmh img,#gvm .gvmh>i{width:46px;height:46px;border-radius:8px;background:#0d0f13;border:1px solid rgba(255,255,255,.16)}#gvm .gvmd.em .gvmh img{opacity:.45;border-style:dashed}
+#gvm .gvmh span{display:flex;flex-direction:column;gap:2px;min-width:0}#gvm .gvmh em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gc)}#gvm .gvmh b{color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gvm .gvmh small{color:#a3aab4;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#gvm .gvmh u{text-decoration:none;font-size:12px;font-weight:700;color:#cfd5de;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.06)}
+#gvm .gvmd .mpk{margin:0 12px 12px;border-radius:10px}#gvm .gvmd .mpl{max-height:360px;overflow:auto}
+#gvm .avgo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-radius:10px;padding:2px}#gvm .avgo em{font-style:normal;font-size:12px;font-weight:700;color:#a3aab4;margin-left:4px}#gvm .avgo:hover em{color:#fff}#gvm .avgo:hover .avm{border-color:var(--gc)}
+#gvm .avch{float:right;height:24px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:7px!important;text-transform:none;letter-spacing:0}
+#gvm .avcp{margin-top:14px;padding-top:6px;border-top:1px solid var(--g-line,#2b2e33)}#gvm .avcp .dpq h4,#gvm .dpin h4{margin:8px 0 4px;font-size:12px;font-weight:700;color:#a3aab4;text-transform:none;letter-spacing:0}#gvm .avcp .dptr{padding:4px 0;border-radius:8px}#gvm .avcp .dpmu{margin:2px 0;font-size:12px;color:#8b929c}
+#gvm .dpin{padding:10px 0 0}#gvm .dpq{padding:0}#gvm .dptr{padding:5px 6px;border-radius:8px}#gvm .dplo{padding:4px 6px;color:#cfd5de;font-size:13px}#gvm .dpin .dpie .ci{border-left-color:var(--gc)}#gvm .dpin .dpie .ci small{color:var(--gc)}
 @media (max-width:760px){#gvm .avtop{grid-template-columns:1fr}}
 @media (max-width:760px){#gvm .gvlow{grid-template-columns:1fr}}
 @media (max-width:560px){#gvm{padding:0;z-index:9200}#gvm .gvp{border-radius:0;min-height:100%;padding:calc(var(--gt-sat,0px) + 16px) 14px calc(28px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0}#gvm .gvh{padding-right:50px}#gvm .gvx{position:fixed!important;top:calc(var(--gt-sat,0px) + 10px)!important;right:12px!important;z-index:3;width:44px;height:44px;background:rgba(20,22,28,.92)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gvm .gvh .vt{--t:56px}#gvm .gvn h3{font-size:20px}#gvm .gvcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#gvm .gvc{padding:9px}#gvm .gvo{font-size:12.5px;min-height:38px}#gvm .gvo img{width:26px;height:26px}#gvm .gvo em{display:none}}
@@ -1070,6 +1171,7 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 #chpop{background:#1b1c20;border:1px solid var(--g-line);box-shadow:0 6px 20px rgba(0,0,0,.6);padding:4px;min-width:230px}
 #chpop button{display:block;width:100%;text-align:left;background:none;border:0;color:#e6e7ea;font-size:13px;padding:8px 10px;cursor:pointer;border-radius:0}
 #chpop button:hover{background:#2c2e34}
+#chpop button.on{color:var(--g-accent,#7ab8e8)}
 #chpop.sqm{width:300px;max-height:70vh;overflow:auto}#chpop .sqh{font-size:10.5px;letter-spacing:0;text-transform:none;color:#8b8f97;padding:8px 10px 3px}#chpop .sqr{display:flex;align-items:center}#chpop .sqr button{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#chpop .sqr b{cursor:pointer;color:#8b8f97;padding:4px 10px;font-weight:400}#chpop .sqr b:hover{color:#fff}
 .vbar .ib.on{background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff);border-color:#8fb3d9}
 .sbc{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;padding:0 10px}
@@ -1129,7 +1231,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .mpg div{display:flex;align-items:center;gap:6px;font-size:12px;color:#e3e5e9;min-width:0}.mpg b{min-width:28px;text-align:right;font-weight:600}.mpg img{width:18px;height:18px}.mpg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Tighter spacing (Settings): clearly smaller gaps between items, buckets and sections, in every theme (kept last so it wins) */
 :root[data-gcompact="1"] .dc,:root[data-gcompact="1"] .dc.v,:root[data-gcompact="1"] .xg,:root[data-gcompact="1"] .ltiles{gap:2px!important}
-:root[data-gcompact="1"] .dc{padding:1px 0 3px!important;min-height:0!important}
+:root[data-gcompact="1"] .dc{padding-top:1px!important;padding-bottom:3px!important;min-height:0!important} /* top/bottom only: the 6px side room that stops edge tiles and their hover ring being cut off stays */
+/* Tighter spacing also packs the tiles and narrows each character column to fit them (the columns kept their full width before, so the room saved only turned into a wider gap between characters) */
+:root[data-gcompact="1"] .inv{gap:calc(var(--t)*.06)!important}
+:root[data-gcompact="1"] .dgrid:not(.phone):not(.sep){grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px)) minmax(240px,1fr)!important}
+:root[data-gcompact="1"] .dgrid.under:not(.phone):not(.sep){grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px))!important}
+:root[data-gcompact="1"] .dgrid.sep>.dsl{grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1 + (var(--iw,3) - 1)*.06) + 4px))!important}
 :root[data-gcompact="1"] .dsec{margin:4px 0 2px!important}
 :root[data-gcompact="1"] .dgrid{column-gap:8px!important;row-gap:0!important}
 /* Emblems: the name starts after the emblem's own picture (its left square), like DIM, so both stay readable */
@@ -1141,7 +1248,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -1295,7 +1402,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }).join('\n');
     const el = document.createElement('style'); el.id = 'gtth';
     el.textContent = cs + `
-:root[data-gx="1"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--g-layers);background-size:cover;background-position:center;background-repeat:no-repeat}
+:root[data-gx="1"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--g-layers);background-size:cover;background-position:center;background-repeat:no-repeat;transition:opacity .45s ease}
+:root[data-bghold] body::before{opacity:0!important}:root[data-anim=off] body::before{transition:none}
 :root[data-gx="1"][data-dark="1"] header,:root[data-gx="1"][data-dark="1"] nav{background:var(--g-panel)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :root[data-gx="1"] #vault .card,:root[data-gx="1"] #loadouts .card,:root[data-gx="1"] #triumphs .card,:root[data-gx="1"] #organizer .card,:root[data-gx="1"] #optimizer .card,:root[data-gx="1"] #settings .card,:root[data-gx="1"] section.gdark .card{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .kyl{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px}.kyr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--g-line,#2b2e33);font-size:13.5px;color:#d7dae0}.kyb,.kyr kbd{min-width:38px;padding:4px 9px!important;border:1px solid #4a4d54!important;border-bottom-width:2px!important;border-radius:5px!important;background:#15171b!important;color:#fff!important;font:600 12.5px/1.2 ui-monospace,Consolas,monospace!important;letter-spacing:0!important;text-transform:none!important;text-align:center;cursor:pointer}.kyr kbd{cursor:default;color:#aeb3bb!important}.kyb.none{color:#8b8f97!important;border-style:dashed!important}.kyb.ed{border-color:var(--g-accent,#7ab8e8)!important;color:var(--g-accent,#7ab8e8)!important}@media (max-width:1100px){.kyl{grid-template-columns:1fr}}
@@ -1332,7 +1440,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
     r.style.setProperty('--gt-t', SET.tile + 'px'); if (window.__gtfitscale) window.__gtfitscale(); else r.style.setProperty('--gt-z', SET.scale / 100);
-    const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#7ab8e8', rgb = [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16));
+    const sAcc = (() => { try { const a = window.__gtSite && window.__gtSite().accent; return /^#[0-9a-f]{6}$/i.test(a || '') ? a : ''; } catch (e) { return ''; } })();
+    const ac0 = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#7ab8e8', ac = sAcc && ac0.toLowerCase() === '#7ab8e8' ? sAcc : ac0, rgb = [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16));
     const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
     const light = lum > 0.45, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
     r.style.setProperty('--g-accent', ac); r.style.setProperty('--g-accent2', a2); r.style.setProperty('--g-on-accent', light ? '#15171b' : '#ffffff');
@@ -1730,7 +1839,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 <div class="pfrow"><span class="pfk">Login name</span><span class="pfv pflg">${PFAEYE ? lg : stars}</span><button class="g pfeye" data-pfa="eye" title="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-label="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-pressed="${PFAEYE}">${EYE}</button><button class="g" data-pfa="ed-login">Change</button></div>
 <div class="pfrow"><span class="pfk">Password</span><span class="pfv">${DOTS}</span><button class="g" data-pfa="ed-pw">Change</button></div>
 </div>${ed}
-<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p><p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
+<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p>${gt.pfaKey ? `<div class="pfaf pfakey"><input id="pfakeyin" type="password" placeholder="Got an access key from the team? Paste it here" autocomplete="off" spellcheck="false"><button class="g" data-pfa="redeem">Redeem key</button></div><p class="mute pfan">Your role: <b style="color:${roleCol(FLG.role, FLG.cr)}">${esc(roleName(FLG.role, FLG.cr))}</b>. A key from an owner gives this account the role it was made for.</p>` : ''}<p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
@@ -1761,6 +1870,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     help: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 1.5-2 2.5-5 2.5"/>',
     app: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
     music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    mubar: '<rect x="3" y="14" width="18" height="6" rx="2"/><path d="M10 16v2l2-1z"/><path d="M4 4h16M4 9h10"/>',
     out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
     in: '<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 16l4-4-4-4M18 12H8"/>',
   };
@@ -1771,7 +1881,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const ga = window.__gtGetApp && window.__gtGetApp.can() ? window.__gtGetApp.label() : '';
     const hn = (SECN.Help || 0) + (SECN['Help desk'] || 0);
     m.innerHTML = `<div class="gtpfh">${avHTML('gtpfa big')}<div><b>${on ? esc(pdn()) : 'Not signed in'}</b><small>${on ? esc(role) + ' &middot; Pathfinder account' : 'Sign in to bring your Bungie accounts to every device'}</small></div></div>`
-      + mi('set', 'Settings') + (window.__gtMusic && window.__gtMusic.can() ? mi('music', 'Music') : '') + mi('help', 'Help &amp; support', hn ? `<em class="gtpfb">${hn > 9 ? '9+' : hn}</em>` : '') + (ga ? mi('app', esc(ga)) : '')
+      + mi('set', 'Settings') + (window.__gtMusic && window.__gtMusic.can() ? mi('music', 'Music') + (window.__gtMusic.barSet ? mi('mubar', 'Mini player', window.__gtMusic.barOn() ? '<em class="gtpfsw on">On</em>' : '<em class="gtpfsw">Off</em>') : '') : '') + mi('help', 'Help &amp; support', hn ? `<em class="gtpfb">${hn > 9 ? '9+' : hn}</em>` : '') + (ga ? mi('app', esc(ga)) : '')
       + (!D && window.gt && gt.login ? mi('bungie', 'Sign in with Bungie') : '')
       + (on ? mi('signout', 'Sign out') : !PFA || PFA.avail ? mi('signin', 'Sign in to Pathfinder account') : '');
     document.body.appendChild(m);
@@ -1783,6 +1893,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       if (k === 'set') goSettings('', '');
       else if (k === 'help') helpGo();
       else if (k === 'music') window.__gtMusic.open();
+      else if (k === 'mubar') window.__gtMusic.barSet(!window.__gtMusic.barOn());
       else if (k === 'app') window.__gtGetApp.open(b);
       else if (k === 'signin') goSettings('Accounts', 'pfanm');
       else if (k === 'bungie') bLogin();
@@ -1842,6 +1953,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       return run('Changing your password… (locking your key takes a second)', async () => { const r = await gt.pfaChangePw({ old: cur, pw: n1 }); PFAED = ''; setTimeout(() => { PFAMSG = 'Password changed. Sign in with it on your other devices.'; drawSettings(); }, 0); return r; });
     }
     if (a === 'forgot') { HLP.view = 'new'; HLP.kind = 'question'; HLP.msg = 'I forgot my Pathfinder password.\nMy login name is: \nSomething that shows the account is mine (my Bungie name, roughly when I made it): '; HLP.note = ''; const s2 = settingsSec.querySelector('.sni[data-ssec="About & help"]'); if (s2) s2.click(); else drawSettings(); setTimeout(() => { const m = document.getElementById('hmsg'); if (m) { m.scrollIntoView({ block: 'center' }); m.focus(); } }, 60); return; }
+    if (a === 'redeem') {
+      const k = ((document.getElementById('pfakeyin') || {}).value || '').trim(); if (!k) return;
+      try { PFAMSG = 'Checking the key…'; drawSettings(); const r = await gt.pfaKey({ key: k }); flagsLoad(true); PFAMSG = 'Key redeemed: you are now ' + roleName(r.role, r.cr) + '. Settings updates in a moment.'; } catch (er) { PFAMSG = clean(er); }
+      drawSettings(); return;
+    }
     if (a === 'setpw') {
       const n1 = (document.getElementById('pfanpw') || {}).value || '', n2 = (document.getElementById('pfanpw2') || {}).value || '';
       if (n1 !== n2) { PFAMSG = 'The two passwords do not match.'; drawSettings(); return; }
@@ -1853,14 +1969,282 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'logout') { if (!confirm('Sign out of your Pathfinder account on ' + GT_HERE + '? Your Bungie accounts stay signed in here.')) return; return run('Signing out…', () => gt.pfaLogout()); }
     if (a === 'del') { if (!confirm('Delete your Pathfinder account and the sign-ins saved in it? This cannot be undone. Bungie accounts already on your devices stay signed in.')) return; return run('Deleting…', () => gt.pfaDelete()); }
   }
-  let FLG = { flags: {}, dev: false, role: '' };
+  function siteApply() {
+    const st = (FLG && FLG.site) || {}, tabs = st.tabs || {};
+    document.querySelectorAll('#nav button[data-t]').forEach((b) => { const id = b.dataset.t; if (!b.dataset.gtn0) b.dataset.gtn0 = b.textContent; const want = tabs[id] || b.dataset.gtn0; if (b.textContent !== want && !b.children.length) b.textContent = want; });
+    const sa = /^#[0-9a-f]{6}$/i.test(st.accent || '') ? st.accent : ''; if (siteApply.acc !== sa) { siteApply.acc = sa; try { applySet(); } catch (e) {   } }
+    if (window.__gtEdits) window.__gtEdits.apply();
+    window.dispatchEvent(new Event('gtsite'));
+  }
+  const SEK = 'gt.sedit.draft', SEON = 'gt.sedit.on';
+  const SE0 = () => ({ t: {}, h: [], o: {} });
+  const seNorm = (e) => ({ t: (e && e.t && typeof e.t === 'object') ? e.t : {}, h: Array.isArray(e && e.h) ? e.h : [], o: (e && e.o && typeof e.o === 'object') ? e.o : {} });
+  const SEd = { on: false, paused: false, draft: null, orig: new WeakMap(), busy: false, raf: 0, hov: null, edit: null };
+  try { SEd.on = localStorage.getItem(SEON) === '1'; SEd.draft = SEd.on ? seNorm(JSON.parse(localStorage.getItem(SEK) || 'null')) : null; } catch (e) { SEd.on = false; }
+  const sePub = () => seNorm(FLG && FLG.site && FLG.site.edits);
+  const seCur = () => (SEd.on && SEd.draft ? SEd.draft : sePub());
+  const seCount = (e) => Object.keys(e.t).length + e.h.length + Object.keys(e.o).length;
+  const SKIP = '#vgrid .vt,#vtdock,.vghost,#gtask,#gtse,#gtsechip,script,style,textarea,input,select,option,svg,[contenteditable="true"]';
+  const seScope = (el) => { const s = el.closest && el.closest('main>section[id]'); if (s) return el.closest('.admcard') ? '' : s.id; if (el.closest && el.closest('#nav,header')) return 'top'; return 'page'; };
+  const seTxt = (n) => (SEd.orig.has(n) ? SEd.orig.get(n) : n.nodeValue);
+  const SECX = '⟩';
+  function seCtx(el) {
+    for (let x = el; x && x !== document.body && !x.matches('main>section'); x = x.parentElement) {
+      if (x.id && !/^gt(se|ask)/.test(x.id)) return '#' + x.id;
+      for (const a of ['t', 'ssec', 'si', 'ni', 'uis', 'sk']) if (x.dataset && x.dataset[a]) return a + ':' + x.dataset[a];
+      const hd = x.querySelector && x.querySelector(':scope > h2, :scope > h3, :scope > .thh'); if (hd && x.children.length > 1) return 'h:' + seSigText(hd);
+    }
+    return '';
+  }
+  const seTKey = (host, o) => seScope(host) + '|' + seCtx(host) + SECX + o;
+  const seTextFor = (E, sc, host, o) => { const a = E.t[sc + '|' + seCtx(host) + SECX + o]; return a != null ? a : E.t[sc + '|' + o]; };
+  function seShow(n, v, sp0) {
+    const sp = sp0 || (n && n.parentElement && n.parentElement.classList.contains('gtse-t') ? n.parentElement : null);
+    if (v == null) { if (sp) { if (n) sp.replaceWith(n); else sp.remove(); } return; }
+    if (!sp) { const p = n.parentElement, cs = getComputedStyle(p), s2 = document.createElement('span'); s2.className = 'gtse-t'; s2.style.setProperty('--gtse-fs', cs.fontSize); s2.style.setProperty('--gtse-ls', cs.letterSpacing); n.replaceWith(s2); s2.appendChild(n); s2.dataset.v = v; return; }
+    if (sp.dataset.v !== v) sp.dataset.v = v;
+  }
+  function seSigText(el) { let s = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && s.length < 80) s += seTxt(n); return s.replace(/\s+/g, ' ').trim().slice(0, 60); }
+  const seCls = (el) => [...el.classList].filter((x) => !/^(on|son|open|over|dragging|active|sel|gtse-)/.test(x)).sort()[0] || el.tagName.toLowerCase();
+  function seSig(el) {
+    if (el.id && !/^gt(se|ask)/.test(el.id)) return '#' + el.id;
+    const k = el.querySelector && el.querySelector(':scope input[data-sk]'); if (el.classList.contains('sx') && k) return 'sx:' + k.dataset.sk;
+    for (const a of ['t', 'ssec', 'si', 'ni', 'uis']) if (el.dataset && el.dataset[a]) return a + ':' + el.dataset[a];
+    const c = seCls(el);
+    const hd = el.children.length > 1 && el.querySelector(':scope > h2, :scope > h3, :scope > h4, :scope > .thh, :scope > .admswg'); if (hd) return c + ':' + seSigText(hd);
+    return c + ':' + seSigText(el);
+  }
+  function seBoxSig(el) {
+    if (el.id && !/^gt(se|ask)/.test(el.id)) return '#' + el.id;
+    const hd = el.children.length > 1 && el.querySelector(':scope > h2, :scope > h3, :scope > h4, :scope > .thh, :scope > .admswg'); if (hd) return seCls(el) + ':' + seSigText(hd);
+    return seCls(el) + ':~' + [...el.children].map((x) => seSig(x).slice(0, 24)).sort().slice(0, 3).join('·');
+  }
+  function seSel(sig) {
+    if (sig[0] === '#') return '#' + CSS.escape(sig.slice(1));
+    const p = sig.slice(0, sig.indexOf(':')); if (!p) return null;
+    if (p === 'sx') return '.sx'; if (['t', 'ssec', 'si', 'ni', 'uis'].includes(p)) return '[data-' + p + ']';
+    return '.' + CSS.escape(p) + (/^[a-z][a-z0-9]*$/.test(p) ? ', ' + p : '');
+  }
+  const seKind = (el) => el.tagName + '.' + seCls(el);
+  const seRun = (el) => { const p = el.parentElement; if (!p) return [el]; const all = [...p.children].filter((x) => x === el || (x.getClientRects().length && !x.classList.contains('gtse-x'))), i = all.indexOf(el), k = seKind(el);   let a = i, b = i; while (a > 0 && seKind(all[a - 1]) === k) a--; while (b < all.length - 1 && seKind(all[b + 1]) === k) b++; return all.slice(a, b + 1); };
+  const seOk = (el) => el && el.nodeType === 1 && el !== document.body && !el.closest(SKIP) && !el.matches('main,main>section,body>*:not(#nav):not(header)') && seScope(el) && !el.closest('.admcard,#gtse,#gtsechip');
+  function seBlock(t, up) {
+    let el = t && (t.nodeType === 3 ? t.parentElement : t), lv = 0, own = null, ownLv = 0; const list = [];
+    while (el && el !== document.body) {
+      if (seOk(el)) { const d = getComputedStyle(el).display, p = el.parentElement; if (d !== 'inline' && d !== 'contents' && p && el.getBoundingClientRect().height > 8) { if ([...p.children].filter((x) => seKind(x) === seKind(el)).length > 1) list.push([el, lv]); else if (!own && [...el.childNodes].some((x) => x.nodeType === 3 && x.nodeValue.trim())) { own = el; ownLv = lv; } } }
+      el = el.parentElement; lv++;
+    }
+    if (own && (!list.length || list[0][1] - ownLv > 4)) list.unshift([own, ownLv]);
+    const x = list[up || 0]; return x ? x[0] : null;
+  }
+  const seKey = (el, s) => seScope(el) + '|' + s;
+  function seApply(root) {
+    const E = seCur(); if (!seCount(E) && !SEd.on && !document.querySelector('.gtse-t,.gtse-h,.gtse-x')) return;
+    SEd.busy = true;
+    try {
+      const r = root && root.nodeType === 1 ? root : document.body;
+      const want = new Map(); Object.keys(E.t).forEach((k) => { const o = k.slice(k.indexOf(SECX) >= 0 ? k.indexOf(SECX) + 1 : k.indexOf('|') + 1); want.set(o, true); });
+      if (!(r.closest && r.closest(SKIP))) {
+        if (want.size) {
+          const w = document.createTreeWalker(r, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeType === 1 ? (n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+          let n; const todo = [];
+          while ((n = w.nextNode())) { const o = n.nodeValue.trim(); if (!want.has(o)) continue; const host = n.parentElement.classList.contains('gtse-t') ? n.parentElement.parentElement : n.parentElement, sc = seScope(host); if (!sc) continue; const v = seTextFor(E, sc, host, o); todo.push([n, v == null ? null : n.nodeValue.replace(o, v)]); }
+          todo.forEach(([x, v]) => seShow(x, v));
+        }
+        (r.matches && r.matches('.gtse-t') ? [r] : []).concat([...r.querySelectorAll('.gtse-t')]).forEach((sp) => { const n = sp.firstChild; if (!n || !want.has(n.nodeValue.trim())) seShow(n, null, sp); });
+      }
+      const H = new Set(E.h.filter((k) => k[0] !== '!')), R = new Set(E.h.filter((k) => k[0] === '!').map((k) => k.slice(1)));
+      const sels = new Set(); E.h.forEach((k) => { const s = seSel(k.slice(k.indexOf('|') + 1)); if (s) sels.add(s); });
+      document.querySelectorAll('.gtse-h,.gtse-x').forEach((x) => { if (r.contains(x) || x.contains(r)) sels.add(x.id ? '#' + CSS.escape(x.id) : seSel(seSig(x)) || '.gtse-h'); });
+      if (sels.size) {
+        const q = [...sels].join(','), cand = (r.matches && r.matches(q) ? [r] : []).concat([...r.querySelectorAll(q)]);
+        cand.forEach((b) => { if (b.closest('#vgrid .vt') || b.closest(SKIP)) return; const sc = seScope(b); if (!sc) return; const key = sc + '|' + seSig(b), hid = H.has(key), rem = R.has(key); if (b.classList.contains('gtse-h') !== hid) b.classList.toggle('gtse-h', hid); if (b.classList.contains('gtse-x') !== rem) b.classList.toggle('gtse-x', rem); });
+      }
+      Object.entries(E.o).forEach(([key, list]) => {
+        const [sc, csig] = [key.slice(0, key.indexOf('|')), key.slice(key.indexOf('|') + 1)];
+        const sec = sc === 'page' || sc === 'top' ? document.body : document.getElementById(sc); if (!sec || !(r === document.body || sec.contains(r) || r.contains(sec))) return;
+        const q = seSel(csig); if (!q) return;
+        const box = [...(sec.matches(q) ? [sec] : []), ...sec.querySelectorAll(q)].find((x) => x.children.length > 1 && !x.closest('#vgrid .vt') && seScope(x) === sc && seBoxSig(x) === csig); if (!box) return;
+        const by = new Map(); [...box.children].forEach((x) => { const s = seSig(x); if (!by.has(s)) by.set(s, x); });
+        const want = list.map((s) => by.get(s)).filter(Boolean); if (want.length < 2) return;
+        const slots = [...box.children].filter((x) => want.includes(x)); if (slots.every((x, i) => x === want[i])) return;
+        const marks = slots.map((x) => { const m = document.createComment('se'); box.insertBefore(m, x); return m; });
+        want.forEach((x, i) => box.insertBefore(x, marks[i])); marks.forEach((m) => m.remove());
+      });
+    } finally { SEd.busy = false; }
+  }
+  const SEQ = new Set();
+  const seObs = new MutationObserver((ms) => {
+    if (SEd.busy) return; const E = seCur(); if (!seCount(E) && !SEd.on) return;
+    for (const m of ms) { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (t && !(t.closest && t.closest('#vgrid .vt,#gtse,#gtsechip,#vtdock,.gtse-line'))) SEQ.add(t); }
+    if (!SEQ.size || SEd.raf) return;
+    SEd.raf = requestAnimationFrame(() => { SEd.raf = 0; const roots = [...SEQ].filter((x, i, a) => x.isConnected && !a.some((y) => y !== x && y.contains(x))); SEQ.clear(); roots.forEach((x) => seApply(x)); if (SEd.on) seBar(); });
+  });
+  seObs.observe(document.documentElement, { childList: true, subtree: true, characterData: false });
+  function seSave() { try { localStorage.setItem(SEK, JSON.stringify(SEd.draft)); } catch (e) {   } seBar(); }
+  function seBar() {
+    let b = document.getElementById('gtse');
+    if (SEd.on && PFA && PFA.on && !PFA.owner) { SEd.on = false; SEd.draft = null; try { localStorage.removeItem(SEK); localStorage.removeItem(SEON); } catch (e) {   } }
+    if (!SEd.on) { if (b) b.remove(); const c = document.getElementById('gtsechip'); if (c) c.remove(); document.documentElement.classList.remove('gtse-on', 'gtse-pause'); return; }
+    document.documentElement.classList.add('gtse-on');
+    if (!b) { b = document.createElement('div'); b.id = 'gtse'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Site Edits'); document.body.appendChild(b); }
+    const n = seCount(SEd.draft);
+    const h = `<b>Site Edits</b><span>Click to use the app as normal &middot; <em>double-click</em> text to change it &middot; hover anything to move, hide or remove it</span><span class="gtsen">${n} change${n === 1 ? '' : 's'}</span><button type="button" data-se="undo"${seHist.length ? '' : ' disabled'}>Undo last</button><button type="button" data-se="discard">Discard</button><button type="button" class="y" data-se="lock">Lock &amp; publish</button>`;
+    if (b.innerHTML !== h) b.innerHTML = h;
+  }
+  const seHist = [];
+  function seSet(fn) { seHist.push(JSON.stringify(SEd.draft)); if (seHist.length > 50) seHist.shift(); fn(SEd.draft); seSave(); seApply(); }
+  function seHov(bk) { if (SEd.hov && SEd.hov !== bk) SEd.hov.classList.remove('gtse-hv'); SEd.hov = bk; if (bk) bk.classList.add('gtse-hv'); seChip(bk); }
+  function seChip(bk) {
+    let c = document.getElementById('gtsechip');
+    if (!bk || SEd.edit || SEd.drag) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement('div'); c.id = 'gtsechip'; document.body.appendChild(c); }
+    const hid = bk.classList.contains('gtse-h'), many = seRun(bk).length > 1, outer = seBlock(bk.parentElement);
+    const h = `${many ? '<span class="gr" data-se="grip" title="Drag to move it up or down in its section">&#10303; Move</span>' : ''}<button type="button" data-se="hide" title="${hid ? 'Show it again' : 'Hidden for everyone else; you still see it striped while unlocked'}">${hid ? 'Show' : 'Hide'}</button><button type="button" data-se="remove" title="Gone for everyone, you too. Bring it back from Owner &gt; Site Edits">Remove</button>${outer ? '<button type="button" data-se="outer" title="Pick the bigger box around this">&#8689; Bigger</button>' : ''}`;
+    if (c.innerHTML !== h) c.innerHTML = h;
+    const r = bk.getBoundingClientRect(), cw = c.offsetWidth || 220; c.style.left = Math.max(4, Math.min(innerWidth - cw - 4, r.right - cw)) + 'px'; c.style.top = (r.top > 40 ? r.top - 32 : Math.min(innerHeight - 40, r.bottom + 4)) + 'px'; c._bk = bk;
+  }
+  function seDeep(el, x, y) {
+    for (let i = 0; i < 12 && el; i++) {
+      const k = [...el.children].find((c) => { if (c.matches('script,style') || c.closest(SKIP)) return false; const r = c.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+      if (!k) break; el = k;
+    }
+    return el;
+  }
+  let seMv = null;
+  document.addEventListener('pointermove', (e) => {
+    if (!SEd.on || SEd.drag || SEd.edit || e.pointerType === 'touch') return;
+    const tg = e.target, x = e.clientX, y = e.clientY; if (seMv) return;
+    seMv = requestAnimationFrame(() => {
+      seMv = null; if (!SEd.on || SEd.drag || SEd.edit) return;
+      if (tg.closest && tg.closest('#gtse,#gtsechip,#gtask')) return;
+      if (SEd.pin && SEd.pin.isConnected && SEd.pin.contains(tg)) return;
+      SEd.pin = null; const bk = seBlock(seDeep(tg, x, y)); if (bk !== SEd.hov) seHov(bk);
+    });
+  }, true);
+  window.addEventListener('scroll', () => { if (SEd.on && SEd.hov && document.getElementById('gtsechip')) seChip(SEd.hov); }, true);
+  function seTextEl(t) { let el = t && (t.nodeType === 3 ? t.parentElement : t); while (el && el !== document.body) { if (el.closest(SKIP) || !seScope(el) || el.closest('.admcard')) return null; if ([...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) return el; el = el.parentElement; } return null; }
+  function seEditText(el, at) {
+    if (el.classList.contains('gtse-t')) { at = el.firstChild; el = el.parentElement; }
+    const nodes = [...el.childNodes].map((x) => (x.nodeType === 1 && x.classList.contains('gtse-t') ? x.firstChild : x)).filter((x) => x && x.nodeType === 3 && x.nodeValue.trim()); if (!nodes.length) return;
+    const n = (at && nodes.includes(at)) ? at : nodes.sort((a, b) => b.nodeValue.trim().length - a.nodeValue.trim().length)[0], o = n.nodeValue.trim(), key = seTKey(el, o);
+    const shown = n.parentElement.classList.contains('gtse-t') ? n.parentElement : n, now = shown === n ? o : (shown.dataset.v || '').trim();
+    const span = document.createElement('span'); span.className = 'gtse-ed'; span.contentEditable = 'true'; span.spellcheck = true; span.textContent = now;
+    SEd.edit = { n, span }; shown.replaceWith(span); seChip(null);
+    const r = document.createRange(); r.selectNodeContents(span); const s = getSelection(); s.removeAllRanges(); s.addRange(r); span.focus();
+    const done = (keep) => {
+      if (!SEd.edit || SEd.edit.span !== span) return; SEd.edit = null;
+      const v = span.textContent.replace(/\s+/g, ' ').trim(); span.replaceWith(shown);
+      if (keep && v !== now) seSet((d) => { delete d.t[seScope(el) + '|' + o]; if (!v || v === o) delete d.t[key]; else d.t[key] = v; });
+    };
+    span.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') { e.preventDefault(); done(false); } e.stopPropagation(); });
+    ['keyup', 'keypress', 'input'].forEach((t) => span.addEventListener(t, (e) => e.stopPropagation()));
+    span.addEventListener('blur', () => done(true));
+  }
+  const seReplayed = new WeakSet(); let seWait = null;
+  const seFree = (t) => !t.closest || t.closest('#gtask,.admcard,[data-ssec="Owner"]');
+  document.addEventListener('click', (e) => {
+    if (!SEd.on || seReplayed.has(e)) return;
+    const sb = e.target.closest && e.target.closest('#gtse [data-se],#gtsechip [data-se]');
+    if (sb) { e.preventDefault(); e.stopPropagation(); return seAct(sb.dataset.se, sb); }
+    if (e.target.closest && e.target.closest('#gtse,#gtsechip')) return;
+    if (e.target.closest && e.target.closest('.gtse-ed')) { e.preventDefault(); e.stopPropagation(); return; }
+    if (seFree(e.target) || !seTextEl(e.target)) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (seWait) { clearTimeout(seWait.t); seWait = null; }
+    if (e.detail > 1) return;
+    const tgt = e.target, init = { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey };
+    seWait = { t: setTimeout(() => { seWait = null; if (!tgt.isConnected) return; const ev = new MouseEvent('click', init); seReplayed.add(ev); tgt.dispatchEvent(ev); }, 260) };
+  }, true);
+  document.addEventListener('dblclick', (e) => {
+    if (!SEd.on || seFree(e.target) || (e.target.closest && e.target.closest('#gtse,#gtsechip,.gtse-ed'))) return;
+    const t = seTextEl(e.target) || seTextEl(seDeep(e.target, e.clientX, e.clientY)); if (!t) return;
+    e.preventDefault(); e.stopPropagation(); if (seWait) { clearTimeout(seWait.t); seWait = null; }
+    let at = null; try { const cp = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (cp && cp.startContainer.nodeType === 3 && cp.startContainer.parentElement === t) at = cp.startContainer; } catch (er) {   }
+    seEditText(t, at);
+  }, true);
+  async function seAct(a, b) {
+    const ch = document.getElementById('gtsechip'), bk = ch && ch._bk;
+    if (a === 'undo') { const p = seHist.pop(); if (p) { SEd.draft = seNorm(JSON.parse(p)); seSave(); seApply(); document.querySelectorAll('.gtse-x').forEach((x) => seApply(x.parentElement || document.body)); } return; }
+    if (a === 'outer') { const o = bk && seBlock(bk.parentElement); if (o) { SEd.pin = o; seHov(o); } return; }
+    if (a === 'hide') { if (!bk) return; const k = seKey(bk, seSig(bk)); seSet((d) => { const i = d.h.indexOf(k); if (i >= 0) d.h.splice(i, 1); else d.h.push(k); }); seChip(bk); return; }
+    if (a === 'remove') { if (!bk) return; const k = '!' + seKey(bk, seSig(bk)); seSet((d) => { d.h = d.h.filter((x) => x !== k.slice(1)); if (!d.h.includes(k)) d.h.push(k); }); seHov(null); return; }
+    if (a === 'discard') { if (!(await window.gtAsk('Discard your unpublished site edits?\n\nThe app goes back to what everyone sees now.'))) return; seLock(false); return; }
+    if (a === 'lock') {
+      const n = seCount(SEd.draft);
+      if (!(await window.gtAsk('Lock and publish your site edits?\n\n' + n + ' change' + (n === 1 ? '' : 's') + ' go to every copy of Pathfinder (stable, beta, dev and the PC app) within 10 minutes.'))) return;
+      b.disabled = true; b.textContent = 'Publishing…';
+      try {
+        const base = JSON.parse(JSON.stringify((ADM && ADM.site) || (FLG && FLG.site) || {})); delete base.by; delete base.at;
+        const r = await admCall('PUT', '/site', { site: { ...base, edits: SEd.draft } });
+        if (!r || !r.site || (seCount(SEd.draft) && !r.site.edits)) throw new Error('The server did not keep the edits. Its token service needs the Site Edits update.');
+        if (ADM) ADM.site = r.site; FLG.site = r.site; seLock(true); siteApply(); flagsLoad(true);
+        alert('Published. Every copy of Pathfinder shows your edits within 10 minutes.');
+      } catch (er) { b.disabled = false; b.textContent = 'Lock & publish'; alert('Could not publish: ' + clean(er)); }
+    }
+  }
+  function seLock(kept) { SEd.on = false; SEd.draft = null; SEd.pin = null; seHist.length = 0; if (seWait) { clearTimeout(seWait.t); seWait = null; } try { localStorage.removeItem(SEK); localStorage.removeItem(SEON); } catch (e) {   } if (SEd.hov) SEd.hov.classList.remove('gtse-hv'); seBar(); seApply(); try { aDraw(); } catch (e) {   } const E = seCur(); document.querySelectorAll('.gtse-h,.gtse-x').forEach((x) => { const k = seKey(x, seSig(x)); if (!E.h.includes(k)) x.classList.remove('gtse-h'); if (!E.h.includes('!' + k)) x.classList.remove('gtse-x'); }); if (!kept) location.reload(); }
+  function seUnlock() { SEd.on = true; SEd.draft = JSON.parse(JSON.stringify(sePub())); try { localStorage.setItem(SEON, '1'); } catch (e) {   } seSave(); seApply(); }
+  document.addEventListener('pointerdown', (e) => {
+    const g = SEd.on && e.target.closest && e.target.closest('#gtsechip [data-se="grip"]'); if (!g) return;
+    const bk = document.getElementById('gtsechip')._bk; if (!bk) return; e.preventDefault();
+    const run = seRun(bk).filter((x) => !x.classList.contains('gtse-x')), line = document.createElement('div'); line.className = 'gtse-line'; document.body.appendChild(line);
+    const r0 = run[0].getBoundingClientRect(), r1 = run[1] && run[1].getBoundingClientRect(), vert = !r1 || r1.top >= r0.bottom - 4;
+    SEd.drag = { bk, box: bk.parentElement, run, vert, line, ref: null, end: false }; bk.classList.add('gtse-dr'); seChip(null);
+    try { g.setPointerCapture(e.pointerId); } catch (er) {   }
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    const d = SEd.drag; if (!d) return; e.preventDefault();
+    const kids = d.run.filter((x) => x !== d.bk), rs = kids.map((x) => x.getBoundingClientRect()); if (!kids.length) return;
+    let i;
+    if (d.vert) { i = rs.findIndex((r) => e.clientY < r.top + r.height / 2); } else { let bd = 1e9; rs.forEach((r, j) => { const dd = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (dd < bd) { bd = dd; i = j; } }); if (e.clientX > rs[i].left + rs[i].width / 2) i = i + 1 < kids.length && rs[i + 1].top < rs[i].bottom ? i + 1 : (i === kids.length - 1 ? -1 : i + 1); }
+    d.ref = i < 0 ? null : kids[i]; d.end = i < 0;
+    const r = i < 0 ? rs[rs.length - 1] : rs[i], edge = i < 0 ? (d.vert ? r.bottom : r.right) : (d.vert ? r.top : r.left);
+    d.line.style.cssText = d.vert ? `left:${r.left}px;top:${edge - 2}px;width:${r.width}px;height:4px` : `left:${edge - 2}px;top:${r.top}px;width:4px;height:${r.height}px`;
+    if (e.clientY < 70) scrollBy(0, -12); else if (e.clientY > innerHeight - 90) scrollBy(0, 12);
+  }, true);
+  const seDrop = () => {
+    const d = SEd.drag; if (!d) return; SEd.drag = null; d.line.remove(); d.bk.classList.remove('gtse-dr');
+    if (!d.ref && !d.end) return;
+    const kids = d.run.filter((x) => x !== d.bk), last = d.run[d.run.length - 1] === d.bk ? kids[kids.length - 1] : d.run[d.run.length - 1];
+    d.box.insertBefore(d.bk, d.ref || last.nextSibling);
+    const all = [...d.box.children].filter((x) => seKind(x) === seKind(d.bk)), key = seKey(d.box, seBoxSig(d.box));
+    seSet((dr) => { dr.o[key] = all.map(seSig); });
+  };
+  document.addEventListener('pointerup', seDrop, true); document.addEventListener('pointercancel', () => { const d = SEd.drag; if (d) { d.ref = null; d.end = false; seDrop(); } }, true);
+  window.__gtEdits = { on: () => SEd.on, unlock: seUnlock, lock: () => seAct('lock', document.querySelector('#gtse [data-se="lock"]') || document.createElement('button')), count: () => seCount(seCur()), list: () => seCur(), apply: seApply,
+    drop: (kind, key) => { seSet((d) => { if (kind === 't') delete d.t[key]; else if (kind === 'o') delete d.o[key]; else d.h = d.h.filter((x) => x !== key); }); seApply(); } };
+  const seCss = document.createElement('style'); seCss.id = 'gtse-css';
+  seCss.textContent = `:root:not(.gtse-on) .gtse-h,.gtse-x{display:none!important}
+:root.gtse-on .gtse-h{opacity:.35;background-image:repeating-linear-gradient(135deg,rgba(255,80,80,.18) 0 6px,transparent 6px 12px)!important}
+:root.gtse-on .gtse-hv{outline:2px dashed var(--g-accent,#e8b84a)!important;outline-offset:2px}
+.gtse-ed{outline:2px solid var(--g-accent,#e8b84a);outline-offset:2px;border-radius:3px;background:rgba(255,255,255,.06);min-width:1ch;display:inline-block;cursor:text;-webkit-user-select:text!important;user-select:text!important}
+.gtse-t{font-size:0!important;letter-spacing:0!important}.gtse-t::after{content:attr(data-v);font-size:var(--gtse-fs);letter-spacing:var(--gtse-ls)}
+.gtse-dr{opacity:.45}.gtse-line{position:fixed;z-index:2147482999;background:var(--g-accent,#e8b84a);border-radius:2px;pointer-events:none;box-shadow:0 0 8px var(--g-accent,#e8b84a)}
+#gtse{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147482990;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:8px 10px 8px 14px;border-radius:14px;background:#15181e;color:#e8eaed;border:2px solid var(--g-accent,#e8b84a);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px}
+#gtse b{color:var(--g-accent,#e8b84a)}#gtse span{color:#aeb4bd}#gtse em{color:#e8eaed;font-style:normal;font-weight:700}#gtse .gtsen{color:#e8eaed;font-weight:700}
+#gtse button,#gtsechip button,#gtsechip .gr{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-weight:700}
+#gtse button:hover,#gtsechip button:hover,#gtsechip .gr:hover{background:rgba(255,255,255,.12)}#gtse button[disabled]{opacity:.4;cursor:default}
+#gtse button.y{background:var(--g-accent,#e8b84a);color:var(--g-on-accent,#111);border-color:transparent}
+#gtsechip{position:fixed;z-index:2147482995;display:flex;gap:4px;align-items:center;padding:3px;border-radius:9px;background:#15181e;border:1px solid var(--g-accent,#e8b84a);box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:12px;color:#e8eaed;white-space:nowrap}
+#gtsechip .gr{cursor:grab;touch-action:none;user-select:none;color:var(--g-accent,#e8b84a)}
+#gtsechip [data-se="remove"]{color:#ff8a80}
+body:has(#gtse){padding-bottom:70px}`;
+  document.head.appendChild(seCss);
+  setTimeout(() => { if (SEd.on) seBar(); seApply(); }, 0);
+  let FLG = { flags: {}, dev: false, role: '', cr: '', roles: null, site: null };
+  const ROLEDEF = { '': ['User', '#9aa1ab'], tester: ['Tester', '#4fd1b5'], dev: ['Developer', '#7ab8e8'], founder: ['Founder', '#e8b84a'], owner: ['Owner', '#f2b441'] };
+  const madeRoles = () => ((FLG.roles && Array.isArray(FLG.roles.c)) ? FLG.roles.c : []);
+  const roleName = (role, cr) => { const m = cr && madeRoles().find((x) => x.id === cr); if (m) return m.n; const b = FLG.roles && FLG.roles.b && FLG.roles.b[role || '']; return (b && b.n) || (ROLEDEF[role || ''] || ROLEDEF[''])[0]; };
+  const roleCol = (role, cr) => { const m = cr && madeRoles().find((x) => x.id === cr); if (m) return m.c; const b = FLG.roles && FLG.roles.b && FLG.roles.b[role || '']; return (b && b.c) || (ROLEDEF[role || ''] || ROLEDEF[''])[1]; };
+  window.__gtRoleName = roleName; window.__gtSite = () => FLG.site || {};
   const RANK = { '': 0, tester: 1, dev: 2, founder: 3, owner: 4 }, LVR = { on: 0, tester: 1, dev: 2, founder: 3, owner: 4 };
   const LVNAME = { on: 'Everyone', tester: 'Testers', dev: 'Developers', founder: 'Founders', owner: 'Owner', off: 'Nobody' };
   const LVSEE = { on: 'everyone sees it', tester: 'testers and up see it', dev: 'developers and up see it', founder: 'founders and the owner see it', owner: 'only the owner sees it', off: 'hidden for everyone' };
   const asPlayer = () => { try { return localStorage.getItem('gt_asplayer') === '1'; } catch (e) { return false; } };
   const devOff = () => { try { const a = JSON.parse(localStorage.getItem('gt_devoff')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const myRank = () => (asPlayer() ? 0 : RANK[FLG.role] || (FLG.dev ? 2 : 0));
-  const seesLv = (l, name) => (l === 'on' ? true : l === 'off' || !(l in LVR) ? false : myRank() >= LVR[l] && !devOff().includes(name));
+  const seesLv = (l, name) => (l === 'on' ? true : /^r:/.test(l) ? !asPlayer() && (FLG.cr === l.slice(2) || myRank() >= 3) && !devOff().includes(name) : l === 'off' || !(l in LVR) ? false : myRank() >= LVR[l] && !devOff().includes(name));
   const OFFDEF = new Set(['opt-music']);
   window.__gtRole = () => FLG.role || '';
   window.__gtFlag = (name, dflt) => { const l = FLG.flags[name]; if (!l) return dflt === undefined ? true : !!dflt; return seesLv(l, name); };
@@ -1868,7 +2252,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   window.__gtPfaOn = () => { try { return !!(PFA && PFA.on); } catch (e) { return false; } };
   window.addEventListener('gtflags', () => { document.querySelectorAll('[data-fl]').forEach((el) => { el.hidden = !window.__gtFlag(el.dataset.fl, true); }); });
   window.__gtTabLocked = (id) => !['vault', 'home', 'settings'].includes(id) && !window.__gtFlag('tab-' + id, true);
-  const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab' };
+  const FNAME = { 'maint-bar': 'Maintenance bar in the app', 'tab-targets': 'Shopping tab', 'opt-music': 'Music player' };
   const fName = (k) => FNAME[k] || (/^tab-/.test(k) && window.__gtnav && window.__gtnav.name && window.__gtnav.name(k.slice(4)) ? window.__gtnav.name(k.slice(4)) + ' tab' : k);
   window.__gtDevFeature = (name) => seesLv(FLG.flags[name] || 'dev', name);
   function annShow(a) {
@@ -1904,15 +2288,16 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('[data-vsrf]')) return; const q = ((document.getElementById('vq') || {}).value || '').replace(/\b[a-z]+:\S+/gi, '').replace(/"/g, '').trim(); const nb = document.querySelector('#nav button[data-t=finder]'); if (nb) nb.click(); setTimeout(() => { const f = document.getElementById('fdq'); if (f && q) { f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); });
   let FLAT = 0; const flagsLoad = (force) => { if (!window.gt || !gt.flagsGet) return; FLAT = Date.now(); gt.flagsGet({ force: !!force }).then((r) => {
     annShow(r && r.ann); TABN = (r && r.tabs) || {}; tabNoteShow();
-    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '', mycl: (r && Array.isArray(r.mycl)) ? r.mycl : [] };
+    const was = JSON.stringify(FLG); FLG = { flags: (r && r.flags) || {}, dev: !!(r && r.dev), role: (r && r.role) || '', cr: (r && r.cr) || '', roles: (r && r.roles) || null, site: (r && r.site) || null, looks: (r && r.looks) || {}, mylook: (r && r.mylook) || '', mycl: (r && Array.isArray(r.mycl)) ? r.mycl : [] }; siteApply();
     if (r && r.cl && r.looks && Object.keys(r.looks).length) { const w4 = JSON.stringify(CLD); clSync(r.cl); if (SET.ui && /^c-/.test(SET.ui) && !LOCK[SET.ui]) { switchUi('beta'); saveSet(); } if (w4 !== JSON.stringify(CLD)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && r.looks && Object.keys(r.looks).length) { try { localStorage.setItem('gt.looks.c', JSON.stringify(r.looks)); } catch (e) {   } }
     if (r && r.bgmeta) { const w3 = JSON.stringify(BGMETA); bgMetaSet(r.bgmeta); if (w3 !== JSON.stringify(BGMETA)) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
     if (r && Array.isArray(r.bgs)) { const was2 = JSON.stringify(UBG) + UBGBASE; UBG = r.bgs; if (/^https:\/\/[a-z0-9.-]+\/bg\/$/i.test(r.bgBase || '')) UBGBASE = r.bgBase; try { localStorage.setItem('gt.bgs.c', JSON.stringify(UBG)); localStorage.setItem('gt.bgs.b', UBGBASE); } catch (e) {   } if (was2 !== JSON.stringify(UBG) + UBGBASE) { applySet(); if (settingsSec.classList.contains('on')) drawSettings(); } }
+    bgOk('flags');
     if (JSON.stringify(FLG) !== was) { document.documentElement.toggleAttribute('data-gtdev', FLG.dev); document.documentElement.toggleAttribute('data-gttester', FLG.role === 'tester'); window.dispatchEvent(new Event('gtflags')); if (LOCK[SET.ui]) applySet(); if (settingsSec.classList.contains('on')) drawSettings(); if (window.__gtRender) window.__gtRender(); }
     if (r && PFA && PFA.on && PFA.role && !r.role && !flagsLoad.retried) { flagsLoad.retried = 1; setTimeout(() => flagsLoad(true), 3000); return; }
     if (r && PFA && ((PFA.role || '') !== (r.role || '') || !!PFA.on !== !!r.on)) roleChanged();
-  }).catch(() => {}); };
+  }).catch(() => { bgOk('flags'); }); };
   function roleChanged() {
     if (!window.gt || !gt.pfaStatus) return;
     gt.pfaStatus().then((st) => {
@@ -1923,6 +2308,20 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       window.dispatchEvent(new CustomEvent('gtrole', { detail: st }));
     }).catch(() => {});
   }
+  const BGH = { sync: true, flags: true, done: false, t: 0 };
+  function bgShow(ok) { if (BGH.done) return; BGH.done = true; clearTimeout(BGH.t); document.documentElement.removeAttribute('data-bghold'); if (ok) { try { sessionStorage.setItem('gt.bg.ok', '1'); } catch (e) {   } } }
+  function bgOk(k) { if (BGH.done) return; BGH[k] = true; if (BGH.sync && BGH.flags) bgShow(true); }
+  (() => {
+    let seen = false; try { seen = sessionStorage.getItem('gt.bg.ok') === '1'; } catch (e) {   }
+    const sy = window.__gtsync;
+    BGH.flags = !(LOCK[SET.ui] && window.gt && window.gt.flagsGet);
+    BGH.sync = !(sy && sy.first && sy.on());
+    if (seen || !look().bg || (BGH.sync && BGH.flags)) { BGH.done = true; return; }
+    document.documentElement.setAttribute('data-bghold', '1');
+    BGH.t = setTimeout(() => bgShow(false), 3000);
+    if (!BGH.flags) setTimeout(flagsLoad, 0);
+    if (!BGH.sync) sy.first.then((r) => { if (!(r && r.reloading)) bgOk('sync'); }, () => bgOk('sync'));
+  })();
   setTimeout(flagsLoad, 1500); setInterval(flagsLoad, 6e5);
   let flT = 0;
   setInterval(() => { if (document.hidden) return; flT++; if (((FLG.dev || FLG.role === 'tester') && flT % 3 === 0) || (PFA && PFA.on && flT % 5 === 0)) flagsLoad(true); }, 6e4);
@@ -1937,7 +2336,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     c.replaceWith(n);
     if (aid) { const f = document.getElementById(aid); if (f) { f.focus(); if (pos != null) { try { f.setSelectionRange(pos, pos); } catch (e) {   } } } }
   }
-  const hDraw = () => redrawCard('Help', helpCard), dDraw = () => redrawCard('Help desk', deskCard), aDraw = () => redrawCard('Founder', admCard);
+  const hDraw = () => redrawCard('Help', helpCard), dDraw = () => redrawCard('Help desk', deskCard), aDraw = () => redrawCard(ADT(), admCard);
+  function ADT() { return PFA && PFA.owner ? 'Owner' : 'Founder'; }
+  const TEAM0 = [{ n: 'Bray', r: 'Owner', c: '#f2b441' }, { n: 'Manta', r: 'Owner', c: '#4fd1b5' }, { n: 'Frosty', r: 'Founder', c: '#e8b84a' }, { n: 'Zeb', r: 'Dev', c: '#7ab8e8' }, { n: 'Aman', r: 'Feedback/Ideas, Testing', c: '' }, { n: 'Ryu', r: 'Feedback/Ideas', c: '' }];
   const HK = [['bug', 'Bug'], ['idea', 'Idea'], ['question', 'Question'], ['other', 'Other']], HKN = { bug: 'Bug', idea: 'Idea', question: 'Question', other: 'Other' };
   const HLP = { view: 'list', list: null, loading: false, t: null, kind: 'bug', msg: '', contact: '', rep: true, reply: '', busy: false, note: '', bad: false, unread: 0 };
   const RC = { owner: 'Owner', founder: 'Founder', dev: 'Developer' };
@@ -2414,6 +2815,24 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 #settings .admnav .admng{text-transform:uppercase}
 #settings .admpane .admstats2{margin:0 0 10px!important}
 #settings .admpane .admqa{margin:0 0 16px!important}
+/* Owner panel: overview-style stat strips on every view, graded keys, roles and site text */
+#settings .admstrip{margin:0 0 14px}#settings button.admst.nov{cursor:default}#settings button.admst.nov:hover{border-color:color-mix(in srgb,var(--sc,#7ab8e8) 35%,var(--g-line,#2b2e33))!important}
+#settings .admkform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}#settings .admkform input[type=text]{flex:1 1 220px;min-width:0}
+#settings .admkl{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;color:#9aa1ab;font-size:13px}
+#settings .admrc{display:inline-flex;align-items:center;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);vertical-align:middle}
+#settings .admkf{margin:4px 0 10px}
+#settings .admrl{align-items:center;flex-wrap:wrap}#settings .admrdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 25%,transparent);margin-right:4px}
+#settings .admrl .admn b{font-size:14px;text-transform:none;letter-spacing:0;color:#fff}#settings .admrl .admn small{text-transform:none;letter-spacing:0}#settings .admrl .admc{flex-wrap:wrap;gap:6px;align-items:center}#settings .admrl .admc input[type=text]{width:170px;min-width:0;height:34px}#settings .admrl input[type=color]{width:38px;height:32px;padding:2px;border-radius:8px;cursor:pointer}
+#settings .admtm{flex:1;min-width:0;display:flex}#settings .admtm input[type=text]{flex:1 1 160px;width:auto!important}#settings .admtm .g{min-width:34px;height:34px;padding:0 10px!important;font-size:15px;line-height:1}
+#settings .admswg .mute{text-transform:none;letter-spacing:0;font-weight:400}#settings #admsacc{width:52px;height:36px;padding:2px;border-radius:8px;flex:none;cursor:pointer}
+#settings .admtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}#settings .admtabs label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9aa1ab}#settings .admtabs input{width:100%}
+#settings #admabout{width:100%;box-sizing:border-box;resize:vertical}
+#settings select[data-adm=role]{border-left:3px solid var(--rc,#9aa1ab)!important}
+#gtmp{background:linear-gradient(var(--g-panel,#1a1c20),var(--g-panel,#1a1c20)),var(--g-solid,#121418)!important;backdrop-filter:blur(14px)}
+#gtsrch .vbar button.g.ib.ibw{color:#e6e7ea!important;opacity:1} /* Farming and friends: readable labels */
+#gvm .gvbtns button[data-gv=mv]:disabled{display:none}
+#vnote{left:50%!important;right:auto!important;bottom:22px!important;transform:translateX(-50%);z-index:9000!important;border-radius:10px!important;padding:8px 14px!important;max-width:min(560px,80vw)!important;text-align:center;color:#e6e7ea} /* move/lock messages: bottom middle, clear of the mini player and Notes buttons */ /* Move to: hide where the item already is */
+:is(#gtnp,#gtfnp){background:linear-gradient(var(--g-panel,#16181c),var(--g-panel,#16181c)),var(--g-solid,#121418)!important;backdrop-filter:blur(14px)} /* Notes: solid, so the page does not show through */ /* the More menu: solid, so the page does not show through */
 `; document.head.appendChild(ac); }
   document.addEventListener('click', (e) => { document.querySelectorAll('#settings details.admmore[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.admmenu button')) d.open = false; }); });
   const admWhen = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
@@ -2427,7 +2846,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const ac = await admCall('GET', '/accounts');
       const [us, fr, ks, lg, an, bl] = await Promise.all([admCall('GET', '/usage').catch(() => null), admCall('GET', '/flags'), PFA && PFA.owner ? admCall('GET', '/keys').catch(() => ({})) : Promise.resolve({}), admCall('GET', '/log').catch(() => ({})), admCall('GET', '/announce').catch(() => ({})), admCall('GET', '/help/blocks').catch(() => ({}))]);
       ADM.acc = ac.accounts || []; ADM.use = us; ADM.fl = fr.flags || {}; ADM.cat = fixCat(fr.catalog); ADM.on = true; ADM.msg = ''; if (ADM.rem && ADM.key && gt.admRem) gt.admRem({ key: ADM.key }).catch(() => {}); ADM.rem = false;
-      ADM.keys = (ks && ks.keys) || []; ADM.log = (lg && lg.log) || null; ADM.ann = (an && an.ann) || null; ADM.blocks = (bl && bl.blocks) || null; }
+      ADM.keys = (ks && ks.keys) || []; if (PFA && PFA.owner) { const [rl, si] = await Promise.all([admCall('GET', '/roles').catch(() => null), admCall('GET', '/site').catch(() => null)]); ADM.roles = rl && rl.roles ? rl.roles : null; ADM.site = si && si.site ? si.site : null; } ADM.log = (lg && lg.log) || null; ADM.ann = (an && an.ann) || null; ADM.blocks = (bl && bl.blocks) || null; }
     catch (er) { ADM.msg = clean(er); if (/wrong admin key|too many/i.test(ADM.msg)) { ADM.on = false; ADM.key = ''; } }
     ADM.busy = false; aDraw();
   }
@@ -2484,11 +2903,14 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function admCard() {
     if (!PFA || !PFA.founder) return '';
     if (!ADM.on && !ADM.busy && !ADM.remTried && gt.admRemHas) { ADM.remTried = true; gt.admRemHas().then((h) => { if (h && !ADM.on) { ADM.key = ''; ADM.msg = ''; admLoad(); } }).catch(() => {}); }
-    if (!ADM.on) return `<div class="card sc"><h2>Founder</h2><p class="mute">Manage Pathfinder accounts, feature switches, help requests and announcements. For founder and owner accounts, with an access key from the owner.</p>
+    if (!ADM.on) return `<div class="card sc"><h2>${ADT()}</h2><p class="mute">${PFA.owner ? 'Run Pathfinder: accounts, roles, access keys, feature switches, site text, help requests and announcements.' : 'Look after accounts, feature switches, help requests and announcements.'} Unlock it with your access key.</p>
       <div class="pfaf"><input id="admkey" type="password" placeholder="Access key" autocomplete="off" spellcheck="false"><button class="b" data-adm="unlock">${ADM.busy ? 'Checking…' : 'Unlock'}</button></div><label class="admrem"><input type="checkbox" id="admremember"${ADM.remOff ? '' : ' checked'}> Remember the key on this device for 30 days</label>${ADM.msg ? `<p class="admmsg bad">${esc(ADM.msg)}</p>` : ''}</div>`;
     const q = ADM.q.trim().toLowerCase(), RL = { '': 'User', tester: 'Tester', dev: 'Developer', founder: 'Founder', owner: 'Owner' };
     const may = (r) => (r === 'owner' ? false : r === 'founder' ? !!PFA.owner : true);
-    const roleOpts = PFA.owner ? [['', 'User'], ['tester', 'Tester'], ['dev', 'Developer'], ['founder', 'Founder']] : [['', 'User'], ['tester', 'Tester'], ['dev', 'Developer']];
+    const MR = (ADM.roles && ADM.roles.c) || madeRoles(), bn = (k) => roleName(k), RID_RE = /^r_[a-z0-9]{6}$/;
+    const SDOT = AIC('<circle cx="12" cy="12" r="4"/>');
+    const stripH = (L, ico) => `<div class="admstats2 admstrip">${L.map(([n, l, col, v, rf, ic2]) => `<button type="button" class="admst${v ? '' : ' nov'}" style="--sc:${col}"${v ? ` data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}` : ' tabindex="-1"'}><i class="sic">${ic2 || ico || SDOT}</i><span class="stx"><b>${n}</b><span>${esc(l)}</span></span></button>`).join('')}</div>`;
+    const roleOpts = [['', bn('')], ['tester', bn('tester')], ['dev', bn('dev')]].concat(PFA.owner ? [['founder', bn('founder')], ['owner', bn('owner')]] : []).concat(MR.filter((m) => PFA.owner || ['', 'tester', 'dev'].includes(m.base)).map((m) => ['cr:' + m.id, m.n + ' (' + bn(m.base) + ' level)']));
     const cnt = { all: ADM.acc.length, '': 0, tester: 0, dev: 0, founder: 0, locked: 0, sus: 0 }; ADM.acc.forEach((a) => { cnt[a.role === 'owner' ? 'founder' : a.role || ''] += 1; if (a.locked) cnt.locked += 1; if (a.suspended) cnt.sus += 1; });
     const inRf = (a) => ADM.rf === 'all' || (ADM.rf === 'locked' ? a.locked : ADM.rf === 'sus' ? a.suspended : ADM.rf === 'founder' ? ['founder', 'owner'].includes(a.role) : (a.role || '') === ADM.rf);
     const wk = Date.now() - 7 * 864e5, open = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
@@ -2497,9 +2919,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const RANK = { owner: 0, founder: 1, dev: 2, tester: 3 }, rk = (a) => (a.role in RANK ? RANK[a.role] : 4);
     const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}">
       <div class="admn"><b>${esc(a.display || a.name || '') || '<span class="mute">(name not saved yet)</span>'}</b><small>${a.name ? `Login: <span class="admlg">${ADM.eye ? esc(a.name) : DOTS}</span> &middot; ` : ''}Created ${esc(admWhen(a.created))} &middot; last sign-in ${esc(admWhen(a.lastLogin))}${a.locked ? ' &middot; <span class="bad">locked 15 min</span>' : ''}${a.tmp ? ' &middot; password 123456' : ''}${a.suspended ? ' &middot; <span class="bad">suspended</span>' : ''}</small></div>
-      <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${RL[a.role] || 'User'}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.role || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
+      <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${esc(roleName(a.role, a.cr))}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}" style="--rc:${roleCol(a.role, a.cr)}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.cr ? 'cr:' + a.cr : a.role || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`}
       ${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<details class="admmore"><summary class="g" title="More actions" aria-label="More actions">&#8943;</summary><div class="admmenu"><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="quick" title="Set the password to 123456">Reset password to 123456</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button><button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete account</button></div></details>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
-    const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => [v, LVNAME[v]]);
+    const cat = ADM.cat || [], known = new Set(cat.map((c) => c.k)), LV = ['on', 'tester', 'dev', 'founder', 'owner'].map((v) => [v, v === 'on' ? LVNAME.on : roleName(v) + (v === 'owner' ? '' : 's')]).concat(MR.map((m) => ['r:' + m.id, m.n])).concat([['off', LVNAME.off]]);
     const lvOf = (k) => (ADM.fl[k] && ADM.fl[k].level) || (OFFDEF.has(k) ? 'off' : 'on'), fq = (ADM.fq || '').trim().toLowerCase();
     const limN = cat.filter((c) => lvOf(c.k) !== 'on').length;
     let frows = '', fg = '', fgBody = '';
@@ -2514,10 +2936,35 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (!frows) frows = `<p class="mute">${ADM.cat ? (fq || ADM.flim ? 'No switches match.' : 'No switches.') : 'Deploy the latest token-service/worker.js to see the switches here.'}</p>`;
     const LR = { owner: 'owner', founder: 'founder', dev: 'developer', tester: 'tester' };
     const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
-    const keysH = PFA.owner ? `<p class="mute">Founders open Founder with an access key. Make one for each person, give it to them privately, and take it back whenever you like.</p>
-      ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b>. Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
-      <div class="pfaf"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (for example Manta)"><label class="mute" style="display:flex;gap:6px;align-items:center;white-space:nowrap">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
-      <div class="adml">${(ADM.keys || []).map((k) => `<div class="admr" data-kid="${esc(k.id)}"><div class="admn"><b>${esc(k.name)}</b><small>Made ${esc(admWhen(k.made))}${k.by ? ' by ' + esc(k.by) : ''} &middot; ${k.used ? 'last used ' + esc(admWhen(k.used)) + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : 'not used yet'} &middot; ${!k.exp ? 'works until taken back' : k.exp < Date.now() ? '<span class="bad">ran out ' + esc(admWhen(k.exp)) + '</span>' : 'works until ' + esc(admWhen(k.exp))}</small></div><div class="admc"><button class="g admdel" data-adm="krev">Take back</button></div></div>`).join('') || '<p class="mute">No access keys yet. Your ADMIN_KEY always works for you.</p>'}</div>` : '';
+    const KR = [['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')], ['owner', bn('owner')]].concat(MR.map((m) => [m.id, m.n])).concat([['', 'Panel only (no role)']]);
+    const krName = (r) => (r === '' ? 'Panel only' : r === 'p' ? bn('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).n || 'Removed role') : bn(r));
+    const krCol = (r) => (r === '' ? '#9aa1ab' : r === 'p' ? roleCol('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).c || '#9aa1ab') : roleCol(r));
+    const kAct = (ADM.keys || []).filter((k) => !k.exp || k.exp > Date.now()), kRed = (ADM.keys || []).filter((k) => k.acct).length;
+    const keysH = PFA.owner ? `${stripH([[kAct.length, 'working keys', '#5fd38a'], [kRed, 'redeemed', '#7ab8e8'], [(ADM.keys || []).length - kAct.length, 'run out', '#ef6b6b'], [(ADM.keys || []).filter((k) => k.role === 'owner').length, roleName('owner') + ' keys', '#f2b441']], AICO.keys || null)}
+      <p class="mute">Make a key for each person, pick the role it gives, and send it to them privately. They redeem it in Settings &gt; Accounts while signed in, and get that role (and dev access if the role has it). Take a key back and they go back to the role they had.</p>
+      ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b> (${esc(krName(ADM.newKey.role || ''))}). Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
+      <div class="admkform"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (for example Frosty)"><label class="admkl">Gives<select id="admkrole" aria-label="Role the key gives">${KR.map(([v, l]) => `<option value="${esc(v)}"${(ADM.kr === undefined ? 'tester' : ADM.kr) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="admkl">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
+      <div class="admseg admkf" role="group" aria-label="Show keys">${[['all', 'All'], ['work', 'Working'], ['red', 'Redeemed'], ['out', 'Run out']].map(([v, l]) => `<button type="button" data-adm="kf" data-v="${v}" class="${(ADM.kf || 'all') === v ? 'on' : ''}" aria-pressed="${(ADM.kf || 'all') === v}">${l}</button>`).join('')}</div>
+      <div class="adml admcards">${(ADM.keys || []).filter((k) => { const f = ADM.kf || 'all', out = k.exp && k.exp < Date.now(); return f === 'all' || (f === 'work' ? !out : f === 'red' ? k.acct : out); }).map((k) => `<div class="admr" data-kid="${esc(k.id)}"><div class="admn"><b>${esc(k.name)} <span class="admrc" style="--rc:${krCol(k.role || '')}">${esc(krName(k.role || ''))}</span></b><small>Made ${esc(admWhen(k.made))}${k.by ? ' by ' + esc(k.by) : ''} &middot; ${k.acct ? 'redeemed' + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : k.used ? 'last used ' + esc(admWhen(k.used)) + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : 'not used yet'} &middot; ${!k.exp ? 'works until taken back' : k.exp < Date.now() ? '<span class="bad">ran out ' + esc(admWhen(k.exp)) + '</span>' : 'works until ' + esc(admWhen(k.exp))}</small></div><div class="admc"><button class="g admdel" data-adm="krev">Take back</button></div></div>`).join('') || '<p class="mute">No access keys here. Your ADMIN_KEY always works for you.</p>'}</div>` : '';
+    const RE = ADM.redit || (ADM.redit = JSON.parse(JSON.stringify(ADM.roles || FLG.roles || { b: {}, c: [] })));
+    if (!RE.b) RE.b = {}; if (!Array.isArray(RE.c)) RE.c = [];
+    const rolesH = PFA.owner ? `${stripH([[5, 'built-in roles', '#7ab8e8'], [RE.c.length, 'roles you made', '#b98cf0'], [ADM.acc.filter((a) => a.cr).length, 'accounts with a made role', '#4fd1b5']], AICO.acc || null)}
+      <p class="mute">Rename or recolour any role, and make new ones (for example Streamer or Clan mod). Each new role sits on a built-in level, which decides what it can do. Feature switches can then be set to just that role. Press Save roles when you are done.</p>
+      <div class="admswg">Built-in roles</div><div class="adml admcards">${['', 'tester', 'dev', 'founder', 'owner'].map((k) => { const v = (k && RE.b[k]) || {}; return `<div class="admr admrl" data-rb="${k}"><span class="admrdot" style="--rc:${v.c || ROLEDEF[k][1]}"></span><div class="admn"><b>${esc(v.n || ROLEDEF[k][0])}</b><small>${esc({ '': 'Everyone signed in. This name is shown, but it cannot be changed.', tester: 'Sees switches set to testers.', dev: 'Help desk, the rename tool and switches set to developers.', founder: 'The Founder section, with an access key: accounts, switches, help, announcements.', owner: 'Everything, including roles, access keys and site text.' }[k])}</small></div>${k ? `<div class="admc"><input type="text" maxlength="24" data-rbn="${k}" value="${esc(v.n || '')}" placeholder="${esc(ROLEDEF[k][0])}" aria-label="Name for ${esc(ROLEDEF[k][0])}"><input type="color" data-rbc="${k}" value="${esc(v.c || ROLEDEF[k][1])}" aria-label="Colour"></div>` : ''}</div>`; }).join('')}</div>
+      <div class="admswg">Roles you made</div><div class="adml admcards">${RE.c.map((m, i) => `<div class="admr admrl" data-rc="${i}"><span class="admrdot" style="--rc:${m.c}"></span><div class="admn"><b>${esc(m.n || 'New role')}</b><small>${esc(roleName(m.base) + ' level')}${m.id ? ' &middot; ' + ADM.acc.filter((a) => a.cr === m.id).length + ' accounts' : ''}</small></div><div class="admc"><input type="text" maxlength="24" data-rcn="${i}" value="${esc(m.n || '')}" placeholder="Role name" aria-label="Role name"><select data-rcb="${i}" aria-label="Level">${[['', bn('')], ['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')]].map(([v, l]) => `<option value="${v}"${(m.base || '') === v ? ' selected' : ''}>${esc(l)} level</option>`).join('')}</select><input type="color" data-rcc="${i}" value="${esc(m.c || '#8fb3d9')}" aria-label="Colour"><button class="g admdel" data-adm="rdel" data-i="${i}">Remove</button></div></div>`).join('') || '<p class="mute">No roles of your own yet.</p>'}</div>
+      <div class="admrow"><button class="g" data-adm="radd"${RE.c.length >= 20 ? ' disabled' : ''}>+ New role</button><button class="b" data-adm="rsave">Save roles</button><button class="g" data-adm="rreset">Undo changes</button></div>` : '';
+    const SE = ADM.sedit || (ADM.sedit = (() => { const s0 = JSON.parse(JSON.stringify(ADM.site || FLG.site || {})); if (!Array.isArray(s0.team) || !s0.team.length) s0.team = TEAM0.map((m) => ({ ...m })); if (!s0.tabs) s0.tabs = {}; return s0; })());
+    const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []);
+    const siteH = PFA.owner ? `${stripH([[SE.team.length, 'people in the team list', '#e8b84a'], [Object.keys(SE.tabs || {}).length, 'tabs renamed', '#7ab8e8'], [SE.about ? 1 : 0, SE.about ? 'custom About text' : 'default About text', '#b98cf0']], AICO.ann || null)}
+      <div class="admswg">Edit the app</div><div class="admr admrl gtseu"><div class="admn"><b>${window.__gtEdits && window.__gtEdits.on() ? 'Unlocked' : 'Locked'}</b><small>${window.__gtEdits && window.__gtEdits.on() ? 'The app works as normal: click your way around. Double-click any text to change it. Hover anything for Move (drag it up or down in its section), Hide (gone for everyone else, you still see it striped), Remove (gone for everyone, you too; undo it in the list below) and Bigger (pick the box around it). Only you see changes until you press Lock &amp; publish on the bar at the bottom; then every copy (stable, beta, dev, PC app) gets them within 10 minutes.' : 'Unlock to change text, order and what shows anywhere in the app. Nothing changes for anyone else until you lock it again.'}</small></div><div class="admc"><label class="tgl"><input type="checkbox" data-adm="seon"${window.__gtEdits && window.__gtEdits.on() ? ' checked' : ''}><i></i></label></div></div>
+      ${(() => { const E = window.__gtEdits ? window.__gtEdits.list() : { t: {}, h: [], o: {} }, rows = [...Object.entries(E.t).map(([k, v]) => ['t', k, `<b>${esc(k.slice(k.indexOf('\u27e9') >= 0 ? k.indexOf('\u27e9') + 1 : k.indexOf('|') + 1))}</b> &rarr; ${esc(v)}`]), ...E.h.map((k) => ['h', k, (k[0] === '!' ? 'Removed: <b>' : 'Hidden: <b>') + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, '')) + '</b>']), ...Object.keys(E.o).map((k) => ['o', k, 'New order in <b>' + esc(k.slice(0, k.indexOf('|'))) + '</b>: ' + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, ''))])]; return rows.length ? `<div class="adml admcards gtsel">${rows.map(([kd, k, h]) => `<div class="admr"><div class="admn"><small>${esc(k.slice(k[0] === '!' ? 1 : 0, k.indexOf('|')))}</small><span>${h}</span></div>${window.__gtEdits.on() ? `<div class="admc"><button class="g" data-adm="sedrop" data-sek="${esc(kd)}" data-sev="${esc(k)}">${kd === 'h' && k[0] === '!' ? 'Bring back' : 'Undo'}</button></div>` : ''}</div>`).join('')}</div>` : ''; })()}
+      <p class="mute">Changes here show in every copy of Pathfinder and the website within 10 minutes, no publish needed.${ADM.site && ADM.site.at ? ' Last saved ' + esc(admWhen(ADM.site.at)) + (ADM.site.by ? ' by ' + esc(ADM.site.by) : '') + '.' : ''}</p>
+      <div class="admswg">About text</div><textarea id="admabout" maxlength="2000" rows="4" placeholder="Leave empty for the standard About text. New lines are kept.">${esc(SE.about || '')}</textarea>
+      <div class="admswg">Team list <span class="mute">(shown in About, top to bottom)</span></div><div class="adml admcards">${SE.team.map((m, i) => `<div class="admr admrl" data-tm="${i}"><span class="admrdot" style="--rc:${m.c || '#9aa1ab'}"></span><div class="admc admtm"><input type="text" maxlength="32" data-tmn="${i}" value="${esc(m.n || '')}" placeholder="Name" aria-label="Name"><input type="text" maxlength="40" data-tmr="${i}" value="${esc(m.r || '')}" placeholder="What they do (for example Owner, Dev)" aria-label="Role"><input type="color" data-tmc="${i}" value="${esc(m.c || '#9aa1ab')}" aria-label="Colour"><button class="g" data-adm="tmup" data-i="${i}"${i ? '' : ' disabled'} aria-label="Move up">&uarr;</button><button class="g" data-adm="tmdn" data-i="${i}"${i < SE.team.length - 1 ? '' : ' disabled'} aria-label="Move down">&darr;</button><button class="g admdel" data-adm="tmdel" data-i="${i}" aria-label="Remove">&times;</button></div></div>`).join('')}</div>
+      <div class="admrow"><button class="g" data-adm="tmadd"${SE.team.length >= 20 ? ' disabled' : ''}>+ Add someone</button></div>
+      <div class="admswg">Tab names <span class="mute">(empty keeps the normal name)</span></div><div class="admtabs">${navL.map(([id, n]) => `<label><span>${esc((document.querySelector('#nav button[data-t="' + id + '"]') || {}).dataset ? ((document.querySelector('#nav button[data-t="' + id + '"]').dataset.gtn0) || n) : n)}</span><input type="text" maxlength="24" data-stab="${esc(id)}" value="${esc((SE.tabs || {})[id] || '')}" placeholder="${esc(n)}"></label>`).join('')}</div>
+      <div class="admswg">Default accent colour</div><div class="admrow"><input type="color" id="admsacc" value="${esc(SE.accent || '#7ab8e8')}" aria-label="Default accent"><label class="admkl"><input type="checkbox" id="admsaccon"${SE.accent ? ' checked' : ''}> Use it for everyone who never picked their own accent</label></div>
+      <div class="admrow"><button class="b" data-adm="ssave">Save About, team and tabs</button><button class="g" data-adm="sreset">Undo changes</button></div>` : '';
     const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
     const VIEWS = [
       ['home', 'Overview', 'Numbers at a glance'],
@@ -2528,23 +2975,25 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ['tabn', 'Tab notes', (() => { const n = Object.values(TABN || {}).filter((v) => v && v.text).length; return n ? n + ' showing' : 'None showing'; })()],
       window.gt && gt.muList ? ['music', 'Music player', (ADM.fl['opt-music'] && ADM.fl['opt-music'].level ? LVNAME[ADM.fl['opt-music'].level] || 'Set' : 'Not switched on yet')] : null,
       PFA.owner ? ['keys', 'Access keys', (ADM.keys || []).length + ' key' + ((ADM.keys || []).length === 1 ? '' : 's')] : null,
+      PFA.owner ? ['roles', 'Roles', (RE.c.length ? RE.c.length + ' of your own' : 'Built-in roles only')] : null,
+      PFA.owner ? ['site', 'Site Edits', window.__gtEdits && window.__gtEdits.on() ? 'Unlocked: editing' : ADM.site && ADM.site.at ? 'Saved ' + admWhen(ADM.site.at) : 'Edit the app, About, team list, tab names'] : null,
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
-    const NGRP = [['', ['home']], ['People', ['acc', 'help', 'keys']], ['App', ['sw', 'music']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
-    const navH = `<nav class="admnav" role="tablist" aria-label="Founder">${NGRP.map(([gn, ids]) => { const its = ids.map((id) => VIEWS.find((v) => v[0] === id)).filter(Boolean); if (!its.length) return ''; return `${gn ? `<div class="admng">${gn}</div>` : ''}${its.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}" title="${esc(sub)}">${AICO[v] || AICO.ann}<span><b>${l}</b><small>${esc(sub)}</small></span>${badge ? `<i class="admbadge">${badge}</i>` : ''}</button>`).join('')}`; }).join('')}</nav>`;
+    const NGRP = [['', ['home']], ['People', ['acc', 'roles', 'keys', 'help']], ['App', ['sw', 'music', 'site']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
+    const navH = `<nav class="admnav" role="tablist" aria-label="${ADT()}">${NGRP.map(([gn, ids]) => { const its = ids.map((id) => VIEWS.find((v) => v[0] === id)).filter(Boolean); if (!its.length) return ''; return `${gn ? `<div class="admng">${gn}</div>` : ''}${its.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}" title="${esc(sub)}">${AICO[v] || AICO.ann}<span><b>${l}</b><small>${esc(sub)}</small></span>${badge ? `<i class="admbadge">${badge}</i>` : ''}</button>`).join('')}`; }).join('')}</nav>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
     const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
       <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${useH()}`;
     const bodies = {
       home: homeH,
-      acc: `${rfH}
+      acc: `${stripH([[ADM.acc.length, 'accounts', '#7ab8e8', 'acc', 'all'], [cnt.founder, roleName('founder') + 's and ' + roleName('owner') + 's', '#e8b84a', 'acc', 'founder'], [cnt.dev, roleName('dev') + 's', '#5fd38a', 'acc', 'dev'], [cnt.tester, roleName('tester') + 's', '#4fd1b5', 'acc', 'tester'], [wkIn, 'signed in this week', '#b98cf0']], AICO.acc || null)}${rfH}
       <div class="pfaf"><input type="search" id="admq" placeholder="Filter by display or login name" value="${esc(ADM.q)}"><input type="text" id="admfind" class="pfmask${ADM.eye ? ' show' : ''}" placeholder="Find by exact login name" autocomplete="off" spellcheck="false"><button class="g" data-adm="find">Find</button><button class="g" data-adm="reload">${ADM.busy ? 'Loading…' : 'Reload'}</button><button class="g pfeye" data-adm="eye" title="${ADM.eye ? 'Hide' : 'Show'} login names" aria-label="${ADM.eye ? 'Hide' : 'Show'} login names" aria-pressed="${!!ADM.eye}">${EYE}</button></div>
       <div class="adml admcards">${rows}</div>`,
-      sw: `<p class="mute">Choose who sees each part of Pathfinder. Each choice also shows to every role above it, so Testers means testers, developers, founders and you. A click saves it; every copy of the app follows within 10 minutes.</p>
+      sw: `${stripH([[cat.length, 'switches', '#7ab8e8'], [limN, 'not for everyone', '#e8b84a'], [cat.filter((c) => lvOf(c.k) === 'off').length, 'hidden for everyone', '#ef6b6b'], [cat.filter((c) => /^r:/.test(lvOf(c.k))).length, 'for a role you made', '#b98cf0']], AICO.sw || null)}<p class="mute">Choose who sees each part of Pathfinder. Each choice also shows to every role above it, so Testers means testers, developers, founders and you. A click saves it; every copy of the app follows within 10 minutes.</p>
       <div class="admfbar"><input type="search" id="admfq" placeholder="Find a switch" value="${esc(ADM.fq || '')}"><button type="button" class="admchip${ADM.flim ? ' on' : ''}" data-adm="flim" aria-pressed="${!!ADM.flim}">Not for everyone (${limN})</button></div><div class="adml">${frows}</div>`,
-      help: `<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
+      help: `${stripH([[helpN === null ? '-' : helpN, 'waiting for an answer', '#b98cf0'], [DSK.list ? DSK.list.length : '-', 'requests in all', '#7ab8e8'], [(ADM.blocks || []).length, 'blocked', '#ef6b6b']], AICO.help || null)}<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
       ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
       <textarea id="admanntext" maxlength="300" rows="2" placeholder="For example: Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
       <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>
@@ -2557,10 +3006,12 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div>`,
       music: (() => { const c = (ADM.cat || []).find((x) => x.k === 'opt-music'), cur = (ADM.fl['opt-music'] && ADM.fl['opt-music'].level) || ''; return (c ? `<div class="admfc lv-${cur || 'off'}" data-fk="opt-music"><div class="admn"><b>Who sees the music player</b><small>${cur ? esc(LVSEE[cur] || '') : 'Not set yet, so nobody sees it. Pick Founders while it is being built.'}</small></div><div class="admseg" role="group" aria-label="Who sees the music player">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '<p class="mute">Deploy the latest token-service/worker.js to see the switch here.</p>') + '<div id="gtmuadm"></div>'; })(),
       keys: keysH,
-      log: `<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
+      roles: rolesH,
+      site: siteH,
+      log: `${ADM.log ? stripH([[ADM.log.filter((e) => e.t > Date.now() - 864e5).length, 'changes today', '#7ab8e8'], [ADM.log.filter((e) => e.t > Date.now() - 7 * 864e5).length, 'this week', '#5fd38a'], [new Set(ADM.log.map((e) => e.by)).size, 'people', '#e8b84a']], AICO.log || null) : ''}<p class="mute">Every change made here, on the admin page or with the developer rename tool.</p>${logH}`,
     };
     const who = esc(pdn() || ''), roleN = PFA.owner ? 'Owner' : 'Founder';
-    return `<div class="card sc admcard"><div class="admhead"><div class="admid"><span class="admlogo">${AICO.keys}</span><div><h2>Founder</h2><p><span class="admrole${PFA.owner ? ' own' : ''}" title="${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'} Passwords are never shown here.">${roleN}</span>${who ? ` ${who}` : ''}</p></div></div><div class="admhb"><button class="g" data-adm="reload" title="Load everything again">${ADM.busy ? 'Refreshing…' : 'Refresh'}</button><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div></div>
+    return `<div class="card sc admcard"><div class="admhead"><div class="admid"><span class="admlogo">${AICO.keys}</span><div><h2>${ADT()}</h2><p><span class="admrole${PFA.owner ? ' own' : ''}" title="${PFA.owner ? 'Owner accounts are only changed on the admin page.' : 'Founder and owner accounts are changed by the owner.'} Passwords are never shown here.">${roleN}</span>${who ? ` ${who}` : ''}</p></div></div><div class="admhb"><button class="g" data-adm="reload" title="Load everything again">${ADM.busy ? 'Refreshing…' : 'Refresh'}</button><button class="g" data-adm="lock" title="Locks the panel and forgets the key remembered on this device">Lock</button></div></div>
       ${ADM.msg ? `<p class="admmsg${/^(Could|Wrong|Too|No |Only)/.test(ADM.msg) ? ' bad' : ''}">${esc(ADM.msg)}</p>` : ''}
       <div class="admlay">${navH}<div class="admpane" role="tabpanel"><div class="admph"><h3 class="admh">${curV[1]}${curV[0] === 'acc' ? `<small>${ADM.acc.length}</small>` : ''}</h3><span>${esc(curV[2] || '')}</span></div>${bodies[view] || ''}</div></div></div>`;
   }
@@ -2574,6 +3025,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'urange') { ADM.ur = b.dataset.v || '7'; try { localStorage.setItem('gt.adm.ur', ADM.ur); } catch (er) {   } aDraw(); return; }
     if (a === 'view') { ADM.view = b.dataset.v || 'home'; if (b.dataset.rf !== undefined) ADM.rf = b.dataset.rf; try { localStorage.setItem('gt.adm.view', ADM.view); } catch (er) {   } ADM.msg = ''; aDraw(); const t = settingsSec.querySelector('.admtile.on'); if (t) t.focus({ preventScroll: true }); return; }
     if (a === 'flim') { ADM.flim = !ADM.flim; aDraw(); return; }
+    if (a === 'kf') { ADM.kf = b.dataset.v || 'all'; aDraw(); return; }
+    if (a === 'radd') { if (!ADM.redit) return; ADM.redit.c.push({ id: '', n: 'New role', c: '#8fb3d9', base: 'tester' }); aDraw(); return; }
+    if (a === 'rdel') { if (!ADM.redit) return; const m = ADM.redit.c[+b.dataset.i]; if (m && m.id && ADM.acc.some((x) => x.cr === m.id) && !confirm(ADM.acc.filter((x) => x.cr === m.id).length + ' accounts have ' + m.n + '. They keep its level (' + roleName(m.base) + ') but lose the name. Remove it?')) return; ADM.redit.c.splice(+b.dataset.i, 1); aDraw(); return; }
+    if (a === 'rreset') { ADM.redit = null; ADM.msg = ''; aDraw(); return; }
+    if (a === 'rsave') { const R = ADM.redit; if (!R) return; return run(async () => { const r = await admCall('PUT', '/roles', { roles: R }); ADM.roles = r.roles || R; ADM.redit = null; FLG.roles = ADM.roles; flagsLoad(true); }, 'Roles saved. Every copy of Pathfinder follows within 10 minutes.'); }
+    if (/^tm(up|dn|del|add)$/.test(a)) { const T = ADM.sedit && ADM.sedit.team; if (!T) return; const i = +b.dataset.i; if (a === 'tmadd') T.push({ n: '', r: '', c: '' }); else if (a === 'tmdel') T.splice(i, 1); else { const j = a === 'tmup' ? i - 1 : i + 1; if (T[j]) [T[i], T[j]] = [T[j], T[i]]; } aDraw(); return; }
+    if (a === 'sreset') { ADM.sedit = null; ADM.msg = ''; aDraw(); return; }
+    if (a === 'sedrop') { window.__gtEdits.drop(b.dataset.sek, b.dataset.sev); aDraw(); return; }
+    if (a === 'ssave') { const S0 = ADM.sedit; if (!S0) return; const on = !!(document.getElementById('admsaccon') || {}).checked; const keep0 = (ADM.site || FLG.site || {}), S = { about: S0.about || '', team: (S0.team || []).filter((m) => (m.n || '').trim()), tabs: Object.fromEntries(Object.entries(S0.tabs || {}).filter(([, v]) => (v || '').trim())), ...(on && /^#[0-9a-f]{6}$/i.test(S0.accent || '#7ab8e8') ? { accent: S0.accent || '#7ab8e8' } : {}), ...(keep0.text ? { text: keep0.text } : {}), ...(keep0.edits ? { edits: keep0.edits } : {}) };  return run(async () => { const r = await admCall('PUT', '/site', { site: S }); ADM.site = r.site || S; ADM.sedit = null; FLG.site = ADM.site; siteApply(); flagsLoad(true); }, 'Saved. Every copy of Pathfinder follows within 10 minutes.'); }
     if (a === 'eye') { ADM.eye = !ADM.eye; aDraw(); return; }
     if (a === 'rf') { ADM.rf = b.dataset.rf; aDraw(); return; }
     if (a === 'logmore') { ADM.logN = ADM.logN > 5 ? 5 : 20; aDraw(); return; }
@@ -2598,9 +3058,9 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       const k = b.closest('[data-fk]').dataset.fk, lv = a === 'frm' ? '' : b.dataset.lv; if (a === 'flv' && b.classList.contains('on')) return;
       const n = Object.assign({}, ADM.fl); if (!lv || (lv === 'on' && !OFFDEF.has(k))) delete n[k]; else n[k] = { level: lv, note: (ADM.fl[k] && ADM.fl[k].note) || '' };
       const c = (ADM.cat || []).find((x) => x.k === k), nm2 = c ? c.name : k;
-      return run(async () => { ADM.fl = (await admCall('PUT', '/flags', { flags: n })).flags || {}; FLG = { flags: {}, dev: FLG.dev, role: FLG.role }; flagsLoad(true); }, nm2 + (lv ? ': ' + LVSEE[lv] + '.' : ' removed.') + ' Other copies of Pathfinder follow within 10 minutes.');
+      return run(async () => { ADM.fl = (await admCall('PUT', '/flags', { flags: n })).flags || {}; FLG = { flags: {}, dev: FLG.dev, role: FLG.role, cr: FLG.cr, roles: FLG.roles, site: FLG.site }; flagsLoad(true); }, nm2 + (lv ? ': ' + (/^r:/.test(lv) ? roleName('', lv.slice(2)) + ' (and founders and owners) see it' : LVSEE[lv]) + '.' : ' removed.') + ' Other copies of Pathfinder follow within 10 minutes.');
     }
-    if (a === 'kadd') { const n = ((document.getElementById('admkname') || {}).value || '').trim(); if (!n) { ADM.msg = 'Give the key a name, like who it is for.'; aDraw(); return; } return run(async () => { const r = await admCall('POST', '/keys', { name: n, n: +ADM.kn || 1, unit: ADM.ku }); ADM.keys = r.keys || []; ADM.newKey = { name: n, key: r.key }; }, 'Key made' + (ADM.ku === 'never' ? '' : ' (works for ' + (+ADM.kn || 1) + ' ' + ADM.ku + ((+ADM.kn || 1) > 1 ? 's' : '') + ')') + '. Copy it now and give it to ' + n + ' privately.'); }
+    if (a === 'kadd') { const n = ((document.getElementById('admkname') || {}).value || '').trim(); if (!n) { ADM.msg = 'Give the key a name, like who it is for.'; aDraw(); return; } const kr = ADM.kr === undefined ? 'tester' : ADM.kr; if (kr === 'owner' && !confirm('Make a key that gives ' + roleName('owner') + '? Whoever redeems it can do everything you can.')) return; return run(async () => { const r = await admCall('POST', '/keys', { name: n, n: +ADM.kn || 1, unit: ADM.ku, ...(kr ? { role: kr } : {}) }); ADM.keys = r.keys || []; ADM.newKey = { name: n, key: r.key, role: kr }; }, 'Key made' + (ADM.ku === 'never' ? '' : ' (works for ' + (+ADM.kn || 1) + ' ' + ADM.ku + ((+ADM.kn || 1) > 1 ? 's' : '') + ')') + '. Copy it now and give it to ' + n + ' privately.'); }
     if (a === 'kcopy' && ADM.newKey) { const k = ADM.newKey.key; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => { b.textContent = 'Copied'; }).catch(() => { const c = settingsSec.querySelector('.admkey'); if (c) { const r = document.createRange(); r.selectNodeContents(c); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }); return; }
     if (a === 'krev') { const k = (ADM.keys || []).find((x) => x.id === b.closest('[data-kid]').dataset.kid); if (!k || !confirm('Take back the key for ' + k.name + '? Anyone using it is locked out of admin right away.')) return; return run(async () => { ADM.keys = (await admCall('POST', '/keyrevoke', { id: k.id })).keys || []; if (ADM.newKey && ADM.newKey.name === k.name) ADM.newKey = null; }, 'Key taken back.'); }
   });
@@ -2611,16 +3071,33 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (t.id === 'admtntab') { ADM.tnTab = t.value; aDraw(); return; }
     if (t.id === 'admtnlv') { ADM.tnLv = t.value; return; }
     if (t.id === 'admku') { ADM.ku = t.value; aDraw(); return; }
+    if (t.id === 'admkrole') { ADM.kr = t.value; return; }
+    if (ADM.redit && t.dataset && t.dataset.rcb !== undefined && ADM.redit.c[+t.dataset.rcb]) { ADM.redit.c[+t.dataset.rcb].base = t.value; aDraw(); return; }
     if (!t.dataset || !t.dataset.adm) return;
+    if (t.dataset.adm === 'seon') { if (t.checked) { window.__gtEdits.unlock(); aDraw(); } else { t.checked = true; window.__gtEdits.lock(); } return; }
     if (t.dataset.adm === 'role') {
       const row = t.closest('[data-aid]'), acc = ADM.acc.find((x) => x.id === row.dataset.aid); if (!acc) return;
-      if (t.value === 'founder' && !confirm('Make ' + (acc.name || 'this account') + ' a founder? Founders can use Founder in Settings (with an access key you give them): accounts, passwords, renames, help requests and switches.')) { t.value = acc.role || ''; return; }
-      try { Object.assign(acc, (await admCall('POST', '/role', { id: acc.id, role: t.value })).account); admLogNow(); ADM.msg = (acc.name || 'The account') + ' is now ' + ({ '': 'a user', tester: 'a tester', dev: 'a developer', founder: 'a founder' }[t.value] || 'changed') + '.'; } catch (er) { ADM.msg = clean(er); }
+      const back = acc.cr ? 'cr:' + acc.cr : acc.role || '', nm2 = acc.display || acc.name || 'this account';
+      if (t.value === 'founder' && !confirm('Make ' + nm2 + ' a founder? Founders get the Founder section in Settings (with an access key): accounts, passwords, renames, help requests and switches.')) { t.value = back; return; }
+      if (t.value === 'owner' && !confirm('Make ' + nm2 + ' an owner? Owners can do everything you can, including roles, access keys and site text. After this, their account can only be changed on the admin page.')) { t.value = back; return; }
+      const body = /^cr:/.test(t.value) ? { id: acc.id, cr: t.value.slice(3) } : { id: acc.id, role: t.value };
+      try { Object.assign(acc, (await admCall('POST', '/role', body)).account); admLogNow(); ADM.msg = nm2 + ' is now ' + roleName(acc.role, acc.cr) + '.'; } catch (er) { ADM.msg = clean(er); }
       aDraw();
     }
   });
   settingsSec.addEventListener('input', (e) => {
     const t = e.target;
+    { const R = ADM.redit, S = ADM.sedit, d = t.dataset || {};
+      if (R && d.rbn !== undefined) { (R.b[d.rbn] = R.b[d.rbn] || {}).n = t.value; return; }
+      if (R && d.rbc !== undefined) { (R.b[d.rbc] = R.b[d.rbc] || {}).c = t.value; const dot = t.closest('.admrl') && t.closest('.admrl').querySelector('.admrdot'); if (dot) dot.style.setProperty('--rc', t.value); return; }
+      if (R && d.rcn !== undefined && R.c[+d.rcn]) { R.c[+d.rcn].n = t.value; return; }
+      if (R && d.rcc !== undefined && R.c[+d.rcc]) { R.c[+d.rcc].c = t.value; const dot = t.closest('.admrl') && t.closest('.admrl').querySelector('.admrdot'); if (dot) dot.style.setProperty('--rc', t.value); return; }
+      if (S && d.tmn !== undefined && S.team[+d.tmn]) { S.team[+d.tmn].n = t.value; return; }
+      if (S && d.tmr !== undefined && S.team[+d.tmr]) { S.team[+d.tmr].r = t.value; return; }
+      if (S && d.tmc !== undefined && S.team[+d.tmc]) { S.team[+d.tmc].c = t.value; const dot = t.closest('.admrl') && t.closest('.admrl').querySelector('.admrdot'); if (dot) dot.style.setProperty('--rc', t.value); return; }
+      if (S && d.stab !== undefined) { S.tabs[d.stab] = t.value; return; }
+      if (S && t.id === 'admabout') { S.about = t.value; return; }
+      if (S && t.id === 'admsacc') { S.accent = t.value; return; } }
     if (t.id === 'admanntext') ADM.annText = t.value;
     if (t.id === 'admtntext') ADM.tnText = t.value;
     if (t.id === 'admkn') ADM.kn = t.value;
@@ -2638,7 +3115,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const st = S.status(), onv = S.on();
     const when = st.at ? new Date(st.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing…';
-    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device where you turn this on, for this Bungie account. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
+    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device, for this Bungie account. On by default: a new window or device signed in to the same account picks up your settings by itself. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
   function drawSettings() {
@@ -2696,20 +3173,21 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
       ${sx('Show emblems on characters', '', tgl('emblems'))}
       ${sx('Show postmaster', '', tgl('postmaster'))}
       ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
+      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
+      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
       ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
       ${sx('Sort characters by', '', csort + charList, true)}
       ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
       ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
+      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
       ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
       ${sx('Community perk ratings', 'Shows how often each perk turns up on a weapon across the community (public equipped gear plus Pathfinder players who share), like light.gg.', tgl('commrate'))}
       ${sx('Share my kept rolls anonymously', 'Helps the community ratings: sends only the weapon and perk numbers of weapons you lock, tag favorite or keep, or have equipped. Nothing about you or your account. Off unless you turn it on.', tgl('sharerolls'))}
       ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
-      ${sx('Keep characters packed together', 'The vault gets its own column, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Only when the vault is beside the characters.', tgl('vaultsep'))}
       ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
       ${sx('Character inventory width', '', opt('invw', [[3, '3 items'], [4, '4 items'], [5, '5 items'], [6, '6 items']]))}
       ${sx('Hide the Collect Postmaster button', '', tgl('hidecollect'))}
       ${sx('Show the number of postmaster items on the taskbar icon', 'For the first character shown. Windows only.', tgl('pmbadge'))}
-      ${sx('Empty spaces to make when using Farming Mode', 'Farming Mode keeps this many slots free in each slot on every character.', opt('farmspaces', [[1, '1 space'], [2, '2 spaces'], [3, '3 spaces'], [4, '4 spaces'], [5, '5 spaces']]))}
     </div>
     <div class="card sc"><h2>Appearance</h2>
       ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
@@ -2736,7 +3214,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd;
     balanceSettings(true);
   }
-  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Farming', 'Reminders', 'Shortcuts', 'Stream overlay', 'Backup', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder'];
+  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Reminders & farming', 'Shortcuts', 'Stream overlay', 'Backup', 'What\'s new', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder', 'Owner'];
   const SICO = {
     'Accounts': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     'Item display': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-3 2 2 3-4"/>',
@@ -2746,15 +3224,18 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     'Wish lists': '<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.5 2.5V10h5a2 2 0 012 2.3l-1.2 6A2 2 0 0117.3 20H7"/>',
     'Farming': '<path d="M12 21V10"/><path d="M12 13c-4 0-7-3-7-7 4 0 7 3 7 7zM12 10c0-3 2.5-6 7-6 0 4-3 6-7 6z"/>',
     'Reminders': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    'Reminders & farming': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
     'Shortcuts': '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
     'Stream overlay': '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 9l4 2-4 2z"/>',
     'Backup': '<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/>',
+    "What's new": '<path d="M12 3l2.2 5.2L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.8z"/>',
     'About & help': '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
     'Help': '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
     'Help desk': '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 1.5-2 2.5-5 2.5"/>',
     'Developer': '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     'Tester': '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
     'Founder': '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    'Owner': '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
   };
   const sico = (t) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SICO[t] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
   let balT = 0, SSEC = (() => { try { return localStorage.getItem('gt_setsec') || 'Accounts'; } catch (e) { return 'Accounts'; } })();
@@ -2779,8 +3260,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     }
     const names = [...new Set(cards.map(sect).filter(Boolean))];
     if (SSEC === 'Help') SSEC = 'About & help';
-    if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts';
-    if (SWANT === 'Help') SWANT = 'About & help'; if (SWANT === 'Founder panel') SWANT = 'Founder'; if (SWANT === 'Keyboard shortcuts') SWANT = 'Shortcuts';
+    if (SSEC === 'Founder panel') SSEC = 'Founder'; if (SSEC === 'Founder' && PFA && PFA.owner) SSEC = 'Owner'; if (SSEC === 'Owner' && !(PFA && PFA.owner)) SSEC = 'Founder'; if (SSEC === 'Keyboard shortcuts') SSEC = 'Shortcuts';
+    if (SWANT === 'Help') SWANT = 'About & help'; if (SWANT === 'Founder panel') SWANT = 'Founder'; if (SWANT === 'Founder' && PFA && PFA.owner) SWANT = 'Owner'; if (SWANT === 'Keyboard shortcuts') SWANT = 'Shortcuts';
     if (names.includes(SWANT)) SSEC = SWANT;
     if (!names.includes(SSEC)) SSEC = names[0] || 'Accounts';
     cards.forEach((c) => { c.classList.toggle('son', sect(c) === SSEC); });
@@ -3016,6 +3497,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (k === 'farmspaces' && window.gt && gt.farmSet) gt.farmSet({ spaces: SET.farmspaces }).catch(() => {});
     if (k === 'clarity') clarLoad();
     if (k === 'helpfab') helpFab();
+    if (k === 'pmkeep') { SET.pmmin = SET.pmkeep && !pmOpen; saveSet(); }
     if (k === 'keyson') drawSettings();
     if (k === 'starttab') { try { localStorage.setItem('gt.home.start', JSON.stringify(SET.starttab === 'home')); } catch (er) {   } }
   });
@@ -3635,13 +4117,31 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
   function gvChanges(d) { return gvCols(d).map((c) => { const i = GV.pick[c.k]; const p = i === undefined ? null : c.col[i]; return p && p !== c.on && p.ci ? { k: c.k, si: p.si, h: p.h, n: p.n } : null; }).filter(Boolean); }
   function gvOpen(id) {
     const x = byId(id); if (!x) return;
-    if (GV.id !== id) { GV.id = id; GV.pick = {}; GV.msg = ''; GV.bad = 0; GV.more = {}; }
+    if (GV.id !== id) { GV.id = id; GV.pick = {}; GV.msg = ''; GV.bad = 0; GV.more = {}; GV.tab = 'ov'; GV.mex = ''; }
     gvDraw();
     if (!DET[id] || DET[id].err) { delete DET[id]; fetchDet(x).then(() => { if (GV.id === id) gvDraw(); }); }
   }
   new MutationObserver(() => { const m = g('gvm'); if (m && m.dataset.sec !== document.documentElement.dataset.gsec) gvClose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gsec'] });
   function gvClose() { GV.id = ''; GV.from = ''; const m = g('gvm'); if (m) m.remove(); document.removeEventListener('keydown', gvKey, true); }
   function gvKey(e) { if (e.key === 'Escape' && g('gvm')) { e.stopPropagation(); gvClose(); } }
+  function gvMods(d) { const out = []; (d.groups || []).forEach((gr, gi) => { if (gr.label !== 'Mods') return; gr.cols.forEach((col, ci) => { const on = col.find((p) => p.on) || col[0]; if (on) out.push({ k: 'm' + gi + '-' + ci, col, on }); }); }); return out; }
+  function gvTabsH(d) {
+    if (!d || d.err) return '';
+    const n = gvMods(d).length, t = GV.tab || 'ov', b = (v, l) => `<button type="button" role="tab" aria-selected="${t === v}" class="${t === v ? 'on' : ''}" data-gv="tab" data-v="${v}">${l}</button>`;
+    return `<div class="gvtabs" role="tablist">${b('ov', 'Overview')}${n ? b('mods', 'Mods <i>' + n + '</i>') : ''}${b('ins', 'Insight')}</div>`;
+  }
+  function gvModsH(x, d) {
+    const ms = gvMods(d); if (!ms.length) return '<p class="gvl">This item has no mod sockets.</p>';
+    const cut = (t) => String(t || '').replace(/\[###[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim();
+    const energy = d.energy ? `<div class="aven"><b>${d.energy.used}/${d.energy.cap} energy</b><div>${Array.from({ length: Math.max(10, d.energy.cap) }, (_, i) => `<i class="${i < d.energy.used ? 'u' : i < d.energy.cap ? '' : 'x'}"></i>`).join('')}</div></div>` : '';
+    const rows = ms.map((m) => {
+      const empty = /^(empty|default)\b/i.test(m.on.n || ''), open = GV.mex === m.k;
+      const kind = /catalyst/i.test(m.on.c || '') ? 'Catalyst' : /masterwork/i.test(m.on.c || '') ? 'Masterwork' : /tuning/i.test(m.on.c || '') ? 'Tuning' : 'Mod';
+      return `<div class="gvmd${open ? ' open' : ''}${empty ? ' em' : ''}"><button type="button" class="gvmh" data-gv="mod" data-v="${m.k}" aria-expanded="${open}">${m.on.i ? `<img src="${esc(icon(m.on.i))}" alt="" loading="lazy">` : '<i></i>'}<span><em>${kind}</em><b>${esc(empty ? 'Empty socket' : m.on.n)}</b>${!empty && m.on.d ? `<small>${esc(cut(m.on.d).slice(0, 160))}</small>` : ''}</span><u>${open ? 'Close' : 'Change'}</u></button>${open ? modPicker(x, d, m.col, m.on) : ''}</div>`;
+    }).join('');
+    return `${energy}<div class="gvmds">${rows}</div><p class="gvhint">Mods can only be changed while you are in orbit, a social space or offline. Ones you have not unlocked yet show where they come from.</p>`;
+  }
+  function gvInsH(x, d) { return insightHTML(x, d) + '<div class="dpin"><h4>Your copies and loadouts</h4></div>' + triageHTML(x); }
   function gvDraw() {
     const x = byId(GV.id); if (!x) { gvClose(); return; }
     let m = g('gvm'); const fresh = !m;
@@ -3679,19 +4179,21 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
       body = `${gstat}${acts}${GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : ''}
 <div class="gvcols">${colH || '<p class="gvl">This weapon has no perks to change.</p>'}</div>
 <p class="gvhint">Click a perk to pick it, then Apply. Ticked perks are the ones your wish list wants. Greyed-out perks are not on this copy. Changes only work while you are in orbit, a social space or offline.</p>
-<div class="gvlow">${stats ? `<div class="gvst"><h5>Stats</h5>${stats}</div>` : ''}<div class="gvside">
+<div class="gvlow">${stats || gvMods(d).length ? `<div class="gvst">${stats ? `<h5>Stats</h5>${stats}` : ''}${gvMods(d).length ? `<h5 style="margin-top:14px">Mods</h5><button type="button" class="avmods avgo" data-gv="tab" data-v="mods" title="Change mods">${gvMods(d).map((q) => `<span class="avm${/^(empty|default)\b/i.test(q.on.n || '') ? ' em' : ''}" title="${esc(q.on.n || 'Empty socket')}">${q.on.i ? `<img src="${esc(icon(q.on.i))}" alt="" loading="lazy">` : ''}</span>`).join('')}<em>Change</em></button>` : ''}</div>` : ''}<div class="gvside">
 <h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
 <h5>Move to</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
 <h5>Equip on</h5><div class="gvbtns">${sortedChars().map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
 <div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">${GV.from === 'inv' ? 'Manta Style details' : 'Open in Inventory'}</button></div>
 </div></div>`;
     }
+    if (d && !d.err && GV.tab === 'mods') body = (GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : '') + gvModsH(x, d);
+    else if (d && !d.err && GV.tab === 'ins') body = gvInsH(x, d);
     const fr = d && !d.err && d.frame ? `<span class="gvfr">${esc(d.frame.n)}</span>` : '';
     m.innerHTML = `<div class="gvp g-${gr === '?' ? 'q' : gr}${fresh ? ' enter' : ''}">
 <div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.t || 'Weapon')}${el ? ` &middot; <span style="color:${el[1]}">${el[0]}</span>` : ''} &middot; ${esc(where)}${x.e ? ' (equipped)' : ''}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
 <div class="gpb">${exo ? '<span class="gpg-pill">Exotic</span>' : `<span class="gpg-pill">${gr === 'S' ? '&#9733; ' : ''}${esc(GNAME[gr] || '')}</span>${gr === 'S' || gr === 'R' ? modeChip(x) : ''}`}${fr}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}${x.lk ? '<span class="gptag">Locked</span>' : ''}</div></div>
 <button type="button" class="g gvx" data-gv="x" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
-${note ? `<p class="gvnote">${esc(note)}</p>` : ''}
+${gvTabsH(d)}${note && (GV.tab || 'ov') === 'ov' ? `<p class="gvnote">${esc(note)}</p>` : ''}
 ${body}</div>`;
     gvMoreBtns(m);
   }
@@ -3720,21 +4222,23 @@ ${body}</div>`;
       const energy = d.energy ? `<div class="aven"><b>${d.energy.used}/${d.energy.cap} energy</b><div>${Array.from({ length: Math.max(10, d.energy.cap) }, (_, i) => `<i class="${i < d.energy.used ? 'u' : i < d.energy.cap ? '' : 'x'}"></i>`).join('')}</div></div>` : '';
       const modH = mods.length ? `<div class="avmods">${mods.map((p) => `<span class="avm${/^(empty|default)\b/i.test(p.n || '') ? ' em' : ''}" data-tiph="${treg(p)}" aria-label="${esc(p.n || 'Empty mod socket')}">${p.i ? `<img src="${esc(icon(p.i))}" alt="" loading="lazy">` : ''}</span>`).join('')}</div>` : '';
       body = `${GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : ''}
-<div class="avtop"><div class="avst"><h5>Stats</h5>${stats || '<p class="gvl">No stats.</p>'}<div class="avs tot"><span>Total</span><b>${tot}</b><i class="avtb">${mwt ? `${tot - mwt} <u>+${mwt}</u>` : ''}</i></div></div>
-<div class="avinfo">${arche}${perkH}${setH}${energy || modH ? `<div class="avmw"><h5>Mods</h5>${energy}${modH}</div>` : ''}</div></div>
+<div class="avtop"><div class="avst"><h5>Stats</h5>${stats || '<p class="gvl">No stats.</p>'}<div class="avs tot"><span>Total</span><b>${tot}</b><i class="avtb">${mwt ? `${tot - mwt} <u>+${mwt}</u>` : ''}</i></div><div class="avcp">${triageHTML(x)}</div></div>
+<div class="avinfo">${arche}${perkH}${setH}${energy || modH ? `<div class="avmw"><h5>Mods <button type="button" class="g avch" data-gv="tab" data-v="mods">Change</button></h5>${energy}${modH}</div>` : ''}</div></div>
 <div class="gvlow"><div class="gvside" style="grid-column:1/-1">
 <h5>Tag</h5><div class="gvtags">${TG.map(([k, svg, col, lbl]) => `<button type="button" class="g${tg === k ? ' on' : ''}" data-gv="tag" data-v="${k}" style="--tc:${col}" title="${esc(lbl)}">${svg}<span>${esc(lbl)}</span></button>`).join('')}</div>
 <h5>Move to</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="mv" data-t="${esc(c.id)}"${x.loc === c.id && !x.e ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}<button type="button" class="g" data-gv="mv" data-t="vault"${x.loc === 'vault' ? ' disabled' : ''}>Vault</button></div>
 <h5>Equip on</h5><div class="gvbtns">${sortedChars().filter((c) => x.c === 3 || x.c === undefined || c.cls === x.c).map((c) => `<button type="button" class="g" data-gv="eq" data-t="${esc(c.id)}"${x.e && x.loc === c.id ? ' disabled' : ''}>${esc(CL[c.cls] || 'Guardian')}</button>`).join('')}</div>
-<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="inv">Manta Style details (change mods)</button></div>
+<div class="gvbtns" style="margin-top:12px"><button type="button" class="g" data-gv="lock">${x.lk ? 'Unlock' : 'Lock'}</button><button type="button" class="g" data-gv="tab" data-v="mods">Change mods</button><button type="button" class="g" data-gv="inv">Manta Style details</button></div>
 </div></div>`;
+      if (GV.tab === 'mods') body = (GV.msg ? `<div class="gvmsg${GV.bad ? ' bad' : ''}" role="status">${esc(GV.msg)}</div>` : '') + gvModsH(x, d);
+      else if (GV.tab === 'ins') body = gvInsH(x, d);
     }
     const tier = x.gt ? `<span class="gvfr" title="Gear tier">Tier ${x.gt}</span>` : '';
     m.innerHTML = `<div class="gvp avp0 g-${gc}${fresh ? ' enter' : ''}">
 <div class="gvh">${tile(x)}<div class="gvn"><h3>${esc(x.n)}</h3><small>${esc(x.c >= 0 && x.c <= 2 && !String(x.t || '').includes(CL[x.c]) ? CL[x.c] + ' ' + (x.t || 'Armor') : x.t || 'Armor')} &middot; ${x.loc === 'vault' ? 'Vault' : (x.e ? 'Equipped on ' : 'On ') + esc(where)}${x.p ? ' &middot; &#9670; ' + esc(x.p) : ''}</small>
 <div class="gpb">${exo ? '<span class="gpg-pill">Exotic</span>' : `<span class="gpg-pill">${esc(x.r || 'Armor')}</span>`}${tier}${d && !d.err && d.set && d.set.n ? `<span class="gvfr">${esc(d.set.n)}</span>` : ''}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}${x.lk ? '<span class="gptag">Locked</span>' : ''}</div></div>
 <button type="button" class="g gvx" data-gv="x" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
-${body}</div>`;
+${gvTabsH(d)}${body}</div>`;
   }
   function gvMoreBtns(m) {
     requestAnimationFrame(() => m.querySelectorAll('.gvc').forEach((c) => { const d = c.querySelector('.gvd'), b = c.querySelector('.gvmore'); if (d && b) b.hidden = !(c.classList.contains('more') || d.scrollHeight > d.clientHeight + 2); }));
@@ -3746,8 +4250,23 @@ ${body}</div>`;
     const mb = e.target.closest('.gvmore'); if (mb) { const c = mb.closest('.gvc'), k = c && c.dataset.ck; if (k) { GV.more[k] = !GV.more[k]; c.classList.toggle('more', GV.more[k]); mb.textContent = GV.more[k] ? 'Less' : 'More'; } return; }
     const o = e.target.closest('.gvo[data-gk]');
     if (o && !o.disabled) { const k = o.dataset.gk, i = +o.dataset.gi, d = DET[GV.id], c = d && gvCols(d).find((q) => q.k === k); if (!c) return; if (c.col[i] === c.on || GV.pick[k] === i) delete GV.pick[k]; else GV.pick[k] = i; GV.msg = ''; gvDraw(); return; }
+    const mpp = e.target.closest('[data-mpp]');
+    if (mpp) {
+      const d0 = DET[GV.id]; if (!d0 || GV.busy) return;
+      const si = +mpp.dataset.msi, h = +mpp.dataset.mpp, got = MODO[x.id + ':' + si], o = got && got.opts && got.opts.find((q) => q.h === h); if (!o) return;
+      const id = x.id; GV.busy = 1; GV.msg = 'Putting in ' + o.n + '…'; GV.bad = 0; gvDraw();
+      try {
+        const r = await gt.itemPlug({ id, char: charFor(x), socket: si, plug: h });
+        d0.groups.forEach((gr) => gr.cols.forEach((col) => { if (col.some((q) => q.si === si)) { if (!col.some((q) => q.h === h)) col.push({ h, si, ci: true, n: o.n, i: o.i, d: o.d, s: [], c: col[0].c || '' }); col.forEach((q) => { q.on = q.h === h; }); } }));
+        delete MODO[id + ':' + si]; GV.msg = o.n + ' is in.'; GV.mex = ''; renderGrid(); confirmPlugs(id, x.h, [[si, h]], !!(r && r.sure));
+      } catch (er) { GV.msg = 'Failed: ' + clean(er); GV.bad = 1; }
+      GV.busy = 0; gvDraw(); return;
+    }
+    const op = e.target.closest('[data-open]'); if (op) { gvOpen(op.dataset.open); return; }
     const b = e.target.closest('[data-gv]'); if (!b || b.disabled) return;
     const a = b.dataset.gv, d = DET[GV.id];
+    if (a === 'tab') { GV.tab = b.dataset.v || 'ov'; GV.msg = ''; const p = m.querySelector('.gvp'); gvDraw(); const p2 = m.querySelector('.gvp'); if (p && p2) p2.classList.remove('enter'); return; }
+    if (a === 'mod') { GV.mex = GV.mex === b.dataset.v ? '' : b.dataset.v; gvDraw(); return; }
     if (a === 'x') { gvClose(); return; }
     if (a === 'retry') { delete DET[GV.id]; delete PEND[GV.id]; gvOpen(GV.id); return; }
     if (a === 'undo') { GV.pick = {}; GV.msg = ''; gvDraw(); return; }
@@ -3858,7 +4377,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const badge = lockH || tagH ? `<div class="br">${lockH}${tagH}</div>` : '';
     return `<div class="vt ${esc(x.r)}${x.of && SET.ornaments !== false ? ' of' : ''}${x.b === ENGR || x.eg ? ' eng' : ''}${x.mx && x.q >= x.mx ? ' full' : ''}${foot ? ' hf' : ''}${x.mw ? ' mw' : ''}${window.__gtf && window.__gtf.isSel(x.id) ? ' bsel' : ''}${q && !match(x) ? ' fade' : ''}"${(x.pm || noDrag(x)) ? '' : ' draggable="true"'} data-id="${esc(x.id)}" title="${esc(x.n)} - ${esc(x.r)} ${esc(x.t)}${w.v ? (w.v > 0 ? ' - WISH LIST ROLL' : ' - trash roll') : ''}${w.notes.length ? ' - ' + esc(w.notes.join(' / ')) : ''}${x.orn ? ' (ornament: ' + esc(x.orn) + ')' : ''}"><img src="${esc(icon(SET.ornaments === false && x.bi ? x.bi : x.i))}" alt="" draggable="false">${x.wm ? `<img class="wm" src="${esc(icon(x.wm))}" alt="" draggable="false">` : ''}${x.fr && x.r !== 'Exotic' ? `<span class="fr"><img src="${esc(icon(x.fr))}" alt="" draggable="false"></span>` : ''}${ARMOR.has(x.b) && x.c >= 0 && x.c < 3 ? `<span class="cl" title="${CL[x.c] || ''}">${CLSV[x.c]}</span>` : ''}${x.gt > 0 || x.cr ? `<u class="tp${x.cr ? ' cr' : ''}">${x.gt > 0 ? '<i></i>'.repeat(Math.min(5, x.gt)) : ''}${x.cr ? CRSVG : ''}</u>` : ''}${badge}${foot}</div>`;
   };
-  let plast = null, pmOpen = true;
+  let plast = null, pmOpen = !(SET.pmkeep && SET.pmmin);
 
   const STL = [['W', 'Weapons'], ['H', 'Health'], ['C', 'Class'], ['G', 'Grenade'], ['S', 'Super'], ['M', 'Melee']];
   const SV_HELM = '<svg class="hm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-4.6 0-7.8 3.3-7.8 7.9v5.6c0 .7.3 1.3.8 1.7l3.2 2.4h7.6l3.2-2.4c.5-.4.8-1 .8-1.7v-5.6c0-4.6-3.2-7.9-7.8-7.9z"/><path d="M7.4 10h9.2v2.3l-1.7 1.7h-1.5v2.6h-2.8V14H9.1l-1.7-1.7z" fill="#0c0d10"/></svg>';
@@ -4029,7 +4548,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (!sec.classList.contains('on') && g('vgrid') && g('vgrid').firstChild) { gridDirty = true; return; }
     const y = window.scrollY, el = g('vgrid'); if (!el || !D) return;
     const vc = D.items.filter((x) => x.loc === 'vault').length, vis = visChars(), under = SET.vaultunder || PHONE.matches;
-    const sep = !!SET.vaultsep && !under;
+    const sep = !!SET.vaultsep;
     let L = '', R = '';
     const add = (left, right) => { if (sep) { L += left; R += right || ''; } else h += left + (right || ''); };
     let h = `<div class="dgrid${under ? ' under' : ''}${sep ? ' sep' : ''}${PHONE.matches ? ' phone' : ''}" style="--n:${vis.length};--iw:${SET.invw}">`;
@@ -4108,7 +4627,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const hp = '<b>Search</b> works like DIM. Plain words match names, types and every perk (weapon perks and their options, armor perks and mods, subclass aspects and fragments). Words are all required; <code>or</code> between words means either; a leading <code>-</code> excludes; use quotes for phrases. Suggestions appear as you type (Tab or Enter to use one).<br>'
       + '<b>is:</b> <code>is:exotic</code> <code>is:handcannon</code> <code>is:smg</code> <code>is:sword</code> <code>is:solar</code> <code>is:strand</code> <code>is:prismatic</code> <code>is:primary</code> <code>is:heavy</code> <code>is:barrier</code> <code>is:crafted</code> <code>is:deepsight</code> <code>is:adept</code> <code>is:masterwork</code> <code>is:locked</code> <code>is:equipped</code> <code>is:inloadout</code> <code>is:duplicate</code> <code>is:wishlist</code> <code>is:trashlist</code> <code>is:tagged</code> <code>is:hasnotes</code> <code>is:subclass</code> <code>is:titan</code> <code>not:locked</code><br>'
       + '<b>Filters:</b> <code>perk:rampage</code> <code>perk:\"kill clip\"</code> <code>exactperk:\"firefly\"</code> <code>name:ace</code> <code>notes:pvp</code> <code>tag:junk</code> <code>element:void</code> <code>slot:kinetic</code> <code>ammo:special</code> <code>breaker:overload</code> <code>power:&gt;=550</code> <code>stat:health:&gt;=30</code> <code>total:&gt;=65</code> <code>customtotal:&gt;=60</code> <code>energy:&gt;=10</code> <code>tier:5</code> <code>class:titan</code> <code>is:shotgun or is:sniper</code><br><b>Mouse:</b> click an item for details and perks, right-click for the item menu, drag to move or equip. <b>Keys:</b> <code>/</code> search, <code>Esc</code> close, <code>L</code> lock (item open), <code>Shift+1..5</code> tags (item open).';
-    const bar = `<div class="vbar"><span class="vnm" title="Signed in as ${esc(D.name || '')}">${esc(D.name || '')}</span><input id="vq" placeholder="Search names, perks, subclasses, is:handcannon, perk:rampage, is:solar…" value="${esc(q)}" autocomplete="off" spellcheck="false"><span class="vtg"><button class="g ib" data-act="savq" title="Saved searches"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></span><span class="vtg"><button class="g ib${FARM.on ? ' on' : ''}" data-act="farm" title="${FARM.on ? 'Farming mode is on: unequipped weapons and armor go to the vault so your inventory never fills. Click to stop.' : 'Farming mode: keep moving unequipped weapons and armor to the vault while you play'}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></svg></button><button class="g ib" data-act="junk" title="Vault cleanup: trash rolls, duplicates and low-stat gear you could dismantle"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 12a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9l.8-12M10 11v5.5M14 11v5.5"/></svg></button><button class="g ib" data-f="bulk" title="Select several items at once (Ctrl+click works any time)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></button></span><span class="vtg"><button class="g ib" data-act="sets" title="Loadouts"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.6" cy="7" r=".6" fill="currentColor"/><circle cx="4.6" cy="12" r=".6" fill="currentColor"/><circle cx="4.6" cy="17" r=".6" fill="currentColor"/></svg></button><button class="g ib" data-act="help" title="Search and shortcut help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 16.9v.2"/></svg></button><button class="g ib" data-act="refresh" title="Reload from Bungie"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg></button></span></div>`;
+    const bar = `<div class="vbar"><span class="vnm" title="Signed in as ${esc(D.name || '')}">${esc(D.name || '')}</span><input id="vq" placeholder="Search names, perks, subclasses, is:handcannon, perk:rampage, is:solar…" value="${esc(q)}" autocomplete="off" spellcheck="false"><span class="vtg"><button class="g ib" data-act="savq" title="Saved searches"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button></span><span class="vtg">${FARM.on ? '<button class="g ib ibw on" data-act="farm" title="Farming mode is on: unequipped weapons and armor go to the vault. Click to stop (it is also in each character\'s ··· menu)."><span>Farming on</span></button>' : ''}<button class="g ib" data-act="junk" title="Vault cleanup: trash rolls, duplicates and low-stat gear you could dismantle"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 12a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9l.8-12M10 11v5.5M14 11v5.5"/></svg></button><button class="g ib" data-f="bulk" title="Select several items at once (Ctrl+click works any time)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></button></span><span class="vtg"><button class="g ib" data-act="sets" title="Loadouts"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.6" cy="7" r=".6" fill="currentColor"/><circle cx="4.6" cy="12" r=".6" fill="currentColor"/><circle cx="4.6" cy="17" r=".6" fill="currentColor"/></svg></button><button class="g ib" data-act="help" title="Search and shortcut help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 16.9v.2"/></svg></button><button class="g ib" data-act="refresh" title="Reload from Bungie"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg></button></span></div>`;
     const slot = document.getElementById('gtsrch');
     sec.innerHTML = `${slot ? '' : '<div class="card vcard">' + bar + '</div>'}<div id="vfx"></div><div id="vhelp" class="card">${hp}</div><p id="vnote" class="mute"></p><div id="vgrid"></div><div id="vpop"></div>`;
     if (D && D.offline) setTimeout(roLine, 0);
@@ -4292,7 +4811,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (it.e && it.loc !== 'vault' && it.loc !== to) return moveEquipped(it, to, false);
     quickPlace(it, to, false);
     const s = slim(it), from = it.loc;
-    act('move ' + it.n, () => { it.loc = to; }, () => gt.move({ item: s, from, to }), false, String(it.id));
+    act('move ' + it.n + ' to ' + (to === 'vault' ? 'the vault' : (CL[(D.chars.find((c) => c.id === to) || {}).cls] || 'your character')), () => { it.loc = to; }, () => gt.move({ item: s, from, to }), false, String(it.id));
   }
   function eqPick(t) {
     const old = document.getElementById('eqpick'); if (old) { const same = old.dataset.k === t.dataset.c + t.dataset.b; old.remove(); if (same) return; }
@@ -4343,7 +4862,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const lightZones = (it) => { dzEls = [...sec.querySelectorAll('#vgrid .dc[data-b="' + it.b + '"]')].filter((z) => z.dataset.drop === 'vault' || dropInfo(z) || z.dataset.loc === it.loc); dzEls.forEach((z) => { z.classList.add('dz'); const q = z.querySelector(':scope > .eq'); if (q && dropInfo(q)) { q.classList.add('eqok'); dzEls.push(q); } }); };
   sec.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || !D) return;
-    if (e.pointerType === 'touch' && PHONE.matches) return;
+    if (e.pointerType === 'touch') return;
     const t = e.target.closest && e.target.closest('#vgrid .vt'); if (!t) return;
     const it = byId(t.dataset.id); if (!it || noDrag(it) || (it.pm && !(pmCanSend(it) && (WEAPON.has(it.b) || ARMOR.has(it.b))))) return;
     pd = { id: it.id, t, x: e.clientX, y: e.clientY, on: false, g: null, raf: 0, lx: e.clientX, ly: e.clientY };
@@ -4384,6 +4903,81 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   window.addEventListener('pointercancel', (e) => pdEnd(e, true));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pd && pd.on) pdEnd(e, true); });
   sec.addEventListener('click', (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
+  const TD_HOLD = 380, TD_SLOP = 10, TD_EDGE = 80;
+  let td = null;
+  const tdOn = () => SET.touchdrag !== false;
+  function tdDock(it) {
+    let d = document.getElementById('vtdock'); if (d) d.remove();
+    d = document.createElement('div'); d.id = 'vtdock'; d.setAttribute('aria-hidden', 'true');
+    const can = (loc) => (it.pm ? pmCanSend(it) : it.loc !== loc);
+    const ch = sortedChars().map((c) => `<div class="tdk${can(c.id) ? '' : ' no'}" data-tdloc="${esc(c.id)}" style="--cc:${CC[c.cls] || '#3a3d43'}"><b>${esc(CL[c.cls] || 'Guardian')}</b><small>${it.loc === c.id ? 'Here now' : 'Move here'}</small></div>`).join('');
+    d.innerHTML = `<div class="tdk v${can('vault') && !it.pm ? '' : ' no'}" data-tdloc="vault"><b>Vault</b><small>${it.loc === 'vault' ? 'Here now' : 'Move here'}</small></div>${ch}`;
+    document.body.appendChild(d); return d;
+  }
+  function tdPick() {
+    if (!td || td.on) return;
+    const it = byId(td.id); if (!it) { td = null; return; }
+    td.on = true; dragId = it.id; td.t.classList.add('dragging'); document.body.classList.add('vdragging', 'vtdrag'); lightZones(it);
+    const r = td.t.getBoundingClientRect(), g = td.t.cloneNode(true); g.classList.add('vghost'); g.classList.remove('dragging');
+    g.style.cssText = 'position:fixed;left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:9999;pointer-events:none;opacity:.92;transition:none';
+    td.ox = r.width / 2; td.oy = r.height + 14; td.g = g; document.body.appendChild(g);
+    td.dock = tdDock(it);
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {   }
+    tdDraw();
+  }
+  function tdHit(x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const k = el.closest && el.closest('#vtdock [data-tdloc]');
+    if (k) return k.classList.contains('no') ? null : { dock: k, info: { kind: 'move', loc: k.dataset.tdloc } };
+    return zoneAt({ target: el, clientX: x, clientY: y });
+  }
+  function tdDraw() {
+    if (!td || !td.on) return;
+    td.g.style.transform = 'translate3d(' + (td.lx - td.ox) + 'px,' + (td.ly - td.oy) + 'px,0) scale(1.08)';
+    const r = tdHit(td.lx, td.ly);
+    td.dock.querySelectorAll('.tdk.on').forEach((k) => { if (!r || r.dock !== k) k.classList.remove('on'); });
+    if (r && r.dock) { r.dock.classList.add('on'); clearOver(); }
+    else if (!r) clearOver(); else if (overEl !== r.z) { clearOver(); r.z.classList.add('over'); overEl = r.z; }
+  }
+  function tdScroll() {
+    if (!td || !td.on) return;
+    const top = (document.querySelector('header') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
+    const bot = td.dock ? td.dock.getBoundingClientRect().top : window.innerHeight;
+    let v = 0;
+    if (td.ly < top + TD_EDGE) v = -Math.ceil(18 * Math.min(1, (top + TD_EDGE - td.ly) / TD_EDGE));
+    else if (td.ly > bot - TD_EDGE && td.ly < bot) v = Math.ceil(18 * Math.min(1, (td.ly - (bot - TD_EDGE)) / TD_EDGE));
+    if (v) { window.scrollBy(0, v); tdDraw(); }
+    td.raf = requestAnimationFrame(tdScroll);
+  }
+  function tdEnd(drop) {
+    const p = td; td = null; if (!p) return;
+    clearTimeout(p.timer); if (p.raf) cancelAnimationFrame(p.raf);
+    if (!p.on) return;
+    const r = drop ? tdHit(p.lx, p.ly) : null, it = byId(dragId);
+    if (p.g) p.g.remove(); if (p.dock) p.dock.remove(); p.t.classList.remove('dragging'); document.body.classList.remove('vdragging', 'vtdrag');
+    clearOver(); clearDz(); dragId = null;
+    if (r && it) { r.info.kind === 'equip' ? doEquip(it, r.info.loc) : doMove(it, r.info.loc); }
+    if (dragPend) { dragPend = false; renderGrid(); }
+  }
+  sec.addEventListener('touchstart', (e) => {
+    if (td) tdEnd(false);
+    if (!tdOn() || !D || e.touches.length !== 1) return;
+    const t = e.target.closest && e.target.closest('#vgrid .vt'); if (!t) return;
+    const it = byId(t.dataset.id); if (!it || noDrag(it) || (it.pm && !(pmCanSend(it) && (WEAPON.has(it.b) || ARMOR.has(it.b))))) return;
+    const p = e.touches[0];
+    td = { id: it.id, t, x: p.clientX, y: p.clientY, lx: p.clientX, ly: p.clientY, on: false, raf: 0 };
+    td.timer = setTimeout(() => { tdPick(); if (td && td.on) td.raf = requestAnimationFrame(tdScroll); }, TD_HOLD);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!td) return;
+    const p = e.touches[0]; if (!p) return;
+    if (!td.on) { if (Math.abs(p.clientX - td.x) + Math.abs(p.clientY - td.y) > TD_SLOP) tdEnd(false); return; }
+    e.preventDefault();
+    td.lx = p.clientX; td.ly = p.clientY; tdDraw();
+  }, { passive: false });
+  document.addEventListener('touchend', (e) => { if (td && td.on) e.preventDefault(); tdEnd(true); }, { passive: false });
+  document.addEventListener('touchcancel', () => tdEnd(false));
+  sec.addEventListener('contextmenu', (e) => { if (td && e.target.closest && e.target.closest('#vgrid .vt')) e.preventDefault(); });
   sec.addEventListener('dragstart', (e) => {
     if (e.isTrusted && e.target.closest && e.target.closest('#vgrid .vt')) { e.preventDefault(); return; }
     const t = e.target.closest && e.target.closest('.vt'); if (!t || !D) return;
@@ -4474,7 +5068,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const key = x.id + ':' + on.si, got = MODO[key];
     if (!got) {
       MODO[key] = gt.modOpts({ h: x.h, si: on.si, char: x.loc !== 'vault' ? x.loc : '', cur: col.map((p) => [p.h, !!p.ci || !!p.on]) })
-        .then((r) => { MODO[key] = r || { opts: [] }; if (sel === x.id) renderPop(); }, (er) => { MODO[key] = { err: clean(er), opts: [] }; if (sel === x.id) renderPop(); });
+        .then((r) => { MODO[key] = r || { opts: [] }; if (sel === x.id) renderPop(); if (GV.id === x.id && g('gvm')) gvDraw(); }, (er) => { MODO[key] = { err: clean(er), opts: [] }; if (sel === x.id) renderPop(); if (GV.id === x.id && g('gvm')) gvDraw(); });
       return '<div class="mpk"><div class="mpw">Loading every option for this socket…</div></div>';
     }
     if (got.then) return '<div class="mpk"><div class="mpw">Loading every option for this socket…</div></div>';
@@ -4884,7 +5478,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     const ptb = e.target.closest('[data-a="ptab"]');
     if (ptb && sel) { ptab = ptb.dataset.v; renderPop(); return; }
     const tg = e.target.closest('[data-tg]');
-    if (tg && D) { pmOpen = !pmOpen; renderGrid(); return; }
+    if (tg && D) { pmOpen = !pmOpen; if (SET.pmkeep) { SET.pmmin = !pmOpen; saveSet(); } renderGrid(); return; }
     const sbk = e.target.closest('[data-sbk]');
     if (sbk && sel) { pex = pex === 'sb' + sbk.dataset.sbk ? '' : 'sb' + sbk.dataset.sbk; renderPop(); return; }
     const sbp = e.target.closest('[data-sbp]');
@@ -4982,13 +5576,14 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     if (a === 'junk') { junkOpen(); return; }
     if (a === 'grf') { grfToggle(); return; }
     if (a === 'qclear') { const i = g('vq'); if (i) { i.value = ''; i.focus(); } q = ''; renderGrid(); return; }
-    if (a === 'farm') { if (!gt.farmSet) return; gt.farmSet({ on: !FARM.on }).then((m) => { FARM = m || FARM; t.classList.toggle('on', !!FARM.on); setNote(FARM.on ? 'Farming mode on: unequipped weapons and armor will go to the vault every 20 seconds.' : 'Farming mode off.'); renderGrid(); }).catch((e) => setNote(clean(e))); return; }
+    if (a === 'farm') { if (!gt.farmSet) return; gt.farmSet({ on: !FARM.on }).then((m) => { FARM = m || FARM; t.classList.toggle('on', !!FARM.on); { const sp = t.querySelector('span'); if (sp) sp.textContent = FARM.on ? 'Farming on' : 'Farming'; } setNote(FARM.on ? 'Farming mode on: unequipped weapons and armor will go to the vault every 20 seconds.' : 'Farming mode off.'); renderGrid(); }).catch((e) => setNote(clean(e))); return; }
     if (a === 'chmenu') {
       const old = document.getElementById('chpop'); if (old) { const same = old.dataset.c === t.dataset.c; old.remove(); if (same) return; }
       const r = t.getBoundingClientRect(), m = document.createElement('div'); m.id = 'chpop'; m.dataset.c = t.dataset.c;
       m.style.cssText = 'position:fixed;z-index:60;top:' + (r.bottom + 2) + 'px;left:' + Math.max(8, r.right - 230) + 'px';
-      m.innerHTML = '<button>Make room: move unequipped gear to the vault</button>';
+      m.innerHTML = '<button>Make room: move unequipped gear to the vault</button>' + (gt.farmSet ? `<button class="${FARM.on ? 'on' : ''}" title="Keeps moving unequipped weapons and armor to the vault every 20 seconds, for every character, so your inventory never fills">${FARM.on ? 'Farming mode: on (click to stop)' : 'Farming mode: off (click to start)'}</button>` : '');
       m.firstChild.onclick = () => { m.remove(); mkRoom(t.dataset.c); };
+      if (m.children[1]) m.children[1].onclick = () => { m.remove(); gt.farmSet({ on: !FARM.on }).then((x) => { FARM = x || FARM; setNote(FARM.on ? 'Farming mode on: unequipped weapons and armor will go to the vault every 20 seconds.' : 'Farming mode off.'); renderGrid(); }).catch((e2) => setNote(clean(e2))); };
       document.body.appendChild(m); return;
     }
     { const pp = document.getElementById('chpop'); if (pp) pp.remove(); }

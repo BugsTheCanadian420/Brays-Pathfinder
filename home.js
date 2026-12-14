@@ -123,7 +123,9 @@
   setInterval(() => { if (!s.classList.contains('on')) return; s.querySelectorAll('[data-hrs]').forEach((n) => { n.textContent = rs(n.dataset.hrs); }); s.querySelectorAll('[data-rsp]').forEach((n) => { n.style.width = Math.round(rsPct(n.dataset.rsp) * 100) + '%'; }); }, 1000);
 
   const card = (o, inner) => `<div class="hm-c ${o.w || ''}" style="--hc:${o.c || 'var(--g-accent,#6aa6e0)'}" data-go="${esc(o.go || '')}"${o.pin ? ` data-pt="${esc(o.pin.t)}" data-pid="${esc(o.pin.id)}"` : ''}><div class="hm-h">${ic(o.i)}<span>${o.h}</span>${o.ct ? `<span class="ct">${o.ct}</span>` : ''}${o.pin ? `<button class="x" data-unpin="1" title="Remove from Home">&times;</button>` : ''}</div>${inner}${o.go ? '<span class="go">Open</span>' : ''}</div>`;
-  const msgSub = (k, t) => `<div class="hm-sub">${H.err[k] ? esc(H.err[k]) : t || 'Loading…'}</div>`;
+  const FIRSTK = 'gt.home.seen', loadTxt = () => { let f = false; try { f = !localStorage.getItem(FIRSTK); } catch (e) {   } return f ? 'Loading… The first load can take a minute.' : 'Loading…'; };
+  const seen = () => { try { if (!localStorage.getItem(FIRSTK)) localStorage.setItem(FIRSTK, '1'); } catch (e) {   } };
+  const msgSub = (k, t) => `<div class="hm-sub">${H.err[k] ? esc(H.err[k]) : t || loadTxt()}</div>`;
 
   function charsCard(D) {
     const CL = (V().CL && V().CL()) || [], cs = (V().chars && V().chars()) || D.chars || [], thr = lsGet('gt.pmwarn', 18);
@@ -145,6 +147,7 @@
   function ptBody() {
     const r = ptData();
     if (!r) return msgSub('time');
+    seen();
     const types = (r.types || []).slice().sort((a, b) => b.s - a.s), den = Math.max(r.acts || 0, types.reduce((t, q) => t + q.s, 0)) || 1, pc = (v) => Math.round(v / den * 100) + '%';
     return `<div class="hm-big">${esc(hm(r.acts))} <small>active time</small></div>${types.length ? `<div class="hm-tb">${types.map((q, i) => `<i title="${esc(q.n + ' ' + pc(q.s))}" style="width:${(q.s / den * 100).toFixed(2)}%;background:${PT_COL[i % PT_COL.length]}"></i>`).join('')}</div><div class="hm-tl">${types.slice(0, 4).map((q, i) => `<span><i style="background:${PT_COL[i % PT_COL.length]}"></i>${esc(q.n)} ${pc(q.s)}</span>`).join('')}</div>` : ''}<div class="hm-kv"><span>AFK and idle (not counted)</span><b>${esc(hm(r.idle))}</b></div><div class="hm-kv"><span>Platform total</span><b>${esc(hm(r.total))}</b></div>`;
   }
@@ -156,7 +159,7 @@
 
   const ACT = { cru: ['Crucible', 'flag'], rot: ['Rotations', 'cal'], bnt: ['Bounties', 'flag'], xur: ['X&ucirc;r', 'shop'], clr: ['Raids and dungeons', 'star'], pb: ['Personal bests', 'star'], rec: ['Recap', 'clock'], time: ['Play time', 'clock'], wep: ['Weapon stats', 'tag'] };
   function actBody(k) {
-    const r = H.act[k]; if (!r) return `<div class="hm-sub">${H.err['a' + k] ? esc(H.err['a' + k]) : 'Loading…'}</div>`;
+    const r = H.act[k]; if (!r) return `<div class="hm-sub">${H.err['a' + k] ? esc(H.err['a' + k]) : loadTxt()}</div>`; seen();
     const row = (i, t, sub, right) => `<div class="hm-row">${i ? `<img src="${esc(img(i))}" alt="" loading="lazy">` : ''}<div style="flex:1"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right ? `<span class="r">${right}</span>` : ''}</div>`;
     if (k === 'rot') { const l = r.feat || []; return l.length ? l.slice(0, 4).map((x) => row(x.img, x.n, esc(x.k || '') + ' this week').replace('<div class="hm-row">', `<div class="hm-row" data-ak="${esc(String(x.k || '').toLowerCase())}">`)).join('') : '<div class="hm-sub">No featured activities listed yet.</div>'; }
     if (k === 'bnt') { const l = r.bounties || [], done = l.filter((a) => a.obj.length && a.obj.every((o) => o.c)).length; return `<div class="hm-big">${done}/${l.length} <small>bounties complete</small></div>` + l.filter((a) => !(a.obj.length && a.obj.every((o) => o.c))).slice(0, 3).map((a) => row(a.i, a.n, '')).join(''); }
