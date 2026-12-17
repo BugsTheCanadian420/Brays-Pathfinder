@@ -8,6 +8,7 @@
   const ALL = [
     { id: 71, v: '0.3.71', items: [
       { need: 'music', t: 'Music now plays from its own server with way more room, so songs can be up to 50 MB and there\'s no 80-song limit anymore. If that server is ever down, the player tells you and plays the backup songs instead.' },
+      'Fixed: on phones, the message that shows while an item moves was cut off and sat on top of the bottom bar. It now shows in full, just above the bar.',
     ] },
     { id: 70, v: '0.3.70', date: 'Dec 13, 2026', items: [
       { need: 'music', t: 'The music player can pop out into its own little window that stays on top of everything, even your game. Drag it around, resize it from a thin bar up to a big cover, and play, skip, like, shuffle, repeat, seek and change the volume right from it. Click the song to jump back to it in Pathfinder.' },

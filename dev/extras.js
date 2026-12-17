@@ -1355,6 +1355,7 @@ html:has(#exom){overflow:hidden}
   const hue = (s) => { let h = 0; for (const c of String((s && s.t) || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const art = (s, cls) => { const u = cov(s); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${cls} mufake" style="--h:${hue(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>`; };
   const IC = {
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/>',
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -1381,6 +1382,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 .mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
 :is(#gtmu,#music) .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}:is(#gtmu,#music) .muvol .mu-rng{max-width:160px}
 :is(#gtmu,#music) .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#gtmuadm .musecpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}#gtmuadm .musecpick small{color:#8b8f97;font-size:12px;flex-basis:100%}#gtmuadm .musecb{display:inline-flex;vertical-align:-1px;margin-right:5px;color:#e8b84a}
 :is(#gtmu,#music) .muoff{margin:0 22px 8px;padding:6px 10px;border-radius:8px;background:rgba(220,60,60,.14);color:#ffb4b4;font-size:12.5px}:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
 :is(#gtmu,#music) .muq{padding:0 12px 16px;overflow:auto;flex:1}
 :is(#gtmu,#music) .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
@@ -1669,9 +1671,10 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
     const L = lib(), have = new Set(M.songs.map((x) => x.id));
     if (v === 'fav') return L.fav.filter((id) => have.has(id));
     if (v && v.startsWith('pl:')) { const p = L.pl.find((x) => x.id === v.slice(3)); return p ? p.s.filter((id) => have.has(id)) : []; }
-    return M.songs.map((x) => x.id);
+    if (v === 'sec') return M.songs.filter((x) => x.sec).map((x) => x.id);
+    return M.songs.filter((x) => !x.sec).map((x) => x.id);
   }
-  const viewName = (v) => (v === 'fav' ? 'Favourites' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
+  const viewName = (v) => (v === 'fav' ? 'Favourites' : v === 'sec' ? 'Secret' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
   function playOrder() { const ids = viewIds(M.ctx || 'all'); return ids.length && (!M.cur || ids.includes(M.cur)) ? ids : order(); }
   M.view = 'all'; M.ctx = 'all'; M.q = ''; M.fq = '';
   const volH = () => `<button type="button" class="mub" data-mua="mute" aria-label="${muted || A.volume === 0 ? 'Unmute' : 'Mute'}">${ic(muted || A.volume === 0 ? 'mute' : 'vol')}</button><input type="range" class="mu-rng" data-muvol min="0" max="1" step="0.01" value="${muted ? 0 : A.volume}" style="--p:${(muted ? 0 : A.volume) * 100}%" aria-label="Volume">`;
@@ -1707,15 +1710,15 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   function chipsH() {
     const L = lib(), c = (v, name, icon) => `<button type="button" class="mumchip${M.view === v ? ' on' : ''}" data-muv="${esc(v)}">${icon ? ic(icon, 14) : ''}<span>${esc(name)}</span></button>`;
-    return c('all', 'All songs') + c('fav', 'Favourites', 'heartf') + L.pl.map((p) => c('pl:' + p.id, p.n, 'list')).join('')
+    return c('all', 'All songs') + (M.songs.some((x) => x.sec) ? c('sec', 'Secret', 'lock') : '') + c('fav', 'Favourites', 'heartf') + L.pl.map((p) => c('pl:' + p.id, p.n, 'list')).join('')
       + `<button type="button" class="mumchip${M.newPl ? ' on' : ''}" data-mua="newpl" aria-expanded="${!!M.newPl}">${ic('plus', 14)}<span>New playlist</span></button>`;
   }
   const newPlH = () => `<form class="mumnew" data-muplnew${M.newPl ? '' : ' hidden'}><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form>`;
   function panel() {
     const s = song();
-    const list = !M.songs.length ? emptyH() : M.songs.map((x, i) => rowH(x, i, 'all')).join('');
+    const pub = M.songs.filter((x) => !x.sec), list = !pub.length ? emptyH() : pub.map((x, i) => rowH(x, i, 'all')).join('');
     return `<div class="mup${M.full ? ' mufull' : ''}" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
-<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${offH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
+<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${pub.length} song${pub.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${offH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
   }
   function tabListH() {
     if (!M.songs.length) return emptyH();
@@ -1741,7 +1744,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   function tabSideH() {
     const L = lib(), item = (v, name, n, icon) => `<button type="button" class="mulib${M.view === v ? ' on' : ''}${M.ctx === v && song() ? ' pl' : ''}" data-muv="${esc(v)}">${ic(icon, 16)}<span>${esc(name)}</span><small>${n}</small></button>`;
-    return item('all', 'All songs', M.songs.length, 'note') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
+    return item('all', 'All songs', viewIds('all').length, 'note') + (M.songs.some((x) => x.sec) ? item('sec', 'Secret', viewIds('sec').length, 'lock') : '') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
       + (L.pl.length ? '<div class="mulibh">Playlists</div>' + L.pl.map((p) => item('pl:' + p.id, p.n, viewIds('pl:' + p.id).length, 'list')).join('') : '<p class="mulibn">No playlists yet. Make one below, then add songs with +.</p>');
   }
   function tabHTML() {
@@ -2015,7 +2018,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
         const buf = await f.arrayBuffer(); let tag = {}; try { tag = readTags(new Uint8Array(buf)); } catch (er) { tag = {}; }
         const base = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim(), m = /^(.+?)\s+-\s+(.+)$/.exec(base);
         const t = (tag.t || (m ? m[2] : base) || 'Untitled').slice(0, 80), a = (tag.a || (m ? m[1] : '')).slice(0, 60), d = await dur(f);
-        const r = await gt.muAdd({ buf, t, a, d }); Object.assign(M, r, { at: Date.now(), err: '' });
+        const r = await gt.muAdd({ buf, t, a, d, s: UPSEC && M.sec ? 1 : 0 }); Object.assign(M, r, { at: Date.now(), err: '' });
         let cv = tag.pic ? 'cover from the file' : 'no cover in the file: add one with Change cover';
         if (tag.pic) { try { const ns = r.songs[r.songs.length - 1]; Object.assign(M, await gt.muCover({ id: ns.id, img: await coverFrom(tag.pic) })); } catch (er) { cv = 'the cover in the file could not be used (' + clean(er) + ')'; } }
         it.st = 'Added (' + cv + ')'; it.cls = 'ok';
@@ -2035,16 +2038,18 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   window.__gtMusicCover = setCover;
   let dragId = '';
+  let UPSEC = false;
+  const gb = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + ' GB' : mb(b));
   let MUED = false, MUALL = false, UPALL = false;
   function admHTML() {
     const used = M.used || 0, max = M.max || 419430400;
-    const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
+    const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${s.sec ? '<span class="musecb" title="Secret: only people the Secret music switch allows see it">' + ic('lock', 12) + '</span>' : ''}${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
     const SH = MUALL ? M.songs : M.songs.slice(0, 5), more = M.songs.length > 5 ? `<button type="button" class="g mumore" data-mumore="songs">${MUALL ? 'Show fewer' : 'Show all ' + M.songs.length + ' songs'}</button>` : '';
-    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
+    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label>${M.sec ? `<button type="button" class="g" data-musect="${s.id}" title="${s.sec ? 'Secret now: only people the Secret music switch allows see it' : 'Public now: everyone who can use the player sees it'}">${s.sec ? ic('lock', 12) + ' Make public' : 'Make secret'}</button>` : ''}<button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
     return `<p class="mute">Everyone the switch above allows can play these from the top-right menu (Music). Only founders and the owner can add or change songs.</p>
-<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
+${M.sec ? `<div class="musecpick"><span>Add new songs as</span><div class="admseg" role="group" aria-label="Add new songs as"><button type="button" data-musecup="0" class="${UPSEC ? '' : 'on'}" aria-pressed="${!UPSEC}">Public</button><button type="button" data-musecup="1" class="${UPSEC ? 'on' : ''}" aria-pressed="${UPSEC}">${ic('lock', 12)} Secret</button></div><small>${UPSEC ? 'Only people the Secret music switch allows will see them (in Music &gt; Secret).' : 'Everyone who can use the player will see them.'}</small></div>` : ''}<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
 ${UP.length ? `<div class="muup">${(UPALL ? UP.slice().reverse() : UP.slice(-5).reverse()).map((u) => `<div class="${u.cls}">${esc(u.n)}: ${esc(u.st)}</div>`).join('')}<div class="muupb">${UP.length > 5 ? `<button type="button" class="g mumore" data-mumore="up">${UPALL ? 'Show fewer' : 'Show all ' + UP.length}</button>` : ''}${UP.some((u) => u.cls) && !upBusy ? '<button type="button" class="g mumore" data-mumore="clr">Clear</button>' : ''}</div></div>` : ''}
-<div class="mumeter">${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
+<div class="mumeter">${M.host === 'deki' ? `${M.songs.length} song${M.songs.length === 1 ? '' : 's'}${M.songs.some((x) => x.sec) ? ' (' + M.songs.filter((x) => x.sec).length + ' secret)' : ''} · ${gb(used)} of ${gb(max)} used (on Deki's PC)` : `${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)`}<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
 ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${M.songs.length ? `<div class="muedbar"><span class="mute">${MUED ? 'Editing: rename, drag to reorder, change covers or remove.' : 'Songs are locked so nothing changes by accident.'}</span><button type="button" class="g${MUED ? ' on' : ''}" data-mued aria-pressed="${MUED}">${MUED ? 'Done editing' : 'Edit songs'}</button></div>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
   }
   function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
@@ -2070,6 +2075,8 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUO
   });
   document.addEventListener('click', async (e) => {
     const mo = e.target.closest('#gtmuadm [data-mumore]'); if (mo) { const k = mo.dataset.mumore; if (k === 'songs') MUALL = !MUALL; else if (k === 'up') UPALL = !UPALL; else { for (let i = UP.length - 1; i >= 0; i--) if (UP[i].cls) UP.splice(i, 1); UPALL = false; } admFill(); return; }
+    const sp = e.target.closest('#gtmuadm [data-musecup]'); if (sp) { UPSEC = sp.dataset.musecup === '1'; admFill(); return; }
+    const sc = e.target.closest('#gtmuadm [data-musect]'); if (sc && MUED) { const s = M.songs.find((x) => x.id === sc.dataset.musect); if (!s) return; try { Object.assign(M, await gt.muMeta({ id: s.id, sec: !s.sec })); M.err = ''; MUOK = '"' + s.t + '" is ' + (s.sec ? 'public' : 'secret') + ' now.'; } catch (er) { M.err = 'Not changed: ' + clean(er); } admFill(); draw(); return; }
     if (e.target.closest('#gtmuadm [data-mued]')) { MUED = !MUED; const ae = document.activeElement; if (ae && ae.blur) ae.blur(); admFill(); return; }
     const d = e.target.closest('#gtmuadm [data-mudel]'); if (!d || !MUED) return;
     const s = M.songs.find((x) => x.id === d.dataset.mudel); if (!s || !confirm('Remove "' + s.t + '" for everyone?')) return;

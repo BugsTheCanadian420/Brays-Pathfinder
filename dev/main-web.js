@@ -989,9 +989,9 @@ async function muCall(method, p, body, raw) {
   if (!r.ok) throw new Error((j && j.message) || (r.status === 404 ? 'The music player is not set up on the token service yet.' : 'The token service said no (' + r.status + ').'));
   return { ...j, base };
 }
-const MU_TK = /^(\d+\.[a-f0-9]{24}|v1\.\d{9,11}\.[a-z]{1,20}\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64})$/;
+const MU_TK = /^(\d+\.[a-f0-9]{24}|v1\.\d{9,11}\.[a-z]{1,20}\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64}|v2\.\d{9,11}\.[a-z]{1,20}\.[01]\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64})$/;
 let MUD = null;
-const muDekiOk = (d) => d && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(d.base || '')) && MU_TK.test(String(d.pass || '')) && /^v1\./.test(d.pass);
+const muDekiOk = (d) => d && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(d.base || '')) && MU_TK.test(String(d.pass || '')) && /^v[12]\./.test(d.pass);
 async function muDeki(method, p, body, raw, d) {
   d = d || MUD; if (!d) throw new Error('The music server is offline.');
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), raw ? 120e3 : 6e3);
@@ -1002,7 +1002,7 @@ async function muDeki(method, p, body, raw, d) {
     return { ...j, tk: d.pass, base: d.base, host: 'deki', off: false };
   } catch (e) { if (e && e.name === 'AbortError') throw new Error('The music server is not answering. Deki\'s PC may be down.'); throw e; } finally { clearTimeout(t); }
 }
-const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', off: !!j.off });
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0, sec: x.sec ? 1 : 0 })), sec: !!j.sec, tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', off: !!j.off });
 const muEither = async (method, p, body, raw) => muSongs(MUD ? await muDeki(method, p, body, raw) : await muCall(method, p, body, raw));
 H('mu:list', async () => {
   const j = await muCall('GET', '/music');
@@ -1015,9 +1015,10 @@ H('mu:add', async (e, v) => {
   OBJ(v); const buf = v.buf instanceof ArrayBuffer ? Buffer.from(v.buf) : ArrayBuffer.isView(v.buf) ? Buffer.from(v.buf.buffer, v.buf.byteOffset, v.buf.byteLength) : null;
   const cap = MUD ? 50 : 15; if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > cap * 1048576) throw new Error('Songs can be up to ' + cap + ' MB.');
   const q = new URLSearchParams({ t: TXT(v.t || '', 80), a: TXT(v.a || '', 60), d: String(Math.max(0, Math.min(36000, Math.round(Number(v.d) || 0)))) });
+  if (v.s && MUD) q.set('s', '1');
   return muEither('POST', '/music?' + q.toString(), null, buf);
 });
-H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); if (typeof v.sec === 'boolean') { if (!MUD) throw new Error('Secret songs need the music server on Deki\'s PC.'); return muEither('POST', '/music/meta', { id, sec: v.sec }); } return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
 H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muEither('POST', '/music/c/' + id, { img }); });
 H('mu:raw', async (e, v) => {
   OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 400); if (!/^[a-f0-9]{12}$/.test(id) || !MU_TK.test(tk)) throw bad();
