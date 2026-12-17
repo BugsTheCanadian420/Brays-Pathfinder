@@ -1661,9 +1661,10 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
       const o = JSON.parse(localStorage.getItem(LIBK) || '{}') || {};
       return {
         fav: Array.isArray(o.fav) ? o.fav.filter((x) => SID.test(x)) : [],
+        sa: o.sa ? 1 : 0,
         pl: Array.isArray(o.pl) ? o.pl.filter((p) => p && typeof p.n === 'string' && Array.isArray(p.s)).slice(0, 50).map((p) => ({ id: /^[a-z0-9]{4,12}$/.test(p.id) ? p.id : rid(), n: p.n.slice(0, 40), s: p.s.filter((x) => SID.test(x)) })) : [],
       };
-    } catch (e) { return { fav: [], pl: [] }; }
+    } catch (e) { return { fav: [], pl: [], sa: 0 }; }
   }
   const saveLib = (L) => { try { localStorage.setItem(LIBK, JSON.stringify(L)); } catch (e) {   } };
   const isFav = (id) => lib().fav.includes(id);
@@ -1672,7 +1673,7 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
     if (v === 'fav') return L.fav.filter((id) => have.has(id));
     if (v && v.startsWith('pl:')) { const p = L.pl.find((x) => x.id === v.slice(3)); return p ? p.s.filter((id) => have.has(id)) : []; }
     if (v === 'sec') return M.songs.filter((x) => x.sec).map((x) => x.id);
-    return M.songs.filter((x) => !x.sec).map((x) => x.id);
+    return (L.sa ? M.songs : M.songs.filter((x) => !x.sec)).map((x) => x.id);
   }
   const viewName = (v) => (v === 'fav' ? 'Favourites' : v === 'sec' ? 'Secret' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
   function playOrder() { const ids = viewIds(M.ctx || 'all'); return ids.length && (!M.cur || ids.includes(M.cur)) ? ids : order(); }
@@ -1716,7 +1717,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   const newPlH = () => `<form class="mumnew" data-muplnew${M.newPl ? '' : ' hidden'}><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form>`;
   function panel() {
     const s = song();
-    const pub = M.songs.filter((x) => !x.sec), list = !pub.length ? emptyH() : pub.map((x, i) => rowH(x, i, 'all')).join('');
+    const pub = lib().sa ? M.songs : M.songs.filter((x) => !x.sec), list = !pub.length ? emptyH() : pub.map((x, i) => rowH(x, i, 'all')).join('');
     return `<div class="mup${M.full ? ' mufull' : ''}" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
 <div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${pub.length} song${pub.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${offH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
   }
@@ -1740,7 +1741,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   const findH = (ids) => `<div class="mufind"><h3>${ids.length ? 'Find more for this playlist' : "Let's find something for your playlist"}</h3><input type="search" class="muqs" data-mufq placeholder="Search for songs or artists" value="${esc(M.fq)}" aria-label="Search songs to add"><div class="mufr">${findRowsH(ids)}</div></div>`;
   function tabHeadH() {
     const v = M.view, n = viewIds(v).length, pl = v.startsWith('pl:');
-    return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
+    return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${v === 'all' && M.songs.some((x) => x.sec) ? `<button type="button" class="g${lib().sa ? ' on' : ''}" data-musa aria-pressed="${!!lib().sa}" title="Show your secret songs in All songs too (just for you)">${ic('lock', 14)} Secret: ${lib().sa ? 'shown' : 'hidden'}</button>` : ''}${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
   }
   function tabSideH() {
     const L = lib(), item = (v, name, n, icon) => `<button type="button" class="mulib${M.view === v ? ' on' : ''}${M.ctx === v && song() ? ' pl' : ''}" data-muv="${esc(v)}">${ic(icon, 16)}<span>${esc(name)}</span><small>${n}</small></button>`;
@@ -1898,6 +1899,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const pt = e.target.closest('[data-mupt]'); if (pt) { const L = lib(), p = L.pl.find((x) => x.id === pt.dataset.mupt); if (p) { const k = p.s.indexOf(popFor); if (k < 0) p.s.push(popFor); else p.s.splice(k, 1); saveLib(L); } popDraw(); draw(); return; }
     const pa2 = e.target.closest('[data-mupladd]'); if (pa2) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p && !p.s.includes(pa2.dataset.mupladd)) { p.s.push(pa2.dataset.mupladd); saveLib(L); } draw(); return; }
     const rm = e.target.closest('[data-murm]'); if (rm) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p) { p.s = p.s.filter((x) => x !== rm.dataset.murm); saveLib(L); } draw(); return; }
+    if (e.target.closest('[data-musa]')) { const L = lib(); L.sa = L.sa ? 0 : 1; saveLib(L); draw(); return; }
     const lv = e.target.closest('[data-muv]'); if (lv) { M.view = lv.dataset.muv; M.fq = ''; M.delArm = ''; const l = document.querySelector('#music .mutl'); if (l) l.scrollTop = 0; draw(); return; }
     const pd = e.target.closest('[data-mupdel]'); if (pd) { const v = 'pl:' + pd.dataset.mupdel; if (M.delArm !== v) { M.delArm = v; draw(); return; } const L = lib(); L.pl = L.pl.filter((x) => x.id !== pd.dataset.mupdel); saveLib(L); M.delArm = ''; if (M.ctx === v) M.ctx = 'all'; M.view = 'all'; draw(); return; }
     const pa = e.target.closest('[data-muplay]'); if (pa) { const ids = viewIds(M.view); if (!ids.length) return; M.ctx = M.view; if (pa.dataset.muplay === 'shuffle') { M.shuffle = true; ls('gt.mu.sh', 1); play(ids[Math.floor(Math.random() * ids.length)]); } else { if (M.shuffle) { M.shuffle = false; ls('gt.mu.sh', 0); } play(ids[0]); } return; }
