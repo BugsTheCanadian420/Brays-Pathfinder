@@ -1026,6 +1026,7 @@ H('mu:raw', async (e, v) => {
   const r = await fetch(base + '/music/' + id + '?tk=' + encodeURIComponent(tk)); if (!r.ok) throw new Error('Could not read the song (' + r.status + ').');
   const b = await r.arrayBuffer(); if (b.byteLength > (dk ? 51 : 16) * 1048576) throw bad(); return b;
 });
+H('mu:ai', async (e, v) => { OBJ(v); if (!MUD) throw new Error('AI covers need the music server on Deki\'s PC.'); const ids = Array.isArray(v.ids) ? ARR(v.ids, 2000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) : null; const r = await muDeki(ids ? 'POST' : 'GET', '/music/ai', ids ? { ids } : null); return { queued: Number(r.queued) || 0, done: Number(r.done) || 0, failed: Number(r.failed) || 0, last: String(r.last || '').slice(0, 200), key: !!r.key }; });
 H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('DELETE', '/music/' + id); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
