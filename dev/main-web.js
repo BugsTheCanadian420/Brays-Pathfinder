@@ -989,23 +989,43 @@ async function muCall(method, p, body, raw) {
   if (!r.ok) throw new Error((j && j.message) || (r.status === 404 ? 'The music player is not set up on the token service yet.' : 'The token service said no (' + r.status + ').'));
   return { ...j, base };
 }
-const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: /^\d+\.[a-f0-9]{24}$/.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0 });
-H('mu:list', async () => muSongs(await muCall('GET', '/music')));
+const MU_TK = /^(\d+\.[a-f0-9]{24}|v1\.\d{9,11}\.[a-z]{1,20}\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64})$/;
+let MUD = null;
+const muDekiOk = (d) => d && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(d.base || '')) && MU_TK.test(String(d.pass || '')) && /^v1\./.test(d.pass);
+async function muDeki(method, p, body, raw, d) {
+  d = d || MUD; if (!d) throw new Error('The music server is offline.');
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), raw ? 120e3 : 6e3);
+  try {
+    const r = await fetch(d.base + p, { method, signal: ac.signal, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', Accept: 'application/json', 'X-Deki-Pass': d.pass }, body: raw || (body ? JSON.stringify(body) : undefined) });
+    const j = await readJson(r).catch(() => ({}));
+    if (!r.ok) throw new Error((j && j.message) || 'The music server said no (' + r.status + ').');
+    return { ...j, tk: d.pass, base: d.base, host: 'deki', off: false };
+  } catch (e) { if (e && e.name === 'AbortError') throw new Error('The music server is not answering. Deki\'s PC may be down.'); throw e; } finally { clearTimeout(t); }
+}
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', off: !!j.off });
+const muEither = async (method, p, body, raw) => muSongs(MUD ? await muDeki(method, p, body, raw) : await muCall(method, p, body, raw));
+H('mu:list', async () => {
+  const j = await muCall('GET', '/music');
+  if (!muDekiOk(j.deki)) { MUD = null; return muSongs(j); }
+  const d = { base: String(j.deki.base).replace(/\/+$/, ''), pass: j.deki.pass };
+  try { const r = await muDeki('GET', '/music', null, null, d); MUD = d; return muSongs(r); }
+  catch (e) { MUD = null; return muSongs({ ...j, off: true }); }
+});
 H('mu:add', async (e, v) => {
   OBJ(v); const buf = v.buf instanceof ArrayBuffer ? Buffer.from(v.buf) : ArrayBuffer.isView(v.buf) ? Buffer.from(v.buf.buffer, v.buf.byteOffset, v.buf.byteLength) : null;
-  if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > 15 * 1048576) throw new Error('Songs can be up to 15 MB.');
+  const cap = MUD ? 50 : 15; if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > cap * 1048576) throw new Error('Songs can be up to ' + cap + ' MB.');
   const q = new URLSearchParams({ t: TXT(v.t || '', 80), a: TXT(v.a || '', 60), d: String(Math.max(0, Math.min(36000, Math.round(Number(v.d) || 0)))) });
-  return muSongs(await muCall('POST', '/music?' + q.toString(), null, buf));
+  return muEither('POST', '/music?' + q.toString(), null, buf);
 });
-H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muSongs(await muCall('POST', '/music/meta', { order: ARR(v.order, 100).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) })); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) })); });
-H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muSongs(await muCall('POST', '/music/c/' + id, { img })); });
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
+H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muEither('POST', '/music/c/' + id, { img }); });
 H('mu:raw', async (e, v) => {
-  OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 40); if (!/^[a-f0-9]{12}$/.test(id) || !/^\d+\.[a-f0-9]{24}$/.test(tk)) throw bad();
-  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : ''; if (!base) throw bad();
+  OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 400); if (!/^[a-f0-9]{12}$/.test(id) || !MU_TK.test(tk)) throw bad();
+  const dk = MUD && tk === MUD.pass, base = dk ? MUD.base : preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : ''; if (!base) throw bad();
   const r = await fetch(base + '/music/' + id + '?tk=' + encodeURIComponent(tk)); if (!r.ok) throw new Error('Could not read the song (' + r.status + ').');
-  const b = await r.arrayBuffer(); if (b.byteLength > 16 * 1048576) throw bad(); return b;
+  const b = await r.arrayBuffer(); if (b.byteLength > (dk ? 51 : 16) * 1048576) throw bad(); return b;
 });
-H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('DELETE', '/music/' + id)); });
+H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('DELETE', '/music/' + id); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
 H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });

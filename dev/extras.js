@@ -1350,6 +1350,7 @@ html:has(#exom){overflow:hidden}
   const popH = (sz) => canPop() ? `<button type="button" class="mub mupop${M.popped ? ' on' : ''}" data-mua="popout" aria-pressed="${!!M.popped}" aria-label="${M.popped ? 'Close the pop-out player' : 'Pop out the player'}" title="${M.popped ? 'Close the pop-out player' : 'Pop out the player (stays on top of other windows)'}">${ic('popout', sz)}</button>` : '';
   const src = (s) => `${M.base}/music/${s.id}?tk=${encodeURIComponent(M.tk)}`;
   const cov = (s) => (s && s.c ? `${M.base}/music/c/${s.id}?tk=${encodeURIComponent(M.tk)}&v=${s.c}` : '');
+  const offH = () => (M.off ? '<p class="muoff">🔴 Music server offline: Deki\'s PC may be down. Playing the backup songs.</p>' : '');
   const song = () => M.songs.find((x) => x.id === M.cur) || null;
   const hue = (s) => { let h = 0; for (const c of String((s && s.t) || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const art = (s, cls) => { const u = cov(s); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${cls} mufake" style="--h:${hue(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>`; };
@@ -1380,7 +1381,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 .mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
 :is(#gtmu,#music) .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}:is(#gtmu,#music) .muvol .mu-rng{max-width:160px}
 :is(#gtmu,#music) .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
+:is(#gtmu,#music) .muoff{margin:0 22px 8px;padding:6px 10px;border-radius:8px;background:rgba(220,60,60,.14);color:#ffb4b4;font-size:12.5px}:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
 :is(#gtmu,#music) .muq{padding:0 12px 16px;overflow:auto;flex:1}
 :is(#gtmu,#music) .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
 :is(#gtmu,#music) .mur:hover{background:rgba(255,255,255,.06)}:is(#gtmu,#music) .mur.on{background:color-mix(in srgb,var(--g-accent,#1ed760) 8%,transparent)}:is(#gtmu,#music) .mur.on b{color:var(--g-accent,#1ed760)}
@@ -1714,7 +1715,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const s = song();
     const list = !M.songs.length ? emptyH() : M.songs.map((x, i) => rowH(x, i, 'all')).join('');
     return `<div class="mup${M.full ? ' mufull' : ''}" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
-<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
+<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${offH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
   }
   function tabListH() {
     if (!M.songs.length) return emptyH();
@@ -1748,7 +1749,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     let cw = null; try { cw = JSON.parse(localStorage.getItem('gt.mu.cols') || 'null'); } catch (e) {   }
     const cst = cw && cw.f && cw.l > 0 && cw.r > 0 ? ` style="--mul:${(cw.l * 100).toFixed(2)}%;--mur:${(cw.r * 100).toFixed(2)}%"` : '';
     return `<div class="mut${M.full ? ' mufull' : ''}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
-<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div><div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div>${offH()}<div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
 <div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div><div class="mumbarw">${barH()}</div></div>`;
   }
   function tabDraw(tb) {

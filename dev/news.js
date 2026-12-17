@@ -6,6 +6,9 @@
   const SITE = 'https://d2pathfinder.com';
 
   const ALL = [
+    { id: 71, v: '0.3.71', items: [
+      { need: 'music', t: 'Music now plays from its own server with way more room, so songs can be up to 50 MB and there\'s no 80-song limit anymore. If that server is ever down, the player tells you and plays the backup songs instead.' },
+    ] },
     { id: 70, v: '0.3.70', date: 'Dec 13, 2026', items: [
       { need: 'music', t: 'The music player can pop out into its own little window that stays on top of everything, even your game. Drag it around, resize it from a thin bar up to a big cover, and play, skip, like, shuffle, repeat, seek and change the volume right from it. Click the song to jump back to it in Pathfinder.' },
       { need: 'music', t: 'With the player popped out you can close Pathfinder and the music keeps going. Open Pathfinder from the little window to bring it back.' },
@@ -22,6 +25,7 @@
       'Questions like "Delete this loadout?" now pop up inside Pathfinder instead of as browser pop-ups, and the button says what it does.',
       'Phones and tablets: press and hold an item for a moment to pick it up, then drag it. A normal swipe always scrolls, so scrolling never grabs anything. While you hold an item a bar along the bottom has the vault and every character, and the page scrolls when you get near the top or bottom. You can turn it off in Settings > Inventory display.',
       'Keep characters packed together now works on a phone held upright (and with the vault under the characters): your character\'s gear stays together and the vault comes after it.',
+      'Guides: Paracausality\'s guides are now in the sources of every raid and dungeon guide they cover.',
       'Stream overlay: subclass cards show your fragments, masterworked weapons get a gold frame, and exotic weapons show their catalyst (dimmed until it is finished). The name card reads D2Pathfinder.com.',
       'Stream overlay settings: the live preview now sits beside the settings (and stays in view as you scroll), with a Close-up view for the small Icons layout, a dashed outline showing the Browser Source, and Line up moves it in the preview. It says when your gear is still loading or if something is wrong.',
       'Keep Postmaster minimized (Settings > Inventory display): once you minimize the Postmaster it stays that way when Pathfinder loads, until you open it again. It\'s off unless you turn it on.',
