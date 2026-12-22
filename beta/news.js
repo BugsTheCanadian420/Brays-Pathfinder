@@ -7,6 +7,7 @@
 
   const ALL = [
     { id: 71, v: '0.3.71', items: [
+      'New pictures on the interface style cards in Settings > Appearance: a crystal splitting light for Custom, an exploding star for Bray, a citadel under the northern lights for Manta and Earth for Orbit. The cards are bigger too, so you can actually see them.',
       'New interface style: Orbit. Destiny art fills the whole window, everything sits on dark glass, and your tabs float in a bar along the bottom. On a wide window the search box sits right in the Vault bar, with your Glimmer, Bright Dust and vault space in big numbers under it. Pick it in Settings > Appearance, then make it yours with any colour, accent or picture.',
       'Look up a weapon in the Finder and it now tells you the god roll: what the experts pick, what most people really run, how close your best copy is, and where to get it (even if you already have it).',
       'The God rolls tab now shows what most people run on every weapon, right next to your wish list grade. Guns the experts haven\'t rated yet get checked against that too, and Tag as junk leaves alone any copy with both popular perks.',

@@ -115,11 +115,10 @@
 :root[data-ui="beta"] #guides{--gx-r:14px}
 :root[data-ui="beta"] #guides .gx-wp>.gx-in,:root[data-ui="beta"] #guides .gx-basics li,:root[data-ui="beta"] #guides .gx-list li,:root[data-ui="beta"] #guides .gx-item{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),rgba(13,17,23,.7);border-color:var(--b-line)}
 :root[data-ui="beta"] #guides .gx-seg button.on{background:var(--b-text);color:#0a0d12;border-color:transparent}
-.uic.u-beta i{position:relative;overflow:hidden;border-radius:9px;background:radial-gradient(120% 90% at 50% -30%,rgba(122,184,232,.45),transparent 60%),#06080c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.uic.u-beta i::before{content:'';position:absolute;left:14%;right:14%;top:9px;height:14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.uic.u-beta i::after{content:'';position:absolute;left:calc(14% + 3px);top:12px;width:26px;height:8px;border-radius:999px;background:#eef1f6}
-.uic.u-bray i{position:relative;overflow:hidden;border-radius:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 44'%3E%3Cpath d='M10 32 L13 11 L25 23 L35 5 L45 23 L57 11 L60 32 Z' fill='%23f2c14e'/%3E%3Crect x='10' y='35' width='50' height='5' rx='1.5' fill='%23f2c14e'/%3E%3Ccircle cx='35' cy='22' r='3' fill='%237a4a10'/%3E%3Ccircle cx='13' cy='10' r='2.6' fill='%23ffe08a'/%3E%3Ccircle cx='35' cy='4' r='2.6' fill='%23ffe08a'/%3E%3Ccircle cx='57' cy='10' r='2.6' fill='%23ffe08a'/%3E%3C/svg%3E") center/auto 64% no-repeat,radial-gradient(90% 120% at 50% 110%,rgba(242,193,78,.42),transparent 62%),linear-gradient(180deg,#1a1408,#0b0904);box-shadow:inset 0 0 0 1px rgba(242,193,78,.35)}
-.uic.u-manta i{position:relative;overflow:hidden;border-radius:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 52'%3E%3Cpath d='M50 13 C57 13 63 16 69 20 C79 24 89 24 98 21 C90 30 78 34 66 34 C60 34 56 37 52 42 L50 51 L48 42 C44 37 40 34 34 34 C22 34 10 30 2 21 C11 24 21 24 31 20 C37 16 43 13 50 13 Z' fill='%233fe0cf'/%3E%3Cpath d='M45 14 C43 9 44 6 46 5 C47 8 47 11 48 13 Z M55 14 C57 9 56 6 54 5 C53 8 53 11 52 13 Z' fill='%233fe0cf'/%3E%3Ccircle cx='46' cy='18' r='1.2' fill='%230a2a30'/%3E%3Ccircle cx='54' cy='18' r='1.2' fill='%230a2a30'/%3E%3C/svg%3E") 50% 55%/auto 70% no-repeat,repeating-linear-gradient(0deg,rgba(63,224,207,.07) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,rgba(63,224,207,.07) 0 1px,transparent 1px 8px),radial-gradient(100% 120% at 50% -20%,rgba(40,140,170,.5),transparent 65%),#04141a;box-shadow:inset 0 0 0 1px rgba(63,224,207,.3)}
+#settings .uis.uis{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+#settings .uic:not(.uinew)>i{position:relative;overflow:hidden;height:auto;aspect-ratio:16/9;margin-bottom:8px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#settings .uic:is(.u-beta,.u-bray,.u-manta,.u-orbit)>i{background:#07090f var(--sp) 50% 50%/cover no-repeat}
+.uic.u-beta{--sp:url(themes/style-custom.jpg)}.uic.u-bray{--sp:url(themes/style-bray.jpg)}.uic.u-manta{--sp:url(themes/style-manta.jpg)}.uic.u-orbit{--sp:url(themes/style-orbit.jpg)}
 :root[data-gt="beta"]{--g-bg:#06080c;--g-panel:rgba(16,20,27,.78);--g-col:transparent;--g-line:rgba(255,255,255,.075);--g-deep:rgba(0,0,0,.4);--g-btn:rgba(255,255,255,.045);--g-solid:#0f1319}
 :root[data-uin="bray"]{--b-font:'Shantell Sans','Manrope','Segoe UI',system-ui,sans-serif}
 :root[data-uin="bray"] body,:root[data-uin="bray"] button,:root[data-uin="bray"] input,:root[data-uin="bray"] select,:root[data-uin="bray"] textarea{font-family:var(--b-font)!important}
@@ -327,19 +326,19 @@
 :root[data-ui="beta"][data-uin="orbit"] :is(body,button,input,select,textarea){font-family:var(--b-font)!important}
 :root[data-ui="beta"][data-uin="orbit"]:not([data-gx="1"]){background:#080a14!important}
 :root[data-ui="beta"][data-uin="orbit"]:not([data-gx="1"]) body{background:transparent!important}
-:root[data-ui="beta"][data-uin="orbit"]:not([data-gx="1"]) body:not(.ovl)::before{content:"";display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,10,20,.30),rgba(8,10,20,.46) 45%,rgba(8,10,20,.78)),radial-gradient(90% 70% at 85% 0,rgba(255,138,92,.10),transparent 70%),var(--art,url(themes/galaxy-drift.jpg)) 50% 40%/cover}
+:root[data-ui="beta"][data-uin="orbit"]:not([data-gx="1"]) body:not(.ovl)::before{content:"";display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,10,20,.30),rgba(8,10,20,.46) 45%,rgba(8,10,20,.78)),radial-gradient(90% 70% at 85% 0,rgba(255,138,92,.10),transparent 70%),var(--art,url(themes/galaxy-pillars.jpg)) 50% 40%/cover}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="home"]{--art:url(themes/tower-sunrise.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="home"] main::before{content:"Home"}
-:root[data-ui="beta"][data-uin="orbit"][data-gtab="vault"]{--art:url(themes/galaxy-drift.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="vault"] main::before{content:""}
+:root[data-ui="beta"][data-uin="orbit"][data-gtab="vault"]{--art:url(themes/galaxy-pillars.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="vault"] main::before{content:""}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="loadouts"]{--art:url(themes/aurora-grove.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="loadouts"] main::before{content:"Loadouts"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="triumphs"]{--art:url(themes/throne-marsh.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="triumphs"] main::before{content:"Triumphs"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="activity"]{--art:url(themes/cube-mist.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="activity"] main::before{content:"Activity"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="targets"]{--art:url(themes/rust-yard.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="targets"] main::before{content:"Shopping"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="collections"]{--art:url(themes/vortex.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="collections"] main::before{content:"Collections"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="report"]{--art:url(themes/open-valley.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="report"] main::before{content:"Report"}
-:root[data-ui="beta"][data-uin="orbit"][data-gtab="builds"]{--art:url(themes/galaxy-drift.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="builds"] main::before{content:"Builds"}
+:root[data-ui="beta"][data-uin="orbit"][data-gtab="builds"]{--art:url(themes/galaxy-pillars.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="builds"] main::before{content:"Builds"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="clan"]{--art:url(themes/blossom-tower.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="clan"] main::before{content:"Clan"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="guides"]{--art:url(themes/frozen-array.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="guides"] main::before{content:"Guides"}
-:root[data-ui="beta"][data-uin="orbit"][data-gtab="hub"]{--art:url(themes/galaxy-drift.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="hub"] main::before{content:"Hub"}
+:root[data-ui="beta"][data-uin="orbit"][data-gtab="hub"]{--art:url(themes/galaxy-pillars.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="hub"] main::before{content:"Hub"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="check"]{--art:url(themes/emerald-lake.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="check"] main::before{content:"Checklist"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="notes"]{--art:url(themes/hanging-gardens.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="notes"] main::before{content:"Notes"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="organizer"]{--art:url(themes/frozen-array.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="organizer"] main::before{content:"Organizer"}
@@ -348,7 +347,7 @@
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="finder"]{--art:url(themes/europa-frost.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="finder"] main::before{content:"Finder"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="wishmaker"]{--art:url(themes/memorial-garden.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="wishmaker"] main::before{content:"Wish list maker"}
 :root[data-ui="beta"][data-uin="orbit"][data-gtab="music"]{--art:url(themes/aurora-grove.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="music"] main::before{content:""}
-:root[data-ui="beta"][data-uin="orbit"][data-gtab="settings"]{--art:url(themes/galaxy-drift.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="settings"] main::before{content:"Settings"}
+:root[data-ui="beta"][data-uin="orbit"][data-gtab="settings"]{--art:url(themes/galaxy-pillars.jpg)}:root[data-ui="beta"][data-uin="orbit"][data-gtab="settings"] main::before{content:"Settings"}
 @media (min-width:641px){
 :root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:not(.ovl){padding-bottom:calc(118px * var(--dk))}
 :root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) header.gtbar{position:fixed!important;left:0;right:0;margin:0 auto!important;top:auto!important;bottom:18px;transform:none!important;zoom:var(--dk);width:fit-content!important;max-width:calc(100vw / var(--dk) - 330px)!important;height:78px!important;min-height:0!important;box-sizing:border-box;padding:0 12px!important;gap:0!important;border-radius:26px!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;z-index:60}
@@ -440,7 +439,7 @@
 :root[data-ui="beta"][data-uin="orbit"] #hub .hlv b{font-size:30px;font-weight:700;letter-spacing:-.04em;color:#fff!important}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hgrid{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;margin-top:14px}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard{position:relative;display:flex!important;flex-direction:column;justify-content:center;gap:6px;padding:18px 22px 18px 144px!important;min-height:142px;transition:transform .25s ease,border-color .25s}
-:root[data-ui="beta"][data-uin="orbit"] #hub .hcard::before{content:""!important;position:absolute!important;inset:auto!important;left:18px!important;top:calc(50% - 52px)!important;opacity:1!important;width:104px!important;height:104px!important;border-radius:50%!important;background:radial-gradient(circle at 32% 28%,transparent 42%,rgba(6,8,18,.72) 100%),var(--ca,url(themes/galaxy-drift_t.jpg)) 50% 50%/cover!important;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 7px rgba(190,205,255,.05),0 14px 30px -10px #000;filter:none!important;transform:none;transition:box-shadow .25s}
+:root[data-ui="beta"][data-uin="orbit"] #hub .hcard::before{content:""!important;position:absolute!important;inset:auto!important;left:18px!important;top:calc(50% - 52px)!important;opacity:1!important;width:104px!important;height:104px!important;border-radius:50%!important;background:radial-gradient(circle at 32% 28%,transparent 42%,rgba(6,8,18,.72) 100%),var(--ca,url(themes/galaxy-pillars_t.jpg)) 50% 50%/cover!important;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 7px rgba(190,205,255,.05),0 14px 30px -10px #000;filter:none!important;transform:none;transition:box-shadow .25s}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard>*{margin:0!important;flex:none}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard:hover{transform:translateY(-3px);border-color:var(--b-line2)!important}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard:hover::before{box-shadow:0 0 0 2px var(--b-acc),0 0 0 9px rgba(255,148,102,.14),0 14px 30px -10px #000}
@@ -453,7 +452,7 @@
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="triumphs"]{--ca:url(themes/jupiter-rise_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="activity"]{--ca:url(themes/vortex_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="targets"]{--ca:url(themes/rust-yard_t.jpg)}
-:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="collections"]{--ca:url(themes/galaxy-drift_t.jpg)}
+:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="collections"]{--ca:url(themes/galaxy-pillars_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="report"]{--ca:url(themes/open-valley_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="builds"]{--ca:url(themes/cube-mist_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="clan"]{--ca:url(themes/blossom-tower_t.jpg)}
@@ -465,7 +464,7 @@
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="finder"]{--ca:url(themes/europa-frost_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="wishmaker"]{--ca:url(themes/memorial-garden_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="music"]{--ca:url(themes/aurora-grove_t.jpg)}
-:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="settings"]{--ca:url(themes/galaxy-drift_t.jpg)}
+:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="settings"]{--ca:url(themes/galaxy-pillars_t.jpg)}
 :root[data-ui="beta"][data-uin="orbit"] :is(.cht,#home .hm-ch){border-radius:16px!important;box-shadow:none!important}
 :root[data-ui="beta"][data-uin="orbit"] .vt{border-radius:9px!important}
 :root[data-ui="beta"][data-uin="orbit"] .vt:hover{transform:translateY(-2px)!important;box-shadow:0 0 0 2px var(--b-acc),0 12px 22px -8px #000!important}
@@ -484,4 +483,3 @@
 @media (min-width:2200px){:root[data-ui="beta"][data-uin="orbit"][data-gsec] main>:is(#hub,#guides,#builds,#clan,#collections,#finder,#activity,#report,#home,#check,#wish,#targets,#settings,#notes){zoom:var(--dk)!important}:root[data-ui="beta"][data-uin="orbit"] main::before{height:128px;font-size:52px}}
 :root[data-ui="beta"][data-uin="orbit"][data-anim="off"] :is(.hcard,.hcard::before,.gx-card,.gx-art,.vt,nav#nav button){transition:none!important}
 @media (prefers-reduced-motion:reduce){:root[data-ui="beta"][data-uin="orbit"] :is(.vt,.hcard,.gx-card):hover{transform:none!important}}
-.uic.u-orbit i{background:linear-gradient(#a4abc4,#a4abc4) 50% 86%/46% 5px no-repeat,linear-gradient(rgba(8,10,20,.3),rgba(8,10,20,.6)),url(themes/galaxy-drift_t.jpg) 50% 50%/cover}
