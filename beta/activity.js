@@ -213,7 +213,7 @@
     const L = typeof lastReset === 'function' ? lastReset : null; if (!L) return '';
     const dl = new Date(L(false) + 864e5).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const c = (k, t, sub) => `<div class="acard plan" data-ak="reset"><b>${t}${k === 'x' ? ` <span class="rsl" data-rs="xl">${esc(rsText('xl'))}</span>` : ''}</b><div class="big" data-rs="${k}">${esc(rsText(k))}</div><div class="sub">${sub}</div></div>`;
-    return `<h3 class="sec">Resets</h3><div class="agrid fit">${c('d', 'Daily reset', esc(dl) + ' your time, every day' + (L(false) + 864e5 === L(true) + 6048e5 ? '. Same as weekly this time.' : ''))}${c('w', 'Weekly reset', 'Tuesdays. New Nightfall, raids and dungeons.')}${c('x', 'X&ucirc;r', 'Friday reset to Tuesday reset.').replace('class="acard plan" data-ak="reset"', 'class="acard plan xurc" data-ak="xur" data-a="xur" title="See what Xûr is selling" style="cursor:pointer"')}</div>`;
+    return `<h3 class="sec">Resets</h3><div class="agrid fit">${c('d', 'Daily reset', esc(dl) + ' your time, every day' + (L(false) + 864e5 === L(true) + 6048e5 ? '. Same as weekly this time.' : ''))}${c('w', 'Weekly reset', 'Tuesdays. New featured raids and dungeons.')}${c('x', 'X&ucirc;r', 'Friday reset to Tuesday reset.').replace('class="acard plan" data-ak="reset"', 'class="acard plan xurc" data-ak="xur" data-a="xur" title="See what Xûr is selling" style="cursor:pointer"')}</div>`;
   };
   let rsMark = '';
   const rsNow = () => { const L = typeof lastReset === 'function' ? lastReset : null; if (!L) return ''; const w = L(true); return L(false) + '|' + w + '|' + (Date.now() >= w + 3 * 864e5 ? 1 : 0); };

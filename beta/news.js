@@ -7,8 +7,20 @@
 
   const ALL = [
     { id: 71, v: '0.3.71', items: [
+      'New interface style: Orbit. Destiny art fills the whole window, everything sits on dark glass, and your tabs float in a bar along the bottom. On a wide window the search box sits right in the Vault bar, with your Glimmer, Bright Dust and vault space in big numbers under it. Pick it in Settings > Appearance, then make it yours with any colour, accent or picture.',
+      'Look up a weapon in the Finder and it now tells you the god roll: what the experts pick, what most people really run, how close your best copy is, and where to get it (even if you already have it).',
+      'The God rolls tab now shows what most people run on every weapon, right next to your wish list grade. Guns the experts haven\'t rated yet get checked against that too, and Tag as junk leaves alone any copy with both popular perks.',
+      'The Bray style got a glow up: coloured edges on every card, warmer light behind the page, bigger pictures in Guides, and a music player that glows in the colour of the song. On a big monitor its pages now grow to fill the screen, the Hub is a wall of picture cards, and the Music tab shows your songs as big covers.',
+      'New setting: Outlines around sections (Settings > Inventory display). Puts thin boxes around each slot, each character, or both, so it\'s easy to tell where one part ends and the next starts.',
       { need: 'music', t: 'Music now plays from its own server with way more room, so songs can be up to 50 MB and there\'s no 80-song limit anymore. If that server is ever down, the player tells you and plays the backup songs instead.' },
       'Fixed: on phones, the message that shows while an item moves was cut off and sat on top of the bottom bar. It now shows in full, just above the bar.',
+      'Searching your inventory, moving items and tagging them are a lot quicker, especially with a big vault.',
+      'Lighter on your PC and internet while you play: Pathfinder only reloads your vault when your gear changes.',
+      'If Bungie is busy, Pathfinder waits a moment and tries again before it shows an error.',
+      'Fixed some perk and set bonus text staying old after a game update.',
+      'Fixed where weapons drop. Every weapon was checked against the game, and the ones that were wrong or vague now tell you the real spot, like Onslaught, Pantheon, world drops and the event weapons you can buy in the Tower.',
+      'Fixed old info in the guides: where to launch Equilibrium and Heliostat, how to get Wish-Ender, and exotic missions that don\'t need their old quests anymore.',
+      'Fixed character names and titles getting cut off at the top of your inventory.',
     ] },
     { id: 70, v: '0.3.70', date: 'Dec 13, 2026', items: [
       { need: 'music', t: 'The music player can pop out into its own little window that stays on top of everything, even your game. Drag it around, resize it from a thin bar up to a big cover, and play, skip, like, shuffle, repeat, seek and change the volume right from it. Click the song to jump back to it in Pathfinder.' },
@@ -276,7 +288,7 @@
     notes: ['Notes', 'Your own notes, kept with your account.'],
     organizer: ['Organizer', 'Sort and compare every weapon and armor piece you own.'],
     optimizer: ['Optimizer', 'Find the best armor for a build.'],
-    godrolls: ['God rolls', 'Your weapons graded with your wish lists. A thumbs up means keep it.'],
+    godrolls: ['God rolls', 'Your weapons graded with your wish lists, next to what most people run. A thumbs up means keep it.'],
     finder: ['Finder', 'Every perk a weapon can roll, every weapon that can roll a perk, and where to get it.'],
     wishmaker: ['Wish list maker', 'Make wish list rolls for any weapon.'],
   };

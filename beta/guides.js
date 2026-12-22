@@ -60,7 +60,7 @@
 
   function cardHTML(g) {
     const a = art(g);
-    return `<div class="gx-card" role="button" tabindex="0" data-g="${E(g.id)}" style="--cat:${catVar(g.type)}"><div class="gx-art${a ? '' : ' ph'}"${a ? ` style="background-image:url('${E(B(a))}')"` : ''}></div><div class="gx-ct"><b>${E(g.n)}</b><span>${blurb(g)}</span></div></div>`;
+    return `<div class="gx-card" role="button" tabindex="0" data-g="${E(g.id)}" style="--cat:${catVar(g.type)}"><div class="gx-art${a ? '' : ' ph'}"${a ? ` style="background-image:url('${E(B(a))}')"` : ''}></div><div class="gx-ct"><b>${E(g.n).replace(/\.(?=\w)/g, '.<wbr>')}</b><span>${blurb(g)}</span></div></div>`;
   }
   const oldCard = (g) => `<div class="gx-card gx-plain" role="button" tabindex="0" data-old="${E(g[1])}" style="--cat:${catVar(g[0])}"><div class="gx-ct"><b>${E(g[1])}</b><span>${E(String(g[2] || ''))}</span></div></div>`;
   function draw() {
@@ -243,7 +243,7 @@
       if (cs.display !== 'grid') { el.classList.remove('gx-mason'); kids.forEach((k) => { k.style.gridRowEnd = ''; }); return; }
       el.classList.add('gx-mason');
       const gap = parseFloat(cs.columnGap) || 8;
-      kids.forEach((k) => { const h = k.getBoundingClientRect().height; k.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil(h + gap)); });
+      kids.forEach((k) => { const h = k.offsetHeight; k.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil(h + gap)); });
     });
   }
   let packQ = 0;

@@ -77,7 +77,7 @@
   const csec = document.getElementById('check');
   const DEF = () => ({
     secs: [{ id: 'd', n: 'Daily', r: 'd' }, { id: 'w', n: 'Weekly', r: 'w' }, { id: 'o', n: 'Goals', r: 'n' }],
-    items: [['Daily Heroic Strike / Vanguard playlist', 'd'], ['Complete bounties', 'd'], ['Spend Glimmer and shards', 'd'], ['Weekly Nightfall', 'w'], ['Weekly raid or dungeon', 'w'], ['Pinnacle challenges', 'w'], ['Check Xûr', 'w']].map(([t, s]) => ({ id: uid(), t, s, pc: 0, x: {} })),
+    items: [['Play a few Ops', 'd'], ['Complete bounties', 'd'], ['Clear out the postmaster', 'd'], ['Featured raid', 'w'], ['Featured dungeon', 'w'], ['Pinnacle challenges', 'w'], ['Check Xûr', 'w']].map(([t, s]) => ({ id: uid(), t, s, pc: 0, x: {} })),
     dr: lastReset(false), wr: lastReset(true),
   });
   let C = lsGet('gt_chk2', null);

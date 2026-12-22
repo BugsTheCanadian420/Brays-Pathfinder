@@ -1153,13 +1153,14 @@ html:has(#exom){overflow:hidden}
       + `<button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Weekly reset</i><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
       + `<button class="hlv${xur ? ' hxon' : ''}" data-hgo="xur" title="Open Xûr"><i class="hlk">Xûr</i><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
   };
-  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the top bar">Show on top bar</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
+  const barN = () => (document.documentElement.dataset.uin === 'orbit' ? 'menu' : 'top bar');
+  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the ${barN()}">Show on ${barN()}</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
   const draw = () => {
     const L = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []).filter(([id]) => id !== 'hub' && id !== 'settings');
     const hid = L.filter((x) => x[2]), rest = L.filter((x) => !x[2]);
     s.innerHTML = `<div class="hhero"><div><h2>Pathfinder Tools</h2><p>Every tab, including the ones you've hidden.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
-      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Nothing hidden. Tabs you hide in Settings, Appearance, Tabs end up here.</div>'}</div>`
-      + `<div class="hsec"><h4>On your top bar</h4></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
+      + `<div class="hhid"><div class="hsec"><h4>Hidden from your ${barN()}</h4></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Nothing hidden. Tabs you hide in Settings, Appearance, Tabs end up here.</div>'}</div>`
+      + `<div class="hsec"><h4>On your ${barN()}</h4></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
   };
   const openTab = (id) => { const nb = nav.querySelector('button[data-t="' + CSS.escape(id) + '"]'); if (nb) nb.click(); else if (window.show) window.show(id); window.scrollTo(0, 0); };
   s.addEventListener('click', (e) => {

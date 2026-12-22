@@ -21,7 +21,7 @@
 #guides .gx-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,9,14,.05) 20%,rgba(6,9,14,.86) 92%)}
 #guides .gx-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cat,#888);z-index:1}
 #guides .gx-card .gx-ct{padding:12px 14px 12px 16px}
-#guides .gx-card b{display:block;font-size:20px;line-height:1.15;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#guides .gx-card b{display:block;overflow-wrap:anywhere;font-size:20px;line-height:1.15;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #guides .gx-card span{display:block;font-size:13px;opacity:.82;margin-top:3px}
 #guides .gx-card .gx-loc{font-style:normal}
 :root:not([data-anim="off"]) #guides .gx-card:hover .gx-art{transform:scale(1.04)}
