@@ -1058,7 +1058,7 @@ async function usagePing() {
     const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
     const c = rd(); if (!base || c.usageOff) return;
     if (IS_DEV || (WEB && globalThis.location && /^\/dev\b/.test(globalThis.location.pathname))) return;
-    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); if (c.usageDay === day) return;
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); const si = !!(c.pfa && c.pfa.sess); if (c.usageDay === day && (!si || c.usageIn === day)) return;
     if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
     const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
@@ -1066,10 +1066,10 @@ async function usagePing() {
     if (body.a && pfaName(c.pfa) && globalThis.crypto && globalThis.crypto.subtle) { try { const hb = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode('pathfinder-usage:' + pfaName(c.pfa).toLowerCase())); body.u = Array.from(new Uint8Array(hb)).map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32); } catch (e) {   } }
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
     const r = await fetch(base + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(tm));
-    if (r.ok) { const c2 = rd(); c2.usageDay = day; wr(c2); }
+    if (r.ok) { const c2 = rd(); c2.usageDay = day; c2.usageIn = body.a ? day : ''; wr(c2); }
   } catch (e) {   }
 }
-setTimeout(usagePing, 20000); setInterval(usagePing, 3 * 36e5);
+setTimeout(usagePing, 20000); setInterval(usagePing, 5 * 6e4);
 H('stream:me', async () => {
   await ensureM();
   let chars = [];

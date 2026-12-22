@@ -1864,7 +1864,8 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; M.full = false; draw(); }
-  window.__gtMusic = { open, can: allowed, barOn, barSet };
+  window.__gtMusic = { open, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
+  ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => setTimeout(() => window.dispatchEvent(new Event('gtmusic')), 0)));
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
     if (nav && vsec) {

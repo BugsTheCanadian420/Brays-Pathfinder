@@ -7,6 +7,8 @@
 
   const ALL = [
     { id: 71, v: '0.3.71', items: [
+      'Settings got cleaned up, so everything is where you\'d look for it. Interface scale is in Appearance with the rest of how the app looks, and the weapon and armor pop-ups and community perk ratings are in Item display. Inventory display is just your inventory now, split into short groups.',
+      'New drop alerts moved to Settings > Reminders & farming, and Reset all settings moved to Settings > Backup.',
       'New pictures on the interface style cards in Settings > Appearance: a crystal splitting light for Custom, an exploding star for Bray, a citadel under the northern lights for Manta and Earth for Orbit. The cards are bigger too, so you can actually see them.',
       'New interface style: Orbit. Destiny art fills the whole window, everything sits on dark glass, and your tabs float in a bar along the bottom. On a wide window the search box sits right in the Vault bar, with your Glimmer, Bright Dust and vault space in big numbers under it. Pick it in Settings > Appearance, then make it yours with any colour, accent or picture.',
       'Look up a weapon in the Finder and it now tells you the god roll: what the experts pick, what most people really run, how close your best copy is, and where to get it (even if you already have it).',
@@ -295,15 +297,14 @@
   };
   const SETS = [
     ['Accounts', 'Your Bungie accounts and alts, switching between them, and sync across devices.'],
-    ['Appearance', 'Start tab, interface style, colour, accent, background picture, animations, glow, weapon pop-up and which tabs show.'],
-    ['Item display', 'Interface scale, item size, power level, ornaments and perk insights.'],
+    ['Appearance', 'Interface style, colour, accent, background picture, animations, glow, interface scale, start tab and which tabs show.'],
+    ['Item display', 'Item size, power level, ornaments, the weapon and armor pop-ups, perk insights and community ratings.'],
     ['Inventory display', 'How characters and the vault are laid out, sorted and spaced, and the postmaster.'],
-    ['Wish lists', 'Ready-made lists, your own rolls, marks for unrated weapons and new drop alerts.'],
-    ['Farming', 'Farming mode (moves spare gear to the vault every 20 seconds) and the postmaster warning.'],
-    ['Reminders', 'Alerts for the weekly reset, Xûr and the daily reset.'],
+    ['Wish lists', 'Ready-made lists, your own rolls and marks for unrated weapons.'],
+    ['Reminders & farming', 'Farming mode (moves spare gear to the vault every 20 seconds), new drop alerts, the postmaster warning and reset reminders.'],
     ['Shortcuts', 'Keyboard shortcuts. Click one to change its key.'],
     ['Stream overlay', 'Your subclass, weapons, perks and exotic on stream, updated live.'],
-    ['Backup', 'Save loadouts, tags, notes, settings and wish list rolls to a file and restore them anywhere.'],
+    ['Backup', 'Save loadouts, tags, notes, settings and wish list rolls to a file and restore them anywhere, or reset your settings.'],
     ['About & help', 'Version and updates, this tour, the beta, status and the problem log. Patch notes are in What\'s new, just above it.'],
   ];
   const vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };

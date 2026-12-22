@@ -1608,8 +1608,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="sr"><label>Link</label><input id="wlurl" placeholder="https://.../wishlist.txt (one or several links)" value="${esc(WLD.wlurl)}" style="flex:1"><button class="g" data-sa="wlpl">Paste</button><button class="b" data-sa="wlload">Add list</button></div>
     <p><button class="g" data-sa="wlfile">Upload a file…</button> <button class="g" data-sa="wlrefresh">Refresh all</button> ${lists.length ? '<button class="g" data-sa="wlclear">Remove all</button>' : ''}<input type="file" id="wlfile" accept=".txt,text/plain" hidden></p>
     <div class="sx"><div class="sxt"><b>Mark weapons no list has rated yet</b><small>A small <span style="color:#ffd27a;font-weight:700">?</span> on legendary weapons that none of your lists mention, so a blank tile always means "not a keeper". Search <code>is:unrated</code>.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="nrmark"${SET.nrmark !== false ? ' checked' : ''}><i></i></label></div></div>
-    <div class="sx"><div class="sxt"><b>New drop alerts</b><small>While you are in the game, Pathfinder checks Bungie every 10 seconds and pops up each new weapon as God roll, Keeper, Not a keeper or Not yet rated (plus a Windows notification when the game is in front). Bungie's API only; nothing touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropalert"${SET.dropalert !== false ? ' checked' : ''}><i></i></label></div></div>
-    ${window.gt && window.gt.dropShow && !document.documentElement.classList.contains('gtweb') ? `<div class="sx"><div class="sxt"><b>Show new drops over the game</b><small>A small card in the bottom-right corner for a few seconds while the game is in front. Works with windowed and borderless games; in exclusive fullscreen only the Windows notification can show. It is a normal window of this app and never touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropover"${SET.dropover !== false ? ' checked' : ''}><i></i></label></div></div>` : ''}
     <p><button class="b" data-sa="grf">&#128269; Open the god roll finder</button></p>
     <textarea id="wltext" placeholder="Or paste wish list text here (lines starting with dimwishlist:)" style="width:100%;height:56px">${esc(WLD.wltext)}</textarea><p><button class="g" data-sa="wlpt">Paste from clipboard</button> <button class="g" data-sa="wlpaste">Add pasted text</button></p></div>`;
   }
@@ -2491,11 +2489,11 @@ body:has(#gtse){padding-bottom:70px}`;
     DSK.loading = true; if (!quiet) dDraw();
     const was = JSON.stringify(DSK.list);
     try {
-      DSK.list = await gt.deskList(); SECN['Help desk'] = DSK.list.filter((x) => x.unread).length; if (!quiet) DSK.note = '';
+      DSK.list = await gt.deskList(); DSK.fail = false; SECN['Help desk'] = DSK.list.filter((x) => x.unread).length; if (!quiet) DSK.note = '';
       const here = (x) => !document.hidden && DSK.t && DSK.t.id === x.id && !!document.getElementById('dreply');
       noted('gt_dnot', DSK.list, (x, n0) => x.unread && x.last === 'player' && (n0 || 0) < x.n && !here(x), (x, n0) => (notifOn('gt_notify_desk') ? { title: x.n > 1 ? 'New reply on a help request' : 'New help request', body: (HKN[x.kind] || 'Request') + (x.acct ? ' from ' + x.acct : '') + ': "' + String(x.first || '').slice(0, 80) + '"' } : null));
     }
-    catch (er) { if (!quiet) { DSK.note = clean(er); DSK.bad = true; } if (!DSK.list) DSK.list = []; }
+    catch (er) { DSK.fail = true; if (!quiet) { DSK.note = clean(er); DSK.bad = true; } if (!DSK.list) DSK.list = []; }
     DSK.loading = false; badges(); if (!quiet || JSON.stringify(DSK.list) !== was) dDraw();
   }
   function deskCard() {
@@ -2662,7 +2660,7 @@ body:has(#gtse){padding-bottom:70px}`;
     }
   });
   const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false, ur: (() => { try { return localStorage.getItem('gt.adm.ur') || '7'; } catch (e) { return '7'; } })() };
-  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
+  const FEATFIX = { 'opt-wview': ['God roll style weapon pop-up', 'The Settings > Item display option that opens Inventory weapons in the God roll view'], 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
   const fixCat = (c) => {
     if (!Array.isArray(c)) return null;
     const out = c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)), have = new Set(out.map((x) => x.k));
@@ -2923,14 +2921,12 @@ body:has(#gtse){padding-bottom:70px}`;
     const H = (v) => ((v / top) * 100).toFixed(1) + '%';
     const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="height:${Math.min(100, (v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
     const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD <= 10 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
-    const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
     const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
     return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div></div>
       ${heroH}${cardsH}
       <div class="uchartw"><div class="uch"><b>${R !== '30' ? 'Last 7 days' : nD < 30 ? 'Since counting began (' + nD + ' days)' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
       <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
-      ${vers ? `<div class="uvers"><span class="mute">Versions this week</span>${vers}</div>` : ''}
       <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>Signed in</th><th>PC app</th><th>Website</th><th>Mobile</th><th>Beta</th></tr></thead><tbody>${rowsU}</tbody></table></div>
       <p class="mute admusel">Each copy of Pathfinder checks in once a day, anonymously. Someone signed in to a Pathfinder account counts once across their devices; without an account, once per device. Days start at midnight Edmonton time${u.since ? ', counted since ' + esc(fmt(u.since, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
@@ -3001,7 +2997,8 @@ body:has(#gtse){padding-bottom:70px}`;
       <div class="admswg">Tab names <span class="mute">(empty keeps the normal name)</span></div><div class="admtabs">${navL.map(([id, n]) => `<label><span>${esc((document.querySelector('#nav button[data-t="' + id + '"]') || {}).dataset ? ((document.querySelector('#nav button[data-t="' + id + '"]').dataset.gtn0) || n) : n)}</span><input type="text" maxlength="24" data-stab="${esc(id)}" value="${esc((SE.tabs || {})[id] || '')}" placeholder="${esc(n)}"></label>`).join('')}</div>
       <div class="admswg">Default accent colour</div><div class="admrow"><input type="color" id="admsacc" value="${esc(SE.accent || '#7ab8e8')}" aria-label="Default accent"><label class="admkl"><input type="checkbox" id="admsaccon"${SE.accent ? ' checked' : ''}> Use it for everyone who never picked their own accent</label></div>
       <div class="admrow"><button class="b" data-adm="ssave">Save About, team and tabs</button><button class="g" data-adm="sreset">Undo changes</button></div>` : '';
-    const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
+    const helpN = DSK.list && !DSK.fail ? DSK.list.filter((x) => x.status === 'open').length : null;
+    if (!DSK.list && !DSK.loading && !ADM.dskTried && FLG.dev && gt.deskList) { ADM.dskTried = true; setTimeout(() => deskLoad(true).then(aDraw, () => {}), 0); }
     const VIEWS = [
       ['home', 'Overview', 'Numbers at a glance'],
       PFA.owner ? ['hq', 'Office', 'Who is working on what'] : null,
@@ -3023,7 +3020,8 @@ body:has(#gtse){padding-bottom:70px}`;
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
     const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
       <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${SET.ui === 'bray' && ADM.use && !ADM.use.off ? '<div id="gtuse"></div>' : useH()}`;
-    window.__gtHQd = { use: ADM.use, acc: ADM.acc.map((a) => ({ created: a.created, locked: !!a.locked, suspended: !!a.suspended })), log: ADM.log, ann: ADM.ann, blocks: ADM.blocks, keys: ADM.keys, help: helpN, notes: Object.values(TABN || {}).filter((v) => v && v.text).length, still: SET.anim === 'off', cat: cat.map((c) => { const lv = lvOf(c.k) || 'on'; return { k: c.k, name: c.name, lv, who: LVNAME[lv] || (/^r:/.test(lv) ? 'A role you made' : lv) }; }) };
+    window.__gtHQd = { use: ADM.use, acc: ADM.acc.map((a) => ({ created: a.created, locked: !!a.locked, suspended: !!a.suspended })), log: ADM.log, ann: ADM.ann, blocks: ADM.blocks, keys: ADM.keys, help: helpN, asks: (DSK.list || []).filter((x) => x.status === 'open').slice(0, 3).map((x) => ({ k: HKN[x.kind] || 'Other', t: String(x.first || '').slice(0, 110), at: x.at })), me: (PFA && PFA.dn) || '', lvs: LV, notes: Object.values(TABN || {}).filter((v) => v && v.text).length, still: SET.anim === 'off', cat: cat.map((c) => { const lv = lvOf(c.k) || 'on'; return { k: c.k, name: c.name, lv, about: c.about || '', who: LVNAME[lv] || (/^r:/.test(lv) ? 'A role you made' : lv) }; }) };
+    window.__gtAdmUse = () => admCall('GET', '/usage').then((u2) => { if (u2 && !u2.off) { ADM.use = u2; if (window.__gtHQd) window.__gtHQd.use = u2; } return u2; });
     const bodies = {
       home: homeH,
       hq: '<div id="gthq"></div>',
@@ -3200,37 +3198,58 @@ body:has(#gtse){padding-bottom:70px}`;
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
     <div class="card sc"><h2>Item display</h2>${pv}
-      ${sx('Interface scale', 'Makes everything bigger or smaller. A page that would not fit the window at that size is shown as large as fits.', rng('scale', 80, 140, '%'))}
+      <div class="thh">Item tiles</div>
       ${sx('Item size', 'An item size of 50px looks sharpest.', rng('tile', 32, 72, 'px'))}
       ${sx('Show power level on items', '', tgl('power'))}
       ${sx('Show ornaments on item tiles', 'Off shows the plain weapon or armor art instead of its ornament.', tgl('ornaments'))}
+      <div class="thh">Pop-ups and perks</div>
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}>` + sx('Weapon pop-up in Inventory', 'Bray Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. Manta Style is the full pop-up, laid out like DIM; Bray Style\'s Manta Style details button opens it too.', opt('wview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + sx('Armor pop-up in Inventory', 'Bray Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. Manta Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + '</div>'}
       ${sx('Community perk insights', 'What perks really do, from the Clarity community database. Shown when you open a perk in the item pop-up.', opt('clarity', [['both', 'Both descriptions'], ['clarity', 'Community insights only'], ['bungie', 'Bungie descriptions only']]))}
-      ${sx('Sync item lock state with tag', 'Favorite, keep and archive lock the item. Junk and infuse unlock it. Crafted items stay unlocked so you can reshape them. The lock icon is hidden on tagged items.', tgl('locksync'))}
-      ${sx('Custom stat total', 'Pick the armor stats you care about for each class. The total shows in the item pop-up, and you can search customtotal:&gt;=60.', cst, true)}
-    </div>
-    <div class="card sc"><h2>Inventory display</h2>
-      ${sx('Show emblems on characters', '', tgl('emblems'))}
-      ${sx('Show postmaster', '', tgl('postmaster'))}
-      ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
-      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
-      ${sx('Outlines around sections', 'Thin boxes so you can tell where one part ends and the next begins. Each slot: a box around Kinetic, Energy, Power and every armor slot. Each character: one box around each character and one around the vault. Works with or without packed characters.', opt('boxes', [['off', 'Off'], ['slots', 'Each slot'], ['chars', 'Each character'], ['both', 'Characters and slots']]))}
-      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
-      ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
-      ${sx('Sort characters by', '', csort + charList, true)}
-      ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
-      ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
-      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
-      ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
       ${sx('Community perk ratings', 'Shows how often each perk turns up on a weapon across the community (public equipped gear plus Pathfinder players who share), like light.gg.', tgl('commrate'))}
       ${sx('Share my kept rolls anonymously', 'Helps the community ratings: sends only the weapon and perk numbers of weapons you lock, tag favorite or keep, or have equipped. Nothing about you or your account. Off unless you turn it on.', tgl('sharerolls'))}
-      ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
-      ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
+      ${sx('Custom stat total', 'Pick the armor stats you care about for each class. The total shows in the item pop-up, and you can search customtotal:&gt;=60.', cst, true)}
+      <div class="thh">Tags and locks</div>
+      ${sx('Sync item lock state with tag', 'Favorite, keep and archive lock the item. Junk and infuse unlock it. Crafted items stay unlocked so you can reshape them. The lock icon is hidden on tagged items.', tgl('locksync'))}
+    </div>
+    <div class="card sc"><h2>Inventory display</h2>
+      ${  ''}
+      <div class="sgrp">
+      <div class="thh">Characters</div>
+      ${sx('Show emblems on characters', '', tgl('emblems'))}
+      ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
+      ${sx('Sort characters by', '', csort + charList, true)}
       ${sx('Character inventory width', '', opt('invw', [[3, '3 items'], [4, '4 items'], [5, '5 items'], [6, '6 items']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Layout</div>
+      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
+      ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
+      ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
+      ${sx('Outlines around sections', 'Thin boxes so you can tell where one part ends and the next begins. Each slot: a box around Kinetic, Energy, Power and every armor slot. Each character: one box around each character and one around the vault. Works with or without packed characters.', opt('boxes', [['off', 'Off'], ['slots', 'Each slot'], ['chars', 'Each character'], ['both', 'Characters and slots']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Vault</div>
+      ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
+      ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Sorting and search</div>
+      ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
+      ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Postmaster</div>
+      ${sx('Show postmaster', '', tgl('postmaster'))}
+      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
       ${sx('Hide the Collect Postmaster button', '', tgl('hidecollect'))}
       ${sx('Show the number of postmaster items on the taskbar icon', 'For the first character shown. Windows only.', tgl('pmbadge'))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Touch screens</div>
+      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
+      </div>
     </div>
     <div class="card sc"><h2>Appearance</h2>
-      ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       <div class="thh">Interface style</div>
       <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...Object.keys(READY).map((k) => [k, READY[k].n, READY[k].d]), ...clList()].sort((p, q) => uiPos(p[0]) - uiPos(q[0])).map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}" draggable="true" title="Click to use it &middot; drag to move it">${isCl(k) && bgAdmin() && window.gt && gt.lookCustom ? `<span class="uied"><button type="button" data-cle="${k}" title="Edit ${esc(n)}" aria-label="Edit ${esc(n)}">&#9998;</button><button type="button" data-cld="${k}" title="Delete ${esc(n)}" aria-label="Delete ${esc(n)}">&times;</button></span>` : ''}<i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}${bgAdmin() && window.gt && gt.lookCustom ? '<button type="button" class="uic uinew" data-cln="1" title="Owner and founders: make a style for someone"><span>+</span><b>New style</b><small>Pick who can unlock it</small></button>' : ''}</div>${clAdmin()}
       ${lockNote()}<div class="lkw${lookEdit() ? '' : ' on'}${myLook() ? ' mine' : ''}">
@@ -3247,10 +3266,11 @@ body:has(#gtse){padding-bottom:70px}`;
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
       ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
         return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Bray Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. Manta Style is the full pop-up, laid out like DIM; Bray Style\'s Manta Style details button opens it too.', opt('wview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + sx('Armor pop-up in Inventory', 'Bray Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. Manta Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + '</div>'}
+      <div class="thh">Size</div>
+      ${sx('Interface scale', 'Makes everything bigger or smaller. A page that would not fit the window at that size is shown as large as fits.', rng('scale', 80, 140, '%'))}
+      <div class="thh">Start page</div>
+      ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       ${tabsCard}
-      <div class="thh">Start over</div>
-      <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
     </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd;
     balanceSettings(true);
   }

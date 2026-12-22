@@ -274,13 +274,17 @@ ${mine ? `<div class="mute" style="margin-top:4px">You have ${mine} roll${mine =
   function fxCard() {
     const thr = lsGet('gt.pmwarn', 18), fm = st.farm;
     const rt = (() => { const d = new Date(); d.setUTCHours(17, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); })();
-    let fsp = 3; try { fsp = +(JSON.parse(localStorage.getItem('gt_settings') || '{}').farmspaces) || 3; } catch (er) {   }
+    let gs = {}; try { gs = JSON.parse(localStorage.getItem('gt_settings') || '{}') || {}; } catch (er) {   }
+    const fsp = +gs.farmspaces || 3;
     const rem = (k, title, desc) => `<div class="wr"><div class="nm"><b>${title}</b><small>${desc}</small></div><label class="tgl"><input type="checkbox" data-fs="rem" data-k="${k}"${lsGet('gt.rem.' + k, false) ? ' checked' : ''}><i></i></label></div>`;
     return `<div class="card fxcard" id="gtfx"><h2>Reminders &amp; farming</h2>
 <div class="thh">Farming</div>
 <div class="wr"><div class="nm"><b>Farming mode</b><small>${fm.on ? esc(fm.last || 'Watching…') + ' &middot; ' + fm.moved + ' moved' : 'Every 20 seconds, moves unequipped, unlocked weapons and armor to the vault so your inventory never fills. Also on the Farming button in Inventory.'}</small></div><button class="${fm.on ? 'g' : 'b'}" data-fs="farm">${fm.on ? 'Stop' : 'Start'}</button></div>
 <div class="wr"><div class="nm"><b>Empty spaces to keep</b><small>Farming mode keeps this many slots free in each slot on every character.</small></div><select data-sk="farmspaces" data-num="1" style="width:auto;flex:none;min-width:130px">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${n === fsp ? ' selected' : ''}>${n} space${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
 <div class="wr"><div class="nm"><b>Postmaster warning</b><small>A banner in Inventory when a postmaster reaches this many items (0 turns it off).</small></div><input type="number" min="0" max="21" value="${thr}" data-fs="pmthr" style="width:64px"><label class="wr" style="border:0;padding:0"><input type="checkbox" data-fs="pmnot"${lsGet('gt.pmnotify', false) ? ' checked' : ''}> Desktop alert</label></div>
+<div class="thh">New drops</div>
+<div class="wr"><div class="nm"><b>New drop alerts</b><small>While you are in the game, Pathfinder checks Bungie every 10 seconds and pops up each new weapon as God roll, Keeper, Not a keeper or Not yet rated (plus a Windows notification when the game is in front). Bungie's API only; nothing touches the game.</small></div><label class="tgl"><input type="checkbox" data-sk="dropalert"${gs.dropalert !== false ? ' checked' : ''}><i></i></label></div>
+${window.gt && window.gt.dropShow && !document.documentElement.classList.contains('gtweb') ? `<div class="wr"><div class="nm"><b>Show new drops over the game</b><small>A small card in the bottom-right corner for a few seconds while the game is in front. Works with windowed and borderless games; in exclusive fullscreen only the Windows notification can show. It is a normal window of this app and never touches the game.</small></div><label class="tgl"><input type="checkbox" data-sk="dropover"${gs.dropover !== false ? ' checked' : ''}><i></i></label></div>` : ''}
 <div class="thh">Reminders <span class="mute" style="text-transform:none;letter-spacing:0;font-weight:400">all off until you turn them on</span></div>
 ${rem('w', 'Weekly reset', 'When the weekly reset happens (Tuesdays ' + rt + '), with this week\'s featured raid and dungeon.')}
 ${rem('w1', 'Weekly reset in 1 hour', 'An hour before the weekly reset, to finish weekly challenges and pinnacles.')}
@@ -290,7 +294,9 @@ ${rem('v', 'Vault almost full', 'When your vault has fewer than 25 free spaces (
 ${rem('m', 'Bungie maintenance', 'When Bungie posts maintenance or downtime for Destiny 2.')}
 </div>
 <div class="card fxcard" id="gtfx4"><h2>Backup</h2><p class="mute">Saves your loadouts, tags, notes, searches, settings, Shopping list and wish list rolls to a file you can restore anywhere. Your Bungie sign-in isn't included.</p>
-<p><button class="b" data-fs="bkexp">Save a backup…</button> <button class="g" data-fs="bkimp">Restore from a backup…</button> <span class="mute">${esc(st.bkMsg || '')}</span></p></div>
+<p><button class="b" data-fs="bkexp">Save a backup…</button> <button class="g" data-fs="bkimp">Restore from a backup…</button> <span class="mute">${esc(st.bkMsg || '')}</span></p>
+<div class="thh">Start over</div>
+<p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts the look, item, inventory, wish list, drop alert, farming space and shortcut settings back to their defaults. Your accounts, tags, notes, loadouts, wish lists, reminders and tab order stay.</span></p></div>
 <div class="fxsub" id="gtfx2"><div class="thh">${esc((window.__gtWlName ? window.__gtWlName() : 'My wish list'))}</div><p class="mute">Your own rolls, kept with your other lists. To add one, open a weapon in Inventory and press <b>Wish list maker</b> at the bottom of its pop-up, then pick the perks you want. They work like any other list: a thumbs up in the vault and on the perks.</p>${mineRows()}<p style="margin-top:8px"><button class="g" data-fs="copy">Copy as DIM wish list</button> <button class="g" data-fs="wipe">Remove all my rolls</button> <span class="mute">${esc(st.mineMsg)}</span></p></div>`;
   }
   function drawFx() {
