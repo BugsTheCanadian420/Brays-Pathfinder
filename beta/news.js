@@ -13,6 +13,9 @@
       'Sort your drops automatically: Settings > Reminders & farming > Rules for new drops. Make your own rules, like keep and lock anything off your wish lists or junk true doubles, and new weapons and armor get tagged the moment they land while Pathfinder is open. Every one it sorted is listed with an Undo.',
       'The Roll finder can filter by stats now. Set a range for Range, Rounds Per Minute, Handling or any other stat, and sort by whichever one you care about.',
       'Compare weapons side by side: hit the compare button on up to 4 weapons in the Finder and see their stats, perks and where to get them in one window.',
+      'Clan runs: post a raid, a dungeon or anything else in Clan > Runs with a time and a note, and your clanmates grab a spot. If it fills up they can join as a backup and move up when a spot opens. Only your clan can see it.',
+      'Pathfinder speaks Spanish and French now: Settings > Appearance > Language. Weapons, perks and activities use the names from the game in that language, and you can search with either name. Guides and What\'s new are still in English. If a word sounds off, tell us with the help button.',
+      'Popular perks are split into PvE and PvP now. Pick one in God rolls or on a weapon in the Finder to see what people really run in that kind of game.',
       'The website opens faster when you come back to it, and it opens without internet too, with your vault the way it was last time. Updates only download what changed.',
       'Fewer tabs: God rolls, Finder and Wish list maker now live together in one Weapons tab.',
       'Settings got cleaned up, so everything is where you\'d look for it. Interface scale is in Appearance with the rest of how the app looks, and the weapon and armor pop-ups and community perk ratings are in Item display. Inventory display is just your inventory now, split into short groups.',
@@ -319,7 +322,7 @@
   const vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
   const one = (...qs) => () => { for (const q of qs) { const el = [...document.querySelectorAll(q)].find(vis); if (el) return [el]; } return []; };
   const all = (q) => () => [...document.querySelectorAll(q)].filter(vis);
-  const byText = (q, re) => () => { const el = [...document.querySelectorAll(q)].find((x) => vis(x) && re.test(x.textContent || '')); return el ? [el] : []; };
+  const byText = (q, re) => () => { const el = [...document.querySelectorAll(q)].find((x) => vis(x) && re.test(gtEn(x))); return el ? [el] : []; };
   const tabList = (ids) => ids.filter((id) => document.querySelector(`#nav button[data-t="${id}"]`) && TABS[id]);
   const STOPS = [
     { c: 'Welcome', t: 'Welcome to Pathfinder', b: 'A quick look around: your tabs, your gear, the tools and where every setting lives. It takes about two minutes. Use Next and Back, or the arrow keys. Esc ends it, and you can take it again any time from Settings > About &amp; help.' },

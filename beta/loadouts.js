@@ -237,7 +237,7 @@
     const det = AP.det, n = det.socks.length, pk = AP.picks;
     const allp = [...new Set(det.socks.flatMap((q) => q.opts))].filter((h) => { const p = plugOf(h); return p && !/^empty\b/i.test(p.n || ''); });
     const card = (h) => { const p = plugOf(h); return `<div class="apc${pk.includes(h) ? ' on' : ''}" data-h="${h}" data-tiph="${h}"><span class="ap">${p.i ? `<img src="${esc(V.icon(p.i))}" alt="">` : ''}</span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span></div>`; };
-    const shown = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (p.n + ' ' + p.d).toLowerCase().includes(apq)); });
+    const shown = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (gtLh(p.n) + ' ' + gtLh(p.d)).toLowerCase().includes(apq)); });
     const rows = [3, 2, 1].map((t) => [t, aSort(shown.filter((h) => (plugOf(h) || {}).t === t))]).filter((r) => r[1].length);
     const rest = shown.filter((h) => !(plugOf(h) || {}).t);
     const cards = rows.length ? rows.map(([t, hs]) => `<div class="aptr"><span class="aptd" title="Row ${t}">${'&#9670;'.repeat(t)}</span><div class="aptg">${hs.map(card).join('')}</div></div>`).join('') + (rest.length ? `<div class="aptr"><span class="aptd"></span><div class="aptg">${rest.map(card).join('')}</div></div>` : '') : shown.map(card).join('');
@@ -978,7 +978,7 @@
     }
     let list = cand(b, d);
     if (qq && window.__gtx) list = list.filter((x) => window.__gtx.match(x, qq.toLowerCase()));
-    else if (qq) list = list.filter((x) => (x.n + ' ' + x.t).toLowerCase().includes(qq.toLowerCase()));
+    else if (qq) list = list.filter((x) => (gtLh(x.n) + ' ' + gtLh(x.t)).toLowerCase().includes(qq.toLowerCase()));
     const cur = d.it.find((q) => q.b === b);
     return list.slice(0, 300).map((x) => `<div class="dl-pi${cur && cur.id === x.id ? ' on' : ''}" data-ed="choose" data-id="${esc(x.id)}">${V.tile(x).replace(/ fade(?=[" ])/, '')}</div>`).join('') || '<p class="mute">Nothing in your inventory fits this slot.</p>';
   }
@@ -1217,7 +1217,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
   function modpList() {
     if (!mod.opts) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods…'}</p>`;
     const en = ed && ed.d.it.find((q) => q.b === mod.b), cur = en && (en.m || []).find((p) => p[0] === mod.si), qq = mod.q.trim().toLowerCase();
-    const list = mod.opts.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq));
+    const list = mod.opts.filter((o) => !qq || (gtLh(o.n) + ' ' + gtLh(o.d || '')).toLowerCase().includes(qq));
     return list.map((o) => {
       const lock = mod.known && !o.own && !o.em;
       return `<button class="dl-mo${cur && cur[1] === o.h ? ' on' : ''}${lock ? ' lock' : ''}" data-md="mpset" data-h="${o.h}" title="${esc(o.n + (o.d ? '\n' + o.d : '') + (lock ? '\nNot unlocked on this account yet' + (o.src ? ': ' + o.src : '.') : ''))}">${mIcon(o.i)}<span><b>${esc(o.em ? 'Empty socket (remove the mod)' : o.n)}</b>${o.d && !o.em ? `<small>${esc(String(o.d).slice(0, 110))}</small>` : ''}${lock ? '<small class="dl-mol">Not unlocked yet</small>' : ''}</span></button>`;
@@ -1271,7 +1271,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     if (!mod.cats) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods that fit this armor…'}</p>`;
     const qq = mod.q.trim().toLowerCase();
     return mod.cats.map((c) => {
-      const list = c.list.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq)); if (!list.length) return '';
+      const list = c.list.filter((o) => !qq || (gtLh(o.n) + ' ' + gtLh(o.d || '')).toLowerCase().includes(qq)); if (!list.length) return '';
       const free = mselFree(c);
       return `<div class="dl-msg"><div class="dl-msh"><b>${esc(c.name)}</b><small>${free > 0 ? free + ' of ' + (c.slots - mselHand(c)) + ' free' : 'all ' + (c.slots - mselHand(c)) + ' taken'}${mselHand(c) ? ' &middot; ' + mselHand(c) + ' set one by one' : ''}</small></div><div class="dl-msgrid">${list.map((o) => {
         const lock = c.known && !o.own, n2 = mod.pick.filter((p) => p[0] === o.h && p[3] === c.k).length;
@@ -1603,7 +1603,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
   const shown = (cls) => {
     const f = FILT.trim().toLowerCase();
     let a = all().filter((l) => l.c === 3 || l.c === cls);
-    if (f) a = a.filter((l) => (l.n + ' ' + l.o + ' ' + l.it.map((q) => q.n).join(' ')).toLowerCase().includes(f));
+    if (f) a = a.filter((l) => (l.n + ' ' + l.o + ' ' + l.it.map((q) => gtLh(q.n)).join(' ')).toLowerCase().includes(f));
     return a.sort((x, y) => (SORT === 'name' ? x.n.localeCompare(y.n) : y.t - x.t));
   };
   const statsOf = (xs) => {
@@ -2011,7 +2011,7 @@ box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:tra
       if (wep || armor || x.b === SUBB) detOf(x).then((d) => { if (my === seq) fill(el, ownedHTML(x, d || { groups: [], stats: [] })); });
       else fill(el, ownedHTML(x, { groups: [], stats: [] }));
     } else {
-      const h = +el.dataset.h, e = { n: el.dataset.n || (el.querySelector('b') || {}).textContent || '', t: el.dataset.t || '', r: el.dataset.r || '', i: el.dataset.i || '' }, armor = el.dataset.ar === '1';
+      const h = +el.dataset.h, e = { n: el.dataset.n || gtEn(el.querySelector('b')) || '', t: el.dataset.t || '', r: el.dataset.r || '', i: el.dataset.i || '' }, armor = el.dataset.ar === '1';
       fill(el, anyHTML(e, undefined, armor));
       anyOf(h, armor).then((w) => { if (my === seq) fill(el, anyHTML(e, w, armor)); });
     }

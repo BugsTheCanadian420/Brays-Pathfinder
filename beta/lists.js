@@ -307,7 +307,7 @@ ${sgHTML}${selHTML}${colsHTML}${picked}
 <label class="mute" style="display:block;margin-top:6px">Notes<textarea id="rtp" rows="2" style="width:100%">${esc(ws.note)}</textarea></label>
 <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="pri" data-wa="add">${ws.edit ? 'Save changes' : 'Add to Roll Tracker'}</button>${ws.edit ? '<button data-wa="cancel">Cancel</button>' : ''}<input type="search" id="rtq" placeholder="Search your list" value="${esc(ws.q)}" style="margin-left:auto;width:240px"></div>`;
     const q = ws.q.toLowerCase();
-    const cards = W.filter((w) => !q || (w.n + ' ' + (w.p || '') + ' ' + w.pk.join(' ')).toLowerCase().includes(q)).map((w) => {
+    const cards = W.filter((w) => !q || (gtLh(w.n) + ' ' + (w.p || '') + ' ' + w.pk.map(gtLh).join(' ')).toLowerCase().includes(q)).map((w) => {
       const want = w.pk.length ? w.pk : [], cps = copiesOf(w.n).map((x) => { const have = perkNames(x).map(baseP); const hit = want.filter((p) => have.includes(baseP(p))); return { x, hit }; }).sort((a, b) => b.hit.length - a.hit.length);
       const best = cps.length ? cps[0].hit.length : 0, full = want.length && best === want.length;
       const ic = cps[0] ? cps[0].x.i : w.ic;

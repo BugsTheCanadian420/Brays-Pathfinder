@@ -83,7 +83,7 @@
   function drawStrip(id) {
     const on = MEM.includes(id), ok = on ? memOk() : []; html.classList.toggle('gtwtab', ok.length > 1); if (!on) return;
     try { if (localStorage.getItem(WLAST) !== id) localStorage.setItem(WLAST, id); } catch (e) {   }
-    const h = ok.map((m) => `<button type="button" role="tab" data-w="${m}" aria-selected="${m === id}" class="${m === id ? 'on' : ''}">${(btn(m).textContent || NAME[m]).replace(/[&<>]/g, '')}</button>`).join(''); if (wstrip.dataset.h !== h) { wstrip.dataset.h = h; wstrip.innerHTML = h; }
+    const h = ok.map((m) => `<button type="button" role="tab" data-w="${m}" aria-selected="${m === id}" class="${m === id ? 'on' : ''}">${(gtEn(btn(m)) || NAME[m]).replace(/[&<>]/g, '')}</button>`).join(''); if (wstrip.dataset.h !== h) { wstrip.dataset.h = h; wstrip.innerHTML = h; }
   }
   PRIMARY.slice().reverse().forEach((id) => { const b = btn(id); if (b) { nav.insertBefore(b, nav.firstChild); b.classList.add('gtp'); } });
   Object.keys(NAME).forEach((id) => { const b = btn(id); if (!b) return; if (id !== 'settings') b.textContent = NAME[id]; if (TIP[id]) b.title = TIP[id]; if (!PRIMARY.includes(id) && id !== 'settings') b.classList.add('gtx'); });
@@ -160,8 +160,8 @@
     if (html.dataset.gtab !== id) { html.dataset.gtab = id; fitSoon(); }
     { const sx = id && document.getElementById(id), dk = sx && sx.classList.contains('gdark') ? '1' : '0'; if (id && html.dataset.gsec !== id) html.dataset.gsec = id; if (html.dataset.dark !== dk) html.dataset.dark = dk; }
     const inMore = !!a && !barIds().has(barOf(id)) && id !== 'settings';
-    const label = narrow.matches && a ? (id === 'settings' ? 'Settings' : a.textContent) : 'More';
-    const l = document.getElementById('gtml'); if (l && l.textContent !== label) l.textContent = label;
+    const label = narrow.matches && a ? (id === 'settings' ? 'Settings' : gtEn(a)) : 'More';
+    const l = document.getElementById('gtml'); if (l && gtEn(l) !== label) l.textContent = label;
     if (more.classList.contains('has') !== (inMore || (narrow.matches && !!a))) more.classList.toggle('has', inMore || (narrow.matches && !!a));
   }
   new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });

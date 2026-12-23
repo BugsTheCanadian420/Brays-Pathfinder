@@ -778,7 +778,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
         for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255, mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), sat = mx ? (mx - mn) / mx : 0, wt = a * sat * sat * (mx / 255); r += d[i] * wt; gg += d[i + 1] * wt; bb += d[i + 2] * wt; w += wt; }
         if (w < 1) return;
         const col = `rgb(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(bb / w)})`, o = COL(); o[key] = col; saveCOL(o);
-        s.querySelectorAll('.seal').forEach((n) => { if ((n.dataset.ic || n.querySelector('b').textContent) === key) n.style.setProperty('--sc', col); });
+        s.querySelectorAll('.seal').forEach((n) => { if ((n.dataset.ic || gtEn(n.querySelector('b'))) === key) n.style.setProperty('--sc', col); });
       } catch (e) {   }
     };
     img.src = src;
@@ -876,7 +876,7 @@ html:has(#exom){overflow:hidden}
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
     const list0 = EXO.filter((x) => exoF.kind === 'all' || (exoF.kind === 'w' ? WBK.has(x.b) : !WBK.has(x.b) && String(x.cl) === exoF.kind));
     const got = list0.filter((x) => x.got).length;
-    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
+    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (gtLh(x.n) + ' ' + gtLh(x.t || '')).toLowerCase().includes(q)));
     const card = (x) => {
       const w = WBK.has(x.b), have = owned.has(x.n + '|' + (w ? 3 : x.cl));
       let cat = '';
@@ -1006,7 +1006,7 @@ html:has(#exom){overflow:hidden}
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
     const sealDone = sealIds.filter((c) => sealInfo(c).done).length, gilded = sealIds.filter((c) => sealInfo(c).gilded).length;
-    const qm = (h) => !q || ((DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    const qm = (h) => !q || ((gtLh(DEF.rec[h].n) + ' ' + gtLh(DEF.rec[h].d)).toLowerCase().includes(q));
     const catIds = () => { const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length)); return [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => DEF.rec[h] && /catalyst/i.test(DEF.rec[h].n)); };
     if (q && !['cat', 'exo', 'trk', 'near', 'plan'].includes(tab)) {
       const ids = [...new Set([...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set()), ...catIds()])].filter((h) => pass(h) && qm(h));
@@ -1279,7 +1279,7 @@ html:has(#exom){overflow:hidden}
     if (!st.D || !st.S) return window.gtLoader ? window.gtLoader('Loading your collections', { slow: 'The first time, this downloads the collections list, so it can take a minute.' }) : '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
     const q = st.q.trim().toLowerCase();
     if (q.length >= 2) {
-      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && c.n.toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
+      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && gtLh(c.n).toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
       walk(st.S.root, 0); walk(st.S.badges, 0);
       const list = [...new Set(all)].slice(0, 400);
       return list.length ? `<div class="clcrumb">${list.length}${list.length >= 400 ? '+' : ''} matching "${esc(st.q)}"</div><div class="clgrid">${list.map(item).join('')}</div>` : `<div class="clempty">Nothing in your collections matches "${esc(st.q)}".</div>`;

@@ -69,8 +69,8 @@
     const count = (t) => GG.filter((g) => g.type === t).length + ex.filter((g) => g[0] === t).length;
     const cats = ORDER.filter((t) => count(t));
     $('gchips').innerHTML = ['All', ...cats].map((t) => `<button role="tab" aria-selected="${cat === t}" class="${cat === t ? 'on' : ''}" data-c="${E(t)}">${t === 'All' ? 'All' : CAT[t][0]}<small>${t === 'All' ? GG.length + ex.length : count(t)}</small></button>`).join('');
-    const hit = (g) => !q || norm([g.n, g.loc, g.intro, ...(g.k || []), ...g.enc.map((e) => e.n)].join(' ')).includes(q);
-    const hitO = (g) => !q || norm(g[1] + ' ' + g[2] + ' ' + (g[3] || []).join(' ')).includes(q);
+    const hit = (g) => !q || norm([gtLh(g.n), gtLh(g.loc), g.intro, ...(g.k || []), ...g.enc.map((e) => e.n)].join(' ')).includes(q);
+    const hitO = (g) => !q || norm(gtLh(g[1]) + ' ' + g[2] + ' ' + (g[3] || []).join(' ')).includes(q);
     let h = '';
     for (const t of cats) {
       if (!q && cat !== 'All' && cat !== t) continue;

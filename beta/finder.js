@@ -567,7 +567,7 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
   async function search() {
     const q = st.q.trim(), my = ++seq;
     if (q.length < 2) { st.res = null; st.err = ''; draw(); return; }
-    try { const r = await gt.fdFind({ q }); if (my !== seq) return; st.res = r; st.err = ''; } catch (e) { if (my !== seq) return; st.err = 'Could not search: ' + clean(e); }
+    try { let r = await gt.fdFind({ q }); const bk = r && !Object.values(r).some((v) => Array.isArray(v) && v.length) ? gtLang.back(q) : ''; if (bk) r = await gt.fdFind({ q: bk }); if (my !== seq) return; st.res = r; st.err = ''; } catch (e) { if (my !== seq) return; st.err = 'Could not search: ' + clean(e); }
     draw();
   }
   const PF = { x: { drops: 0, own: 0 } };

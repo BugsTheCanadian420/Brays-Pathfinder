@@ -304,7 +304,7 @@ ${rem('m', 'Bungie maintenance', 'When Bungie posts maintenance or downtime for 
     if (!setEl) return;
     setEl.querySelectorAll('#gtfx, #gtfx2, #gtfx3, #gtfx4').forEach((n) => n.remove());
     const tmp = document.createElement('div'); tmp.innerHTML = fxCard();
-    const mine = tmp.querySelector('#gtfx2'), wlc = [...setEl.querySelectorAll('.card')].find((c) => /^Wish lists$/i.test(((c.querySelector('h2') || {}).textContent || '').trim()));
+    const mine = tmp.querySelector('#gtfx2'), wlc = [...setEl.querySelectorAll('.card')].find((c) => /^Wish lists$/i.test(gtEn(c.querySelector('h2')).trim()));
     if (mine) { if (wlc) wlc.appendChild(mine); else { const c = document.createElement('div'); c.className = 'card fxcard'; c.innerHTML = '<h2>' + (window.__gtWlName ? window.__gtWlName() : 'My wish list') + '</h2>'; c.appendChild(mine); setEl.appendChild(c); } }
     while (tmp.firstChild) setEl.appendChild(tmp.firstChild);
   }

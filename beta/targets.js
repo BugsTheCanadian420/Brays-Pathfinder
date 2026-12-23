@@ -187,7 +187,7 @@
     if (st.pick) return perkPicker();
     const q = st.q.toLowerCase();
     const types = [...new Set(L.weapons.map((w) => w.t))].sort();
-    const ws = L.weapons.filter((w) => (!st.type || w.t === st.type) && (!q || w.n.toLowerCase().includes(q)));
+    const ws = L.weapons.filter((w) => (!st.type || w.t === st.type) && (!q || gtLh(w.n).toLowerCase().includes(q)));
     return `<div class="tpn"><h3>Add a weapon to ${esc(addTo())}</h3><div class="trow"><input id="tfq" type="search" placeholder="Search weapons (for example: Yeartide Apex)" value="${esc(st.q)}"><select id="tft"><option value="">All types</option>${types.map((t) => `<option${t === st.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="mute">${ws.length} weapons</span><button class="tb" data-a="cancel">Cancel</button></div><div class="plist">${ws.slice(0, 150).map((w) => `<button class="pit" data-pk="${L.weapons.indexOf(w)}"><img src="${esc(img(w.i))}" alt=""><span>${esc(w.n)}<small>${esc(w.r)} ${esc(w.t)}</small></span></button>`).join('')}</div>${ws.length > 150 ? '<p class="note">Showing the first 150. Type more of the name to narrow it down.</p>' : ''}</div>`;
   }
   function perkPicker() {
@@ -204,11 +204,11 @@
     const tab = (m, n) => `<button class="lchip${A.mode === m ? ' on' : ''}" data-am="${m}">${n}</button>`;
     let pick = '', ready = true, title = '';
     if (A.mode === 'exo') {
-      const q = A.eq.toLowerCase(), es = ex.filter((e) => (A.cls < 0 || e.c === A.cls || e.c === 3) && (!q || e.n.toLowerCase().includes(q)));
+      const q = A.eq.toLowerCase(), es = ex.filter((e) => (A.cls < 0 || e.c === A.cls || e.c === 3) && (!q || gtLh(e.n).toLowerCase().includes(q)));
       const cur = ex.find((e) => e.k === A.ek); ready = !!cur; title = cur ? cur.n : '';
       pick = `<div class="trow"><input id="tfe" type="search" placeholder="Search exotics (for example: Celestial Nighthawk)" value="${esc(A.eq)}"><select id="tfec"><option value="-1">Every class</option>${CLS.map((c, i) => `<option value="${i}"${A.cls === i ? ' selected' : ''}>${c}</option>`).join('')}</select><span class="mute">${es.length} exotics</span></div>${ex.length ? `<div class="plist">${es.slice(0, 150).map((e) => `<button class="pit${e.k === A.ek ? ' on' : ''}" data-ek="${esc(e.k)}"><img src="${esc(img(e.i))}" alt=""><span>${esc(e.n)}<small>${esc(CLS[e.c] || 'Any class')} ${esc(slotName(e.b).toLowerCase())}</small></span></button>`).join('')}</div>` : '<p class="note">The exotic list is still loading. Restart Pathfinder if it stays empty.</p>'}`;
     } else if (A.mode === 'set') {
-      const q = A.gq.toLowerCase(), gs = L.groups.filter((g) => !q || g.n.toLowerCase().includes(q));
+      const q = A.gq.toLowerCase(), gs = L.groups.filter((g) => !q || gtLh(g.n).toLowerCase().includes(q));
       const cur = L.groups.find((g) => g.k === A.gk); ready = !!cur; title = cur ? cur.n : '';
       pick = `<div class="trow"><input id="tfg" type="search" placeholder="Search sets and raids (for example: Vault of Glass)" value="${esc(A.gq)}"><span class="mute">${gs.length} sets</span></div><div class="plist">${gs.slice(0, 120).map((g) => `<button class="pit${g.k === A.gk ? ' on' : ''}" data-gk="${esc(g.k)}"><span>${esc(g.n)}<small>${g.kind === 'Set' ? 'Armor set' : 'From this activity'} &middot; ${g.hs.length} pieces</small></span></button>`).join('')}</div>`;
     } else {
