@@ -179,6 +179,7 @@
   async function load(force) {
     if (st.busy) return;
     st.busy = 1; if (!st.g) draw();
+    if (!st.g && gt.saved) { try { const o = await gt.saved({ ch: 'clan:get' }); if (o && o.v && !o.v.none) { st.g = o.v; draw(); } } catch (e) {   } }
     try { st.g = await gt.clanGet({ force: !!force }); st.err = ''; } catch (e) { st.err = clean(e); }
     st.busy = 0; draw();
     if (st.g && !st.g.none) { profs(force); lfgLoad(); }

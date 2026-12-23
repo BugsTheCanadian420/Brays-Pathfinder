@@ -74,7 +74,13 @@
   const hitBy = (x, id) => T.some((t) => t.id.toLowerCase() === id && matches(t, x));
   const items = () => { const d = V().D && V().D(); return (d && d.items) || []; };
   const hitsOf = (t) => items().filter((x) => matches(t, x));
-  window.__gtt = { get ver() { return ver; }, hit, hitBy, count: () => T.length };
+  const plain = (t, n) => t.k === 'w' && !(t.cols || []).length && String(t.name).toLowerCase() === n;
+  const star = (w) => {
+    const n = String(w.n || '').toLowerCase(); if (!n || !loaded) return false;
+    if (T.some((t) => plain(t, n))) { T = T.filter((t) => !plain(t, n)); persist().then(() => draw()); } else addItem({ id: uid(), k: 'w', name: String(w.n).slice(0, 80), i: String(w.i || ''), on: true, at: Date.now(), note: '', cols: [], cn: [] });
+    return true;
+  };
+  window.__gtt = { get ver() { return ver; }, hit, hitBy, count: () => T.length, star, names: () => new Set(T.filter((t) => t.k === 'w' && t.on !== false).map((t) => String(t.name).toLowerCase())) };
 
   const bump = () => { ver++; if (window.__gtRender) window.__gtRender(); };
   async function persist() {

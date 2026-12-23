@@ -817,7 +817,8 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
   const WBK = new Set([1498876634, 2465295065, 953998645]);
   function exoLoad() {
     if (exoBusy || !window.gt.actExotics) return; exoBusy = true; exoErr = '';
-    window.gt.actExotics().then((r) => { EXO = r.items || []; }).catch((e) => { exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
+    let fresh = false; if (!EXO && window.gt.saved) window.gt.saved({ ch: 'act:exotics' }).then((o) => { if (o && !fresh && !EXO) { EXO = o.v.items || []; if (tab === 'exo') draw(); } }, () => {});
+    window.gt.actExotics().then((r) => { fresh = true; EXO = r.items || []; }).catch((e) => { fresh = true; if (!EXO) exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
   }
   let EXI = {};
   function exoClose() { const m = document.getElementById('exom'); if (m) m.remove(); document.removeEventListener('keydown', exoKey, true); }
@@ -1039,10 +1040,14 @@ html:has(#exom){overflow:hidden}
   }
   async function load(force) {
     if (loading) return; loading = true; err = ''; draw();
+    let quick = false;
     try {
+      const fr = window.gt.trState(); fr.catch(() => {});
+      const sv = !S && window.gt.saved ? window.gt.saved({ ch: 'tr:state' }).catch(() => null) : null;
       if (!DEF) { DEF = await window.gt.trDefs(); fillIcons(); }
-      S = await window.gt.trState(); Object.keys(memo).forEach((k) => delete memo[k]);
-    } catch (e) { err = 'Could not load triumphs: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
+      const o = sv && (await sv); if (o) { S = o.v; quick = true; draw(); }
+      S = await fr; Object.keys(memo).forEach((k) => delete memo[k]);
+    } catch (e) { if (!quick) err = 'Could not load triumphs: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     loading = false; draw();
   }
   s.addEventListener('click', (e) => {
@@ -1306,8 +1311,15 @@ html:has(#exom){overflow:hidden}
   }
   async function load(force) {
     if (st.busy) return; st.busy = 1; st.err = ''; if (force) st.S = null; draw();
-    try { const [D, S] = await Promise.all([st.D ? Promise.resolve(st.D) : window.gt.colDefs(), window.gt.colState()]); st.D = D; st.S = S; CNT = {}; }
-    catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
+    let quick = false;
+    try {
+      const fr = window.gt.colState(); fr.catch(() => {});
+      const sv = !force && !st.S && window.gt.saved ? window.gt.saved({ ch: 'col:state' }).catch(() => null) : null;
+      const D = st.D || (await window.gt.colDefs()); st.D = D;
+      const o = sv && (await sv); if (o) { st.S = o.v; CNT = {}; quick = true; draw(); }
+      st.S = await fr; CNT = {};
+    }
+    catch (e) { if (!quick) st.err = 'Could not load your collections: ' + clean(e); }
     st.busy = 0; draw();
   }
   const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark|ornament/i;
@@ -1774,7 +1786,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     return item('all', 'All songs', viewIds('all').length, 'note') + (M.songs.some((x) => x.sec) ? item('sec', 'Secret', viewIds('sec').length, 'lock') : '') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
       + (L.pl.length ? '<div class="mulibh">Playlists</div>' + L.pl.map((p) => item('pl:' + p.id, p.n, viewIds('pl:' + p.id).length, 'list')).join('') : '<p class="mulibn">No playlists yet. Make one below, then add songs with +.</p>');
   }
-  const vw = () => { const v = ls('gt.mu.vw'); return v === 'grid' || v === 'list' ? v : document.documentElement.dataset.uin === 'bray' && innerWidth > 1180 && innerHeight > 520 ? 'grid' : 'list'; };
+  const vw = () => { const v = ls('gt.mu.vw'); return v === 'grid' || v === 'list' ? v : /^(bray|manta)$/.test(document.documentElement.dataset.uin) && innerWidth > 1180 && innerHeight > 520 ? 'grid' : 'list'; };
   const vwH = () => `<span class="muvw" role="group" aria-label="How songs are shown">${[['list', 'List view', 'list'], ['grid', 'Grid view', 'grid']].map(([k, n, i]) => `<button type="button" data-muvw="${k}" aria-pressed="${vw() === k}" aria-label="${n}" title="${n}">${ic(i, 17)}</button>`).join('')}</span>`;
   function tabHTML() {
     const s = song();
@@ -1898,7 +1910,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
       Promise.resolve(gt.muNow(on ? { id: s.id, left: Math.max(0, Math.round((A.duration || s.d || 0) - A.currentTime)) } : { id: '' })).catch(() => { sent = '?'; });
     }, 1500); };
     ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => tell(n === 'play'))); A.addEventListener('seeked', () => tell(true)); }
-  window.__gtMusic = { open, cover: (id) => { const s = M.songs.find((x) => x.id === id); return s ? cov(s) : ''; }, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
+  window.__gtMusic = { open, reload: async (n) => { M.busy = 0; await load(true); if (!M.sec && (n || 0) < 3) setTimeout(() => window.__gtMusic.reload((n || 0) + 1), 25000); }, cover: (id) => { const s = M.songs.find((x) => x.id === id); return s ? cov(s) : ''; }, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
   ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => setTimeout(() => window.dispatchEvent(new Event('gtmusic')), 0)));
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');

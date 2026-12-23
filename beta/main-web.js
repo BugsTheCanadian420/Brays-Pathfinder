@@ -71,7 +71,41 @@ const trusted = (e) => {
     return u.protocol === 'file:' && decodeURIComponent(u.pathname).replace(/\\/g, '/').endsWith('/app/index.html');
   } catch (er) { return false; }
 };
-const H = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!trusted(e)) throw new Error('Blocked: this request did not come from the app.'); return fn(e, ...a); });
+const H = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!trusted(e)) throw new Error('Blocked: this request did not come from the app.'); return SVC[ch] ? svKeep(ch, a[0], () => fn(e, ...a)) : fn(e, ...a); });
+const SVC = { 'act:rot': 'r', 'act:xur': 'r', 'act:vendors': 'r', 'act:vendor': 'r', 'act:bounties': 'r', 'act:recent': 'a', 'act:weapons': 'a', 'act:clears': 'a', 'act:crucible': 'a', 'act:exotics': 'a', 'col:state': 'a', 'tr:state': 'a', 'clan:get': 'a', 'pat:list': 'a' };
+const svReset = () => Math.floor((Date.now() - 612e5) / 864e5) * 864e5 + 612e5;
+const svMid = () => { const t = rd().tok; return t && t.mid ? String(t.mid) : ''; };
+function svFile(ch, v) {
+  v = v && typeof v === 'object' ? v : {};
+  if (ch === 'act:vendor' && v.h === undefined) return '';
+  return apath('pg-' + ch.replace(':', '-') + (v.h !== undefined ? '-' + HASH(v.h) : '') + (v.char ? '-' + ID(v.char) : '') + '.json');
+}
+async function svKeep(ch, v, run) {
+  let f = '', mid = ''; try { mid = svMid(); f = mid && svFile(ch, v); } catch (e) { f = ''; }
+  const at = Date.now(), r = await run();
+  try { if (f && r && !r.off && svMid() === mid) fs.promises.writeFile(f, JSON.stringify({ at, mid, v: r })).catch(() => {}); } catch (e) {   }
+  return r;
+}
+H('sv:get', async (e, v) => {
+  OBJ(v); const ch = TXT(v.ch, 20); if (!Object.prototype.hasOwnProperty.call(SVC, ch)) throw bad();
+  const mid = svMid(); if (!mid) return null;
+  const f = svFile(ch, v); if (!f) return null;
+  if (WEB) await globalThis.__GT_WEB__.pagesReady;
+  try {
+    const o = JSON.parse(await fs.promises.readFile(f, 'utf8'));
+    if (!o || !o.v || o.mid !== mid || svMid() !== mid || !(o.at <= Date.now())) return null;
+    return o.at >= (SVC[ch] === 'r' ? svReset() : Date.now() - 14 * 864e5) ? { at: o.at, v: o.v } : null;
+  } catch (er) { return null; }
+});
+function svClean(all) {
+  let d = ''; try { d = path.dirname(apath('x')); } catch (e) { return; }
+  let l = []; try { l = fs.readdirSync(d); } catch (e) { return; }
+  l.forEach((n) => {
+    if (!/^pg-[a-z0-9-]+\.json$/i.test(n)) return; const f = path.join(d, n);
+    try { if (all || (/^pg-act-(rot|xur|vendor|vendors|bounties)\b/.test(n) && fs.statSync(f).mtimeMs < svReset())) fs.unlinkSync(f); } catch (e) {   }
+  });
+}
+{ const t = setTimeout(() => svClean(false), 60000); if (t && t.unref) t.unref(); }
 const bad = () => new Error('Invalid request.');
 const ID = (v) => { const s = String(v); if (!/^\d{1,20}$/.test(s)) throw bad(); return s; };
 const HASH = (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 4294967295) throw bad(); return n; };
@@ -474,7 +508,7 @@ H('clip:read', () => clipboard.readText());
 H('clip:readimg', () => { try { if (typeof clipboard.readImage !== 'function') return ''; const im = clipboard.readImage(); return im && !im.isEmpty() ? im.toPNG().toString('base64') : ''; } catch (e) { return ''; } });
 H('clip:write', async (e, t) => { await clipboard.writeText(String(t || '')); return true; });
 H('auth:logout', async () => {
-  const c = rd(), part = (c.tok && c.tok.part) || 'persist:bungie'; delete c.tok; M = null; farm.on = false; clearInterval(farm.t);
+  svClean(true); const c = rd(), part = (c.tok && c.tok.part) || 'persist:bungie'; delete c.tok; M = null; farm.on = false; clearInterval(farm.t);
   const next = Object.keys(c.accts || {})[0];
   if (next) { c.tok = c.accts[next]; delete c.accts[next]; }
   wr(c);
@@ -1117,7 +1151,7 @@ H('pfa:key', async (e, v) => {
   const key = TXT(v.key, 80).trim(); if (!/^pfk_[A-Za-z0-9_-]{20,60}$/.test(key)) throw new Error('That is not an access key. Keys start with pfk_.');
   const r = await pfaReq('POST', '/key', { key }, c.pfa.sess);
   const c2 = rd(); if (c2.pfa && typeof r.role === 'string') { c2.pfa.role = r.role; wr(c2); } FLAGS_AT = 0;
-  return { ok: true, role: r.role || '', cr: r.cr || '' };
+  return { ok: true, role: r.role || '', cr: r.cr || '', music: r.music ? 1 : 0 };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
@@ -1238,8 +1272,7 @@ function vaultSig(pr) {
   return out.sort().join('|');
 }
 H('vault:peek', async () => {
-  const m = await memb(), pr = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,201,205,1000`), mid = String(m.membershipId);
-  return { play: pr.profileTransitoryData && pr.profileTransitoryData.data ? 1 : 0, same: !!(VSIG && VSIG.mid === mid && VSIG.s === vaultSig(pr)) };
+  const k = await peek(OV.on ? 8000 : 0); return { play: k.play, same: k.same };
 });
 let VCS = null, VCT = 0, VCAT = 0;
 function vcWrite() { clearTimeout(VCT); VCT = 0; const o = VCS; VCS = null; if (!o) return; VCAT = Date.now(); fs.promises.writeFile(o.f, JSON.stringify(o.j)).catch(() => {}); }
@@ -1249,10 +1282,10 @@ function vcSave(f, mid, d) {
   if (!VCT) VCT = setTimeout(vcWrite, first ? 50 : Math.max(50, VCAT + 60000 - Date.now()));
 }
 H('vault:load', async () => {
-  const m = await memb();
+  const m = await memb(), at0 = Date.now();
   const ldP = lodefs().catch(() => ({ names: {}, colors: {}, icons: {} }));
   const [df, pr] = await Promise.all([defs(), api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,103,200,201,205,206,300,304,305,310,1000`)]);
-  VSIG = { mid: String(m.membershipId), s: vaultSig(pr) };
+  VSIG = { mid: String(m.membershipId), s: vaultSig(pr), at: at0 };
   xdLoad(df);
   ICMP = { mid: String(m.membershipId), ic: pr.itemComponents || {} }; IDIRTY = new Set();
   PLUGSAT = 0;
@@ -1944,7 +1977,7 @@ app.whenReady().then(async () => {
   win = new BrowserWindow({ width: 1200, height: 850, backgroundColor: '#07090e', title: IS_BETA ? 'Pathfinder Beta' : 'Pathfinder', icon: winIcon(), autoHideMenuBar: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: true, spellcheck: false, backgroundThrottling: false } });
   if (IS_BETA) win.on('page-title-updated', (e) => { e.preventDefault(); try { win.setTitle('Pathfinder Beta ' + app.getVersion()); } catch (er) {   } });
   win.setMenuBarVisibility(false);
-  win.on('closed', () => muClose());
+  win.on('closed', () => { muClose(); ovQuit(); });
   win.on('close', (ev) => {
     if (muQuit || !muWin || muWin.isDestroyed() || !MUS) return;
     ev.preventDefault(); win.hide();
@@ -2337,6 +2370,180 @@ H('drop:show', (e, v) => {
   return shown;
 });
 
+let OV = { on: false }, ovKeyNow = '', ovT = 0, ovPanelData = null, PEEK = null;
+const ovW = { mini: null, panel: null }, ovQ = { mini: [], panel: [] }, ovKill = { mini: 0, panel: 0 };
+async function peek(max) {
+  const me = svMid();
+  if (!PEEK || PEEK.mid !== me || Date.now() - PEEK.at > max) {
+    const o = { at: Date.now(), mid: me };
+    o.p = (async () => {
+      const m = await memb(), pr = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,201,205,1000${OV.on ? ',204' : ''}`);
+      const tr = pr.profileTransitoryData && pr.profileTransitoryData.data, r = { mid: String(m.membershipId), play: tr ? 1 : 0, sig: vaultSig(pr), act: null };
+      if (OV.on && tr) {
+        const ad = (pr.characterActivities && pr.characterActivities.data) || {};
+        const a = Object.values(ad).filter((x) => x && x.currentActivityHash).sort((x, y) => String(y.dateActivityStarted).localeCompare(String(x.dateActivityStarted)))[0];
+        if (a) { const f = await actInfo(a.currentActivityHash); r.act = { h: a.currentActivityHash, n: String(f.n || '').slice(0, 100), tn: String(f.tn || '').slice(0, 60), t: Date.parse(a.dateActivityStarted) || 0 }; }
+      }
+      return r;
+    })();
+    PEEK = o; o.p.catch(() => { if (PEEK === o) PEEK = null; });
+  }
+  const at = PEEK.at, r = await PEEK.p;
+  return { play: r.play, act: r.act, same: !!(VSIG && VSIG.mid === r.mid && (VSIG.s === r.sig || VSIG.at > at)) };
+}
+async function ovTick() {
+  clearTimeout(ovT); ovT = 0; if (WEB || !OV.on) return;
+  let play = 0;
+  try { if (svMid() && win && !win.isDestroyed()) { const k = await peek(8000); play = k.play; if (win && !win.isDestroyed()) win.webContents.send('ov:now', k); } } catch (e) {   }
+  clearTimeout(ovT); if (OV.on) ovT = setTimeout(ovTick, play ? 10000 : 60000);
+}
+const ovPin = () => (ovW.panel && !ovW.panel.isDestroyed() && ovW.panel.isVisible() ? (OV.pin && !ovW.panel.isFocused() ? 1 : 0) : 2);
+const ovDisp = () => { const { screen } = require('electron'); return (OV.disp && screen.getAllDisplays().find((d) => String(d.id) === OV.disp)) || screen.getPrimaryDisplay(); };
+const ovArea = () => ovDisp().workArea;
+const OVM = 16;
+const ovCorner = (kind) => (kind === 'mini' && OV.mcorner) || OV.corner;
+const ovSize = (kind) => (kind === 'mini' ? { w: OV.mw || 372 * OV.mscale / 100, h: 40 } : { w: OV.pw || 460 * OV.scale / 100, h: OV.ph || Math.min(780 * OV.scale / 100, ovArea().height - OVM * 2) });
+const ovAt = (c, a, w, h) => ({ width: w, height: h, x: c[1] === 'r' ? a.x + a.width - w - OVM : c[1] === 'l' ? a.x + OVM : Math.round(a.x + (a.width - w) / 2), y: c[0] === 'b' ? a.y + a.height - h - OVM : a.y + OVM });
+function ovRect(kind, w, h) {
+  const p = kind === 'mini' ? OV.mpos : OV.ppos, a = ovArea();
+  if (p) {
+    const b = ovDisp().bounds; w = Math.min(Math.round(w), b.width); h = Math.max(1, Math.min(Math.round(h), b.height));
+    const at = (e, o, from, len, size) => Math.round(Math.max(from, Math.min(from + len - size, e === 'c' ? from + (len - size) / 2 : e === 'a' ? from + o * len : from + len - size - o * len)));
+    return { width: w, height: h, x: at(p.h, p.x, b.x, b.width, w), y: at(p.v, p.y, b.y, b.height, h) };
+  }
+  w = Math.min(Math.round(w), a.width - OVM * 2); h = Math.max(1, Math.min(Math.round(h), a.height - OVM * 2));
+  const c = ovCorner(kind), r = ovAt(c, a, w, h);
+  if (kind === 'mini' && !OVED && ovPin() === 1) {
+    const q = ovW.panel.getBounds(), hit = (z) => z.x < q.x + q.width && q.x < z.x + z.width && z.y < q.y + q.height && q.y < z.y + z.height;
+    if (hit(r)) return ovAt(c[0] + (q.x + q.width / 2 > a.x + a.width / 2 ? 'l' : 'r'), a, w, h);
+  }
+  return r;
+}
+function ovPlace(kind, w, h) { const b = ovW[kind]; if (b && !b.isDestroyed()) b.setBounds(ovRect(kind, w, h)); }
+let ovDrag = null, OVED = null;
+const ovMin = (kind) => (kind === 'mini' ? [240, 1] : [300, 240]);
+function ovDragAt() {
+  const { screen } = require('electron'), g = ovDrag, w = g && ovW[g.kind]; if (!w || w.isDestroyed()) { ovDrag = null; return; }
+  const c = screen.getCursorScreenPoint(), dx = c.x - g.c.x, dy = c.y - g.c.y; if (!g.on && Math.abs(dx) + Math.abs(dy) < 4) return; g.on = 1;
+  let { x, y, width, height } = g.b; const near = (v, l) => { const q = l.find((t) => Math.abs(t - v) < 12); return q === undefined ? v : Math.round(q); };
+  if (g.k === 'move') {
+    const d = screen.getDisplayNearestPoint(c), b = d.bounds, a = d.workArea;
+    x = near(x + dx, [a.x + OVM, a.x + a.width - width - OVM, b.x + (b.width - width) / 2]); y = near(y + dy, [a.y + OVM, a.y + a.height - height - OVM, b.y + (b.height - height) / 2]);
+    x = Math.max(b.x, Math.min(b.x + b.width - width, x)); y = Math.max(b.y, Math.min(b.y + b.height - height, y));
+  } else {
+    const b = screen.getDisplayMatching(g.b).bounds, [mw, mh] = ovMin(g.kind), R = x + width, B = y + height;
+    if (/e/.test(g.k)) width = Math.max(mw, Math.min(b.x + b.width - x, width + dx));
+    if (/w/.test(g.k)) { x = Math.min(R - mw, Math.max(b.x, x + dx)); width = R - x; }
+    if (/s/.test(g.k)) height = Math.max(mh, Math.min(b.y + b.height - y, height + dy));
+    if (/n/.test(g.k)) { y = Math.min(B - mh, Math.max(b.y, y + dy)); height = B - y; }
+  }
+  g.r = { x, y, width, height }; w.setBounds(g.r);
+}
+function ovDragEnd() {
+  const g = ovDrag; ovDrag = null; if (!g || !g.on || !g.r) return;
+  const { screen } = require('electron'), r = g.r, d = screen.getDisplayMatching(r), b = d.bounds, a = d.workArea, same = (p, q) => Math.abs(p - q) <= 3;
+  const m = { a: 'pos', k: g.kind, disp: d.id === screen.getPrimaryDisplay().id ? '' : String(d.id), pos: null, corner: '' };
+  m.corner = ['tr', 'tl', 'br', 'bl', 'tc', 'bc'].find((c) => { const q = ovAt(c, a, r.width, r.height); return same(q.x, r.x) && same(q.y, r.y); }) || '';
+  if (!m.corner) {
+    const ax = (from, len, size, v) => { const l = v - from, q = from + len - v - size; return Math.abs(l - q) <= 3 ? ['c', 0] : l < q ? ['a', l / len] : ['z', q / len]; };
+    const [h, x] = ax(b.x, b.width, r.width, r.x), [v, y] = ax(b.y, b.height, r.height, r.y); m.pos = { h, x, v, y };
+  }
+  if (g.k !== 'move') { if (/[ew]/.test(g.k)) m.w = r.width; if (/[ns]/.test(g.k)) m.h = r.height; }
+  ovPage(m);
+}
+function ovArrangeEnd(back) { if (!OVED) return; const b = OVED.back; OVED = null; ovDrag = null; ovClose('mini', true); ovPage({ a: 'arranged' }); if (back && b) ovToggle(); }
+function ovSoft() { const w = ovW.panel; if (!w || w.isDestroyed()) return; const away = OV.pin && !w.isFocused(); w.setIgnoreMouseEvents(!!(away && OV.thru)); ovSend('panel', { t: 'away', on: away ? (OV.thru ? 2 : 1) : 0 }); }
+function ovMake(kind) {
+  clearTimeout(ovKill[kind]);
+  const old = ovW[kind]; if (old && !old.isDestroyed()) return old;
+  const mini = kind === 'mini', z = ovSize(kind);
+  const w = new BrowserWindow({ width: Math.round(z.w), height: Math.round(z.h), frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, focusable: !mini || !!OVED, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, title: 'Pathfinder overlay', webPreferences: { preload: path.join(__dirname, 'app', 'ovl-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' } });
+  ovW[kind] = w; w.ovReady = false; ovQ[kind] = [];
+  w.setAlwaysOnTop(true, 'screen-saver'); if (mini && !OVED) w.setIgnoreMouseEvents(true);
+  w.webContents.on('will-navigate', (ev) => ev.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  if (!mini) { w.on('blur', () => { if (!OV.pin) ovClose('panel'); else ovSoft(); }); w.on('focus', ovSoft); }
+  w.on('closed', () => { if (ovW[kind] === w) { ovW[kind] = null; ovQ[kind] = []; if (mini && OVED) ovArrangeEnd(false); } });
+  w.webContents.once('did-finish-load', () => { if (w.isDestroyed()) return; w.ovReady = true; ovQ[kind].splice(0).forEach((m) => w.webContents.send('ov:d', m)); });
+  w.loadFile(path.join(__dirname, 'app', 'ovl.html'), { query: { k: kind } }).catch(() => {});
+  return w;
+}
+const ovSend = (kind, m) => { const w = ovW[kind]; if (!w || w.isDestroyed()) return; if (w.ovReady) w.webContents.send('ov:d', m); else ovQ[kind].push(m); };
+const ovPage = (m) => { if (win && !win.isDestroyed()) win.webContents.send('ov:ui', m); };
+function ovClose(kind, now) {
+  const w = ovW[kind]; if (!w || w.isDestroyed()) return;
+  clearTimeout(ovKill[kind]); if (ovDrag && ovDrag.kind === kind) ovDrag = null;
+  if (w.isVisible()) w.hide();
+  if (kind === 'panel') ovPage({ a: 'closed' });
+  if (now) w.destroy(); else ovKill[kind] = setTimeout(() => { if (!w.isDestroyed() && !w.isVisible()) w.destroy(); }, kind === 'panel' ? 120000 : 20000);
+}
+function ovToggle() {
+  if (!OV.on || !win || win.isDestroyed()) return;
+  const o = ovW.panel; if (o && !o.isDestroyed() && o.isVisible()) { if (OV.pin && OV.thru && !o.isFocused()) { o.setIgnoreMouseEvents(false); o.focus(); } else ovClose('panel'); return; }
+  if (OVED) { ovArrangeEnd(false); return; }
+  const w = ovMake('panel'), z = ovSize('panel');
+  ovPlace('panel', z.w, z.h);
+  if (ovPanelData) ovSend('panel', ovPanelData);
+  w.setIgnoreMouseEvents(false); w.show(); w.focus(); ovSend('panel', { t: 'away', on: 0 }); ovPage({ a: 'open' }); ovTick();
+}
+function ovKeys(k) {
+  const { globalShortcut } = require('electron');
+  if (k === ovKeyNow) return true;
+  if (ovKeyNow) { try { globalShortcut.unregister(ovKeyNow); } catch (e) {   } ovKeyNow = ''; }
+  if (!k) return true;
+  try { if (globalShortcut.register(k, ovToggle)) { ovKeyNow = k; return true; } } catch (e) {   }
+  return false;
+}
+function ovQuit() { OV.on = false; OVED = null; ovDrag = null; clearTimeout(ovT); ovT = 0; ovKeys(''); ovClose('mini', true); ovClose('panel', true); }
+H('ov:cfg', (e, v) => {
+  OBJ(v); if (WEB) return { ok: false };
+  const was = OV.on, sig = (k) => JSON.stringify([OV.disp, ...k.map((q) => OV[q])]), PK = ['scale', 'corner', 'ppos', 'pw', 'ph'], MK = ['mscale', 'corner', 'mcorner', 'mpos', 'mw'], ps = sig(PK), ms = sig(MK);
+  const CN = ['tr', 'tl', 'br', 'bl', 'tc', 'bc'], num = (n, lo, hi) => (n ? Math.round(Math.max(lo, Math.min(hi, Number(n) || 0))) : 0);
+  const pos = (p) => (p && typeof p === 'object' && ['a', 'z', 'c'].includes(p.h) && ['a', 'z', 'c'].includes(p.v) ? { h: p.h, v: p.v, x: Math.max(0, Math.min(1, Number(p.x) || 0)), y: Math.max(0, Math.min(1, Number(p.y) || 0)) } : null);
+  OV = { on: !!v.on, pin: !!v.pin, thru: !!v.thru, lock: !!v.lock, corner: CN.includes(v.corner) ? v.corner : 'tr', mcorner: CN.includes(v.mcorner) ? v.mcorner : '', scale: INT(v.scale, 70, 160), mscale: INT(v.mscale || v.scale, 70, 160), disp: TXT(v.disp || '', 40), ppos: pos(v.ppos), mpos: pos(v.mpos), pw: num(v.pw, 300, 4000), ph: num(v.ph, 240, 4000), mw: num(v.mw, 240, 2000) };
+  const key = TXT(v.key || '', 40), { screen } = require('electron');
+  const good = !key || /^((Control|Alt|Shift|Super)\+)*([A-Z0-9]|F([1-9]|1\d|2[0-4])|Insert|Home|End|PageUp|PageDown|Delete|Backspace|Tab|Space|Up|Down|Left|Right|num[0-9]|[`\-=[\]\\;',./])$/.test(key);
+  if (!OV.on) { ovQuit(); PEEK = null; }
+  const keyOk = !OV.on || v.hold ? (ovKeys(''), true) : good && ovKeys(key);
+  if (OV.on && ms !== sig(MK) && ovW.mini && !ovW.mini.isDestroyed()) { if (OVED) { ovPlace('mini', ovSize('mini').w, ovW.mini.getBounds().height); ovSend('mini', { t: 'scale', scale: OV.mscale }); } else ovClose('mini', true); }
+  if (OV.on && ps !== sig(PK) && ovW.panel && !ovW.panel.isDestroyed()) { const z = ovSize('panel'); ovPlace('panel', z.w, z.h); }
+  if (OV.on && ovW.panel && !ovW.panel.isDestroyed() && ovW.panel.isVisible()) ovSoft();
+  if (OV.on && !was) { PEEK = null; ovTick(); }
+  const pid = screen.getPrimaryDisplay().id;
+  return { ok: true, keyOk, displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), n: 'Screen ' + (i + 1) + ' (' + d.size.width + ' x ' + d.size.height + (d.id === pid ? ', main' : '') + ')' })) };
+});
+const ovJson = (v, max) => { OBJ(v); if (JSON.stringify(v).length > max) throw new Error('Too much for the overlay.'); return v; };
+H('ov:mini', (e, v) => {
+  ovJson(v, 120000); if (!OV.on || OVED) return false;
+  const go = () => { ovMake('mini'); ovSend('mini', { ...v, scale: OV.mscale, corner: OV.mpos ? (OV.mpos.h === 'a' ? 'l' : 'r') : ovCorner('mini') }); return true; };
+  if (v.edit) { const back = ovPin() !== 2; ovClose('panel'); ovClose('mini', true); OVED = { back }; return go(); }
+  return (!v.force && win.isFocused()) || ovPin() === 0 ? false : go();
+});
+H('ov:panel', (e, v) => { ovPanelData = { ...ovJson(v, 900000), scale: OV.scale, lock: OV.lock ? 1 : 0 }; if (ovW.panel && !ovW.panel.isDestroyed()) ovSend('panel', ovPanelData); return true; });
+H('ov:toggle', () => { ovToggle(); return true; });
+ipcMain.on('ov:ev', (e, m) => {
+  const kind = ['mini', 'panel'].find((k) => ovW[k] && !ovW[k].isDestroyed() && ovW[k].webContents === e.sender); if (!kind || !m || typeof m !== 'object') return;
+  if (m.a === 'size' && kind === 'mini') { const h = Number(m.h) || 0; if (h < 2) { ovClose('mini'); return; } clearTimeout(ovKill.mini); if (ovDrag && ovDrag.kind === 'mini') { ovDrag.b.height = h; return; } ovPlace('mini', ovSize('mini').w, h); if (!ovW.mini.isVisible()) { if (OVED) { ovW.mini.show(); ovW.mini.focus(); } else ovW.mini.showInactive(); } return; }
+  if (m.a === 'drag') { if ((kind === 'mini' ? !OVED : OV.lock) || !(kind === 'mini' ? /^(move|e|w)$/ : /^(move|[ns]|[ns]?[ew])$/).test(String(m.k))) return; ovDrag = { kind, k: m.k, b: ovW[kind].getBounds(), c: require('electron').screen.getCursorScreenPoint() }; return; }
+  if (m.a === 'dragm') { if (ovDrag && ovDrag.kind === kind) ovDragAt(); return; }
+  if (m.a === 'drage') { if (ovDrag && ovDrag.kind === kind) ovDragEnd(); return; }
+  if (kind === 'mini') { if (OVED && m.a === 'done') ovArrangeEnd(true); else if (OVED && (m.a === 'msize' || m.a === 'mreset')) ovPage({ a: m.a, v: m.v > 0 ? 1 : -1 }); return; }
+  if (m.a === 'close') { ovClose('panel'); return; }
+  const s = (x) => (typeof x === 'string' ? x.slice(0, 200) : typeof x === 'number' || typeof x === 'boolean' ? x : undefined);
+  if (m.a === 'app') { ovClose('panel'); if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
+  ovPage({ a: s(m.a), k: s(m.k), v: s(m.v) });
+});
+H('ov:patterns', async () => {
+  const [d, m] = await Promise.all([trdefs(), acct()]), pr = await api(pbase(m) + '?components=900');
+  const R = (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {}, out = {};
+  for (const h in d.rec) {
+    const r = d.rec[h]; if (r.ty !== 'Weapon Pattern') continue;
+    const s = R[h]; if (!s) continue;
+    const o = (s.objectives || [])[0] || {}, need = o.completionValue || 5, p = Math.min(need, o.progress || 0), ok = !(s.state & 4) || p >= need ? 1 : 0;
+    if (!out[r.n] || ok > out[r.n][3] || p > out[r.n][0]) out[r.n] = [ok ? need : p, need, r.i || '', ok];
+  }
+  return out;
+});
+
 let MUS = null, muWin = null;
 const MU_HTML = `<!doctype html><meta charset="utf-8"><title>Pathfinder music</title><style>
 :root{--acc:#c06bff;--pg:linear-gradient(90deg,#7b4dff 0%,#c06bff 20%,#ffb23e 40%,#ff6a2b 55%,#3a7bff 78%,#5cd6f5 100%)}
@@ -2599,6 +2806,19 @@ H('tr:state', async () => {
   const cr = (pr.characterRecords && pr.characterRecords.data) || {};
   for (const ch in cr) for (const h in (cr[ch].records || {})) put(h, cr[ch].records[h]);
   return { score: { active: p.activeScore || 0, lifetime: p.lifetimeScore || 0, legacy: p.legacyScore || 0 }, cat: p.recordCategoriesRootNodeHash, seals: p.recordSealsRootNodeHash, tracked: p.trackedRecordHash ? [p.trackedRecordHash] : [], recs };
+});
+
+H('pat:list', async () => {
+  const [d, c, m] = await Promise.all([trdefs(), coldefs(), acct()]), pr = await api(pbase(m) + '?components=900');
+  const R = (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {}, src = {}, by = {};
+  if (!Object.keys(R).length) throw new Error('Bungie did not send your pattern progress. Try again in a minute.');
+  for (const h in c.col) { const x = c.col[h]; if (x.s) (src[x.n] = src[x.n] || new Set()).add(x.s); }
+  for (const h in d.rec) {
+    const r = d.rec[h], s = R[h]; if (r.ty !== 'Weapon Pattern' || !s) continue;
+    const o = (s.objectives || [])[0] || {}, need = o.completionValue || 5, ok = !(s.state & 4) || o.complete ? 1 : 0, p = ok ? need : Math.min(need, o.progress || 0);
+    if (!by[r.n] || ok > by[r.n].ok || p > by[r.n].p) by[r.n] = { n: r.n, i: r.i || '', p, m: need, ok, s: [...(src[r.n] || [])].slice(0, 6) };
+  }
+  return { list: Object.values(by) };
 });
 
 const CLAN = { g: null, at: 0, p: null, prof: {} };
@@ -3036,7 +3256,7 @@ let IDCP = null, IDV = '', idT = null;
 function idc() {
   if (!IDCP) IDCP = manifest().then((m) => m.version, () => '').then((v) => {
     IDV = v;
-    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); } } catch (e) {   }
+    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); Object.assign(VDEF, o.vd || {}); Object.assign(DSTN, o.ds || {}); } } catch (e) {   }
   });
   return IDCP;
 }
@@ -3049,7 +3269,9 @@ function idSave() {
     for (const k in OBJD) if (OBJD[k]) ob[k] = OBJD[k];
     for (const k in ACTD) if (ACTD[k].n || ACTD[k].img) ac[k] = ACTD[k];
     const on = {}; for (const k in OBJN) if (OBJN[k]) on[k] = OBJN[k];
-    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on })).catch(() => {});
+    const vd = {}, ds = {}; for (const k in VDEF) if (!VDEF[k].bad) vd[k] = VDEF[k];
+    for (const k in DSTN) if (DSTN[k]) ds[k] = DSTN[k];
+    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on, vd, ds })).catch(() => {});
   }, 1500);
 }
 async function itemInfo(h) {
@@ -3082,7 +3304,7 @@ async function actInfo(h) {
     }
     const rawN = dp.name || '', cz = /\s*[:\-]\s*customi[sz]e\s*$/i.test(rawN);
     return (ACTD[h] = { n: cz ? rawN.replace(/\s*[:\-]\s*customi[sz]e\s*$/i, '').trim() : rawN, cz: cz ? 1 : 0, d: dp.description || '', tn, lvl: x.activityLightLevel || 0, img: x.pgcrImage || '' });
-  } catch (e) { return (ACTD[h] = { n: '', d: '', tn: '', lvl: 0, img: '' }); }
+  } catch (e) { const no = { n: '', d: '', tn: '', lvl: 0, img: '' }, t = setTimeout(() => { if (ACTD[h] === no) delete ACTD[h]; }, 60000); if (t && t.unref) t.unref(); return (ACTD[h] = no); }
 }
 
 const MSD = {};
@@ -3292,11 +3514,12 @@ H('act:bounties', async (e, v) => {
 
 const VENDORS = { xur: 2190858386 }, VDEF = {};
 async function vendorDef(h) {
+  if (!VDEF[h]) await idc();
   if (VDEF[h]) return VDEF[h];
   try {
-    const x = await ent('DestinyVendorDefinition', h), dp = x.displayProperties || {};
+    const x = await ent('DestinyVendorDefinition', h), dp = x.displayProperties || {}; idSave();
     return (VDEF[h] = { n: dp.name || '', sub: dp.subtitle || '', id: x.vendorIdentifier || '', cats: (x.displayCategories || []).map((c) => (c.displayProperties && c.displayProperties.name) || ''), fail: x.failureStrings || [], dst: [...new Set((x.locations || []).map((q) => q.destinationHash).filter(Boolean))].slice(0, 4) });
-  } catch (e) { return (VDEF[h] = { n: '', sub: '', id: '', cats: [], fail: [], dst: [] }); }
+  } catch (e) { return (VDEF[h] = { n: '', sub: '', id: '', cats: [], fail: [], dst: [], bad: 1 }); }
 }
 const vtitle = (t) => String(t).toLowerCase().split('_').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 function vkind(d) {
@@ -3352,7 +3575,7 @@ H('arm:sets', async (e, v) => {
   return { items, sets: used };
 });
 const DSTN = {};
-async function dname(h) { if (DSTN[h] === undefined) { try { DSTN[h] = ((await ent('DestinyDestinationDefinition', h)).displayProperties || {}).name || ''; } catch (er) { DSTN[h] = ''; } } return DSTN[h]; }
+async function dname(h) { if (DSTN[h] === undefined) await idc(); if (DSTN[h] === undefined) { idSave(); try { DSTN[h] = ((await ent('DestinyDestinationDefinition', h)).displayProperties || {}).name || ''; } catch (er) { DSTN[h] = ''; } } return DSTN[h]; }
 H('act:xur', async (e, v) => {
   const m = await acct(), c = await pickChar(m, v && v.char ? ID(v.char) : '');
   const r = await api(pbase(m) + `Character/${c}/Vendors/?components=400`);

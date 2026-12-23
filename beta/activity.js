@@ -164,9 +164,22 @@
   const homeBtn = (t, id, n) => (window.__gth ? window.__gth.btn(t, id, n) : '');
   const msg = (t, err) => `<div class="msg${err ? ' err' : ''}">${esc(t)}</div>`;
   const body = () => s.querySelector('#abody');
+  const SAVEDK = { wep: 'act:weapons', clr: 'act:clears', cru: 'act:crucible', recent: 'act:recent' };
+  const savedOf = async (key) => {
+    if (!gt().saved) return null;
+    const m = /^(rot|bnt|xur|vlist)(\d*)$/.exec(key), ch = st.char;
+    const v = SAVEDK[key] ? { ch: SAVEDK[key] } : m ? { ch: { rot: 'act:rot', bnt: 'act:bounties', xur: 'act:xur', vlist: 'act:vendors' }[m[1]] } : /^ven\d/.test(key) ? { ch: 'act:vendor', h: +key.slice(3, ch ? -String(ch).length : undefined) } : null;
+    if (!v) return null; if (!SAVEDK[key] && ch) v.char = ch;
+    try { return await gt().saved(v); } catch (e) { return null; }
+  };
   const fetchCached = async (key, fn, force) => {
-    const c = st.cache[key];
-    if (!force && c && Date.now() - c.at < 60000) return c.v;
+    const c = st.cache[key], young = c && Date.now() - c.at < 60000;
+    if (force && force.old) {
+      if (young) return c.v;
+      force.n = (force.n || 0) + 1;
+      const o = c || (await savedOf(key)); if (!o) throw new Error('nothing saved'); return o.v;
+    }
+    if (!force && young) return c.v;
     const v = await fn(); st.cache[key] = { at: Date.now(), v }; return v;
   };
   const chars = () => { const d = V().D && V().D(); return (d && d.chars) || []; };
@@ -189,15 +202,34 @@
     const showChar = ['bnt', 'ven', 'xur'].includes(st.tab) && cs.length > 1;
     s.innerHTML = `<div class="abar">${TABS.map(([k, n]) => `<button data-a="${k}" class="${st.tab === k ? 'on' : ''}">${n}</button>`).join('')}<span class="sp">${showChar ? `<select id="achar">${cs.map((c) => `<option value="${esc(c.id)}"${st.char === c.id ? ' selected' : ''}>${esc((CL[c.cls] || 'Guardian') + ' ' + (c.light || ''))}</option>`).join('')}</select>` : ''}${PINNABLE[st.tab] ? homeBtn('act', st.tab, PINNABLE[st.tab]) : ''}<button data-ax="refresh">Refresh</button></span></div><div id="abody"></div>`;
   }
+  let loadN = 0;
+  const put = (html) => {
+    const b = body(), a = document.activeElement, id = b && a && b.contains(a) && a.tagName === 'INPUT' ? a.id : '', val = id ? a.value : '', p = id ? a.selectionStart : 0;
+    if (!b) return; b.innerHTML = html;
+    const n = id && s.querySelector('#' + id); if (n) { n.value = val; n.focus({ preventScroll: true }); try { n.setSelectionRange(p, p); } catch (e) {   } }
+  };
   async function load(force) {
     if (!st.char) { const cs = chars(); if (cs.length) st.char = cs.reduce((a, b) => ((b.dp || 0) > (a.dp || 0) ? b : a)).id; }
     frame();
-    const box = body(); { const tx = document.createElement('div'); tx.innerHTML = (TABS.find((x) => x[0] === st.tab) || [])[1] || ''; const tn = tx.textContent; box.innerHTML = window.gtLoader ? window.gtLoader(tn ? 'Loading ' + (/^X/.test(tn) ? tn : tn.toLowerCase()) : 'Loading') : msg('Loading…'); }
+    let loadT = 0; const my = ++loadN, box = body(); { const tx = document.createElement('div'); tx.innerHTML = (TABS.find((x) => x[0] === st.tab) || [])[1] || ''; const tn = tx.textContent; loadT = setTimeout(() => { if (body() === box && !box.innerHTML) box.innerHTML = window.gtLoader ? window.gtLoader(tn ? 'Loading ' + (/^X/.test(tn) ? tn : tn.toLowerCase()) : 'Loading') : msg('Loading…'); }, force ? 0 : 120); }
     const tab = st.tab, ch = st.char;
+    const here = () => my === loadN && st.tab === tab && st.char === ch && body();
+    let old = null;
+    if (!force) {
+      const m = { old: 1, n: 0 };
+      try { old = await (RENDER[tab])(m); } catch (e) { old = null; }
+      if (!here()) { clearTimeout(loadT); return; }
+      if (old !== null) { clearTimeout(loadT); put(old); if (!m.n) return; }
+    }
+    if (old !== null) {
+      (RENDER[tab])(false).then((html) => { if (here() && html !== old) put(html); }, () => { if (here()) body().insertAdjacentHTML('afterbegin', noteCard('Bungie did not answer just now, so this is the last saved copy. Press Refresh to try again.')); });
+      return;
+    }
     try {
       const html = await (RENDER[tab])(force);
-      if (st.tab === tab && st.char === ch && body()) body().innerHTML = html;
+      clearTimeout(loadT); if (here()) put(html);
     } catch (e) {
+      clearTimeout(loadT);
       if (st.tab === tab && st.char === ch && body()) body().innerHTML = msg(String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''), 1) + '<div class="msg"><button data-ax="refresh" class="b">Try again</button></div>';
     }
   }
@@ -352,7 +384,7 @@ html:has(#lsm){overflow:hidden}
       if (depth > 1) continue;
       for (const { x } of c.l) {
         if (!x.pv || !st.vopen.has(x.pv)) continue;
-        let sr; try { sr = await vendOf(x.pv, force); } catch (e) { sr = { items: [], err: String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; }
+        let sr; try { sr = await vendOf(x.pv, force); } catch (e) { if (force && force.old) throw e; sr = { items: [], err: String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; }
         out += `<div class="vsub"><div class="vsubh"><b>${esc(x.n)}</b><span class="mute">${sr.items.length} item${sr.items.length === 1 ? '' : 's'}</span><button class="g" data-vs="${x.pv}">Close</button></div>${sr.items.length ? await catsHTML(sr, force, depth + 1, q) : noteCard(sr.err ? 'Could not load: ' + esc(sr.err) : 'Nothing for sale here right now.')}</div>`;
       }
     }
@@ -361,7 +393,7 @@ html:has(#lsm){overflow:hidden}
   RENDER.xur = async (force) => {
     const L = await fetchCached('xur' + st.char, () => gt().actXur(charArg()), force);
     const vs = (L && L.vendors) || [];
-    const got = await Promise.all(vs.map(async (v) => { try { return { v, r: await vendOf(v.h, force) }; } catch (e) { return { v, err: String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; } }));
+    const got = await Promise.all(vs.map(async (v) => { try { return { v, r: await vendOf(v.h, force) }; } catch (e) { if (force && force.old) throw e; return { v, err: String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') }; } }));
     const subs = new Set(); got.forEach((g) => ((g.r && g.r.items) || []).forEach((x) => { if (x.pv) subs.add(x.pv); }));
     const head = (v) => `<h4 class="xsub">${esc(v.n)}${v.sub && v.sub !== v.n ? ` <small class="mute">${esc(v.sub)}</small>` : ''}</h4>`;
     const block = async (where, title, none) => {
@@ -537,16 +569,19 @@ html:has(#lsm){overflow:hidden}
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
   const PVP = new Set([5, 10, 12, 15, 19, 25, 31, 37, 38, 39, 41, 42, 43, 44, 45, 48, 49, 50, 59, 60, 61, 62, 65, 71, 72, 73, 74, 80, 81, 84, 89, 90, 91]);
   RENDER.rec = async (force) => {
-    const t = (force || !st.cache.tot) ? await pollTotals() : st.cache.tot.v;
+    const quick = !!(force && force.old);
+    if (quick && !st.cache.tot) { if (!prevSession) throw new Error('nothing saved'); force.n = 1; }
+    const t = quick ? (st.cache.tot ? st.cache.tot.v : prevSession) : (force || !st.cache.tot) ? await pollTotals() : st.cache.tot.v;
     if (!t) throw new Error('Could not read your stats. Sign in on the Vault tab first.');
-    if (!base) base = t;
+    if (!base && !quick) base = t;
+    const B0 = base || t;
     const R = await fetchCached('recent', () => gt().actRecent(), force);
     const CL = ['Titan', 'Hunter', 'Warlock'];
     const day = R.acts.filter((a) => Date.now() - a.at < 86400000);
     const sum = (l, k) => l.reduce((x, a) => x + (a[k] || 0), 0);
     const dk = sum(day, 'k'), dd = sum(day, 'd');
     const tile = (l, v, c) => `<div class="acard"><div class="stat">${l}</div><div class="big ${c || ''}">${v}</div></div>`;
-    const d = { k: t.kills - base.kills, d: t.deaths - base.deaths, c: t.cleared - base.cleared };
+    const d = { k: t.kills - B0.kills, d: t.deaths - B0.deaths, c: t.cleared - B0.cleared };
     const head = `<div class="row3">${tile('Last 24 hours', day.length + ' <small class="mute">activities</small>')}${tile('Time played (24h)', esc(dur(sum(day, 's'))))}${tile('Kills (24h)', num(dk), dk ? 'pos' : '')}${tile('K/D (24h)', dd ? (dk / dd).toFixed(2) : dk ? dk.toFixed(2) : '0.00')}${tile('This session', '+' + num(d.k) + ' <small class="mute">kills</small>')}</div>`;
     const rows = R.acts.map((a) => {
       const pvp = PVP.has(a.md), res = pvp ? (a.st === 0 ? ['Victory', 'win'] : ['Defeat', 'loss']) : a.ok ? ['Completed', 'win'] : ['Not finished', 'mid'];
@@ -618,6 +653,7 @@ html:has(#lsm){overflow:hidden}
       const F = { rot: ['rot' + st.char, () => gt().actRot(charArg())], bnt: ['bnt' + st.char, () => gt().actBounties(charArg())], xur: ['xur' + st.char, () => gt().actXur(charArg())], clr: ['clr', () => gt().actClears()], pb: ['pb', () => gt().actPbs()], rec: ['recent', () => gt().actRecent()], wep: ['wep', () => gt().actWeapons()], time: ['time', () => gt().actPlaytime()], cru: ['cru', () => gt().actCrucible({})] }[k];
       return F ? fetchCached(F[0], F[1], force) : Promise.reject(new Error('unknown'));
     },
+    old: async (k, h) => { const c = { rot: 'rot' + st.char, bnt: 'bnt' + st.char, xur: 'xur' + st.char, clr: 'clr', cru: 'cru', rec: 'recent', wep: 'wep', ven: 'ven' + h + st.char }[k]; if (!c) return null; const o = st.cache[c] || (await savedOf(c)); return o ? o.v : null; },
     vendor: (h, force) => fetchCached('ven' + h + st.char, () => gt().actVendor({ h, ...charArg() }), force),
     wishOf: (x, i) => wishOf(x, i),
     openVendor: (h) => { st.tab = 'ven'; st.vh = +h; st.vq = ''; show('activity'); load(); },

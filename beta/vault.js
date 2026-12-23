@@ -1881,7 +1881,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 <div class="pfrow"><span class="pfk">Login name</span><span class="pfv pflg">${PFAEYE ? lg : stars}</span><button class="g pfeye" data-pfa="eye" title="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-label="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-pressed="${PFAEYE}">${EYE}</button><button class="g" data-pfa="ed-login">Change</button></div>
 <div class="pfrow"><span class="pfk">Password</span><span class="pfv">${DOTS}</span><button class="g" data-pfa="ed-pw">Change</button></div>
 </div>${ed}
-<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p>${gt.pfaKey ? `<div class="pfaf pfakey"><input id="pfakeyin" type="password" placeholder="Got an access key from the team? Paste it here" autocomplete="off" spellcheck="false"><button class="g" data-pfa="redeem">Redeem key</button></div><p class="mute pfan">Your role: <b style="color:${roleCol(FLG.role, FLG.cr)}">${esc(roleName(FLG.role, FLG.cr))}</b>. A key from an owner gives this account the role it was made for.</p>` : ''}<p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
+<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p>${gt.pfaKey ? `<div class="pfaf pfakey"><input id="pfakeyin" type="password" placeholder="Got an access key from the team? Paste it here" autocomplete="off" spellcheck="false"><button class="g" data-pfa="redeem">Redeem key</button></div><p class="mute pfan">Your role: <b style="color:${roleCol(FLG.role, FLG.cr)}">${esc(roleName(FLG.role, FLG.cr))}</b>. A key from an owner gives this account the role it was made for, or unlocks what it was made for.</p>` : ''}<p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
@@ -1997,7 +1997,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'forgot') { HLP.view = 'new'; HLP.kind = 'question'; HLP.msg = 'I forgot my Pathfinder password.\nMy login name is: \nSomething that shows the account is mine (my Bungie name, roughly when I made it): '; HLP.note = ''; const s2 = settingsSec.querySelector('.sni[data-ssec="About & help"]'); if (s2) s2.click(); else drawSettings(); setTimeout(() => { const m = document.getElementById('hmsg'); if (m) { m.scrollIntoView({ block: 'center' }); m.focus(); } }, 60); return; }
     if (a === 'redeem') {
       const k = ((document.getElementById('pfakeyin') || {}).value || '').trim(); if (!k) return;
-      try { PFAMSG = 'Checking the key…'; drawSettings(); const r = await gt.pfaKey({ key: k }); flagsLoad(true); PFAMSG = 'Key redeemed: you are now ' + roleName(r.role, r.cr) + '. Settings updates in a moment.'; } catch (er) { PFAMSG = clean(er); }
+      try { PFAMSG = 'Checking the key…'; drawSettings(); const r = await gt.pfaKey({ key: k }); flagsLoad(true); PFAMSG = r.music ? 'Key redeemed: the secret songs are in the Music tab now.' : 'Key redeemed: you are now ' + roleName(r.role, r.cr) + '. Settings updates in a moment.'; if (r.music && window.__gtMusic && window.__gtMusic.reload) window.__gtMusic.reload(); } catch (er) { PFAMSG = clean(er); }
       drawSettings(); return;
     }
     if (a === 'setpw') {
@@ -2982,12 +2982,12 @@ body:has(#gtse){padding-bottom:70px}`;
     if (!ADM.logSet) { ADM.logSet = true; if (['bray', 'manta'].includes(SET.ui)) ADM.logN = 20; }
     const LR = { owner: 'owner', founder: 'founder', dev: 'developer', tester: 'tester' };
     const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><i class="admav" aria-hidden="true">${esc(String(e.by || '?').slice(0, 1).toUpperCase())}</i><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
-    const KR = [['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')], ['owner', bn('owner')]].concat(MR.map((m) => [m.id, m.n])).concat([['', 'Panel only (no role)']]);
-    const krName = (r) => (r === '' ? 'Panel only' : r === 'p' ? bn('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).n || 'Removed role') : bn(r));
-    const krCol = (r) => (r === '' ? '#9aa1ab' : r === 'p' ? roleCol('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).c || '#9aa1ab') : roleCol(r));
+    const KR = [['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')], ['owner', bn('owner')]].concat(MR.map((m) => [m.id, m.n])).concat([['s', 'Secret songs only'], ['', 'Panel only (no role)']]);
+    const krName = (r) => (r === '' ? 'Panel only' : r === 's' ? 'Secret songs only' : r === 'p' ? bn('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).n || 'Removed role') : bn(r));
+    const krCol = (r) => (r === '' ? '#9aa1ab' : r === 's' ? '#b98cf0' : r === 'p' ? roleCol('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).c || '#9aa1ab') : roleCol(r));
     const kAct = (ADM.keys || []).filter((k) => !k.exp || k.exp > Date.now()), kRed = (ADM.keys || []).filter((k) => k.acct).length;
     const keysH = PFA.owner ? `${stripH([[kAct.length, 'working keys', '#5fd38a'], [kRed, 'redeemed', '#7ab8e8'], [(ADM.keys || []).length - kAct.length, 'run out', '#ef6b6b'], [(ADM.keys || []).filter((k) => k.role === 'owner').length, roleName('owner') + ' keys', '#f2b441']], AICO.keys || null)}
-      <p class="mute">Make a key for each person, pick the role it gives, and send it to them privately. They redeem it in Settings &gt; Accounts while signed in, and get that role (and dev access if the role has it). Take a key back and they go back to the role they had.</p>
+      <p class="mute">Make a key for each person, pick the role it gives, and send it to them privately. They redeem it in Settings &gt; Accounts while signed in, and get that role (and dev access if the role has it). Take a key back and they go back to the role they had. Secret songs only gives no role: it just unlocks the secret songs in Music for that one account.</p>
       ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b> (${esc(krName(ADM.newKey.role || ''))}). Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
       <div class="admkform"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (for example Frosty)"><label class="admkl">Gives<select id="admkrole" aria-label="Role the key gives">${KR.map(([v, l]) => `<option value="${esc(v)}"${(ADM.kr === undefined ? 'tester' : ADM.kr) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="admkl">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
       <div class="admseg admkf" role="group" aria-label="Show keys">${[['all', 'All'], ['work', 'Working'], ['red', 'Redeemed'], ['out', 'Run out']].map(([v, l]) => `<button type="button" data-adm="kf" data-v="${v}" class="${(ADM.kf || 'all') === v ? 'on' : ''}" aria-pressed="${(ADM.kf || 'all') === v}">${l}</button>`).join('')}</div>
@@ -3113,7 +3113,7 @@ body:has(#gtse){padding-bottom:70px}`;
     }
     if (a === 'kadd') { const n = ((document.getElementById('admkname') || {}).value || '').trim(); if (!n) { ADM.msg = 'Give the key a name, like who it is for.'; aDraw(); return; } const kr = ADM.kr === undefined ? 'tester' : ADM.kr; if (kr === 'owner' && !confirm('Make a key that gives ' + roleName('owner') + '? Whoever redeems it can do everything you can.')) return; return run(async () => { const r = await admCall('POST', '/keys', { name: n, n: +ADM.kn || 1, unit: ADM.ku, ...(kr ? { role: kr } : {}) }); ADM.keys = r.keys || []; ADM.newKey = { name: n, key: r.key, role: kr }; }, 'Key made' + (ADM.ku === 'never' ? '' : ' (works for ' + (+ADM.kn || 1) + ' ' + ADM.ku + ((+ADM.kn || 1) > 1 ? 's' : '') + ')') + '. Copy it now and give it to ' + n + ' privately.'); }
     if (a === 'kcopy' && ADM.newKey) { const k = ADM.newKey.key; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => { b.textContent = 'Copied'; }).catch(() => { const c = settingsSec.querySelector('.admkey'); if (c) { const r = document.createRange(); r.selectNodeContents(c); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }); return; }
-    if (a === 'krev') { const k = (ADM.keys || []).find((x) => x.id === b.closest('[data-kid]').dataset.kid); if (!k || !confirm('Take back the key for ' + k.name + '? Anyone using it is locked out of admin right away.')) return; return run(async () => { ADM.keys = (await admCall('POST', '/keyrevoke', { id: k.id })).keys || []; if (ADM.newKey && ADM.newKey.name === k.name) ADM.newKey = null; }, 'Key taken back.'); }
+    if (a === 'krev') { const k = (ADM.keys || []).find((x) => x.id === b.closest('[data-kid]').dataset.kid); if (!k || !confirm('Take back the key for ' + k.name + '? ' + (k.role === 's' ? 'They lose the secret songs within about a minute.' : 'Anyone using it is locked out of admin right away.'))) return; return run(async () => { ADM.keys = (await admCall('POST', '/keyrevoke', { id: k.id })).keys || []; if (ADM.newKey && ADM.newKey.name === k.name) ADM.newKey = null; }, 'Key taken back.'); }
   });
   settingsSec.addEventListener('change', async (e) => {
     const t = e.target;
@@ -3290,7 +3290,7 @@ body:has(#gtse){padding-bottom:70px}`;
     </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd;
     balanceSettings(true);
   }
-  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Reminders & farming', 'Shortcuts', 'Stream overlay', 'Backup', 'What\'s new', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder', 'Owner'];
+  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Reminders & farming', 'Game overlay', 'Shortcuts', 'Stream overlay', 'Backup', 'What\'s new', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder', 'Owner'];
   const SICO = {
     'Accounts': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     'Item display': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-3 2 2 3-4"/>',
@@ -3302,6 +3302,7 @@ body:has(#gtse){padding-bottom:70px}`;
     'Reminders': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
     'Reminders & farming': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
     'Shortcuts': '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    'Game overlay': '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M13 7.5h5M13 10.5h5"/><path d="M8 21h8"/>',
     'Stream overlay': '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 9l4 2-4 2z"/>',
     'Backup': '<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/>',
     "What's new": '<path d="M12 3l2.2 5.2L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.8z"/>',
@@ -3492,7 +3493,7 @@ body:has(#gtse){padding-bottom:70px}`;
       catch (er) { WLMSG = 'Could not read the clipboard.'; }
       drawSettings(); return;
     }
-    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) {   } if (r && r.switched) { afterAcct(r); return; } sel = null; ACL = null; show('vault'); init(); return; }
+    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) {   } if (r && r.switched) { afterAcct(r); return; } window.dispatchEvent(new Event('gt-out')); sel = null; ACL = null; show('vault'); init(); return; }
     if (a === 'wlfile') { const f = document.getElementById('wlfile'); if (f) f.click(); return; }
     if (a === 'wlload') { const url = ((document.getElementById('wlurl') || {}).value || WLD.wlurl).trim(); if (!url) { WLMSG = 'Enter a link or pick one above.'; drawSettings(); return; } await wlDo({ url }); return; }
     if (a === 'wlpaste') { const text = (document.getElementById('wltext') || {}).value || WLD.wltext; if (!text.trim()) { WLMSG = 'Paste the wish list text first.'; drawSettings(); return; } await wlDo({ text }); return; }
@@ -4980,6 +4981,7 @@ ${G.length ? `<div class="rulg"><span class="mute">Last sorted</span>${G.slice(0
   function dropCheck(n) {
     if (!n || !n.items) return;
     try { ruleCheck(n); } catch (e) {   }
+    try { if (window.__gtOv) window.__gtOv.items(n); } catch (e) {   }
     const ids = n.items.filter((x) => WEAPON.has(x.b) || (x.pm && x.pk)).map((x) => x.id);
     if (!SEEN) { SEEN = new Set(ids); return; }
     const fresh = n.items.filter((x) => !SEEN.has(x.id) && x.pk && (WEAPON.has(x.b) || x.pm) && (x.r === 'Legendary' || x.r === 'Exotic'));
@@ -5000,6 +5002,7 @@ ${G.length ? `<div class="rulg"><span class="mute">Last sorted</span>${G.slice(0
   }
   function dropAway(list) {
     if (!list.length || !(document.hidden || !document.hasFocus())) return;
+    if (window.__gtOv && window.__gtOv.on()) return;
     const web = document.documentElement.classList.contains('gtweb');
     if (!web && gt.dropShow) gt.dropShow({ items: list.slice(0, 4), over: SET.dropover !== false }).catch(() => {});
     else if (gt.notify) list.slice(0, 3).forEach((d) => gt.notify({ title: 'New drop: ' + d.n, body: d.s }).catch(() => {}));
@@ -5007,18 +5010,22 @@ ${G.length ? `<div class="rulg"><span class="mute">Last sorted</span>${G.slice(0
   let dropT = 0, dropBusy = false;
   async function dropTick() {
     clearTimeout(dropT);
-    const playing = D && D.play && (SET.dropalert !== false || rOn());
+    const playing = D && D.play && (SET.dropalert !== false || rOn() || (window.__gtOv && window.__gtOv.on()));
     dropT = setTimeout(dropTick, playing ? 10000 : 60000);
-    if (!playing || dropBusy || qn > 0 || sel || !gt.loadVault) return;
+    const open = () => sel && document.hasFocus();
+    if (!playing || dropBusy || qn > 0 || open() || !gt.loadVault) return;
     if (document.getElementById('dlmod') || document.getElementById('apm') || document.getElementById('dled')) return;
     dropBusy = true;
     try {
-      if (gt.vaultPeek) { const k = await gt.vaultPeek(); if (!k.play && D) D.play = 0; if (k.same) { dropBusy = false; return; } if (qn > 0 || sel) { dropBusy = false; return; } }
+      if (gt.vaultPeek) { const k = await gt.vaultPeek(); if (!k.play && D) D.play = 0; if (k.same) { dropBusy = false; return; } if (qn > 0 || open()) { dropBusy = false; return; } }
       const n = await fetchD(); if (n !== D) { D = n; lastSync = Date.now(); if (!sel) { renderGrid(); renderLoTab(); } } } catch (e) {   }
     dropBusy = false;
   }
   setTimeout(dropTick, 15000);
-  window.__gtdrop = { check: dropCheck, toast: (id) => { const x = byId(id); if (x) dropToast(x); }, away: dropAway, seen: () => SEEN && SEEN.size };
+  window.__gtdrop = { check: dropCheck, toast: (id) => { const x = byId(id); if (x) dropToast(x); }, away: dropAway, seen: () => SEEN && SEEN.size,
+    now: (k) => { if (!D) return; D.play = k.play; if (k.play && !k.same) dropTick(); }, words: DROPW,
+    info: (x) => { if (x.pm) x = { ...x, pm: 0 }; const gr = !WEAPON.has(x.b) ? '' : x.r === 'Exotic' ? 'E' : WL ? grade(x) : '?', w = gr ? wish(x) : null; return { gr, perks: w && w.v ? [...w.perks] : [], notes: (w && w.notes) || [], pop: gr && x.r === 'Legendary' && popOn() ? popInfo(x) : null }; },
+    pop: (h) => (popOn() ? popGet(h) : Promise.resolve(null)) };
   window.addEventListener('focus', () => autoSync('focus'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) autoSync('focus'); });
   setInterval(() => autoSync('timer'), 60000);

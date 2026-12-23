@@ -58,9 +58,75 @@
   const catVar = (t) => `var(${(CAT[t] || CAT.Raid)[1]})`;
   const blurb = (g) => E([team(g), g.enc.filter((e) => e.kind === 'enc').length + ' encounters'].filter(Boolean).join(' · ')) + `<i class="gx-loc"> · ${E(g.loc.split('(')[0].trim())}</i>`;
 
+  const PT = { list: null, state: 'idle', err: '', f: 'need', by: {}, other: [] };
+  const TKEY = () => { try { return 'gt.pat.track' + (localStorage.getItem('gt_acct_ns') || ''); } catch (e) { return 'gt.pat.track'; } };
+  const trkRead = () => { try { const a = JSON.parse(localStorage.getItem(TKEY()) || '[]'); return new Set(Array.isArray(a) ? a.filter((n) => typeof n === 'string') : []); } catch (e) { return new Set(); } };
+  let TRK = trkRead();
+  window.addEventListener('gt-out', () => { PT.list = null; PT.by = {}; PT.other = []; PT.state = 'idle'; patAt = 0; ART.own = null; });
+  const trkSave = () => { try { localStorage.setItem(TKEY(), JSON.stringify([...TRK].slice(0, 300))); } catch (e) {   } };
+  window.__gtPat = { names: () => [...trkRead()], star: (n) => { TRK = trkRead(); if (TRK.has(n)) TRK.delete(n); else TRK.add(n); trkSave(); if (PT.list) patDraw(); } };
+  const real = () => GG.filter((g) => !g.base && ['Raid', 'Dungeon', 'Exotic mission'].includes(g.type));
+  function srcName(l) {
+    const s = l.map((x) => String(x).replace(/["\u201c\u201d]/g, '').replace(/\.$/, '').trim()).filter((x) => x && !/^(random perks|into the light|pantheon$|unlocked by a special)/i.test(x))[0] || '';
+    if (/menagerie/i.test(s)) return 'The Menagerie';
+    if (/open legendary engrams/i.test(s)) return 'World drops';
+    if (/^wellspring/i.test(s)) return 'The Wellspring';
+    return s.replace(/^complete seasonal activities during /i, '').replace(/^exploring (the )?/i, '').replace(/ activities$/i, '').replace(/ (raid|exotic quest)$/i, '') || 'Other';
+  }
+  function patSort() {
+    PT.by = {}; const oth = {};
+    const names = real().map((g) => [g, new Set([...(ART.loot[g.id] || []).map((x) => x.n), ...(g.lootAll || []), ...Object.values(g.loot || {}).flat()].map((n) => norm(String(n).replace(/\s*\(.*\)$/, '')))), [g.n, ...(g.k || [])].map(norm)]);
+    (PT.list || []).forEach((w) => {
+      const n = norm(w.n), src = w.s.map(norm), hit = names.find((q) => src.some((s) => q[2].some((k) => s.includes(k)))) || names.find((q) => q[1].has(n));
+      if (hit) (PT.by[hit[0].id] = PT.by[hit[0].id] || []).push(w); else { const k = srcName(w.s); (oth[k] = oth[k] || []).push(w); }
+    });
+    const o = (a, b) => a.ok - b.ok || b.p - a.p || a.n.localeCompare(b.n);
+    Object.values(PT.by).forEach((l) => l.sort(o)); PT.other = Object.keys(oth).sort((a, b) => oth[b].length - oth[a].length || a.localeCompare(b)).map((k) => [k, oth[k].sort(o)]);
+  }
+  const patOf = (g) => (g.base ? null : PT.by[g.id]) || [];
+  const patRow = (w) => `<div class="gx-pat${w.ok ? ' ok' : ''}"><button type="button" class="gx-pm" data-pf="${E(w.n)}" title="See where to get it"><img src="${E(B(w.i))}" alt="" loading="lazy"><span><b>${E(w.n)}</b><small>${w.ok ? 'Unlocked' : `${w.p} / ${w.m} red borders`}</small><i class="gx-pips" aria-hidden="true">${Array.from({ length: Math.min(10, w.m) }, (q, i) => `<u class="${i < w.p ? 'on' : ''}"></u>`).join('')}</i></span></button>${w.ok ? '' : `<button type="button" class="gx-trk${TRK.has(w.n) ? ' trk' : ''}" data-pt="${E(w.n)}" aria-pressed="${TRK.has(w.n)}" title="${TRK.has(w.n) ? 'Stop tracking' : 'Track this pattern'}" aria-label="${TRK.has(w.n) ? 'Stop tracking' : 'Track this pattern'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`}</div>`;
+  const patGrid = (l) => `<div class="gx-pats">${l.map(patRow).join('')}</div>`;
+  const patHead = (l) => `${l.filter((w) => w.ok).length} / ${l.length}`;
+  function patSec(g) {
+    const l = patOf(g); return l.length ? `<h3>Red borders <small class="gx-pn">${patHead(l)}</small></h3>${patGrid(l)}` : '';
+  }
+  function patHTML(q) {
+    if (!PT.list) return PT.state === 'failed' ? `<div class="gx-empty">${E(PT.err)} <button type="button" class="g" data-pr>Try again</button></div>` : window.gtLoader ? window.gtLoader('Loading your red borders', { size: 'sm' }) : '<div class="gx-wait">Loading your red borders</div>';
+    const all = PT.list, got = all.filter((w) => w.ok).length, trk = all.filter((w) => TRK.has(w.n) && !w.ok), hit = (w, where) => !q || norm(gtLh(w.n) + ' ' + where).includes(q);
+    const pass = (l, where) => l.filter((w) => hit(w, where) && (q || PT.f === 'all' || (PT.f === 'got' ? w.ok : !w.ok)));
+    let h = `<div class="gx-ptop"><div class="gx-pbar"><b>${got} <small>/ ${all.length} patterns unlocked</small></b><i><u style="width:${(got / Math.max(1, all.length) * 100).toFixed(1)}%"></u></i></div><div class="gx-lf" role="group" aria-label="Show">${[['need', 'Still needed'], ['got', 'Unlocked'], ['all', 'Everything']].map(([k, t]) => `<button type="button" class="${PT.f === k ? 'on' : ''}" data-ps="${k}" aria-pressed="${PT.f === k}">${t}</button>`).join('')}</div></div>`;
+    if (!q && PT.f !== 'got') h += `<div class="gx-group"><h3>Tracking <small>${trk.length}</small></h3>${trk.length ? patGrid(trk.sort((a, b) => b.p / b.m - a.p / a.m || a.n.localeCompare(b.n))) : '<p class="gx-note">Tap a star to keep a pattern up here.</p>'}</div>`;
+    let any = 0;
+    ['Raid', 'Dungeon', 'Exotic mission'].forEach((t) => real().filter((g) => g.type === t).forEach((g) => { const all1 = PT.by[g.id] || [], l = pass(all1, g.n + ' ' + t); if (!l.length) return; any = 1; h += `<div class="gx-group" style="--cat:${catVar(t)}"><h3><button type="button" class="gx-pg" data-g="${E(g.id)}" title="Open the guide">${E(g.n)}</button> <small>${patHead(all1)}</small></h3>${patGrid(l)}</div>`; }));
+    PT.other.forEach(([k, all1]) => { const l = pass(all1, k); if (!l.length) return; any = 1; h += `<div class="gx-group"><h3>${E(k)} <small>${patHead(all1)}</small></h3>${patGrid(l)}</div>`; });
+    if (!any) h += `<div class="gx-empty">${q ? 'No pattern matches that.' : PT.f === 'got' ? 'No patterns unlocked yet.' : 'You have every pattern. Nice.'}</div>`;
+    return h;
+  }
+  function patDraw() {
+    if (!page.hidden && cur) { const b = $('gx-patsec'), g = GG.find((x) => x.id === cur); if (b && g) b.innerHTML = patSec(g); } else { const y = window.scrollY; draw(); if (cat === 'Patterns') window.scrollTo(0, y); }
+  }
+  let patAt = 0;
+  async function loadPats(force) {
+    if (!window.gt || !window.gt.patList || PT.state === 'loading' || (!force && Date.now() - patAt < 60000)) return;
+    if (!PT.list) TRK = trkRead();
+    PT.state = 'loading'; patAt = Date.now(); if (!PT.list && cat === 'Patterns') patDraw();
+    const take = (r) => { if (!r || !Array.isArray(r.list) || !r.list.length) return; PT.list = r.list; TRK.forEach((n) => { if (r.list.some((w) => w.n === n && w.ok)) TRK.delete(n); }); patSort(); patDraw(); };
+    if (!PT.list && window.gt.saved) { try { const o = await window.gt.saved({ ch: 'pat:list' }); if (o) take(o.v); } catch (e) {   } }
+    try { take(await window.gt.patList()); PT.state = 'done'; trkSave(); }
+    catch (e) { PT.state = 'failed'; const m = String((e && e.message) || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); PT.err = /sign|auth|token|login/i.test(m) ? 'Sign in to see your patterns.' : 'Your patterns did not load.'; if (!PT.list) patDraw(); }
+  }
+  function patClick(e) {
+    const s = e.target.closest('[data-pt]'), f = e.target.closest('[data-pf]'), v = e.target.closest('[data-ps]');
+    if (s) { const n = s.dataset.pt; if (TRK.has(n)) TRK.delete(n); else TRK.add(n); trkSave(); patDraw(); const b = [...document.querySelectorAll('#guides [data-pt]')].find((x) => x.dataset.pt === n && x.offsetParent); if (b) b.focus({ preventScroll: true }); return true; }
+    if (v) { PT.f = v.dataset.ps; draw(); return true; }
+    if (e.target.closest('[data-pr]')) { loadPats(true); return true; }
+    if (f) { if (window.__gtFinderOpen) { const nb = document.querySelector('nav button[data-t=finder]'); if (nb) nb.click(); window.__gtFinderOpen(f.dataset.pf); } return true; }
+    return false;
+  }
+
   function cardHTML(g) {
-    const a = art(g);
-    return `<div class="gx-card" role="button" tabindex="0" data-g="${E(g.id)}" style="--cat:${catVar(g.type)}"><div class="gx-art${a ? '' : ' ph'}"${a ? ` style="background-image:url('${E(B(a))}')"` : ''}></div><div class="gx-ct"><b>${E(g.n).replace(/\.(?=\w)/g, '.<wbr>')}</b><span>${blurb(g)}</span></div></div>`;
+    const a = art(g), pl = patOf(g);
+    return `<div class="gx-card" role="button" tabindex="0" data-g="${E(g.id)}" style="--cat:${catVar(g.type)}"><div class="gx-art${a ? '' : ' ph'}"${a ? ` style="background-image:url('${E(B(a))}')"` : ''}></div><div class="gx-ct"><b>${E(g.n).replace(/\.(?=\w)/g, '.<wbr>')}</b><span>${blurb(g)}</span>${pl.length ? `<em class="gx-pc${pl.every((w) => w.ok) ? ' ok' : ''}" title="Red border patterns unlocked">${patHead(pl)}</em>` : ''}</div></div>`;
   }
   const oldCard = (g) => `<div class="gx-card gx-plain" role="button" tabindex="0" data-old="${E(g[1])}" style="--cat:${catVar(g[0])}"><div class="gx-ct"><b>${E(g[1])}</b><span>${E(String(g[2] || ''))}</span></div></div>`;
   function draw() {
@@ -68,7 +134,8 @@
     const ex = extras();
     const count = (t) => GG.filter((g) => g.type === t).length + ex.filter((g) => g[0] === t).length;
     const cats = ORDER.filter((t) => count(t));
-    $('gchips').innerHTML = ['All', ...cats].map((t) => `<button role="tab" aria-selected="${cat === t}" class="${cat === t ? 'on' : ''}" data-c="${E(t)}">${t === 'All' ? 'All' : CAT[t][0]}<small>${t === 'All' ? GG.length + ex.length : count(t)}</small></button>`).join('');
+    $('gchips').innerHTML = ['All', ...cats].map((t) => `<button role="tab" aria-selected="${cat === t}" class="${cat === t ? 'on' : ''}" data-c="${E(t)}">${t === 'All' ? 'All' : CAT[t][0]}<small>${t === 'All' ? GG.length + ex.length : count(t)}</small></button>`).join('') + (window.gt && window.gt.patList ? `<button role="tab" aria-selected="${cat === 'Patterns'}" class="${cat === 'Patterns' ? 'on' : ''}" data-c="Patterns">Patterns${PT.list ? `<small>${patHead(PT.list)}</small>` : ''}</button>` : '');
+    if (cat === 'Patterns') { list.className = 'gx-hub'; list.innerHTML = patHTML(q); return; }
     const hit = (g) => !q || norm([gtLh(g.n), gtLh(g.loc), g.intro, ...(g.k || []), ...g.enc.map((e) => e.n)].join(' ')).includes(q);
     const hitO = (g) => !q || norm(gtLh(g[1]) + ' ' + g[2] + ' ' + (g[3] || []).join(' ')).includes(q);
     let h = '';
@@ -81,11 +148,11 @@
     list.className = 'gx-hub';
     list.innerHTML = h || `<div class="gx-empty">Nothing matches “${E(($('gsearch') || {}).value || '')}”. Try a boss or activity name.</div>`;
   }
-  $('gchips').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; draw(); } };
+  $('gchips').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; draw(); if (cat === 'Patterns') loadPats(); } };
   $('gsearch').oninput = draw;
   page.onkeydown = (e) => { const t = e.target.closest('.gx-shot, .gx-item[data-li]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } };
   list.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.gx-card')) { e.preventDefault(); e.target.closest('.gx-card').click(); } };
-  list.onclick = (e) => { const c = e.target.closest('[data-g],[data-old]'); if (!c) return; if (c.dataset.g) show(c.dataset.g); else if (oldOpen) { oldOpen(c.dataset.old); page.classList.remove('in'); } };
+  list.onclick = (e) => { if (patClick(e)) return; const c = e.target.closest('[data-g],[data-old]'); if (!c) return; if (c.dataset.g) show(c.dataset.g); else if (oldOpen) { oldOpen(c.dataset.old); page.classList.remove('in'); } };
 
   const WISHES = ['Ethereal key for the treasure room', 'Chest between the 3rd and 4th encounters', '"Numbers of Power" emblem', 'Warp to Shuro Chi', 'Warp to Morgeth', 'Warp to the Vault', 'Warp to Riven', 'Plays "Hope for the Future"', 'Failsafe voice lines', 'Drifter voice lines', 'Grunt birthday party', 'Effects on fireteam heads', '"Petra\'s Run" (flawless mode)', 'Ahamkara eggs', '"This one you shall cherish."'];
   const wishHTML = (all) => `<div class="gx-sec gx-wishsec"><h3>The Wall of Wishes</h3><p class="gx-sub">Each wish shows the plate pattern to enter on the wall, where its plate is and what it does. Tap one to enlarge it. Made by /u/Tiredness.</p><div class="gx-wishes">${WISHES.map((t, i) => { const n = i + 1, cap = 'Wish ' + n + ': ' + t, u = 'g/wish-' + String(n).padStart(2, '0') + '.webp'; return `<div class="gx-shot gx-wish" role="button" tabindex="0" data-full="${E(u)}" data-cap="${E(cap)}"><img src="${E(u)}" alt="${E(cap)}" loading="lazy"><span><b>Wish ${n}</b> ${E(t)}</span></div>`; }).join('')}${all ? `<div class="gx-shot gx-wish all" role="button" tabindex="0" data-full="${E(all)}" data-cap="The whole Wall of Wishes"><img src="${E(all)}" alt="The whole Wall of Wishes" loading="lazy"><span><b>The whole wall</b> All 15 in one picture</span></div>` : ''}</div></div>`;
@@ -202,6 +269,7 @@
     h += `<div class="gx-hero${a ? '' : ' ph'}" style="--cat:${catVar(g.type)}${a ? `;background-image:url('${E(B(a))}')` : ''}"><div class="gx-hc"><div class="gx-ht"><span class="gx-kind">${E(g.type)}</span><h2>${E(g.n)}</h2></div><div class="gx-facts">${(g.facts || [['Fireteam', team(g)], ['Location', g.loc], ['Released', g.rel]]).map((f) => `<div><small>${E(f[0])}</small>${E(f[1])}</div>`).join('')}</div></div>${save ? `<span class="gx-save">${save}</span>` : ''}${S.sym.length ? `<div class="gx-hsym"><b>Symbols</b><div class="gx-hsyml">${S.sym.map((x) => `<div class="gx-shot" role="button" tabindex="0" data-full="${E(x.u)}" data-cap="${E(x.cap)}" title="Open full screen (zoom with the mouse wheel)"><img src="${E(x.u)}" alt="${E(x.cap)}" loading="lazy"><span>${E(x.cap)}</span></div>`).join('')}</div></div>` : ''}${hd ? `<div class="gx-hdrops" aria-label="Loot by encounter"><b>Loot by encounter</b><div id="gx-hdbox">${heroDrops(g)}</div></div>` : ''}${LM && baseOf(g) !== g ? `<button type="button" class="gx-hfull" data-full-guide="${E(g.base)}" title="Every mechanic, explained for a full team">Full ${E(baseOf(g).n)} guide <span aria-hidden="true">→</span></button>` : ''}</div>`;
     h += `<p class="gx-intro">${E(g.intro)}</p>`;
     h += `<div class="gx-sec" id="gx-loot" style="--cat:${catVar(g.type)}"><h3>Loot</h3><div id="gx-lootbox">${lootHTML(g)}</div>${shotHTML(S.loot)}</div>`;
+    if (!g.base) h += `<div class="gx-sec" id="gx-patsec" style="--cat:${catVar(g.type)}">${patSec(g)}</div>`;
     if (LM && g.basics && g.basics.length) h += `<div class="gx-lmrules" style="--cat:${catVar(g.type)}">${g.basics.map((b) => { const i = b.indexOf(': '); return i > 0 && i < 24 ? `<div><b>${E(b.slice(0, i))}</b><span>${E(b.slice(i + 2))}</span></div>` : `<div><span>${E(b)}</span></div>`; }).join('')}</div>`;
     else if (g.basics && g.basics.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>General mechanics</h3><ul class="gx-basics">${g.basics.map((b) => `<li>${E(b)}</li>`).join('')}</ul>${shotHTML(S.top)}</div>`;
     else if (S.top.length) h += `<div class="gx-sec" style="--cat:${catVar(g.type)}"><h3>Cheat sheets</h3>${shotHTML(S.top)}</div>`;
@@ -262,13 +330,15 @@
   try { openGuide = newOpen; } catch (e) {   }
   window.openGuide = newOpen;
 
+  page.addEventListener('click', patClick);
+
   async function loadArt() {
     if (ART.state !== 'idle' || !window.gt || !window.gt.guideArt) return;
     ART.state = 'loading';
     if (cur) { const lbx = $('gx-lootbox'), g = GG.find((x) => x.id === cur); if (lbx && g) lbx.innerHTML = lootHTML(g); }
     try {
       const r = await window.gt.guideArt(GG.filter((g) => !g.base).map((g) => ({ n: g.id, k: g.k })));
-      ART.img = (r && r.img) || {}; ART.loot = (r && r.loot) || {}; ART.state = 'done';
+      ART.img = (r && r.img) || {}; ART.loot = (r && r.loot) || {}; ART.state = 'done'; patSort();
     } catch (e) { ART.state = 'failed'; }
     if (window.gt.guideOwned) { try { const o = await window.gt.guideOwned(); if (Array.isArray(o) && o.length) ART.own = new Set(o); } catch (e) {   } }
     if (!page.hidden && cur) { const y = window.scrollY; render(cur, false); window.scrollTo(0, y); }
@@ -276,6 +346,6 @@
   }
   draw();
   const nb = document.querySelector('nav button[data-t=guides]');
-  if (nb) nb.addEventListener('click', () => setTimeout(loadArt, 400));
-  if (document.querySelector('#guides.on')) setTimeout(loadArt, 800);
+  if (nb) nb.addEventListener('click', () => { setTimeout(loadArt, 400); setTimeout(loadPats, 500); });
+  if (document.querySelector('#guides.on')) { setTimeout(loadArt, 800); setTimeout(loadPats, 900); }
 })();

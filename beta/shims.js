@@ -79,6 +79,8 @@
   const BIG = /^\/data\/(defs8|collections|triumphs|tfdefs|entdefs3|clarity|guideart)\.json$/;
   const OLD = /^\/data\/(defs[1-7]?|entdefs[12])\.json$/;
   let bigRes; G.bigReady = new Promise((r) => { bigRes = r; });
+  const PAGES = /\/pg-[a-z0-9-]+\.json$/i;
+  let pagesRes; G.pagesReady = new Promise((r) => { pagesRes = r; });
   function getMany(ks, later) {
     return new Promise((res) => {
       if (!ks.length) return res();
@@ -87,18 +89,19 @@
     });
   }
   async function loadFiles() {
-    db = await openDb(); if (!db) { bigRes(); return; }
+    db = await openDb(); if (!db) { pagesRes(); bigRes(); return; }
     const st0 = db.transaction('files').objectStore('files');
     if (!st0.openKeyCursor) {
       await new Promise((res) => { const rq = st0.openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return res(); FILES.set(c.key, { d: Buffer.from(c.value.d), m: c.value.m || Date.now() }); c.continue(); }; rq.onerror = () => res(); });
-      bigRes();
+      pagesRes(); bigRes();
     } else {
       const keys = await new Promise((res) => { const out = []; const rq = st0.openKeyCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return res(out); out.push(c.key); c.continue(); }; rq.onerror = () => res(out); });
       const old = keys.filter((k) => OLD.test(String(k)));
       if (old.length) { try { const tx = db.transaction('files', 'readwrite'); old.forEach((k) => tx.objectStore('files').delete(k)); } catch (e) {   } }
-      const big = keys.filter((k) => BIG.test(String(k))), small = keys.filter((k) => !OLD.test(String(k)) && !BIG.test(String(k)));
+      const big = keys.filter((k) => BIG.test(String(k))), pages = keys.filter((k) => PAGES.test(String(k))), small = keys.filter((k) => !OLD.test(String(k)) && !BIG.test(String(k)) && !PAGES.test(String(k)));
       await getMany(small);
       const b0 = performance.now(); const bigDone = () => { perf('boot', 'big files', b0, b0, performance.now()); bigRes(); };
+      getMany(pages, true).then(pagesRes, pagesRes);
       getMany(big, true).then(bigDone, bigDone);
     }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {   }
