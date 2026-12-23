@@ -1218,6 +1218,19 @@ body:has(#vsheet .dp) #gtnfab{visibility:hidden}
 @media (max-width:760px){#gtdrops{left:12px;right:12px;width:auto;top:calc(env(safe-area-inset-top,0px) + 56px);bottom:auto}}
 #junkm.grf .jkr{grid-template-columns:26px 48px 1fr auto}#junkm .grb{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 4px;border-radius:4px;font:800 12px/1 'Open Sans',system-ui,sans-serif;font-style:normal;color:#111;background:var(--gc)}#junkm .jkt .grb{min-width:18px;height:16px;font-size:10.5px;margin-right:2px}@media (max-width:640px){#junkm.grf .jkr{grid-template-columns:26px 44px 1fr}}
 html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscroll-behavior:contain;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}#junkm .jk{background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);width:min(720px,100%);max-height:86vh;overflow:auto;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#junkm .jkh{display:flex;align-items:baseline;gap:12px}#junkm .jkh b{font-size:16px;color:#fff}#junkm .jkh button{margin-left:auto}#junkm .jkl{display:flex;flex-direction:column;gap:4px;margin:8px 0}#junkm .jkr{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:4px;border:1px solid transparent;cursor:pointer}#junkm .jkr:hover{border-color:var(--g-line,#3a3d43);background:rgba(255,255,255,.03)}#junkm .jkr .vt{--t:48px;width:48px;height:48px;pointer-events:none}#junkm .jkr small{display:block;color:#b9bec6;font-size:12px}#junkm .jkb{position:sticky;bottom:-14px;background:var(--g-panel,#1a1c20);padding:10px 0;margin:0}#junkm .jk{display:flex;flex-direction:column;overflow:hidden}#junkm .jkl{overflow:auto;min-height:0;flex:1}#junkm .jkb{position:static}#junkm .jkr{grid-template-columns:22px 48px 1fr auto}#junkm .jkr input{width:16px;height:16px;margin:0;cursor:pointer}#junkm .jkr.sel{background:rgba(255,255,255,.04);border-color:var(--g-line,#3a3d43)}#junkm .jkt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#junkm .jkt button{background:transparent;border:1px solid var(--g-line,#3a3d43);color:#cfd3da;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}#junkm .jkt button.on{border-color:var(--acc,#e8b84a);color:#fff;background:rgba(255,255,255,.06)}#junkm .jkt i{font-style:normal;opacity:.7;margin-left:4px}#junkm .jkd{margin:6px 0}#junkm .jks{display:flex;gap:12px;align-items:center;font-size:12.5px;margin:4px 0}#junkm .jks label{display:flex!important;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;width:auto!important;margin:0!important;padding:0!important}#junkm .jkb button[disabled]{opacity:.4!important;cursor:default;pointer-events:none}#junkm .jke{margin:16px 0}@media (max-width:640px){#junkm{padding:8px}#junkm .jk{max-height:calc(100dvh - 90px);padding:12px}#junkm .jkr{grid-template-columns:22px 44px 1fr}#junkm .jkr>.mute{display:none}}
+#junkm.jcl{padding:4vh 16px;font-size:14px}#junkm.jcl .jk{width:min(1180px,100%);max-height:92vh;padding:20px 24px 16px;border-radius:14px}#junkm.jcl .jkh{align-items:center}#junkm.jcl .jkh b{font-size:21px;font-weight:700}#junkm.jcl .jkh button{width:36px;height:36px;padding:0}
+#junkm .jcm{display:flex;align-items:center;gap:14px;margin:10px 0 14px;color:#b9bec6;font-size:13px}#junkm .jcm>div{flex:1;display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.1)}#junkm .jcm i{background:#8d94a3}#junkm .jcm i.fr{background:var(--acc,#e8b84a)}#junkm .jcm b{color:#fff}
+#junkm.jcl .jkt{gap:8px;margin:0}#junkm.jcl .jkt button{min-height:38px;padding:0 14px;border-radius:9px;font-size:13.5px}#junkm.jcl .jkt button.on{border-color:var(--acc,#e8b84a);background:rgba(255,255,255,.08)}#junkm.jcl .jkt i{margin-left:8px;font-weight:700}#junkm.jcl .jkd{margin:12px 0 8px;font-size:14px;color:#d6dae2}
+#junkm.jcl .jks{gap:16px;flex-wrap:wrap;font-size:13px;margin:0 0 6px}#junkm .jcf{display:flex;gap:4px}#junkm .jcf button{min-height:30px;padding:0 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:#b9bec6;font:inherit;cursor:pointer}#junkm .jcf button.on{background:rgba(255,255,255,.1);color:#fff}#junkm .jcq{margin-left:auto!important}
+#junkm.jcl .jkl{gap:8px;margin:4px -8px 0 0;padding-right:8px;min-height:120px}#junkm .jcr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;padding:12px 14px;border:1px solid var(--g-line,#2b2e33);border-radius:11px;background:rgba(255,255,255,.025);flex:none}#junkm .jcr.two{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)}#junkm .jcr.sel{border-color:var(--acc,#e8b84a);background:rgba(255,255,255,.05)}#junkm .jcr>label{grid-row:1/3;display:flex!important;align-items:center;justify-content:center;width:auto!important;margin:0!important;padding:0!important;cursor:pointer}#junkm .jcr input,#junkm.jcl .jks input{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--acc,#e8b84a)}#junkm .jcr>p{grid-column:2/-1;margin:0;font-size:13.5px;color:#e6e9ef}
+#junkm .jci{display:flex;gap:12px;min-width:0;padding:8px;border-radius:9px;cursor:pointer}#junkm .jci:hover{background:rgba(255,255,255,.06)}#junkm .jci .vt{--t:48px;width:48px;height:48px;flex:none;pointer-events:none}#junkm .jci>div:last-child{min-width:0;flex:1}#junkm .jci b{display:block;color:#fff;font-size:14.5px}#junkm .jci small{display:block;color:#a9afb9;font-size:12.5px}#junkm .jci.keep{background:rgba(76,175,80,.09)}#junkm .jci.keep:hover{background:rgba(76,175,80,.16)}#junkm .jci u{text-decoration:none;color:#7fd283}
+#junkm .jcp{display:flex;flex-direction:column;gap:4px;margin-top:6px}#junkm .jcp span{display:flex;flex-wrap:wrap;gap:4px}#junkm .jcp i{font-style:normal;font-size:12.5px;line-height:1.5;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:#d6dae2}#junkm .jcp i.hot{background:rgba(232,184,74,.2);color:#ffd77a}#junkm .jci small.jcs{margin-top:5px;color:#e3c47c}
+#junkm .jcst{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:#fff}#junkm .jcst em{font-style:normal;color:#a9afb9;margin-right:5px}#junkm .jcst .lo{color:#ff9aa5}#junkm .jcst .hi{color:#8fe08f}
+#junkm.jcl .jkb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0 6px;background:none}#junkm.jcl .jkb>div{display:flex;gap:8px;flex-wrap:wrap}#junkm.jcl .jkb button{min-height:38px}#junkm .jcn{color:#a9afb9;font-size:12.5px}#junkm.jcl .jke{display:flex;flex-direction:column;gap:4px;align-items:center;margin:auto;padding:30px;text-align:center}#junkm.jcl .jke b{font-size:16px;color:#fff}#junkm.jcl .jke span{color:#b9bec6}#junkm .jcmore{align-self:center;flex:none;margin:6px 0}
+#junkm.jcl .jkl.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start}#junkm .tg .jcr{padding:6px 10px}#junkm .tg .jcmore{grid-column:1/-1;justify-self:center}
+@media (max-width:760px){#junkm.jcl{padding:8px}#junkm.jcl .jk{max-height:calc(100dvh - 90px);padding:14px 12px}#junkm .jcr.two{grid-template-columns:30px minmax(0,1fr)}#junkm .jcr>label{grid-row:1/4}#junkm .jcr.two .jci{grid-column:2}#junkm .jcm{flex-wrap:wrap}#junkm .jcm>div{order:3;flex-basis:100%}#junkm.jcl .jkt{flex:none}#junkm.jcl .jkt button{flex:1 1 40%}#junkm .jcq{margin-left:0!important}}
+#gtrules{padding:2px 0 8px}#gtrules .rul{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--g-line,#2b2e33);border-radius:11px;background:rgba(255,255,255,.03)}#gtrules .rul.off>:not(.tgl):not(button){opacity:.5}#gtrules .rul>b{color:var(--acc,#e8b84a);min-width:14px}#gtrules .rul>i{flex:1}#gtrules .rul select{width:auto;margin:0;min-width:0;max-width:100%}#gtrules .rul input[type=number]{width:74px;margin:0}#gtrules .rul input[type=text]{flex:1 1 220px;width:auto;margin:0}#gtrules .rul label:not(.tgl){display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;white-space:nowrap}#gtrules .rul button{min-width:32px;height:32px;padding:0}#gtrules .rul button:disabled{opacity:.35}
+#gtrules .rulg{display:flex;flex-direction:column;gap:4px}#gtrules .rulg>div{display:flex;align-items:center;gap:10px;padding:4px 0}#gtrules .rulg small{flex:1;color:#a9afb9}
 .pmh{display:flex;align-items:baseline;gap:6px;margin:16px 0 0;min-height:18px}
 .pmh .dsec{display:inline-flex;grid-column:auto;margin:0;font-size:13px;letter-spacing:1.5px;color:#d9dce1}
 .pmh .pmn{font-size:13px;letter-spacing:.5px;color:#d9dce1}
@@ -1261,7 +1274,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 
 
   const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, boxes: 'off', matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, boxes: 'off', matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, droprules: [], anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -2666,7 +2679,7 @@ body:has(#gtse){padding-bottom:70px}`;
     const out = c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)), have = new Set(out.map((x) => x.k));
     let at = out.reduce((i, x, j) => (x.group === 'Tabs' ? j + 1 : i), 0);
     document.querySelectorAll('#nav [data-t]').forEach((b) => {
-      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || have.has(k)) return; have.add(k);
+      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || id === 'weapons' || have.has(k)) return; have.add(k);
       out.splice(at++, 0, { k, name: FEATFIX[k] ? FEATFIX[k][0] : (b.textContent.trim() || id) + ' tab', about: FEATFIX[k] ? FEATFIX[k][1] : b.title || '', group: 'Tabs' });
     });
     return out;
@@ -2986,7 +2999,7 @@ body:has(#gtse){padding-bottom:70px}`;
       <div class="admswg">Roles you made</div><div class="adml admcards">${RE.c.map((m, i) => `<div class="admr admrl" data-rc="${i}"><span class="admrdot" style="--rc:${m.c}"></span><div class="admn"><b>${esc(m.n || 'New role')}</b><small>${esc(roleName(m.base) + ' level')}${m.id ? ' &middot; ' + ADM.acc.filter((a) => a.cr === m.id).length + ' accounts' : ''}</small></div><div class="admc"><input type="text" maxlength="24" data-rcn="${i}" value="${esc(m.n || '')}" placeholder="Role name" aria-label="Role name"><select data-rcb="${i}" aria-label="Level">${[['', bn('')], ['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')]].map(([v, l]) => `<option value="${v}"${(m.base || '') === v ? ' selected' : ''}>${esc(l)} level</option>`).join('')}</select><input type="color" data-rcc="${i}" value="${esc(m.c || '#8fb3d9')}" aria-label="Colour"><button class="g admdel" data-adm="rdel" data-i="${i}">Remove</button></div></div>`).join('') || '<p class="mute">No roles of your own yet.</p>'}</div>
       <div class="admrow"><button class="g" data-adm="radd"${RE.c.length >= 20 ? ' disabled' : ''}>+ New role</button><button class="b" data-adm="rsave">Save roles</button><button class="g" data-adm="rreset">Undo changes</button></div>` : '';
     const SE = ADM.sedit || (ADM.sedit = (() => { const s0 = JSON.parse(JSON.stringify(ADM.site || FLG.site || {})); if (!Array.isArray(s0.team) || !s0.team.length) s0.team = TEAM0.map((m) => ({ ...m })); if (!s0.tabs) s0.tabs = {}; return s0; })());
-    const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []);
+    const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list(1) : []);
     const siteH = PFA.owner ? `${stripH([[SE.team.length, 'people in the team list', '#e8b84a'], [Object.keys(SE.tabs || {}).length, 'tabs renamed', '#7ab8e8'], [SE.about ? 1 : 0, SE.about ? 'custom About text' : 'default About text', '#b98cf0']], AICO.site)}
       <div class="admswg">Edit the app</div><div class="admr admrl gtseu"><div class="admn"><b>${window.__gtEdits && window.__gtEdits.on() ? 'Unlocked' : 'Locked'}</b><small>${window.__gtEdits && window.__gtEdits.on() ? 'The app works as normal: click your way around. Double-click any text to change it. Hover anything for Move (drag it up or down in its section), Hide (gone for everyone else, you still see it striped), Remove (gone for everyone, you too; undo it in the list below) and Bigger (pick the box around it). Only you see changes until you press Lock &amp; publish on the bar at the bottom; then every copy (stable, beta, dev, PC app) gets them within 10 minutes.' : 'Unlock to change text, order and what shows anywhere in the app. Nothing changes for anyone else until you lock it again.'}</small></div><div class="admc"><label class="tgl"><input type="checkbox" data-adm="seon"${window.__gtEdits && window.__gtEdits.on() ? ' checked' : ''}><i></i></label></div></div>
       ${(() => { const E = window.__gtEdits ? window.__gtEdits.list() : { t: {}, h: [], o: {} }, rows = [...Object.entries(E.t).map(([k, v]) => ['t', k, `<b>${esc(k.slice(k.indexOf('\u27e9') >= 0 ? k.indexOf('\u27e9') + 1 : k.indexOf('|') + 1))}</b> &rarr; ${esc(v)}`]), ...E.h.map((k) => ['h', k, (k[0] === '!' ? 'Removed: <b>' : 'Hidden: <b>') + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, '')) + '</b>']), ...Object.keys(E.o).map((k) => ['o', k, 'New order in <b>' + esc(k.slice(0, k.indexOf('|'))) + '</b>: ' + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, ''))])]; return rows.length ? `<div class="adml admcards gtsel">${rows.map(([kd, k, h]) => `<div class="admr"><div class="admn"><small>${esc(k.slice(k[0] === '!' ? 1 : 0, k.indexOf('|')))}</small><span>${h}</span></div>${window.__gtEdits.on() ? `<div class="admc"><button class="g" data-adm="sedrop" data-sek="${esc(kd)}" data-sev="${esc(k)}">${kd === 'h' && k[0] === '!' ? 'Bring back' : 'Undo'}</button></div>` : ''}</div>`).join('')}</div>` : ''; })()}
@@ -3038,7 +3051,7 @@ body:has(#gtse){padding-bottom:70px}`;
       tabn: `
       <p class="mute">A note at the top of one tab only, for everyone who opens it (for example how God rolls gets its data). Players can close it. Posting again on the same tab replaces its note.</p>
       ${(() => { const L = Object.entries(TABN || {}).filter(([, v]) => v && v.text); return L.length ? `<div class="adml admcards">${L.map(([k, v]) => `<div class="admr" data-tnk="${esc(k)}"><div class="admn"><b>${esc((window.__gtnav && window.__gtnav.name(k)) || k)}</b><small>${v.level === 'warn' ? 'Warning' : 'Info'} &middot; ${esc(admWhen(v.at))}</small><p style="margin:4px 0 0">${esc(v.text)}</p></div><div class="admc"><button class="g admdel" data-adm="tnclear">Remove</button></div></div>`).join('')}</div>` : '<p class="mute">No tab notes yet.</p>'; })()}
-      <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list(1) : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       <textarea id="admtntext" maxlength="400" rows="3" placeholder="For example: God rolls gets better the more players share their kept rolls. Turn it on in Settings > Item display.">${esc(ADM.tnText)}</textarea>
       <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div><div class="admprev" data-for="tn"></div>`,
       music: (() => { const c = (ADM.cat || []).find((x) => x.k === 'opt-music'), cur = (ADM.fl['opt-music'] && ADM.fl['opt-music'].level) || ''; const c2 = (ADM.cat || []).find((x) => x.k === 'opt-musicsecret'), cur2 = (ADM.fl['opt-musicsecret'] && ADM.fl['opt-musicsecret'].level) || '', sh = cur2 || 'owner';   return (c ? `<div class="admfc lv-${cur || 'off'}" data-fk="opt-music"><div class="admn"><b>Who sees the music player</b><small>${cur ? esc(LVSEE[cur] || '') : 'Not set yet, so nobody sees it. Pick Founders while it is being built.'}</small></div><div class="admseg" role="group" aria-label="Who sees the music player">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '<p class="mute">Deploy the latest token-service/worker.js to see the switch here.</p>') + (c2 ? `<div class="admfc lv-${sh}" data-fk="opt-musicsecret"><div class="admn"><b>Who sees the secret list</b><small>${esc(LVSEE[sh] || '')}${cur2 ? '' : ' (not set yet, so owner only)'}. Secret songs only show in Music &gt; Secret.</small></div><div class="admseg" role="group" aria-label="Who sees the secret list">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${sh === v ? 'on ' + v : ''}" aria-pressed="${sh === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '') + '<div id="gtmuadm"></div>'; })(),
@@ -3765,7 +3778,7 @@ body:has(#gtse){padding-bottom:70px}`;
     if (!o) { if (l) l.remove(); return; }
     const n = document.getElementById('vnote'); if (!n) return;
     if (!l) { l = document.createElement('p'); l.id = 'vro'; l.setAttribute('role', 'status'); n.parentNode.insertBefore(l, n); }
-    l.innerHTML = `<b>${o.maint ? 'Bungie is down for maintenance' : 'Bungie is not answering'}</b>, so this is your vault from ${esc(new Date(o.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. You can look around; moving and equipping come back when Bungie does. <button type="button" class="g" data-act="retryon">Try again now</button>`;
+    l.innerHTML = `<b>${o.maint ? 'Bungie is down for maintenance' : navigator.onLine === false ? 'You\'re offline' : 'Bungie is not answering'}</b>, so this is your vault from ${esc(new Date(o.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. You can look around; moving and equipping come back when ${navigator.onLine === false && !o.maint ? 'you\'re connected again' : 'Bungie does'}. <button type="button" class="g" data-act="retryon">Try again now</button>`;
   }
   async function retryOnline() {
     clearTimeout(offT); if (!D || !D.offline) return;
@@ -3774,6 +3787,7 @@ body:has(#gtse){padding-bottom:70px}`;
     catch (e) { offT = setTimeout(retryOnline, 120000); roLine(); }
   }
   sec.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-act=retryon]')) retryOnline(); });
+  window.addEventListener('online', () => { if (D && D.offline) setTimeout(retryOnline, 1500); });
   async function load() {
     let liveP = null;
     const live = () => liveP || (liveP = gt.loadVault());
@@ -3889,12 +3903,12 @@ body:has(#gtse){padding-bottom:70px}`;
     const tg = qc().tags[x.id]; return !!tg && tg === w;
   }
   let QP = { q: null, g: [] };
-  const qparts = () => {
-    if (QP.q === q) return QP.g;
+  const qsplit = (q) => {
     const toks = (q.match(/-?[a-z]+:"[^"]*"?|-?"[^"]*"?|\S+/g) || []).filter((t) => t && t !== '-' && !/^-?[^:"]*:[<>=!]*$/.test(t));
     const g2 = [[]]; toks.forEach((t) => { if (t === 'or' || t === '|') g2.push([]); else if (t !== 'and') g2[g2.length - 1].push(t); });
-    QP = { q, g: g2.filter((l) => l.length) }; return QP.g;
+    return g2.filter((l) => l.length);
   };
+  const qparts = () => { if (QP.q !== q) QP = { q, g: qsplit(q) }; return QP.g; };
   const one = (x, t) => ((t[0] === '-' && t.length > 1) ? !ok(x, t.slice(1)) : ok(x, t));
   const match0 = (x) => { const G = qparts(); return !G.length || G.some((l) => l.every((t) => one(x, t))); };
   const match = (x) => { if (!q) return true; if (!GRC) return match0(x); let v = GRC.m.get(x); if (v === undefined) GRC.m.set(x, v = match0(x)); return v; };
@@ -4026,83 +4040,122 @@ body:has(#gtse){padding-bottom:70px}`;
   if (gt && gt.farmGet) { gt.farmGet().then((m) => { FARM = m || FARM; const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); }).catch(() => {}); }
   if (gt && gt.onFarm) gt.onFarm((m) => { const was = FARM.on; FARM = m || FARM; if (was !== !!FARM.on) { const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); } });
   const tot = (o) => (o.st ? o.st.reduce((a, b) => a + b, 0) : 0);
+  let JLK = false; const JGV = { S: 5, R: 4, A: 3, '?': 2, C: 1, D: 0 };
   function junkScan() {
-    const T = TAGS(), byH = {}, out = [], gear = (o) => (WEAPON.has(o.b) || ARMOR.has(o.b)) && !o.pm && !o.ro;
-    D.items.forEach((o) => { if (gear(o)) (byH[o.h] = byH[o.h] || []).push(o); });
-    const score = (o) => [wish(o).v === 1 ? 1 : 0, o.cr ? 1 : 0, o.lk ? 1 : 0, o.mw ? 1 : 0, ARMOR.has(o.b) ? tot(o) : 0, o.p || 0];
-    const better = (a, b) => { const x = score(a), y = score(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-    const bestArm = {}; D.items.forEach((o) => { if (ARMOR.has(o.b) && !o.pm && o.st) { const k = o.b + '|' + o.c; bestArm[k] = Math.max(bestArm[k] || 0, tot(o)); } });
-    const topPow = Math.max(0, ...D.items.filter(gear).map((o) => o.p || 0));
-    for (const x of D.items) {
-      if (!gear(x) || x.e || x.lk || ['favorite', 'keep'].includes(T[x.id])) continue;
-      const w = wish(x);
-      if (w.v === -1) { out.push({ x, k: 'trash', why: 'Trash roll on your wish list' }); continue; }
-      if (w.v === 1) continue;
-      const grp = byH[x.h] || [];
-      if (grp.length > 1) {
-        const best = grp.reduce((a, b2) => (better(b2, a) ? b2 : a));
-        if (best !== x) {
-          if (ARMOR.has(x.b)) { if (tot(x) < tot(best)) { out.push({ x, k: 'dupe', why: `Duplicate with lower stats (total ${tot(x)}, your best copy has ${tot(best)})` }); continue; } }
-          else { out.push({ x, k: 'dupe', why: best.lk || best.cr || wish(best).v === 1 ? 'Duplicate: you have a better copy' + (wish(best).v === 1 ? ' (a wish list roll)' : best.cr ? ' (crafted)' : ' (locked)') : 'Duplicate: you have a copy with higher power' }); continue; }
-        }
-      }
-      if (ARMOR.has(x.b) && x.r !== 'Exotic' && x.st) { const bt = bestArm[x.b + '|' + x.c] || 0; if (bt && tot(x) <= bt - 20) { out.push({ x, k: 'lowst', why: `Stat total ${tot(x)}, your best ${String((SL.find((q) => q[0] === x.b) || [0, 'piece'])[1]).toLowerCase()} for this class has ${bt}` }); continue; } }
-      if (x.r !== 'Exotic' && !x.cr && topPow && (x.p || 0) && x.p <= topPow - 100) out.push({ x, k: 'lowpw', why: `Power ${x.p}, your best gear is ${topPow}` });
-    }
-    return out.sort((a, b2) => (a.x.n < b2.x.n ? -1 : a.x.n > b2.x.n ? 1 : 0));
+    const T = TAGS(), N = NOTES(), LO = inLo(), pn = (D && D.pn) || {}, out = [], kept = { lo: 0, lk: 0, tag: 0, other: 0 }, gone = new Map(), held = new Set()  , M = new Map();
+    const info = (x) => { let o = M.get(x.id); if (o) return o; const wp = WEAPON.has(x.b); o = { gr: wp && x.pk && x.r === 'Legendary' ? (WL ? grade(x) : '?') : '', pi: wp && popOn() ? popInfo(x) : null, cols: Array.isArray(x.pc) ? x.pc.map((c) => new Set(c.map((h) => popN(pn[h] || h)))) : null, oo: new Set((x.oo || []).map((h) => popN(pn[h] || h))), sb: (x.op && x.op.sb) || x.st || null, tu: new Set(((x.op && x.op.tu) || []).filter((q) => q[1]).map((q) => q[0])), sp: (x.ap || []).map((h) => pn[h] || '').filter((n) => /^Spirit of/.test(n)).sort().join('|') }; M.set(x.id, o); return o; };
+    const why = (x) => (x.e ? 'other' : LO.has(x.id) ? 'lo' : ['favorite', 'keep', 'archive'].includes(T[x.id]) ? 'tag' : N[x.id] || x.cr || x.ds ? 'other' : x.lk && !JLK ? 'lk' : '');
+    const gear = D.items.filter((o) => (WEAPON.has(o.b) || ARMOR.has(o.b)) && !o.pm && !o.ro && T[o.id] !== 'junk'), P = new Map(gear.map((x) => [x.id, why(x)])), free = (x) => !P.get(x.id);
+    P.forEach((v) => { if (v) kept[v]++; });
+    const sub = (a, b) => { for (const v of a) if (!b.has(v)) return false; return true; }, tr = (x) => x.gt || 0;
+    const add = (k, x, y, w, more) => { gone.set(x.id, y ? y.id : ''); if (y) held.add(y.id); out.push({ k, x, y, why: w + (k === 'weak' && y && tr(x) > tr(y) ? ` But this one is a higher tier (${tr(x)}, not ${tr(y)}).` : ''), ...(more || {}) }); };
+    const sum = (x) => (info(x).sb || []).reduce((a, b) => a + b, 0), leq = (x, y) => { const a = info(x).sb, b = info(y).sb; return !!a && !!b && a.every((v, n) => v <= b[n]); };
+    const group = (l, f) => { const m = new Map(); l.forEach((x) => { const k = f(x); if (k) { const a = m.get(k); if (a) a.push(x); else m.set(k, [x]); } }); return [...m.values()]; };
+    const rank = (x) => [free(x) ? 0 : 1, JGV[info(x).gr] || 0, info(x).pi ? info(x).pi.have : 0, tr(x), sum(x), x.lk ? 1 : 0, x.mw ? 1 : 0, x.p || 0];
+    const byRank = (a, b) => { const p = rank(a), q2 = rank(b); for (let n = 0; n < p.length; n++) if (p[n] !== q2[n]) return p[n] - q2[n]; return 0; };
+    const wg = group(gear.filter((x) => WEAPON.has(x.b)), (x) => x.h).map((l) => l.sort(byRank));
+    const covers = (y, x) => { const a = info(x), b = info(y); return a.cols && b.cols && a.cols.length === b.cols.length && tr(y) >= tr(x) && a.cols.every((c, n) => sub(c, b.cols[n])) && sub(a.oo, b.oo); };
+    wg.forEach((l) => l.forEach((x) => { if (!free(x)) return; const y = l.find((o) => o !== x && !gone.has(o.id) && covers(o, x)); if (y) add('safe', x, y, 'Your other copy has every perk this one has.'); }));
+    const good = (x) => { const o = info(x); return ['S', 'R', 'A'].includes(o.gr) || (o.pi && o.pi.have === 2); };
+    wg.forEach((l) => l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || held.has(x.id)) return; const a = info(x), alive = l.filter((o) => o !== x && !gone.has(o.id)).reverse();
+      if (x.r === 'Exotic') { const y = alive.find((o) => (o.ep || []).length && sub(new Set(x.ep || []), new Set(o.ep))); if (y) add('weak', x, y, 'You have another one with the same perks.'); return; }
+      if (!a.cols) return;
+      const y0 = alive.find((o) => { const b = info(o); return b.cols && b.cols.length === a.cols.length && tr(o) >= tr(x) && a.cols.slice(-2).every((c, n) => sub(c, b.cols.slice(-2)[n])); });
+      if (y0) { add('weak', x, y0, 'Same two main perks. Only the smaller parts are different.'); return; }
+      if (good(x)) return;
+      const y = alive.find((o) => { const b = info(o); if (!b.cols) return false; const p = JGV[a.gr], q2 = JGV[b.gr]; return (q2 > p && ['S', 'R', 'A'].includes(b.gr)) || (b.pi && a.pi && b.pi.have > a.pi.have && q2 >= p); });
+      if (y) { const b = info(y); add('weak', x, y, b.gr === 'S' ? 'Your other copy is a god roll.' : ['R', 'A'].includes(b.gr) && !['R', 'A'].includes(a.gr) ? 'Your other copy is a roll from your wish lists. This one is not.' : `Your other copy has ${b.pi.have} of the 2 perks most people run. This one has ${a.pi.have}.`); return; }
+      if (a.gr === 'D') add('look', x, null, 'Your wish lists call this a trash roll.');
+      else if (a.gr === 'C') add('look', x, null, a.pi ? `Not a roll from your lists, and it has ${a.pi.have} of the 2 perks most people run.` : 'Your lists rate this gun, and this is not one of their rolls.');
+    }));
+    const arm = gear.filter((x) => ARMOR.has(x.b) && x.st), okA = (y, x) => y !== x && !gone.has(y.id) && tr(y) >= tr(x) && info(y).sp === info(x).sp && leq(x, y);
+    group(arm, (x) => x.n + '|' + x.b + '|' + x.c + '|' + x.r).forEach((l) => { l.sort(byRank); ['safe', 'weak'].forEach((k) => l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || (k === 'weak' && held.has(x.id))) return; const y = l.find((o) => okA(o, x) && (k === 'weak' || sub(info(x).tu, info(o).tu))); if (!y) return;
+      add(k, x, y, k === 'safe' ? (sum(x) === sum(y) ? 'You have the exact same piece twice.' : 'The same piece, and your other one is as good or better on every stat.') : 'The same piece with stats as good or better, but it can be tuned for a different stat.');
+    })); });
+    group(arm.filter((x) => x.r !== 'Exotic'), (x) => x.b + '|' + x.c).forEach((l) => { l.sort(byRank); const best = l.reduce((a, b) => (sum(b) > sum(a) ? b : a), l[0]); l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || held.has(x.id)) return; const y = l.find((o) => okA(o, x) && (sum(o) > sum(x) || o.r === x.r));
+      if (y) add('look', x, y, x.r === 'Legendary' ? 'Another piece beats it on every stat, but it is from a different set, so the set bonus is different.' : 'Another piece beats it on every stat.');
+      else if (sum(x) <= sum(best) - 20) add('look', x, best, `Stats add up to ${sum(x)}. Your best for this slot is ${sum(best)}.`);
+    }); });
+    const top = Math.max(0, ...gear.map((o) => o.p || 0));
+    gear.forEach((x) => { if (free(x) && !gone.has(x.id) && !held.has(x.id) && x.r !== 'Exotic' && !good(x) && (x.p || 0) && x.p <= top - 100) add('look', x, null, `Power ${x.p}. Your best gear is ${top}.`); });
+    const at = new Map(out.map((o) => [o.x.id, o])); out.forEach((o) => { let n = 0; while (o.y && gone.has(o.y.id) && n++ < 20) { const z = at.get(o.y.id); if (!z || !z.y || z.k !== 'safe') break; o.y = z.y; } });
+    const lost = (o) => { const a = info(o.x), b = o.y && info(o.y); return { gr: a.gr, pi: a.pi, sb: a.sb, yb: b && b.sb, only: a.cols ? a.cols.map((c) => (b && b.cols && o.x.h === o.y.h ? new Set([...c].filter((v) => !b.cols.some((q2) => q2.has(v)))) : new Set())) : [] }; };
+    out.forEach((o) => Object.assign(o, lost(o)));
+    out.sort((a, b) => (a.x.n < b.x.n ? -1 : a.x.n > b.x.n ? 1 : 0));
+    return { out, kept };
   }
-  const JTABS = [['sug', 'Suggested', 'Trash rolls on your wish lists and duplicates of something better you own.'], ['lowst', 'Low armor stats', 'Legendary armor with a stat total at least 20 below your best piece for that slot and class.'], ['lowpw', 'Low power', 'Legendary weapons and armor 100 or more below your best gear. Some may still be worth keeping for perks or looks.'], ['tagged', 'Tagged junk', 'Everything you have tagged Junk, ready to dismantle in game.']];
-  let JTAB = 'sug'; const JSEL = new Set();
+  const JTABS = [['safe', 'Safe to dismantle', 'You lose nothing: another copy you are keeping has everything these have.'], ['weak', 'Weaker copies', 'You own a better copy of each of these. The gold perks are the ones you would lose, so check them first.'], ['look', 'Worth a look', 'Gear that looks weak, but you do not own a better version of the same item. Nothing is ticked, you decide.'], ['tagged', 'Tagged junk', 'Everything you tagged Junk. Bring it to a character, then dismantle it in game.']];
+  let JTAB = 'safe', JKIND = 'all', JMAX = 60, JUNDO = null, JPT = 0; const JSEL = new Set();
   function junkOpen(keepSel) {
+    if (!D) return;
     let m = g('junkm'); const had = !!m, st = m ? m.querySelector('.jkl') : null, scroll = st ? st.scrollTop : 0; if (m) m.remove();
-    const all = junkScan(), T = TAGS();
-    const tagged = D.items.filter((o) => T[o.id] === 'junk' && !o.pm).map((x) => ({ x, k: 'tagged', why: x.lk ? 'Tagged junk, but locked' : x.e ? 'Tagged junk, but equipped' : 'Tagged junk' }));
-    const lists = { sug: all.filter((o) => o.k === 'trash' || o.k === 'dupe'), lowst: all.filter((o) => o.k === 'lowst'), lowpw: all.filter((o) => o.k === 'lowpw'), tagged };
-    if (!keepSel) { JSEL.clear(); if (JTAB === 'sug') lists.sug.forEach((o) => JSEL.add(o.x.id)); }
+    const { out: all, kept } = junkScan(), T = TAGS(), pn = D.pn || {};
+    const tagged = D.items.filter((o) => T[o.id] === 'junk' && !o.pm).map((x) => ({ x, k: 'tagged', why: x.e ? 'Equipped, so it stays where it is.' : x.lk ? 'Locked: unlock it in game before you dismantle it.' : '' }));
+    const kind = (o) => JKIND === 'all' || (JKIND === 'w') === WEAPON.has(o.x.b), lists = { tagged: tagged.filter(kind) }; ['safe', 'weak', 'look'].forEach((k) => { lists[k] = all.filter((o) => o.k === k && kind(o)); });
+    if (!keepSel) { JSEL.clear(); JMAX = 60; if (JTAB === 'safe') lists.safe.forEach((o) => JSEL.add(o.x.id)); }
     const list = lists[JTAB] || [], ids = new Set(list.map((o) => o.x.id)); [...JSEL].forEach((id) => { if (!ids.has(id)) JSEL.delete(id); });
-    const nSel = JSEL.size, vc = D.items.filter((o) => o.loc === 'vault').length;
-    m = document.createElement('div'); m.id = 'junkm'; if (had) m.classList.add('noan');
+    const vc = D.items.filter((o) => o.loc === 'vault').length, plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    m = document.createElement('div'); m.id = 'junkm'; m.className = 'jcl' + (had ? ' noan' : '');
     const whereTxt = (o) => { if (o.loc === 'vault') return 'Vault'; const c = D.chars.find((k) => k.id === o.loc); return c ? CL[c.cls] || 'Guardian' : ''; };
-    const tabInfo = JTABS.find((t) => t[0] === JTAB) || JTABS[0];
-    const acts = JTAB === 'tagged'
-      ? `<button class="b" data-jk="untag"${nSel ? '' : ' disabled'}>Remove junk tag</button> <button class="g" data-jk="vault"${nSel ? '' : ' disabled'}>Move to vault</button> <button class="g" data-jk="show">Show in the vault</button>`
-      : `<button class="b" data-jk="tag"${nSel ? '' : ' disabled'}>Tag ${nSel || ''} as junk</button> <button class="g" data-jk="vault"${nSel ? '' : ' disabled'} title="Frees space on your characters">Move to vault</button> <button class="g" data-jk="keep"${nSel ? '' : ' disabled'} title="Tags them Keep, so they are never suggested again">Keep (stop suggesting)</button>`;
-    m.innerHTML = `<div class="jk"><div class="jkh"><b>Vault cleanup</b><span class="mute">Vault ${vc} / ${VCAP} spaces &middot; ${all.length} suggestion${all.length === 1 ? '' : 's'}</span><button class="g" data-jk="x" title="Close">&#10005;</button></div>
-<div class="jkt">${JTABS.map(([k, lbl]) => `<button data-jt="${k}" class="${k === JTAB ? 'on' : ''}">${esc(lbl)} <i>${lists[k].length}</i></button>`).join('')}</div>
-<p class="mute jkd">${esc(tabInfo[2])} Nothing is dismantled here (Bungie does not allow it): tag them, then dismantle them in game.</p>
-${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${nSel && nSel === list.length ? ' checked' : ''}> Select all</label><span class="mute">${nSel} selected</span></div>
-<div class="jkl">${list.map((o) => `<div class="jkr${JSEL.has(o.x.id) ? ' sel' : ''}" data-jid="${esc(o.x.id)}"><input type="checkbox" data-jc="${esc(o.x.id)}"${JSEL.has(o.x.id) ? ' checked' : ''} aria-label="Select ${esc(o.x.n)}">${tile(o.x)}<div><b>${esc(o.x.n)}</b><small>${esc(o.why)}</small></div><span class="mute">${esc(whereTxt(o.x))}</span></div>`).join('')}</div>
-<p class="jkb">${acts}</p>` : `<p class="jke"><b>${JTAB === 'tagged' ? 'Nothing is tagged junk.' : 'Nothing to clean up here.'}</b></p>`}</div>`;
+    const tabInfo = JTABS.find((t) => t[0] === JTAB) || JTABS[0], STS = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
+    const perks = (x, only) => { if (!Array.isArray(x.pc)) return ''; const n0 = Math.max(0, x.pc.length - 2), small = only ? x.pc.slice(0, n0).flatMap((c, n) => c.filter((h) => only[n] && only[n].has(popN(pn[h]))).map((h) => pn[h])) : []; const chip = (h, hot) => `<i${hot ? ' class="hot" title="Your other copy does not have this"' : ''}>${esc(pn[h] || '')}</i>`; return `<div class="jcp">${x.pc.slice(n0).map((c, n) => `<span>${c.filter((h, i) => c.findIndex((v) => popN(pn[v] || v) === popN(pn[h] || h)) === i).map((h) => chip(h, only && only[n0 + n] && only[n0 + n].has(popN(pn[h])))).join('')}</span>`).join('')}</div>${small.length ? `<small class="jcs">Also only on this one: ${esc([...new Set(small)].join(', '))}</small>` : ''}`; };
+    const stats = (a, b) => (a ? `<div class="jcst">${a.map((v, n) => (v || (b && b[n]) ? `<span class="${b ? (v < b[n] ? 'lo' : v > b[n] ? 'hi' : '') : ''}"><em>${STS[n]}</em>${v}</span>` : '')).join('')}</div>` : '');
+    const item = (x, lbl, body, cls) => `<div class="jci ${cls}" data-jid="${esc(x.id)}" title="Show it in your inventory">${tile(x).replace(' draggable="true"', '')}<div><b>${lbl ? `<u>${lbl}</u> ` : ''}${esc(x.n)}</b><small>${esc([whereTxt(x), x.gt ? 'Tier ' + x.gt : '', x.lk ? 'Locked' : ''].filter(Boolean).join(' · '))}</small>${body}</div></div>`;
+    const row = (o) => { const wp = WEAPON.has(o.x.b), on = JSEL.has(o.x.id), cmp = o.k !== 'tagged'; return `<div class="jcr${on ? ' sel' : ''}${o.y ? ' two' : ''}"><label><input type="checkbox" data-jc="${esc(o.x.id)}"${on ? ' checked' : ''} aria-label="Select ${esc(o.x.n)}"></label>${o.why ? `<p>${esc(o.why)}</p>` : ''}${item(o.x, '', cmp ? (wp ? perks(o.x, o.y && o.k !== 'safe' ? o.only : null) : stats(o.sb, o.yb)) : '', 'out')}${o.y ? item(o.y, 'Keep', wp ? perks(o.y) : stats(o.yb, o.sb), 'keep') : ''}</div>`; };
+    const nFree = (c) => { const n = {}; D.items.forEach((o) => { if (o.loc === c.id && !o.e && !o.pm) n[o.b] = (n[o.b] || 0) + 1; }); return (b) => 9 - (n[b] || 0); };
+    const chars = D.chars.filter((c) => CL[c.cls]);
+    const acts = () => { const n = JSEL.size, d = n ? '' : ' disabled'; return JTAB === 'tagged'
+      ? chars.map((c, i) => `<button class="${i ? 'g' : 'b'}" data-jk="to" data-c="${esc(c.id)}"${d}>Bring to ${esc(CL[c.cls])}</button>`).join('') + `<button class="g" data-jk="untag"${d}>Remove the tag</button><button class="g" data-jk="show">Show in the vault</button>`
+      : `<button class="b" data-jk="tag"${d}>Tag ${n ? n + ' ' : ''}as junk</button><button class="g" data-jk="keep"${d} title="Tags them Keep, so they are never suggested again">Keep, stop suggesting</button>`; };
+    const nSafe = lists.safe.length, saved = [kept.lo && plural(kept.lo, 'item') + ' in loadouts', kept.lk && kept.lk + ' locked', kept.tag && kept.tag + ' you tagged'].filter(Boolean);
+    const pct = (n) => Math.min(100, n / VCAP * 100).toFixed(2) + '%', inV = list.filter((o) => o.x.loc === 'vault').length;
+    m.innerHTML = `<div class="jk" role="dialog" aria-label="Vault cleanup"><div class="jkh"><b>Vault cleanup</b><button class="g" data-jk="x" title="Close" aria-label="Close">&#10005;</button></div>
+<div class="jcm"><span><b>${vc.toLocaleString()}</b> of ${VCAP.toLocaleString()} spaces used</span><div><i style="width:${pct(vc - inV)}"></i><i class="fr" style="width:${pct(inV)}"></i></div><span>${inV ? `This list would free <b>${inV}</b>` : `<b>${(VCAP - vc).toLocaleString()}</b> free`}</span></div>
+<div class="jkt" role="tablist">${JTABS.map(([k, lbl]) => `<button role="tab" aria-selected="${k === JTAB}" data-jt="${k}" class="${k === JTAB ? 'on' : ''}">${esc(lbl)}<i>${lists[k].length}</i></button>`).join('')}</div>
+<p class="jkd">${esc(tabInfo[2])}</p>
+<div class="jks"><label><input type="checkbox" data-jk="all"> <span></span></label><div class="jcf">${[['all', 'All'], ['w', 'Weapons'], ['a', 'Armor']].map(([k, l]) => `<button data-jf="${k}" class="${JKIND === k ? 'on' : ''}" aria-pressed="${JKIND === k}">${l}</button>`).join('')}</div>${JTAB === 'tagged' ? '' : `<label class="jcq" title="Locked gear is left alone unless you turn this on"><input type="checkbox" data-jk="lk"${JLK ? ' checked' : ''}> Include locked</label>`}</div>
+${list.length ? `<div class="jkl${JTAB === 'tagged' ? ' tg' : ''}">${list.slice(0, JMAX).map(row).join('')}${list.length > JMAX ? `<button class="g jcmore" data-jk="more">Show ${Math.min(60, list.length - JMAX)} more</button>` : ''}</div>` : `<div class="jkl"><div class="jke"><b>${JTAB === 'tagged' ? 'Nothing is tagged junk.' : JTAB === 'safe' ? 'No true doubles.' : 'Nothing here.'}</b><span>${JTAB === 'safe' && lists.weak.length ? 'Check Weaker copies next.' : JTAB === 'tagged' ? 'Tag something from the other lists and it shows up here.' : 'You are all caught up.'}</span></div></div>`}
+<div class="jkb"><div></div>${JUNDO ? `<button class="g" data-jk="undo">Undo: ${esc(JUNDO.n)}</button>` : ''}</div>
+${JTAB !== 'tagged' && saved.length ? `<small class="jcn">Left alone: ${esc(saved.join(', '))}. Pathfinder can't dismantle anything, only you can, in game.</small>` : `<small class="jcn">Pathfinder can't dismantle anything, only you can, in game.</small>`}</div>`;
+    const bar = () => { const n = JSEL.size, a = m.querySelector('[data-jk=all]'); m.querySelector('.jkb>div').innerHTML = acts(); a.checked = !!n && n === list.length; a.indeterminate = !!n && n < list.length; a.disabled = !list.length; a.nextElementSibling.textContent = n ? n + ' selected' : 'Select all'; }; bar();
     const after = (msg) => { renderGrid(); junkOpen(true); if (msg) setNote(msg); };
-    const sel = () => list.filter((o) => JSEL.has(o.x.id)).map((o) => o.x);
-    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const setTags = (its, v, name) => { const o = TAGS(), was = its.map((x) => [x.id, o[x.id]]); its.forEach((x) => { if (v) o[x.id] = v; else delete o[x.id]; }); saveTAGS(o); JSEL.clear(); JUNDO = { n: name, was }; };
     m.onclick = (e) => {
-      if (e.target === m) { m.remove(); return; }
+      if (e.target === m) { junkShut(); return; }
       const tb = e.target.closest('[data-jt]'); if (tb) { JTAB = tb.dataset.jt; junkOpen(); return; }
-      const cb = e.target.closest('[data-jc]'); if (cb) { if (cb.checked) JSEL.add(cb.dataset.jc); else JSEL.delete(cb.dataset.jc); junkOpen(true); return; }
+      const fb = e.target.closest('[data-jf]'); if (fb) { JKIND = fb.dataset.jf; junkOpen(); return; }
+      const cb = e.target.closest('[data-jc]'); if (cb) { if (cb.checked) JSEL.add(cb.dataset.jc); else JSEL.delete(cb.dataset.jc); cb.closest('.jcr').classList.toggle('sel', cb.checked); bar(); return; }
       const b = e.target.closest('[data-jk]'), r = e.target.closest('[data-jid]');
-      if (r && !b) { e.stopPropagation(); m.remove(); goItem(r.dataset.jid); return; }
+      if (r && !b) { e.stopPropagation(); junkShut(); goItem(r.dataset.jid); return; }
       if (!b || b.disabled) return;
       const k = b.dataset.jk;
-      if (k === 'x') { m.remove(); return; }
-      if (k === 'all') { if (b.checked) list.forEach((o) => JSEL.add(o.x.id)); else JSEL.clear(); junkOpen(true); return; }
-      if (k === 'show') { m.remove(); const i = g('vq'); if (i) i.value = 'tag:junk'; q = 'tag:junk'; renderGrid(); return; }
-      const its = sel(); if (!its.length) return;
-      if (k === 'tag' || k === 'keep' || k === 'untag') {
-        const o = TAGS(); its.forEach((x) => { if (k === 'untag') delete o[x.id]; else o[x.id] = k === 'tag' ? 'junk' : 'keep'; }); saveTAGS(o); JSEL.clear();
-        after(k === 'tag' ? plural(its.length, 'item') + ' tagged junk.' : k === 'keep' ? plural(its.length, 'item') + ' tagged Keep: they will not be suggested again.' : 'Junk tag removed from ' + plural(its.length, 'item') + '.');
-        return;
-      }
-      if (k === 'vault') {
-        const mv = its.filter((x) => x.loc !== 'vault' && !x.e);
-        if (!mv.length) { setNote('Those are already in the vault (equipped items stay where they are).'); return; }
-        if (vc + mv.length > VCAP) { setNote('Not enough vault space for ' + plural(mv.length, 'item') + ' (' + (VCAP - vc) + ' free).'); return; }
-        mv.forEach((x) => doMove(x, 'vault')); JSEL.clear(); after('Moving ' + plural(mv.length, 'item') + ' to the vault…');
+      if (k === 'x') { junkShut(); return; }
+      if (k === 'more') { JMAX += 60; junkOpen(true); return; }
+      if (k === 'lk') { JLK = b.checked; junkOpen(); return; }
+      if (k === 'all') { if (b.checked) list.forEach((o) => JSEL.add(o.x.id)); else JSEL.clear(); m.querySelectorAll('[data-jc]').forEach((c) => { c.checked = b.checked; c.closest('.jcr').classList.toggle('sel', b.checked); }); bar(); return; }
+      if (k === 'show') { junkShut(); const i = g('vq'); if (i) i.value = 'tag:junk'; q = 'tag:junk'; renderGrid(); return; }
+      if (k === 'undo') { const u = JUNDO, o = TAGS(); JUNDO = null; u.was.forEach(([id, t]) => { if (t) o[id] = t; else delete o[id]; }); saveTAGS(o); after('Undone.'); return; }
+      const its = list.filter((o) => JSEL.has(o.x.id)).map((o) => o.x); if (!its.length) return;
+      if (k === 'tag') { setTags(its, 'junk', plural(its.length, 'junk tag')); after(plural(its.length, 'item') + ' tagged junk.'); }
+      else if (k === 'keep') { setTags(its, 'keep', plural(its.length, 'keep tag')); after(plural(its.length, 'item') + ' tagged Keep: they will not be suggested again.'); }
+      else if (k === 'untag') { setTags(its, '', plural(its.length, 'removed tag')); after('Junk tag removed from ' + plural(its.length, 'item') + '.'); }
+      else if (k === 'to') {
+        const c = D.chars.find((q2) => q2.id === b.dataset.c), room = nFree(c), used = {}, fits = (x) => !ARMOR.has(x.b) || x.c === 3 || x.c === undefined || x.c === c.cls, mv = its.filter((x) => { if (x.e || !fits(x) || x.loc === c.id || (used[x.b] || 0) >= room(x.b)) return false; used[x.b] = (used[x.b] || 0) + 1; return true; }), who = CL[c.cls] || 'your character', left = its.filter((x) => x.loc !== c.id && !x.e && fits(x)).length - mv.length, oc = its.filter((x) => !x.e && x.loc !== c.id && !fits(x)).length;
+        if (!mv.length) { setNote(left ? 'No free spaces on ' + who + ' for these. Dismantle or move something first.' : oc ? 'That is armor for another class. Bring it to that class instead.' : 'Those are already on ' + who + '.'); return; }
+        const sn = mv.map((x) => [slim(x), x.loc]); JSEL.clear();
+        act('bring ' + plural(mv.length, 'junk item') + ' to ' + who, () => mv.forEach((x) => { x.loc = c.id; }), () => pmap(sn, ([it, from]) => gt.move({ item: it, from, to: c.id })), true);
+        after('Bringing ' + plural(mv.length, 'item') + ' to ' + who + (left ? '. ' + left + ' did not fit, so do them next.' : '.') + (oc ? ' ' + plural(oc, 'armor piece') + ' for another class stayed put.' : ''));
       }
     };
     document.body.appendChild(m);
     const nl = m.querySelector('.jkl'); if (nl && keepSel) nl.scrollTop = scroll;
+    if (popOn()) { const want = [...new Set(D.items.filter((x) => WEAPON.has(x.b) && x.r === 'Legendary' && x.pc && !x.pm).map((x) => x.h))].filter((h) => !GPOP[h]); if (want.length) { let left = want.length; const again = () => { JPT = 0; const n = g('junkm'); if (n && n.classList.contains('jcl')) junkOpen(JTAB !== 'safe' || JSEL.size > 0); }; want.forEach((h) => popGet(h).then(() => { if (!--left) { clearTimeout(JPT); again(); } else if (!JPT) JPT = setTimeout(again, 1500); })); } }
   }
+  function junkShut() { const m = g('junkm'); if (m) m.remove(); JUNDO = null; clearTimeout(JPT); JPT = 0; }
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const m = g('junkm'); if (m && m.classList.contains('jcl')) { e.stopPropagation(); junkShut(); } }, true);
 
   let GTAB = 'S';
   const GTABS = [['S', 'God rolls', 'The best of the best: the perk in every column of this copy (barrel, magazine, both traits, and the origin trait when it matters) is the top pick for an S tier weapon. Keep these.'], ['R', 'S rated', 'S tier weapons that are not a god roll as they are: some columns do not have the top perk in. Worth keeping; the God roll view says which.'], ['A', 'Keepers', 'Rolls on your wish lists (thumbs up). Keep these.'], ['CD', 'Not keepers', 'Your lists rate these weapons and this copy is not one of their rolls (or is a trash roll). Safe to dismantle unless you use it.'], ['?', 'Not yet rated', 'No wish list mentions these weapons yet, so keep them until you check them.']];
@@ -4123,11 +4176,13 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
   }
   function popPump() { while (gpBusy < 5 && gpQ.length) { const [h, res] = gpQ.shift(); gpBusy++; gt.fdPop({ h }).then(res, () => res(null)).then(() => { gpBusy--; popPump(); }); } }
   function popInfo(x) {
-    const c = GPOP[x.h], r = c && c.r; if (!r || r.t < 30) return null;
+    const c = GPOP[x.h]; let r = c && c.r, md = ''; if (!r) return null;
+    const m = grMode(), q0 = m !== 'all' && r.by && r.by[m]; if (q0 && q0.t >= 30) { r = q0; md = m === 'pvp' ? 'PvP' : 'PvE'; }
+    if (r.t < 30) return null;
     const top = r.cols.filter((q) => /trait/i.test(q.l) && !/origin/i.test(q.l) && q.pop.length).slice(-2).map((q) => q.pop[0]);
     if (top.length < 2) return null;
     const pn = (D && D.pn) || {}, mine = new Set((x.pk || []).map((h) => popN(pn[h])));
-    return { t: r.t, pct: r.pct || {}, top: top.map((q) => ({ n: q.n, pct: q.pct, have: mine.has(popN(q.n)) })), have: top.filter((q) => mine.has(popN(q.n))).length };
+    return { md, t: r.t, pct: r.pct || {}, top: top.map((q) => ({ n: q.n, pct: q.pct, have: mine.has(popN(q.n)) })), have: top.filter((q) => mine.has(popN(q.n))).length };
   }
   function grPage(host) {
     if (!D) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Sign in on the Inventory tab first.</p></div></div></div>'; return; }
@@ -4153,8 +4208,8 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
         rows = [...base.map((r) => ({ ...r, i: 0 })), ...tr.map((r) => ({ ...r, i: 3 }))];
       } else rows = ep.map((n, i) => ({ n, i, want: want.has(String(n).toLowerCase()) }));
       const pi = popOn() ? popInfo(x) : null, pc = GPOP[x.h];
-      const perkRow = (r) => { const u = pi && !r.og ? pi.pct[popN(r.n)] : 0; return `<li class="${r.want ? 'want' : ''}"><i aria-hidden="true">${r.want ? '&#10003;' : ''}</i><span>${esc(r.n)}</span>${r.want || u ? `<em>${[r.want ? 'wish list' : '', u ? `<u title="${u}% of the ${pi.t.toLocaleString()} copies players had equipped">${u}% run it</u>` : ''].filter(Boolean).join(' &middot; ')}</em>` : ''}</li>`; };
-      const popH = !popOn() ? '' : pi ? `<p class="gppop h${pi.have}"><small>Most people run</small><span>${pi.top.map((q) => `<b class="${q.have ? 'have' : ''}">${q.have ? '&#10003; ' : ''}${esc(q.n)} <i>${q.pct}%</i></b>`).join('')}</span></p>`
+      const perkRow = (r) => { const u = pi && !r.og ? pi.pct[popN(r.n)] : 0; return `<li class="${r.want ? 'want' : ''}"><i aria-hidden="true">${r.want ? '&#10003;' : ''}</i><span>${esc(r.n)}</span>${r.want || u ? `<em>${[r.want ? 'wish list' : '', u ? `<u title="${u}% of the ${pi.t.toLocaleString()} copies players ${pi.md ? 'used in ' + pi.md : 'had equipped'}">${u}% run it</u>` : ''].filter(Boolean).join(' &middot; ')}</em>` : ''}</li>`; };
+      const popH = !popOn() ? '' : pi ? `<p class="gppop h${pi.have}"><small>Most people run${pi.md ? ' in ' + pi.md : ''}</small><span>${pi.top.map((q) => `<b class="${q.have ? 'have' : ''}">${q.have ? '&#10003; ' : ''}${esc(q.n)} <i>${q.pct}%</i></b>`).join('')}</span></p>`
         : `<p class="gppop"><small>Most people run</small><span>${!pc || !pc.done ? 'Checking&hellip;' : pc.r ? 'Too few copies seen to say' : 'Could not load this right now'}</span></p>`;
       const traits = rows.filter((r) => r.i >= 3), base = rows.filter((r) => r.i < 3);
       const note = (w.notes && w.notes[0]) || (o.gr === '?' ? (pi ? 'The experts have not rated this weapon yet. ' + (pi.have === 2 ? 'This copy has both of the perks most people run, so keep it.' : pi.have === 1 ? 'This copy has one of the two perks most people run.' : 'This copy has neither of the perks most people run.') : 'No wish list has this weapon yet. Keep it until one does.') : o.gr === 'C' ? (pi && pi.have === 2 ? 'Not one of your lists\' rolls, but it has both of the perks most people run. Look before you dismantle it.' : 'Your lists rate this weapon; this copy is not one of their rolls.') : o.gr === 'D' ? 'Your wish list marks this roll as trash.' : '');
@@ -4839,8 +4894,75 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   let SEEN = null;
   const DROPW = { S: ['God roll', '#e8b84a'], R: ['S rated', '#c58cff'], A: ['Keeper', '#4caf50'], C: ['Not a keeper', '#8b8f97'], D: ['Trash roll', '#d9534f'], '?': ['Not yet rated', '#ffd27a'] };
+  const RWH = [['god', 'is a god roll'], ['good', 'is a roll from your wish lists'], ['pop', 'has both popular perks'], ['trash', 'is a trash roll on your lists'], ['dupe', 'is a true double of one you own'], ['exo', 'is an exotic'], ['t5', 'is Tier 5'], ['arm', 'is armor with total stats of at least'], ['q', 'matches this search']];
+  const RTG = [['', 'no tag'], ['favorite', 'Favorite'], ['keep', 'Keep'], ['archive', 'Archive'], ['infuse', 'Infuse'], ['junk', 'Junk']];
+  const RLOG = 'gt.rulelog', RLT = (t) => ['junk', 'infuse'].includes(t);
+  const rList = () => (Array.isArray(SET.droprules) ? SET.droprules : []), rOn = () => rList().some((r) => r && r.on && (r.t || r.l));
+  const rLog = () => { try { const a = JSON.parse(localStorage.getItem(RLOG)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const rSave = (a) => { try { localStorage.setItem(RLOG, JSON.stringify(a.slice(0, 12))); } catch (e) {   } };
+  const RPEND = new Set(); let SEENR = null;
+  function ruleHit(r, x) {
+    const wp = WEAPON.has(x.b), gr = wp && x.r === 'Legendary' && x.pk && WL ? grade(x) : '';
+    if (r.w === 'god') return gr === 'S';
+    if (r.w === 'good') return gr === 'S' || gr === 'R';
+    if (r.w === 'trash') return gr === 'D';
+    if (r.w === 'pop') { const p = wp && popOn() ? popInfo(x) : null; return !!p && p.have === 2; }
+    if (r.w === 'dupe') return junkScan().out.some((o) => o.k === 'safe' && o.x.id === x.id);
+    if (r.w === 'exo') return x.r === 'Exotic';
+    if (r.w === 't5') return x.gt === 5;
+    if (r.w === 'arm') return ARMOR.has(x.b) && !!x.st && +r.n > 0 && tot(x) >= +r.n;
+    if (r.w === 'q') { const G = qsplit(String(r.q || '').toLowerCase()); return !!G.length && G.some((l) => l.every((t) => one(x, t))); }
+    return false;
+  }
+  async function ruleRun(ids) {
+    const L = rList().filter((r) => r && r.on && (r.t || r.l)); if (!L.length || !D) return;
+    let its = ids.map(byId).filter((x) => x && !x.ro);
+    if (L.some((r) => r.w === 'pop') && popOn()) await Promise.all([...new Set(its.filter((x) => WEAPON.has(x.b)).map((x) => x.h))].map((h) => popGet(h).catch(() => {})));
+    its = its.map((x) => byId(x.id)).filter(Boolean);
+    const T = TAGS(), done = [], locks = [];
+    its.forEach((x) => { if (T[x.id]) return; const r = L.find((o) => { try { return ruleHit(o, x); } catch (e) { return false; } }); if (!r) return; const lock = !!r.l && !RLT(r.t) && !x.lk && !x.cr; if (!r.t && !lock) return; if (r.t) T[x.id] = r.t; if (lock) (x.pm ? RPEND.add(x.id) : locks.push(x)); done.push({ t: Date.now(), id: x.id, n: x.n, g: r.t || '', l: lock ? 1 : 0 }); });
+    if (!done.length) return;
+    if (done.some((o) => o.g)) saveTAGS(T);
+    await ruleLock(locks);
+    rSave([...done.reverse(), ...rLog()]); if (!sel) renderGrid(); ruleDraw();
+    done.forEach((o) => { const w = ruleTxt(o), s = document.querySelector(`#gtdrops .gtdrop[data-id="${window.CSS.escape(o.id)}"] .dt span`); if (s) s.append(' \u00b7 ' + w); });
+    setNote(done.length === 1 ? done[0].n + ': ' + ruleTxt(done[0]).toLowerCase() + ' by your rules.' : done.length + ' new drops sorted by your rules.');
+  }
+  const ruleTxt = (o) => [o.g ? 'Tagged ' + (RTG.find((t) => t[0] === o.g) || ['', o.g])[1] : '', o.l ? (o.g ? 'locked' : 'Locked') : ''].filter(Boolean).join(', ');
+  async function ruleLock(list) { if (!gt.itemLock) return; for (const x of list) { try { await gt.itemLock({ id: x.id, state: true, char: charFor(x) }); x.lk = 1; } catch (e) { const a = rLog(), o = a.find((q2) => q2.id === x.id); if (o) { o.l = 0; rSave(a); } } } }
+  function ruleCheck(n) {
+    const its = n.items.filter((x) => (WEAPON.has(x.b) || ARMOR.has(x.b)) && !x.ro);
+    if (!SEENR) { SEENR = new Set(its.map((x) => x.id)); return; }
+    const fresh = its.filter((x) => !SEENR.has(x.id)).map((x) => x.id); fresh.forEach((id) => SEENR.add(id));
+    const back = its.filter((x) => RPEND.has(x.id) && !x.pm).map((x) => x.id); back.forEach((id) => RPEND.delete(id));
+    if (back.length) setTimeout(() => ruleLock(back.map(byId).filter((x) => x && !x.lk)).then(() => { if (!sel) renderGrid(); }), 100);
+    if (fresh.length && fresh.length <= 20 && rOn()) setTimeout(() => ruleRun(fresh).catch(() => {}), 100);
+  }
+  function ruleHTML() {
+    const L = rList(), G = rLog(), pick = (k, i, list, cur, lbl) => `<select data-ru="${k}" data-i="${i}" aria-label="${lbl}">${list.map(([v, t]) => `<option value="${v}"${v === (cur || '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; };
+    return `<p class="mute">Tag or lock new weapons and armor by your own rules while Pathfinder is open. The first rule that fits wins, and anything you tagged yourself is left alone.</p>
+${L.map((r, i) => `<div class="rul${r.on ? '' : ' off'}"><b>${i + 1}</b><span>If it</span>${pick('w', i, RWH, r.w, 'When')}${r.w === 'arm' ? `<input type="number" data-ru="n" data-i="${i}" min="1" max="200" value="${+r.n || 80}" aria-label="Total stats">` : ''}${r.w === 'q' ? `<input type="text" data-ru="q" data-i="${i}" maxlength="120" value="${esc(r.q || '')}" placeholder="is:handcannon perk:rampage" aria-label="Search">` : ''}<span>tag it</span>${pick('t', i, RTG, r.t, 'Tag')}<label title="${RLT(r.t) ? 'Junk and Infuse are never locked' : 'Lock it in game'}"><input type="checkbox" data-ru="l" data-i="${i}"${r.l && !RLT(r.t) ? ' checked' : ''}${RLT(r.t) ? ' disabled' : ''}> Lock it</label><i></i><button class="g" data-ru="up" data-i="${i}" title="Move up" aria-label="Move up"${i ? '' : ' disabled'}>&#8593;</button><button class="g" data-ru="del" data-i="${i}" title="Remove this rule" aria-label="Remove">&#10005;</button><label class="tgl"><input type="checkbox" data-ru="on" data-i="${i}"${r.on ? ' checked' : ''} aria-label="Rule on"><i></i></label></div>`).join('')}
+<p><button class="b" data-ru="add"${L.length >= 12 ? ' disabled' : ''}>Add a rule</button>${L.length ? '' : ' <button class="g" data-ru="start">Start with a good set</button>'}</p>
+${G.length ? `<div class="rulg"><span class="mute">Last sorted</span>${G.slice(0, 6).map((o) => `<div><b>${esc(o.n)}</b><small>${esc(ruleTxt(o) || 'Lock did not go through')} \u00b7 ${ago(o.t)}</small><button class="g" data-ru="undo" data-id="${esc(o.id)}">Undo</button></div>`).join('')}</div>` : ''}`;
+  }
+  function ruleDraw() { const b = document.getElementById('gtrules'); if (b && !b.contains(document.activeElement)) b.innerHTML = ruleHTML(); }
+  const ruleSet = (L, draw) => { SET.droprules = L; saveSet(); if (draw) { const b = document.getElementById('gtrules'); if (b) b.innerHTML = ruleHTML(); } };
+  document.addEventListener('change', (e) => { const t = e.target, k = t.dataset && t.dataset.ru; if (!k || !t.closest('#gtrules')) return; const L = rList().map((r) => ({ ...r })), r = L[+t.dataset.i]; if (!r) return;
+    r[k] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'n' ? Math.max(1, Math.min(200, +t.value || 80)) : String(t.value).slice(0, 120); if (k === 'w' && r.w === 'arm' && !r.n) r.n = 80; if (RLT(r.t)) r.l = 0; ruleSet(L, k !== 'q' && k !== 'n'); });
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('#gtrules button[data-ru]'); if (!b) return; const k = b.dataset.ru, i = +b.dataset.i, L = rList().map((r) => ({ ...r }));
+    if (k === 'add') ruleSet([...L, { on: 1, w: 'good', t: 'keep', l: 1 }], 1);
+    else if (k === 'start') ruleSet([{ on: 1, w: 'good', t: 'keep', l: 1 }, { on: 1, w: 'dupe', t: 'junk', l: 0 }, { on: 1, w: 'trash', t: 'junk', l: 0 }], 1);
+    else if (k === 'del') { L.splice(i, 1); ruleSet(L, 1); }
+    else if (k === 'up' && i > 0) { L.splice(i - 1, 0, L.splice(i, 1)[0]); ruleSet(L, 1); }
+    else if (k === 'undo') { const G = rLog(), o = G.find((q2) => q2.id === b.dataset.id); if (!o) return; b.disabled = true; const T = TAGS(), x = byId(o.id); if (o.g && T[o.id] === o.g) { delete T[o.id]; saveTAGS(T); }
+      RPEND.delete(o.id); if (o.l && x && x.lk && !x.pm && gt.itemLock) { try { await gt.itemLock({ id: x.id, state: false, char: charFor(x) }); x.lk = 0; } catch (er) { setNote('Could not unlock ' + o.n + ': ' + clean(er)); } }
+      rSave(G.filter((q2) => q2 !== o)); renderGrid(); const bx = document.getElementById('gtrules'); if (bx) bx.innerHTML = ruleHTML(); } });
+  window.__gtRules = { html: ruleHTML, run: ruleRun, check: ruleCheck, hit: ruleHit };
+
   function dropCheck(n) {
     if (!n || !n.items) return;
+    try { ruleCheck(n); } catch (e) {   }
     const ids = n.items.filter((x) => WEAPON.has(x.b) || (x.pm && x.pk)).map((x) => x.id);
     if (!SEEN) { SEEN = new Set(ids); return; }
     const fresh = n.items.filter((x) => !SEEN.has(x.id) && x.pk && (WEAPON.has(x.b) || x.pm) && (x.r === 'Legendary' || x.r === 'Exotic'));
@@ -4868,7 +4990,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   let dropT = 0, dropBusy = false;
   async function dropTick() {
     clearTimeout(dropT);
-    const playing = D && D.play && SET.dropalert !== false;
+    const playing = D && D.play && (SET.dropalert !== false || rOn());
     dropT = setTimeout(dropTick, playing ? 10000 : 60000);
     if (!playing || dropBusy || qn > 0 || sel || !gt.loadVault) return;
     if (document.getElementById('dlmod') || document.getElementById('apm') || document.getElementById('dled')) return;
@@ -5179,7 +5301,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     return d.stats.map((s) => { const dv = delta[s.h] || 0; return { ...s, nv: Math.max(Math.min(0, s.v), s.num ? s.v + dv : Math.min(s.max || 100, s.v + dv)), dv }; });
   }
   const RAT = {};
-  const ratOf = (x, h) => { const r = SET.commrate !== false && x && RAT[x.h]; if (!r || !r.perks) return null; const t = (r.seen.s || 0) + (r.seen.p || 0); if (t < 30) return null; const nm = String((D && D.pn && D.pn[h]) || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim(), p = (r.names && nm && r.names[nm]) || r.perks[h]; return { pct: p ? Math.round((((p.s || 0) + (p.p || 0)) / t) * 100) : 0, t }; };
+  const ratOf = (x, h) => { const r = SET.commrate !== false && x && RAT[x.h]; if (!r || !r.perks) return null; const t = (r.seen.s || 0) + (r.seen.p || 0); if (t < 30) return null; const nm = String((D && D.pn && D.pn[h]) || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim(), p = (r.names && nm && r.names[nm]) || r.perks[h]; const md = ['pve', 'pvp'].map((k) => { const q = r.by && r.by[k]; return q && q.n >= 30 && nm ? Math.round(((q.names[nm] || 0) / q.n) * 100) : -1; }); return { pct: p ? Math.round((((p.s || 0) + (p.p || 0)) / t) * 100) : 0, t, md }; };
   const MODO = {};
   function modPicker(x, d, col, on) {
     const key = x.id + ':' + on.si, got = MODO[key];
@@ -5327,7 +5449,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (pex === k) {
         const bonus = (cur.s || []).map(([hh, v]) => (nm(hh) ? `<div class="pbn">${v > 0 ? '+' : ''}${v} ${esc(nm(hh))}</div>` : '')).join('');
         const crt = ratOf(x, cur.h);
-        h += `<div class="dpi" data-px="${k}">${crt ? `<div class="cpl">Community: on <b>${crt.pct}%</b> of ${crt.t.toLocaleString()} copies seen</div>` : ''}<b>${esc(cur.n)}</b>${cur === on ? '' : ' <small>(preview)</small>'}${wpHas(cur) ? ` <span class="pwi">${SV_UP}</span>` : ''}<span class="pds">${SET.clarity === 'clarity' && clr(cur) ? '' : esc(cur.d || '')}</span>${clr(cur) ? `<div class="clr"><small>Community insight</small>${clr(cur).split(/\n+/).map((l) => '<p>' + esc(l) + '</p>').join('')}</div>` : ''}${bonus}</div>`;
+        h += `<div class="dpi" data-px="${k}">${crt ? `<div class="cpl">Community: on <b>${crt.pct}%</b> of ${crt.t.toLocaleString()} copies seen${['PvE', 'PvP'].map((l, i) => (crt.md[i] >= 0 ? ` &middot; ${l} <b>${crt.md[i]}%</b>` : '')).join('')}</div>` : ''}<b>${esc(cur.n)}</b>${cur === on ? '' : ' <small>(preview)</small>'}${wpHas(cur) ? ` <span class="pwi">${SV_UP}</span>` : ''}<span class="pds">${SET.clarity === 'clarity' && clr(cur) ? '' : esc(cur.d || '')}</span>${clr(cur) ? `<div class="clr"><small>Community insight</small>${clr(cur).split(/\n+/).map((l) => '<p>' + esc(l) + '</p>').join('')}</div>` : ''}${bonus}</div>`;
       }
       prow.push(h);
     }); });

@@ -116,6 +116,31 @@
 #clan .clfrm label{display:grid;gap:5px;font-size:13px;color:#cfd2d8}
 #clan .clfrm .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 #clan .about{white-space:pre-wrap;line-height:1.55;color:#d0d3d8;max-width:80ch}
+#clan .lrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+#clan .lrun{padding:0;overflow:hidden;display:flex;flex-direction:column}
+#clan .lrh{position:relative;min-height:132px;display:flex;align-items:flex-end;background:linear-gradient(120deg,color-mix(in srgb,var(--cl-acc) 28%,#0d0f12),#0d0f12) center/cover no-repeat}
+#clan .lrh::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,12,.94),rgba(8,9,12,.1) 85%)}
+#clan .lrh>div{position:relative;z-index:1;padding:12px 16px;min-width:0;width:100%;box-sizing:border-box}
+#clan .lrh b{display:block;color:#fff;font-size:20px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}#clan .lrh span{display:block;margin-top:4px;font-size:13.5px;color:#d6d9df}#clan .lrh span strong{color:#fff}
+#clan .lrh .soon strong{color:#7fdc9a}
+#clan .lrn{position:absolute!important;z-index:2!important;top:10px;right:10px;width:auto!important;padding:4px 11px!important;border-radius:999px;background:rgba(8,9,12,.78);color:#fff;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.18)}#clan .lrn.full{color:#7fdc9a}
+#clan .lrb{padding:12px 16px 14px;display:flex;flex-direction:column;gap:12px}
+#clan .lrb>p{margin:0;font-size:13.5px;line-height:1.5;color:#d0d3d8;overflow-wrap:anywhere}
+#clan .lsq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#clan .ls{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.26);border:1px solid var(--cl-line);min-width:0;box-sizing:border-box}
+#clan .ls.free{border-style:dashed;background:none;color:var(--mute,#9aa0a8);font-size:13px}#clan .ls.me{border-color:var(--cl-acc)}
+#clan .ls i{flex:none;width:32px;height:32px;border-radius:5px;background:#1c1f24 center/cover no-repeat}
+#clan .ls>span{min-width:0;flex:1}#clan .ls b{display:block;color:#fff;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clan .ls small{display:block;color:var(--mute,#9aa0a8);font-size:12px}
+#clan .ls button{min-height:26px;min-width:26px;padding:0;border:0;background:none;color:#9aa0a8;font-size:16px;line-height:1}#clan .ls button:hover{color:#fff}
+#clan .lbk{font-size:13px;color:var(--mute,#9aa0a8)}#clan .lbk b{color:#d6d8dc;font-weight:600}
+#clan .lrf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#clan .lrf select{width:auto}#clan .lrf .sp{flex:1}
+#clan .lform{margin-bottom:14px}#clan .lfg3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.9fr);gap:12px}
+#clan .lform label{display:grid;gap:5px;font-size:13px;color:#cfd2d8;align-content:start}#clan .lform :is(input,select){width:100%;min-width:0;color-scheme:dark}#clan .lform .chips{margin:10px 0 12px}
+#clan .lempty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:44px 16px;text-align:center;color:var(--mute,#9aa0a8)}#clan .lempty b{color:#fff;font-size:18px}
+:root[data-ui="beta"][data-uin="bray"] #clan button.pri[data-l]{background:linear-gradient(180deg,color-mix(in srgb,var(--b-acc) 82%,#fff),color-mix(in srgb,var(--b-acc) 88%,#c0401a))!important;border-color:transparent!important;color:var(--g-on-accent,#15171b)!important;font-weight:700;box-shadow:0 6px 18px -8px var(--b-acc),inset 0 1px 0 rgba(255,255,255,.45)!important}
+:root[data-ui="beta"][data-uin="bray"] #clan .ctabs button.on i{background:rgba(20,14,4,.28);color:#15171b;font-weight:700}
+@media (max-width:860px){#clan .lfg3{grid-template-columns:1fr 1fr}#clan .lfg3>label:first-child{grid-column:1/-1}}
+@media (max-width:460px){#clan .lsq{grid-template-columns:1fr}#clan .lfg3{grid-template-columns:1fr}}
 #clan .skel{height:68px;border-radius:6px;background:linear-gradient(90deg,#14161a,#1b1e23,#14161a);background-size:200% 100%;animation:clsk 1.4s ease-in-out infinite}
 @keyframes clsk{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){#clan .skel{animation:none}}
@@ -141,6 +166,7 @@
   const st = {
     g: null, err: '', busy: 0, tab: 'roster', q: '', rf: 'all', sort: 'rank', prof: {}, xp: null, xpBusy: 0, menu: '', note: null,
     lists: {}, listErr: {}, listBusy: {}, find: { q: '', res: null, busy: 0, err: '' }, srch: { q: '', res: null, busy: 0, err: '' }, edit: null, saving: 0,
+    lfg: null, lfgErr: '', lfgBusy: 0, lfgOff: 0, lf: null, art: null,
   };
   const isMe = (m) => st.g && m.mid === st.g.me.mid;
   const my = () => (st.g && st.g.me.type) || 0;
@@ -155,7 +181,7 @@
     st.busy = 1; if (!st.g) draw();
     try { st.g = await gt.clanGet({ force: !!force }); st.err = ''; } catch (e) { st.err = clean(e); }
     st.busy = 0; draw();
-    if (st.g && !st.g.none) profs(force);
+    if (st.g && !st.g.none) { profs(force); lfgLoad(); }
     if (st.g && !st.g.none && admin() && !st.lists.pending) list('pending', true);
   }
   let profBusy = 0;
@@ -186,6 +212,84 @@
     } catch (e) { const t = clean(e); say(t === 'SCOPE' ? scopeMsg() : 'Bungie said no: ' + esc(t), 'err'); }
   }
 
+  async function lfgLoad() {
+    if (!gt.clanLfg || st.lfgOff || st.lfgBusy) return; st.lfgBusy = 1;
+    try { st.lfg = await gt.clanLfg({ a: 'list' }); st.lfgErr = ''; } catch (e) { const t = clean(e); if (t === 'off') { st.lfgOff = 1; if (st.tab === 'runs') st.tab = 'roster'; } else st.lfgErr = t; }
+    st.lfgBusy = 0; draw(); lfgArt();
+  }
+  async function lfgDo(v, done) {
+    if (st.lfgBusy) return false; st.lfgBusy = 1; draw(); let ok = false;
+    try { st.lfg = await gt.clanLfg(v); st.lfgErr = ''; ok = true; if (done) say(done); } catch (e) { say(esc(clean(e)), 'err'); }
+    st.lfgBusy = 0; draw(); if (!ok) lfgLoad(); return ok;
+  }
+  async function lfgArt() {
+    if (st.art || !gt.guideArt || !window.GT_GUIDES || !st.lfg || !st.lfg.runs.some((r) => r.k)) return; st.art = {};
+    try { const r = await gt.guideArt(window.GT_GUIDES.filter((g) => !g.base).map((g) => ({ n: g.id, k: g.k }))); st.art = (r && r.img) || {}; draw(); } catch (e) {   }
+  }
+  const runG = () => (window.GT_GUIDES || []).filter((g) => !g.base && ['Raid', 'Dungeon', 'Exotic mission'].includes(g.type));
+  const OTHER = [['nightfall', 'Grandmaster Nightfall', 3], ['trials', 'Trials of Osiris', 3], ['crucible', 'Crucible', 6], ['banner', 'Iron Banner', 6], ['gambit', 'Gambit', 4]];
+  const actOf = (k) => { const g = runG().find((x) => x.id === k), o = OTHER.find((x) => x[0] === k); return g ? { n: g.n, size: g.players || 3 } : o ? { n: o[1], size: o[2] } : null; };
+  const loc = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  const nextHalf = (add) => Math.ceil((Date.now() + add) / 1800e3) * 1800e3;
+  const myCls = () => { let c = +localStorage.getItem('gt.lfgcls'); if (localStorage.getItem('gt.lfgcls') == null || !(c >= 0 && c <= 2)) { const q = (V().chars && V().D && V().D() && V().chars()[0]) || null; c = q ? q.cls : 0; } return c; };
+  const clsSel = (id, v) => `<select id="${id}" aria-label="Your class">${CLS.map((n, i) => `<option value="${i}"${v === i ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  const when = (t) => {
+    const d = new Date(t), n = new Date(), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 864e5), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const day2 = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days === -1 ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    const m = Math.round((t - Date.now()) / 60000), left = m < -1 ? 'started ' + (m > -60 ? -m + ' min ago' : Math.floor(-m / 60) + 'h ' + (-m % 60) + 'm ago') : m <= 1 ? 'starting now' : m < 60 ? 'in ' + m + ' min' : m < 1440 ? 'in ' + Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : 'in ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' day' : ' days');
+    return { d: day2 + ', ' + tm, left, soon: m <= 30 };
+  };
+  function runForm() {
+    const f = st.lf; if (!f) return '';
+    const ed = !!f.id, grp = (t, l) => `<optgroup label="${l}">${runG().filter((g) => g.type === t).map((g) => `<option value="${esc(g.id)}"${f.k === g.id ? ' selected' : ''}>${esc(g.n)}</option>`).join('')}</optgroup>`;
+    return `<div class="clcard lform"><h3>${ed ? 'Change ' + esc(f.act) : 'Post a run'}</h3><div class="lfg3">
+${ed ? '' : `<label>Activity<select id="cll-k">${grp('Raid', 'Raids')}${grp('Dungeon', 'Dungeons')}${grp('Exotic mission', 'Exotic missions')}<optgroup label="Everything else">${OTHER.map(([k, n]) => `<option value="${k}"${f.k === k ? ' selected' : ''}>${n}</option>`).join('')}<option value="x"${f.k === 'x' ? ' selected' : ''}>Something else</option></optgroup></select></label>`}
+<label>Starts (your time)<input type="datetime-local" id="cll-at" value="${esc(f.at)}"></label>
+<label>Fireteam size<select id="cll-size">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `<option${+f.size === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+${ed ? '' : `<label>Your class${clsSel('cll-cls', myCls())}</label>`}</div>
+<div class="chips"><button type="button" data-lt="0">Now</button><button type="button" data-lt="3600000">In 1 hour</button><button type="button" data-lt="7200000">In 2 hours</button><button type="button" data-lt="tm">Tomorrow at 8 PM</button></div>
+${f.k === 'x' && !ed ? `<label style="margin-bottom:12px">What are you running?<input id="cll-act" maxlength="60" value="${esc(f.act)}" placeholder="Seal grind, bounties, anything"></label>` : ''}
+<label>Note<input id="cll-note" maxlength="200" value="${esc(f.note)}" placeholder="Teaching run, mic needed, fresh from the start&hellip;"></label>
+<div class="lrf" style="margin-top:14px"><button class="pri" data-l="save"${st.lfgBusy ? ' disabled' : ''}>${ed ? 'Save changes' : 'Post run'}</button><button data-l="close">Cancel</button></div></div>`;
+  }
+  function runCard(r) {
+    const me = st.lfg.me, mine = r.by === me, main = r.in.filter((x) => !x.alt), seats = main.slice(0, r.size), back = main.slice(r.size).concat(r.in.filter((x) => x.alt)), t = when(r.at);
+    const inn = r.in.some((x) => x.mid === me), isBack = back.some((x) => x.mid === me), free = Math.max(0, r.size - seats.length), pic = r.k && st.art ? img(st.art[r.k]) : '', dis = st.lfgBusy ? ' disabled' : '';
+    const face = (x) => { const p = st.prof[x.mid], m = st.g.members.find((q) => q.mid === x.mid), u = img((p && p.icon) || (m && m.icon)); return u ? ` style="background-image:url('${esc(u)}')"` : ''; };
+    const seat = (x) => `<div class="ls${x.mid === me ? ' me' : ''}"><i${face(x)}></i><span><b title="${esc(x.n)}${x.code ? '#' + esc(x.code) : ''}">${esc(x.n)}</b><small>${CLS[x.cls] || 'Guardian'}${x.mid === r.by ? ' &middot; host' : ''}</small></span>${mine && x.mid !== me ? `<button data-l="drop" data-who="${esc(x.mid)}" aria-label="Remove ${esc(x.n)}" title="Remove from this run">&times;</button>` : ''}</div>`;
+    return `<div class="clcard lrun" data-run="${esc(r.id)}"><div class="lrh"${pic ? ` style="background-image:url('${esc(pic)}')"` : ''}><span class="lrn${free ? '' : ' full'}">${free ? seats.length + ' / ' + r.size : 'Full'}</span><div><b>${esc(r.act)}</b><span class="${t.soon ? 'soon' : ''}">${esc(t.d)} &middot; <strong>${esc(t.left)}</strong></span></div></div>
+<div class="lrb">${r.note ? `<p>${esc(r.note)}</p>` : ''}<div class="lsq">${seats.map(seat).join('')}${Array(free).fill('<div class="ls free">Open spot</div>').join('')}</div>
+${back.length ? `<div class="lbk">Backups: ${back.map((x) => `<b>${esc(x.n)}</b>`).join(', ')}</div>` : ''}
+<div class="lrf">${mine ? `<button data-l="edit"${dis}>Change</button><button class="dan" data-l="del"${dis}>Take it down</button>`
+    : inn ? `${isBack && free ? `<button class="pri" data-l="join"${dis}>Take an open spot</button>` : ''}<button data-l="leave"${dis}>Leave</button><span class="lbk">${isBack ? 'You are a backup' : 'You are in'}</span>${admin() ? `<span class="sp"></span><button class="dan" data-l="del"${dis}>Take it down</button>` : ''}`
+      : `${clsSel('clj-' + r.id, myCls())}<button class="pri" data-l="${free ? 'join' : 'alt'}"${dis}>${free ? 'Join' : 'Join as backup'}</button>${free ? `<button data-l="alt"${dis}>Backup</button>` : ''}${admin() ? `<span class="sp"></span><button class="dan" data-l="del"${dis}>Take it down</button>` : ''}`}</div></div></div>`;
+  }
+  function runsTab() {
+    if (!st.lfg) return st.lfgErr ? `<div class="warn err">${esc(st.lfgErr)} <button data-l="again">Try again</button></div>` : '<div class="lrs">' + '<div class="skel" style="height:260px"></div>'.repeat(3) + '</div>';
+    const L = st.lfg.runs;
+    const top = st.lf ? runForm() : L.length ? `<div class="tbar"><button class="pri" data-l="new">Post a run</button><span class="mute">Only people in your clan can see these.</span></div>` : '';
+    return (st.lfgErr ? `<div class="warn err">${esc(st.lfgErr)}</div>` : '') + top + (L.length ? `<div class="lrs">${L.map(runCard).join('')}</div>` : st.lf ? '' : '<div class="clcard lempty"><b>No runs posted yet</b><span>Pick a raid, a dungeon or anything else and a time. Clanmates see it here and grab a spot.</span><button class="pri" data-l="new">Post a run</button></div>');
+  }
+  function runClick(t) {
+    const a = t.dataset.l, card = t.closest('[data-run]'), r = card && st.lfg && st.lfg.runs.find((x) => x.id === card.dataset.run), f = st.lf;
+    if (t.dataset.lt !== undefined) { const k = t.dataset.lt; let at; if (k === 'tm') { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(20, 0, 0, 0); at = +d; } else at = k === '0' ? Date.now() : Date.now() + +k; f.at = loc(at); draw(); return; }
+    if (a === 'again') { st.lfgErr = ''; draw(); lfgLoad(); }
+    else if (a === 'new') { const g = runG()[0]; st.lf = { k: g ? g.id : 'x', act: '', at: loc(nextHalf(1800e3)), size: g ? g.players || 6 : 6, note: '' }; draw(); const n = document.getElementById('cll-k'); if (n) n.focus(); }
+    else if (a === 'close') { st.lf = null; draw(); }
+    else if (a === 'save') {
+      const at = +new Date(f.at), q = actOf(f.k), act = f.k === 'x' ? f.act.trim() : q ? q.n : '';
+      if (!f.id && !act) { say('Say what you are running.', 'err'); return; }
+      if (!at || at < Date.now() - 30 * 60e3) { say('Pick a start time that has not passed yet.', 'err'); return; }
+      const c = document.getElementById('cll-cls'); if (c) localStorage.setItem('gt.lfgcls', c.value);
+      lfgDo(f.id ? { a: 'edit', id: f.id, at, size: +f.size, note: f.note } : { a: 'post', k: f.k === 'x' ? '' : f.k, act, at, size: +f.size, note: f.note, cls: myCls() }, f.id ? 'Run changed.' : 'Your run is up. Your clan can see it now.').then((ok) => { if (ok) { st.lf = null; draw(); lfgArt(); } });
+    } else if (!r) return;
+    else if (a === 'join' || a === 'alt') { const c = document.getElementById('clj-' + r.id); if (c) localStorage.setItem('gt.lfgcls', c.value); const had = r.in.find((x) => x.mid === st.lfg.me); lfgDo({ a: 'join', id: r.id, cls: c || !had ? myCls() : had.cls, ...(a === 'alt' ? { alt: 1 } : {}) }, a === 'alt' ? 'You are a backup for ' + esc(r.act) + '.' : 'You are in for ' + esc(r.act) + '.'); }
+    else if (a === 'leave') lfgDo({ a: 'leave', id: r.id }, 'You left the run.');
+    else if (a === 'drop') { const x = r.in.find((q) => q.mid === t.dataset.who); if (x) ask(`Remove ${esc(x.n)}?`, `${esc(x.n)} loses their spot in ${esc(r.act)}.`, 'Remove', '', () => lfgDo({ a: 'drop', id: r.id, who: x.mid })); }
+    else if (a === 'edit') { st.lf = { id: r.id, k: r.k || 'x', act: r.act, at: loc(r.at), size: r.size, note: r.note || '' }; draw(); const n = s.querySelector('.lform'); if (n) n.scrollIntoView({ block: 'center' }); }
+    else if (a === 'del') ask(`Take down ${esc(r.act)}?`, 'It disappears for everyone, along with the people who joined.', 'Take it down', '', () => lfgDo({ a: 'del', id: r.id }, 'The run is gone.'));
+  }
+
   const rank = (t) => `<span class="rk r${t}">${esc(RANK[t] || 'Member')}</span>`;
   function head(g) {
     const lv = g.prog.find((p) => p.h === 584850370) || g.prog[0];
@@ -210,7 +314,7 @@ ${p.wkl ? `<div class="clbar wk"><i style="width:${pc(p.wk, p.wkl)}%"></i></div>
   }
   function tabs(g) {
     const pend = (st.lists.pending || []).length;
-    const T = [['roster', 'Roster', g.members.length], ...(admin() ? [['req', 'Join requests', pend, pend > 0], ['inv', 'Invites', (st.lists.invited || []).length || ''], ['ban', 'Banned', (st.lists.banned || []).length || '']] : []), ['info', admin() ? 'Clan details' : 'About']];
+    const T = [['roster', 'Roster', g.members.length], ...(gt.clanLfg && !st.lfgOff && (st.lfg || st.lfgErr) ? [['runs', 'Runs', (st.lfg && st.lfg.runs.length) || '']] : []), ...(admin() ? [['req', 'Join requests', pend, pend > 0], ['inv', 'Invites', (st.lists.invited || []).length || ''], ['ban', 'Banned', (st.lists.banned || []).length || '']] : []), ['info', admin() ? 'Clan details' : 'About']];
     return `<div class="ctabs" role="tablist">${T.map(([k, n, c, hot]) => `<button role="tab" data-ct="${k}" class="${st.tab === k ? 'on' : ''}" aria-selected="${st.tab === k}">${n}${c !== undefined && c !== '' ? `<i class="${hot ? 'hot' : ''}">${num(c)}</i>` : ''}</button>`).join('')}</div>`;
   }
   const RF = [['all', 'Everyone', () => true], ['on', 'Online', (m) => m.on], ['adm', 'Founder and admins', (m) => m.type >= 3], ['mem', 'Members', (m) => m.type === 2], ['beg', 'Beginners', (m) => m.type === 1]];
@@ -300,12 +404,13 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
   let drawn = '';
   function draw() {
     if (!s.classList.contains('on') && drawn) return;
+    if (document.activeElement && document.activeElement.id === 'cll-at') return;
     const g = st.g;
     let h;
     if (!g) h = st.err ? `<div class="warn err">Could not load your clan: ${esc(st.err)} <button data-c="refresh">Try again</button></div>` : `<div class="clhero"></div><div style="height:12px"></div><div class="rost">${'<div class="skel"></div>'.repeat(8)}</div>`;
     else if (g.none) h = noClan(g);
     else {
-      const body = st.tab === 'req' && admin() ? reqTab() : st.tab === 'inv' && admin() ? invTab() : st.tab === 'ban' && admin() ? banTab() : st.tab === 'info' ? infoTab(g) : roster(g);
+      const body = st.tab === 'runs' && !st.lfgOff ? runsTab() : st.tab === 'req' && admin() ? reqTab() : st.tab === 'inv' && admin() ? invTab() : st.tab === 'ban' && admin() ? banTab() : st.tab === 'info' ? infoTab(g) : roster(g);
       h = head(g) + (st.err ? `<div class="warn err" style="margin-top:12px">Could not refresh: ${esc(st.err)}</div>` : '') + progress(g) + tabs(g) + body;
     }
     const note = st.note ? `<div class="warn ${st.note.kind === 'err' ? 'err' : 'good'}" role="status">${st.note.t}</div>` : '';
@@ -337,6 +442,7 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
     const t = e.target.closest('button,[data-ct],[data-rf]'); if (!t || !s.contains(t)) { if (st.menu) { st.menu = ''; draw(); } return; }
     if (t.closest('.dlg')) return;
     const g = st.g;
+    if (t.dataset.l || t.dataset.lt !== undefined) { t.blur(); runClick(t); return; }
     if (t.dataset.ct) { st.tab = t.dataset.ct; st.menu = ''; draw(); if (t.dataset.ct === 'inv' && !st.lists.invited) list('invited'); if (t.dataset.ct === 'ban' && !st.lists.banned) list('banned'); if (t.dataset.ct === 'req') list('pending', !!st.lists.pending); return; }
     if (t.dataset.rf) { st.rf = t.dataset.rf; draw(); return; }
     if (t.dataset.menu) { st.menu = st.menu === t.dataset.menu ? '' : t.dataset.menu; draw(); return; }
@@ -376,11 +482,15 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
     if (t.id === 'clq') { st.q = t.value; draw(); }
     else if (t.id === 'clfind') st.find.q = t.value;
     else if (t.id === 'clsrch') st.srch.q = t.value;
+    else if (/^cll-(at|act|note)$/.test(t.id) && st.lf) st.lf[t.id.slice(4)] = t.value;
     else if (/^cle-/.test(t.id)) { const g = st.g; st.edit = st.edit || { name: g.name, call: g.call, motto: g.motto, about: g.about, join: g.join }; st.edit[t.id.slice(4)] = t.value; }
   });
   s.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'clsort') { st.sort = t.value; if (t.value === 'xp' && !st.xp) loadXp(); draw(); }
+    if (/^cl[lj]-/.test(t.id) && (t.id === 'cll-cls' || t.id.startsWith('clj-'))) localStorage.setItem('gt.lfgcls', t.value);
+    else if (t.id === 'cll-k' && st.lf) { st.lf.k = t.value; const q = actOf(t.value); if (q) st.lf.size = q.size; draw(); }
+    else if (t.id === 'cll-size' && st.lf) st.lf.size = +t.value;
+    else if (t.id === 'clsort') { st.sort = t.value; if (t.value === 'xp' && !st.xp) loadXp(); draw(); }
     else if (t.id === 'cle-join') { const g = st.g; st.edit = st.edit || { name: g.name, call: g.call, motto: g.motto, about: g.about, join: g.join }; st.edit.join = +t.value; }
   });
   s.addEventListener('keydown', (e) => {
@@ -421,6 +531,6 @@ ${canAct(m) || (my() === 5 && !isMe(m)) ? `<button class="more" data-menu="${esc
   let tick = 0;
   const onOpen = () => { drawn = ''; draw(); if (!st.g || st.err || Date.now() - (st.g.at || 0) > 60000) load(false); else profs(false); };
   new MutationObserver(() => { if (s.classList.contains('on')) onOpen(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
-  setInterval(() => { if (!s.classList.contains('on') || document.hidden || st.busy || st.menu || document.querySelector('#clan .dlg')) return; if (++tick % 2 === 0) load(false); }, 60000);
+  setInterval(() => { if (!s.classList.contains('on') || document.hidden || st.busy || st.menu || document.querySelector('#clan .dlg')) return; if (st.g && !st.g.none) lfgLoad(); if (++tick % 2 === 0) load(false); }, 60000);
   if (s.classList.contains('on')) onOpen();
 })();

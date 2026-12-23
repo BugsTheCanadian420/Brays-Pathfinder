@@ -175,11 +175,13 @@ async function fresh() {
   const c = rd();
   if (!c.tok) throw new Error('Not signed in');
   if (Date.now() < c.tok.exp - 60000) return;
+  let net = 0;
   if (c.tok.refresh && Date.now() < c.tok.rexp) {
-    try { await tokenReq({ grant_type: 'refresh_token', refresh_token: c.tok.refresh, ...(isForeign(c.tok, c) ? { ftok: c.tok } : {}) }); return; } catch (e) {   }
+    try { await tokenReq({ grant_type: 'refresh_token', refresh_token: c.tok.refresh, ...(isForeign(c.tok, c) ? { ftok: c.tok } : {}) }); return; } catch (e) { net = /failed to fetch|fetch failed|load failed|networkerror|network ?error|timed? ?out|HTTP 5\d\d/i.test(String((e && e.message) || e));   }
   }
+  if (net && (WEB || isForeign(c.tok, c))) throw new Error('Could not reach the internet.');
   if (isForeign(c.tok, c)) throw new Error('This Bungie account was added on the ' + (c.tok.app === 'web' ? 'website' : 'PC app') + ' and its sign-in has run out. Sign in to it here once (Settings > Accounts > Add a Bungie account).');
-  if (!(await silentAuth())) throw new Error('Session expired. Sign in again.');
+  if (!(await silentAuth())) throw new Error(net ? 'Could not reach the internet.' : 'Session expired. Sign in again.');
 }
 async function cookieLog(tag) {
   try {
@@ -648,7 +650,9 @@ async function ratMerge(d) {
   const df = await defs(), nm = (h) => (df.p[h] ? ratName(df.p[h].n) : ''), names = {}, cb = {};
   for (const [h, v] of Object.entries(d.perks)) { const n = nm(h); if (!n) continue; const o = names[n] || (names[n] = { s: 0, p: 0 }); o.s += +v.s || 0; o.p += +v.p || 0; }
   for (const [a, b, n] of d.combos || []) { const na = nm(a), nb = nm(b); if (!na || !nb || na === nb) continue; const k = na < nb ? na + '|' + nb : nb + '|' + na; if (cb[k]) cb[k][2] += n; else cb[k] = [a, b, n, df.p[a].n, df.p[b].n]; }
-  return { ...d, names, combos: Object.values(cb).sort((x, y) => y[2] - x[2]) };
+  const by = {};
+  for (const m of ['pve', 'pvp']) { const q = d.modes && d.modes[m]; if (!d.modes) break; const o = { n: (q && +q.n) || 0, names: {} }; for (const [h, c] of Object.entries((q && q.perks) || {})) { const n = nm(h); if (n) o.names[n] = (o.names[n] || 0) + (+c || 0); } by[m] = o; }
+  return { ...d, names, ...(d.modes ? { by } : {}), combos: Object.values(cb).sort((x, y) => y[2] - x[2]) };
 }
 async function ratGet(h) {
   const u = ratingsUrl(); if (!u) return null;
@@ -1013,17 +1017,17 @@ async function muCall(method, p, body, raw) {
 const MU_TK = /^(\d+\.[a-f0-9]{24}|v1\.\d{9,11}\.[a-z]{1,20}\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64}|v2\.\d{9,11}\.[a-z]{1,20}\.[01]\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64})$/;
 let MUD = null;
 const muDekiOk = (d) => d && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(d.base || '')) && MU_TK.test(String(d.pass || '')) && /^v[12]\./.test(d.pass);
-async function muDeki(method, p, body, raw, d) {
+async function muDeki(method, p, body, raw, d, ms) {
   d = d || MUD; if (!d) throw new Error('The music server is offline.');
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), raw ? 120e3 : 6e3);
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (raw ? 120e3 : 6e3));
   try {
     const r = await fetch(d.base + p, { method, signal: ac.signal, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', Accept: 'application/json', 'X-Deki-Pass': d.pass }, body: raw || (body ? JSON.stringify(body) : undefined) });
     const j = await readJson(r).catch(() => ({}));
     if (!r.ok) throw new Error((j && j.message) || 'The music server said no (' + r.status + ').');
     return { ...j, tk: d.pass, base: d.base, host: 'deki', off: false };
-  } catch (e) { if (e && e.name === 'AbortError') throw new Error('The music server is not answering. Deki\'s PC may be down.'); throw e; } finally { clearTimeout(t); }
+  } catch (e) { if (e && e.name === 'AbortError') throw new Error('The music server is not answering. Try again in a minute.'); throw e; } finally { clearTimeout(t); }
 }
-const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0, sec: x.sec ? 1 : 0 })), sec: !!j.sec, tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', off: !!j.off });
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0, sec: x.sec ? 1 : 0 })), sec: !!j.sec, tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', where: j.where === 'cf' ? 'cf' : '', off: !!j.off });
 const muEither = async (method, p, body, raw) => muSongs(MUD ? await muDeki(method, p, body, raw) : await muCall(method, p, body, raw));
 H('mu:list', async () => {
   const j = await muCall('GET', '/music');
@@ -1039,7 +1043,7 @@ H('mu:add', async (e, v) => {
   if (v.s && MUD) q.set('s', '1');
   return muEither('POST', '/music?' + q.toString(), null, buf);
 });
-H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); if (typeof v.sec === 'boolean') { if (!MUD) throw new Error('Secret songs need the music server on Deki\'s PC.'); return muEither('POST', '/music/meta', { id, sec: v.sec }); } return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); if (typeof v.sec === 'boolean') { if (!MUD) throw new Error('Secret songs need the music server, and it is offline right now.'); return muEither('POST', '/music/meta', { id, sec: v.sec }); } return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
 H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muEither('POST', '/music/c/' + id, { img }); });
 H('mu:raw', async (e, v) => {
   OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 400); if (!/^[a-f0-9]{12}$/.test(id) || !MU_TK.test(tk)) throw bad();
@@ -1047,7 +1051,8 @@ H('mu:raw', async (e, v) => {
   const r = await fetch(base + '/music/' + id + '?tk=' + encodeURIComponent(tk)); if (!r.ok) throw new Error('Could not read the song (' + r.status + ').');
   const b = await r.arrayBuffer(); if (b.byteLength > (dk ? 51 : 16) * 1048576) throw bad(); return b;
 });
-H('mu:ai', async (e, v) => { OBJ(v); if (!MUD) throw new Error('AI covers need the music server on Deki\'s PC.'); const ids = Array.isArray(v.ids) ? ARR(v.ids, 2000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) : null; const r = await muDeki(ids ? 'POST' : 'GET', '/music/ai', ids ? { ids } : null); return { queued: Number(r.queued) || 0, done: Number(r.done) || 0, failed: Number(r.failed) || 0, last: String(r.last || '').slice(0, 200), key: !!r.key }; });
+H('mu:ai', async (e, v) => { OBJ(v); if (!MUD) throw new Error('AI covers need the music server.'); const ids = Array.isArray(v.ids) ? ARR(v.ids, 2000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) : null; const r = await muDeki(ids ? 'POST' : 'GET', '/music/ai', ids ? { ids } : null); return { queued: Number(r.queued) || 0, done: Number(r.done) || 0, failed: Number(r.failed) || 0, last: String(r.last || '').slice(0, 200), key: !!r.key }; });
+H('mu:move', async (e, v) => { OBJ(v); if (!MUD) throw new Error('The music server is offline.'); const r = await muDeki(v.go || v.back ? 'POST' : 'GET', '/music/move', v.back ? { back: 1 } : v.go ? {} : null, null, null, 150e3); if (typeof r.ready !== 'boolean') throw new Error('Not ready yet.'); return { ready: r.ready, have: Number(r.have) || 0, total: Number(r.total) || 0 }; });
 H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('DELETE', '/music/' + id); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
@@ -2691,6 +2696,20 @@ async function clanLoad(force) {
   try { CLAN.g = await CLAN.p; CLAN.at = Date.now(); CLAN.mid = String(M.membershipId); return CLAN.g; } finally { CLAN.p = null; }
 }
 H('clan:get', async (e, v) => clanLoad(!!(v && v.force)));
+H('clan:lfg', async (e, v) => {
+  OBJ(v); const b = { a: TXT(v.a, 10) };
+  if (v.id !== undefined) { b.id = TXT(v.id, 12); if (!/^[A-Za-z0-9]{5,12}$/.test(b.id)) throw bad(); }
+  if (v.who !== undefined) b.who = ID(v.who);
+  for (const [k, n] of [['k', 24], ['act', 60], ['note', 200]]) if (v[k] !== undefined) b[k] = TXT(v[k], n);
+  for (const k of ['at', 'size', 'cls']) if (v[k] !== undefined) { if (!Number.isSafeInteger(v[k])) throw bad(); b[k] = v[k]; }
+  if (v.alt) b.alt = 1;
+  const u = syncUrl(); if (!u) throw new Error('off');
+  await fresh(); await ensureM(); b.mt = Number(M.membershipType); b.mid = String(M.membershipId);
+  let r; try { r = await fetch(u.replace(/\/sync$/, '/lfg'), { method: 'POST', headers: { Authorization: 'Bearer ' + rd().tok.access, ...pfApp(), Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); } catch (er) { throw new Error('Could not reach Pathfinder. Check your internet and try again.'); }
+  const j = await readJson(r).catch(() => null);
+  if (!r.ok || !j || !Array.isArray(j.runs)) { const c = String((j && j.error) || ''); throw new Error(c === 'off' || c === 'not_found' || (!c && r.status === 404) ? 'off' : String((j && j.message) || 'Clan runs did not load. Try again in a minute.').slice(0, 200)); }
+  return { ...j, me: b.mid };
+});
 H('clan:prof', async (e, v) => {
   OBJ(v); const list = ARR(v.list, 120).map((x) => ({ mt: INT(x.mt, 1, 254), mid: ID(x.mid) }));
   const out = {};
@@ -4429,21 +4448,33 @@ H('fd:weapon', async (e, v) => {
 H('fd:pop', async (e, v) => {
   OBJ(v); const h = HASH(v.h), df = await defs(), cols = fdCols(df, h), r = v.noPop ? null : await ratGet(h);
   const ex = ARR(v.ex || [], 2).map((q) => ARR(q, 40).map(HASH));
-  const t = r && r.seen ? (+r.seen.s || 0) + (+r.seen.p || 0) : 0, N = (r && r.names) || {};
-  const out = cols.filter((c) => c.opts.length > 1).map((c) => {
-    const pop = c.opts.map((o) => { const q = N[ratName(o.n)]; return { n: o.n, i: o.i || '', pct: q && t ? Math.round(((q.s + q.p) / t) * 100) : 0 }; }).filter((o) => o.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const t = r && r.seen ? (+r.seen.s || 0) + (+r.seen.p || 0) : 0, N = {}, C = cols.filter((c) => c.opts.length > 1);
+  for (const [n, q] of Object.entries((r && r.names) || {})) N[n] = q.s + q.p;
+  const top = (c, W, tot) => c.opts.map((o) => ({ n: o.n, i: o.i || '', pct: tot ? Math.round(((W[ratName(o.n)] || 0) / tot) * 100) : 0 })).filter((o) => o.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const pcts = (W, tot) => { const p = {}; if (tot) for (const [n, q] of Object.entries(W)) p[n] = Math.round((q / tot) * 100); return p; };
+  const out = C.map((c) => {
+    const pop = top(c, N, t);
     return { l: c.label, pop, ex: ex.map((q) => { const w = new Set(q.map((x) => (df.p[x] ? ratName(df.p[x].n) : ''))); return c.opts.filter((o) => w.has(ratName(o.n))).slice(0, 3).map((o) => ({ n: o.n, i: o.i || '' })); }) };
   });
   const cb = r && r.combos && r.combos[0] && r.seen.s >= 30 ? { a: r.combos[0][3], b: r.combos[0][4], pct: Math.round((r.combos[0][2] / r.seen.s) * 100) } : null;
-  const pct = {}; if (t) for (const [n, q] of Object.entries(N)) pct[n] = Math.round(((q.s + q.p) / t) * 100);
-  return { t, cols: out, combo: cb, pct, on: !v.noPop && !!r };
+  let by = null; if (r && r.by) { by = {}; for (const m of ['pve', 'pvp']) { const q = r.by[m]; by[m] = { t: q.n, cols: C.map((c) => ({ l: c.label, pop: top(c, q.names, q.n) })), pct: pcts(q.names, q.n) }; } }
+  return { t, cols: out, combo: cb, pct: pcts(N, t), by, on: !v.noPop && !!r };
 });
 let FDR = null;
+function wBase(df, h) {
+  const o = {}, rnd = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r; };
+  (wStats(df, h) || []).forEach((s) => {
+    const ip = s.ip || []; let v = Math.max(0, Math.round(s.b));
+    if (ip.length) { const b0 = Math.min(s.b, s.max || 100); let e = ip.findIndex((p) => p[0] > b0); if (e < 0) e = ip.length - 1; const a = ip[Math.max(0, e - 1)], b = ip[e], g = b[0] - a[0], w = g === 0 ? a[1] : a[1] + ((b0 - a[0]) / g) * (b[1] - a[1]); v = Math.max(0, /^magazine$/i.test(s.n) ? Math.round(w) : rnd(w)); }
+    if (v) o[s.n] = v;
+  });
+  return o;
+}
 function fdRollIx(df) {
   if (FDR && FDR.v === df.v) return FDR;
   const ws = fdGroups(df).map((g) => {
     const cols = fdCols(df, g.h).map((c) => ({ l: c.label, s: new Set(c.opts.map((o) => o.n.toLowerCase())) }));
-    return { g, cols, frl: (g.fr || '').toLowerCase() };
+    return { g, cols, frl: (g.fr || '').toLowerCase(), sv: wBase(df, g.h) };
   });
   return (FDR = { v: df.v, ws });
 }
@@ -4466,6 +4497,9 @@ H('fd:roll', async (e, v) => {
   const groups = ARR(v.groups || [], 6).map((gr) => ARR(gr, 12).map((n) => TXT(n, 80).trim().toLowerCase()).filter(Boolean)).filter((gr) => gr.length);
   const f = v.f && typeof v.f === 'object' ? v.f : {};
   const want = (k) => (f[k] === undefined || f[k] === '' ? null : String(f[k]));
+  const num = (x) => (x === '' || x === null || x === undefined || !Number.isFinite(+x) ? null : +x);
+  const sts = ARR(f.sts || [], 5).map((q) => { const a = ARR(q, 3); return [TXT(a[0], 40), num(a[1]), num(a[2])]; }).filter((q) => q[0]);
+  const sby = v.sby ? TXT(v.sby, 40) : '', sdir = v.sdir === 'asc' ? 1 : -1;
   const out = []; let total = 0;
   for (const w of R.ws) {
     const g = w.g;
@@ -4477,15 +4511,17 @@ H('fd:roll', async (e, v) => {
     if (want('fr') && g.fr !== want('fr')) continue;
     if (want('rel') && String(Math.floor((g.rv || 0) / 100)) !== want('rel')) continue;
     const cat = fdSrcCat(g); if (want('src') && cat !== want('src')) continue;
+    if (sts.some(([n, a, b]) => w.sv[n] === undefined || (a !== null && w.sv[n] < a) || (b !== null && w.sv[n] > b)) || (sby && w.sv[sby] === undefined)) continue;
     const mt = groups.length ? fdFit(w, groups) : [];
     if (!mt) continue;
     total++;
-    if (out.length < 400) out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]) });
+    out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]), sv: w.sv });
   }
-  out.sort((a, b) => (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  out.sort((a, b) => (sby ? (a.sv[sby] - b.sv[sby]) * sdir : 0) || (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  out.length = Math.min(out.length, 400);
   await fdAddVs(df, out);
   const uniq = (fn) => [...new Set(R.ws.map((x) => fn(x.g)).filter((x) => x !== '' && x !== undefined && x !== null && x !== 0))];
-  return { total, weapons: out, facets: { t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
+  return { total, weapons: out, facets: { st: [...new Set(R.ws.flatMap((x) => Object.keys(x.sv)))].sort(), t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
 });
 H('fd:names', async () => {
   const df = await defs(), X = fdIndex(df), out = [];

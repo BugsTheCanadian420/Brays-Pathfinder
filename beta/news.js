@@ -7,6 +7,14 @@
 
   const ALL = [
     { id: 71, v: '0.3.71', items: [
+      'Vault cleanup got rebuilt (the bin button in Inventory). It only ticks true doubles for you now, where your other copy has every perk or stat. Weaker copies show up side by side with the one you\'d keep, with the perks you\'d lose in gold.',
+      'Vault cleanup leaves your loadouts, locked gear, god rolls and anything you tagged Keep or Favorite alone. Tag what you don\'t want, then bring it all to a character with one click so you can dismantle it in game. There\'s an Undo too.',
+      'Fixed: Vault cleanup used to call two copies of a gun duplicates even when they had different perks.',
+      'Sort your drops automatically: Settings > Reminders & farming > Rules for new drops. Make your own rules, like keep and lock anything off your wish lists or junk true doubles, and new weapons and armor get tagged the moment they land while Pathfinder is open. Every one it sorted is listed with an Undo.',
+      'The Roll finder can filter by stats now. Set a range for Range, Rounds Per Minute, Handling or any other stat, and sort by whichever one you care about.',
+      'Compare weapons side by side: hit the compare button on up to 4 weapons in the Finder and see their stats, perks and where to get them in one window.',
+      'The website opens faster when you come back to it, and it opens without internet too, with your vault the way it was last time. Updates only download what changed.',
+      'Fewer tabs: God rolls, Finder and Wish list maker now live together in one Weapons tab.',
       'Settings got cleaned up, so everything is where you\'d look for it. Interface scale is in Appearance with the rest of how the app looks, and the weapon and armor pop-ups and community perk ratings are in Item display. Inventory display is just your inventory now, split into short groups.',
       'New drop alerts moved to Settings > Reminders & farming, and Reset all settings moved to Settings > Backup.',
       'New pictures on the interface style cards in Settings > Appearance: a crystal splitting light for Custom, an exploding star for Bray, a citadel under the northern lights for Manta and Earth for Orbit. The cards are bigger too, so you can actually see them.',
@@ -217,7 +225,7 @@
     ] },
     { id: 8, v: '0.3.8', date: 'Nov 7, 2026', items: [
       'Share links show a preview in Discord.',
-      'Vault cleanup (the bin button in Inventory) finds trash rolls, duplicates and low stat armor.',
+      'Vault cleanup (the bin button in Inventory) finds true doubles, weaker copies and low stat armor.',
       'Drag equipped gear to another character or the vault.',
       'Wish lists sync between the PC app and the website.',
       'Add the website to your phone\'s home screen, or grab the PC app with Get the app.',
@@ -292,6 +300,7 @@
     organizer: ['Organizer', 'Sort and compare every weapon and armor piece you own.'],
     optimizer: ['Optimizer', 'Find the best armor for a build.'],
     godrolls: ['God rolls', 'Your weapons graded with your wish lists, next to what most people run. A thumbs up means keep it.'],
+    weapons: ['Weapons', 'God rolls, the Finder and the Wish list maker in one tab: grade what you own, look up any weapon and compare them, or make your own rolls.'],
     finder: ['Finder', 'Every perk a weapon can roll, every weapon that can roll a perk, and where to get it.'],
     wishmaker: ['Wish list maker', 'Make wish list rolls for any weapon.'],
   };
@@ -316,14 +325,14 @@
     { c: 'Welcome', t: 'Welcome to Pathfinder', b: 'A quick look around: your tabs, your gear, the tools and where every setting lives. It takes about two minutes. Use Next and Back, or the arrow keys. Esc ends it, and you can take it again any time from Settings > About &amp; help.' },
     { c: 'Getting around', t: 'Your tabs', q: one('#gtmore', '#gtw-tabs', '#nav'), b: 'Every tab starts here. On a wide window the main tabs sit on the bar and the rest are under More. On a narrower window, click the tab name for the whole list, and on a phone the tabs run along the bottom of the screen. Drag a tab to move it, and hide the ones you don\'t use in Settings > Appearance > Tabs.' },
     { c: 'Getting around', t: 'Search', q: one('#vq', '#gtsrch', '#gtsq'), b: 'Search like you would in DIM: item names, perks, or filters such as <code>is:handcannon</code>, <code>is:godroll</code> and <code>tag:junk</code>. The star keeps searches you use a lot. On a phone, the magnifier opens it.' },
-    { c: 'Inventory', t: 'Inventory tools', q: () => { const a = all('header.gtbar button.ib')(); return a.length ? a : one('#gtvm')(); }, b: 'Quick actions for your vault. On a phone they live under the ⋯ button.', list: [['Saved searches', 'The searches you starred.'], ['Farming mode', 'Keeps moving spare weapons and armor to the vault.'], ['Vault cleanup', 'Trash rolls, duplicates and low-stat gear you can let go.'], ['Select several', 'Pick many items at once. Ctrl+click works any time.'], ['Loadouts', 'Your saved sets of gear.'], ['Help', 'Every search filter and keyboard shortcut.'], ['Reload', 'Fresh data from Bungie.']] },
+    { c: 'Inventory', t: 'Inventory tools', q: () => { const a = all('header.gtbar button.ib')(); return a.length ? a : one('#gtvm')(); }, b: 'Quick actions for your vault. On a phone they live under the ⋯ button.', list: [['Saved searches', 'The searches you starred.'], ['Farming mode', 'Keeps moving spare weapons and armor to the vault.'], ['Vault cleanup', 'Trash rolls, true doubles, weaker copies and low-stat gear you can let go.'], ['Select several', 'Pick many items at once. Ctrl+click works any time.'], ['Loadouts', 'Your saved sets of gear.'], ['Help', 'Every search filter and keyboard shortcut.'], ['Reload', 'Fresh data from Bungie.']] },
     { c: 'Inventory', t: 'Characters and vault', q: all('#vault .cht'), b: 'Each column is one of your characters, with the vault on the right. The headers show Power and stats, and the vault\'s shows your currencies and how full it is.' },
     { c: 'Inventory', t: 'Your gear', q: one('#vgrid .eq [data-id]', '#vgrid [data-id]'), b: 'Click an item to see its perks, stats and wish list grade, and to tag, move or equip it. Drag it onto a character or the vault to move it. A thumbs up means one of your wish lists likes the roll.' },
     { c: 'Inventory', t: 'Postmaster', q: byText('#vault button', /Collect Postmaster/), b: 'Items you missed wait in the postmaster. Collect Postmaster pulls them out for that character. Settings > Farming can warn you before it fills up.' },
     { c: 'The tabs', t: 'Gear and loadouts', tabs: ['home', 'vault', 'loadouts', 'builds'], b: 'Click any tab to go there now.' },
     { c: 'The tabs', t: 'Progress', tabs: ['triumphs', 'collections', 'activity', 'report', 'targets'] },
     { c: 'The tabs', t: 'Clan, guides and the Hub', tabs: ['clan', 'guides', 'hub', 'check', 'notes'] },
-    { c: 'The tabs', t: 'Gear tools', tabs: ['organizer', 'optimizer', 'godrolls', 'finder', 'wishmaker'] },
+    { c: 'The tabs', t: 'Gear tools', tabs: ['organizer', 'optimizer', 'weapons'] },
     { c: 'Settings', t: 'Your account menu', q: one('#gtpfn'), b: 'Settings, help from the Pathfinder team, the PC app, and signing in or out of Bungie and your Pathfinder account. A Pathfinder account keeps your settings, tags and loadouts on every device.' },
     { c: 'Settings', t: 'Everything you can change', sets: true, b: 'Settings has a list of sections on the left. Here is what each one covers:' },
     { c: 'Help', t: 'Notepad and help', q: all('#gtnfab, #gthfab'), b: 'The Notepad stays open on any tab (Shift+N opens it too). The headset button asks the Pathfinder team a question, reports a bug or suggests an idea, and the answer comes back right here.' },

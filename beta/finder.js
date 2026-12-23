@@ -299,6 +299,15 @@
 #finder .rff .rfclr{margin-left:auto}
 #finder .fdtag.mt{background:color-mix(in srgb,#5ec8e5 18%,transparent);color:#cdeefa}#finder .fdtag.mt i{font-style:normal;color:#8fb6c4;margin-left:4px}
 #finder .fdw{max-width:none;margin:0 0 32px}
+#finder .rfst>b{font-size:13px;color:#fff}#finder .rfst small{color:#8b929c;font-size:12.5px}#finder .rfs{display:inline-flex;align-items:center;gap:6px}#finder .rfs em{font-style:normal;color:#8b929c;font-size:12.5px}#finder .rfs input{width:72px;height:34px;margin:0!important;border-radius:9px!important;padding:0 8px!important;box-sizing:border-box}#finder .rfs button:not(.g){all:unset;cursor:pointer;color:#9aa1ab;font-size:18px;padding:0 6px}#finder .rfs button:not(.g):hover{color:#fff}
+#finder .fdtag.st{background:rgba(232,184,74,.16);color:#ffe2a0}#finder .fdtag.st i{font-style:normal;font-weight:700;color:#fff;margin-left:5px}
+#finder .fdcw{position:relative;display:flex;min-width:0}#finder .fdcw>.fdc{flex:1;min-width:0}#finder .fdcw .fdn{padding-right:30px}#finder .rff select{padding-top:0!important;padding-bottom:0!important;line-height:32px}#finder .rfst button.g{white-space:nowrap}#finder .fdcmp{position:absolute;top:12px;right:12px;z-index:1;width:30px;height:30px;min-width:0;min-height:0;padding:0!important;margin:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--g-line,#3a3d43);background:rgba(0,0,0,.35);color:#c9ced6;cursor:pointer}#finder .fdcmp:hover{color:#fff;border-color:#6a707a}#finder .fdcmp.on{background:#e8b84a;border-color:#e8b84a;color:#1a1206;font-weight:700}
+#fdcb{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:8800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 12px;border:1px solid var(--g-line,#3a3d43);border-radius:14px;background:var(--g-solid,#14161b);box-shadow:0 14px 40px rgba(0,0,0,.6);color:#fff}#fdcb span{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border-radius:9px;background:rgba(255,255,255,.07);font-size:13px}#fdcb img{width:28px;height:28px;border-radius:5px}#fdcb span button{all:unset;cursor:pointer;padding:2px 8px;font-size:17px;color:#a9afb9}#fdcb span button:hover{color:#fff}:root[data-uin="orbit"]:not(.gtnarrow) #fdcb{bottom:96px}
+#fdcm{position:fixed;inset:0;z-index:9200;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;box-sizing:border-box;background:rgba(5,6,8,.74);overflow:auto;outline:0}#fdcm .fcp{width:min(1320px,100%);max-height:92vh;display:flex;flex-direction:column;box-sizing:border-box;padding:18px 22px 22px;border-radius:16px;border:1px solid var(--g-line,#3a3d43);background:var(--g-solid,#14161b);color:#e6e7ea}#fdcm .fch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#fdcm .fch h3{margin:0;font-size:21px;color:#fff}#fdcm .fvx{position:static;width:36px;height:36px;border-radius:9px;border:1px solid var(--g-line,#3a3d43);background:rgba(255,255,255,.05);color:#fff;cursor:pointer}
+#fdcm .fcg{display:grid;grid-template-columns:150px repeat(var(--n),minmax(210px,1fr));overflow:auto;min-height:0}#fdcm .fcg>div{padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;min-width:0}#fdcm .fcl{color:#a9afb9;position:sticky;left:0;background:var(--g-solid,#14161b);z-index:1}#fdcm .fct{display:flex;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:2;background:var(--g-solid,#14161b)}#fdcm .fcg>.fcl:first-child{top:0;z-index:3}#fdcm .fct .fdic{position:relative;width:56px;height:56px;flex:none;border-radius:8px;overflow:hidden}#fdcm .fct .fdic img{position:absolute;inset:0;width:100%;height:100%}#fdcm .fct b{display:block;font-size:16px;color:#fff}#fdcm .fct small{display:flex;gap:5px;flex-wrap:wrap;color:#a9afb9;font-size:12.5px;margin:2px 0 6px}#fdcm .fct small i{font-style:normal}
+#fdcm .fcs{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;padding-top:16px!important;font-weight:700;color:#fff;font-size:15px!important}#fdcm .fcs small{font-weight:400;color:#a9afb9;font-size:12.5px}#fdcm .fcc:has(>em){display:flex;align-items:center;gap:10px}#fdcm .fcc>b{min-width:34px;color:#e6e7ea;font-variant-numeric:tabular-nums}#fdcm .fcc>b.top{color:#ffd77a}#fdcm .fcc>em{flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}#fdcm .fcc>em i{display:block;height:100%;background:#aeb4bd}#fdcm .fcc>b.top+em i{background:#e8b84a}#fdcm .fcn{color:#7d838d}
+#fdcm .fcks{display:flex;flex-wrap:wrap;gap:5px}#fdcm .fcks span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;border-radius:8px;background:rgba(255,255,255,.06);font-size:13px}#fdcm .fcks img{width:22px;height:22px}#fdcm .fcks .all{background:rgba(94,200,229,.2);color:#cdeefa}
+@media (max-width:640px){#fdcm{padding:8px}#fdcm .fcp{padding:12px}#fdcm .fcg{grid-template-columns:92px repeat(var(--n),minmax(170px,1fr))}#fdcm .fcg>div{padding:6px 8px}#fdcb{bottom:84px;flex-wrap:nowrap;padding:8px}#fdcb span b{display:none}html #fdcb{gap:5px}html #fdcb span{padding:3px;gap:0}html #fdcb span button{padding:4px 3px}html #fdcb img{width:24px;height:24px}html #fdcb .b,html #fdcb .g{flex:none;min-height:36px;white-space:nowrap;padding:0 9px!important;font-size:12.5px;min-width:0}html #finder .fdm{display:flex;width:100%;box-sizing:border-box}html #finder .fdm button{flex:1 1 auto;min-width:0;padding:0 3px!important;font-size:12px;white-space:nowrap}}
 #finder .fdh{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:22px 24px;border:1px solid var(--g-line,#2b2e33);border-radius:16px;background:radial-gradient(70% 140% at 100% 0,color-mix(in srgb,#5ec8e5 14%,transparent),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--g-panel,#16181c)}
 #finder .fdh h2{margin:0 0 4px!important;padding:0!important;border:0!important;font-size:30px;line-height:1.1;color:#fff;letter-spacing:-.01em;text-transform:none}
 #finder .fdh p{margin:0;color:#aeb4bd;font-size:14px}
@@ -366,7 +375,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
 #fdm .fvv button img{width:18px;height:18px;border-radius:3px}
 #fdm .fvv button.on{border-color:var(--gc)!important;background:color-mix(in srgb,var(--gc) 14%,transparent)!important;color:#fff!important}
 #fdm .fvgod{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--g-line,#2b2e33)}#fdm .fvgod h4{margin:0 0 8px;font-size:16px;color:#fff}
-#fdm .fvgr{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--g-line,#2b2e33);font-size:13.5px;line-height:1.5;color:#cdd3dc}#fdm .fvgr>b{color:#fff}#fdm .fvgr small{display:block;margin-top:5px;color:var(--mute,#9aa1ab);font-size:12.5px}#fdm .fvgo{display:inline-flex;flex-wrap:wrap;align-items:center;margin-right:8px}#fdm .fvgo i{font-style:normal;color:var(--mute,#9aa1ab);margin:0 6px 6px 0}#fdm .fvgn{color:var(--mute,#9aa1ab)}#fdm .fvgod .ok{color:#7fdc9a}
+#fdm .fvgr{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--g-line,#2b2e33);font-size:13.5px;line-height:1.5;color:#cdd3dc}#fdm .fvgr>b{color:#fff}#fdm .fvgm{display:flex;width:max-content;margin-top:7px;border:1px solid var(--g-line,#2b2e33);border-radius:9px;overflow:hidden}#fdm .fvgm button{all:unset;box-sizing:border-box;padding:4px 10px;font-size:12px;font-weight:600;color:#aeb4bd;cursor:pointer}#fdm .fvgm button:hover{color:#fff}#fdm .fvgm button:focus-visible{outline:2px solid #fff;outline-offset:-2px}#fdm .fvgm button.on{background:var(--g-accent,#7ab8e8);color:var(--g-on-accent,#0b0d10)}#fdm .fvgr small{display:block;margin-top:5px;color:var(--mute,#9aa1ab);font-size:12.5px}#fdm .fvgo{display:inline-flex;flex-wrap:wrap;align-items:center;margin-right:8px}#fdm .fvgo i{font-style:normal;color:var(--mute,#9aa1ab);margin:0 6px 6px 0}#fdm .fvgn{color:var(--mute,#9aa1ab)}#fdm .fvgod .ok{color:#7fdc9a}
 #fdm .fvgp{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.07);color:#fff}#fdm .fvgp img{width:24px;height:24px;border-radius:50%}#fdm .fvgp em{font-style:normal;color:var(--g-accent,#7ab8e8);font-weight:700}
 @media (max-width:640px){#fdm .fvgr{grid-template-columns:1fr;gap:4px}}
 #fdm .fvfr{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--g-line,#2b2e33);border-left:3px solid var(--gc);font-size:13.5px;line-height:1.5;color:#cdd3dc}
@@ -402,7 +411,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
   document.head.appendChild(css);
 
   const st = { q: '', mode: 'all', res: null, busy: 0, err: '', perk: null, pbusy: 0, ptype: '', pnew: 0, wv: null };
-  const RF = { g: [[], [], [], []], f: {}, sort: 'name', drops: 0, own: 0, res: null, busy: 0, err: '', names: null, seq: 0 };
+  const RF = { g: [[], [], [], []], sts: [], sby: '', sdir: 'desc', f: {}, sort: 'name', drops: 0, own: 0, res: null, busy: 0, err: '', names: null, seq: 0 };
   const WSLOT = { 1498876634: 'Kinetic', 2465295065: 'Energy', 953998645: 'Power' };
   const REL = { 1: 'Year 1 (Red War)', 2: 'Year 1 (Red War)', 3: 'Forsaken year', 4: 'Shadowkeep year', 5: 'Beyond Light year', 6: 'The Witch Queen year', 7: 'Lightfall year', 8: 'The Final Shape year', 9: 'The Edge of Fate year', 10: 'Renegades year' };
   const relName = (n) => REL[n] || 'Release ' + n + '00s';
@@ -416,7 +425,7 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
   function fBar(f, fac, x, extra) {
     const E = Object.keys(ELEM).map((k) => [k, ELEM[k][0]]);
     return `<div class="rff">${sel('t', 'Every weapon type', f.t, (fac.t || []).map((t) => [t, t]))}${sel('e', 'Any element', f.e, E)}${sel('am', 'Any ammo', f.am, [['1', 'Primary'], ['2', 'Special'], ['3', 'Heavy']])}${sel('sl', 'Any slot', f.sl, Object.entries(WSLOT))}${sel('fr', 'Any frame', f.fr, (fac.fr || []).map((t) => [t, t]))}${(fac.r || []).length > 1 ? sel('r', 'Legendary or exotic', f.r, fac.r.map((t) => [t, t])) : ''}${extra || ''}
-<label><input type="checkbox" data-rfx="drops"${x.drops ? ' checked' : ''}> Still drops</label><label><input type="checkbox" data-rfx="own"${x.own ? ' checked' : ''}> I have one</label>${Object.values(f).some(Boolean) || x.drops || x.own ? '<button type="button" class="g rfclr" data-rfclr>Clear filters</button>' : ''}</div>`;
+<label><input type="checkbox" data-rfx="drops"${x.drops ? ' checked' : ''}> Still drops</label><label><input type="checkbox" data-rfx="own"${x.own ? ' checked' : ''}> I have one</label>${Object.values(f).some(Boolean) || x.drops || x.own || (x.sts && (x.sts.length || x.sby)) ? '<button type="button" class="g rfclr" data-rfclr>Clear filters</button>' : ''}</div>`;
   }
   const nameOf = (n) => { const L = RF.names || []; const k = String(n || '').trim().toLowerCase(); return L.find((q) => q[0].toLowerCase() === k); };
   function rollPage() {
@@ -431,14 +440,19 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
     else {
       const list = RF.res.weapons.filter((w) => fPass(w, {}, RF));
       const any = RF.g.some((g) => g.length);
-      body = `<h3 class="fdt">${any ? 'Weapons that can roll ' + RF.g.filter((g) => g.length).map((g) => g.join(' or ')).join(' + ') : 'Weapons'}<small>${list.length}${RF.res.total > RF.res.weapons.length ? ' of ' + RF.res.total : ''}</small></h3>` + (list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, (w.mt || []).map(([c, n]) => `<span class="fdtag mt">${esc((nameOf(n) || [n])[0])}<i>${esc(c)}</i></span>`).join('') + (w.cat && w.cat !== 'Other' ? `<span class="fdtag">${esc(w.cat)}</span>` : ''))).join('')}</div>` : `<div class="fdempty">${any ? 'No weapon can drop with all of those at once' + (Object.values(RF.f).some(Boolean) || RF.drops || RF.own ? ' with these filters' : '') + '. Perks in the same column can never roll together.' : 'Nothing matches these filters.'}</div>`);
+      body = `<h3 class="fdt">${any ? 'Weapons that can roll ' + RF.g.filter((g) => g.length).map((g) => g.join(' or ')).join(' + ') : 'Weapons'}<small>${list.length}${RF.res.total > RF.res.weapons.length ? ' of ' + RF.res.total : ''}</small></h3>` + (list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, statTags(w) + (w.mt || []).map(([c, n]) => `<span class="fdtag mt">${esc((nameOf(n) || [n])[0])}<i>${esc(c)}</i></span>`).join('') + (w.cat && w.cat !== 'Other' ? `<span class="fdtag">${esc(w.cat)}</span>` : ''))).join('')}</div>` : `<div class="fdempty">${any ? 'No weapon can drop with all of those at once' + (Object.values(RF.f).some(Boolean) || RF.drops || RF.own ? ' with these filters' : '') + '. Perks in the same column can never roll together.' : 'Nothing matches these filters.'}</div>`);
     }
-    return `<div class="rfw"><p class="rfintro">Find every weapon that can drop with the perks you want, all at once (like light.gg's God Roll Finder). Put perks in different slots to need them together; add more than one to a slot when any of them will do. Frames count too (Lightweight Frame, Precision Frame…).</p><div class="rfgs">${gs}</div>${dl}${fBar(RF.f, fac, RF, extra)}${body}</div>`;
+    return `<div class="rfw"><p class="rfintro">Find every weapon that can drop with the perks you want, all at once (like light.gg's God Roll Finder). Put perks in different slots to need them together; add more than one to a slot when any of them will do. Frames count too (Lightweight Frame, Precision Frame…).</p><div class="rfgs">${gs}</div>${dl}${fBar(RF.f, fac, RF, extra)}${statBar(fac)}${body}</div>`;
   }
+  function statBar(fac) {
+    const L = fac.st || [], on = RF.sts.length || RF.sby;
+    return `<div class="rff rfst"><b>Stats</b>${RF.sts.map((q, i) => `<span class="rfs"><select data-rfs="0" data-i="${i}" aria-label="Stat">${L.map((n) => `<option${n === q[0] ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><input type="number" min="0" max="2000" data-rfs="1" data-i="${i}" value="${esc(q[1])}" placeholder="Min" aria-label="Least"><em>to</em><input type="number" min="0" max="2000" data-rfs="2" data-i="${i}" value="${esc(q[2])}" placeholder="Max" aria-label="Most"><button type="button" data-rfsx="${i}" aria-label="Remove this stat">&times;</button></span>`).join('')}${RF.sts.length < 5 && L.length ? '<button type="button" class="g" data-rfsadd>+ Add a stat</button>' : ''}<span class="rfs">${`<select data-rfsby aria-label="Sort by stat"><option value="">Sort by a stat</option>${L.map((n) => `<option${n === RF.sby ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`}${RF.sby ? `<button type="button" class="g" data-rfsdir>${RF.sdir === 'desc' ? 'Highest first' : 'Lowest first'}</button>` : ''}</span>${on ? '<small>The weapon\'s own stats, before perks and mods.</small>' : ''}</div>`;
+  }
+  const statTags = (w) => [...new Set([...RF.sts.map((q) => q[0]), RF.sby].filter(Boolean))].map((n) => (w.sv && w.sv[n] !== undefined ? `<span class="fdtag st">${esc(n)}<i>${w.sv[n]}</i></span>` : '')).join('');
   let rfT = 0;
   async function rollRun() {
     const my = ++RF.seq; RF.busy = 1;
-    try { const r = await gt.fdRoll({ groups: RF.g.filter((g) => g.length), f: RF.f, sort: RF.sort }); if (my !== RF.seq) return; RF.res = r; RF.err = ''; }
+    try { const r = await gt.fdRoll({ groups: RF.g.filter((g) => g.length), f: { ...RF.f, sts: RF.sts }, sort: RF.sort, sby: RF.sby, sdir: RF.sdir }); if (my !== RF.seq) return; RF.res = r; RF.err = ''; }
     catch (e) { if (my !== RF.seq) return; RF.err = 'Could not search: ' + clean(e); }
     RF.busy = 0; draw();
   }
@@ -452,16 +466,47 @@ html.gtfdopen,html.gtfdopen body{overflow:hidden!important;overscroll-behavior:n
     return true;
   }
   let qT = 0, seq = 0;
+  const CMP = []; let cmpS = 0;
+  const CIC = (on) => (on ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>');
+  function cmpTog(w) {
+    const i = CMP.findIndex((q) => q.h === w.h); if (i >= 0) CMP.splice(i, 1); else { if (CMP.length >= 4) CMP.shift(); CMP.push(w); }
+    cmpBar(); s.querySelectorAll('[data-fcmp]').forEach((b) => { const on = CMP.some((q) => q.h === +b.dataset.fcmp); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = CIC(on); });
+  }
+  function cmpBar() {
+    let b = document.getElementById('fdcb'); const show = CMP.length && s.classList.contains('on'); if (!show) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'fdcb'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Weapons to compare'); document.body.appendChild(b); b.onclick = (e) => { const x = e.target.closest('[data-cx]'); if (x) { const w = CMP.find((q) => q.h === +x.dataset.cx); if (w) cmpTog(w); } else if (e.target.closest('[data-cgo]')) cmpOpen(); else if (e.target.closest('[data-cclr]')) { CMP.length = 0; cmpBar(); draw(); } }; }
+    b.innerHTML = CMP.map((w) => `<span>${img(w.i) ? `<img src="${esc(img(w.i))}" alt="">` : ''}<b>${esc(w.n)}</b><button type="button" data-cx="${w.h}" aria-label="Remove ${esc(w.n)}">&times;</button></span>`).join('') + `<button type="button" class="b" data-cgo${CMP.length < 2 ? ' disabled' : ''}>${CMP.length < 2 ? 'Pick one more' : 'Compare ' + CMP.length}</button><button type="button" class="g" data-cclr>Clear</button>`;
+  }
+  const cmpShut = () => { cmpS++; const m = document.getElementById('fdcm'); if (m) m.remove(); document.removeEventListener('keydown', cmpKey, true); };
+  const cmpKey = (e) => { if (e.key === 'Escape' && document.getElementById('fdcm') && !document.getElementById('fdm')) { e.stopPropagation(); e.preventDefault(); cmpShut(); } };
+  async function cmpOpen() {
+    cmpShut(); const my = ++cmpS, m = document.createElement('div'); m.id = 'fdcm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Compare weapons'); m.tabIndex = -1;
+    const wrap = (h) => `<div class="fcp"><div class="fch"><h3>Compare weapons</h3><button type="button" class="fvx" data-fcx aria-label="Close">&#10005;</button></div>${h}</div>`;
+    m.innerHTML = wrap('<div class="fdl">Loading\u2026</div>'); document.body.appendChild(m); m.focus({ preventScroll: true }); document.addEventListener('keydown', cmpKey, true);
+    m.onclick = (e) => { if (e.target === m || e.target.closest('[data-fcx]')) { cmpShut(); return; } const o = e.target.closest('[data-fco]'); if (o) { const w = CMP.find((q) => q.h === +o.dataset.fco); if (w) { cmpShut(); openWeapon(w.h, w.hs); } } };
+    let L; try { L = await Promise.all(CMP.map((w) => gt.fdWeapon({ h: w.h, hs: w.hs }))); } catch (e) { if (my === cmpS) m.innerHTML = wrap(`<div class="fdempty">${esc(clean(e))}</div>`); return; }
+    if (my !== cmpS) return;
+    const row = (l, cells) => `<div class="fcl">${l}</div>${cells.map((c) => `<div class="fcc">${c}</div>`).join('')}`, sec = (t, n) => `<div class="fcs">${esc(t)}${n ? `<small>${esc(n)}</small>` : ''}</div>`;
+    const names = []; L.forEach((d) => (d.stats || []).forEach((q) => { if (!names.includes(q.n)) names.push(q.n); }));
+    const NEU = /recoil|zoom|rounds per minute|charge time|draw time/i;
+    const stat = names.map((n) => { const v = L.map((d) => { const q = (d.stats || []).find((x) => x.n === n); return q ? wInterp(q.b, q) : null; }); if (!v.some(Boolean)) return ''; const has = v.filter((x) => x !== null), hi = Math.max(...has), lo = Math.min(...has), mx = Math.max(100, hi), nm = (L.map((d) => (d.stats || []).find((x) => x.n === n)).find(Boolean) || {}).num;
+      return row(esc(n), v.map((x) => (x === null ? '<span class="fcn">\u2013</span>' : `<b class="${hi !== lo && !NEU.test(n) && x === hi ? 'top' : ''}">${x}</b>${nm || NEU.test(n) ? '' : `<em><i style="width:${Math.min(100, x / mx * 100)}%"></i></em>`}`))); }).join('');
+    const perks = L.map((d) => d.cols.filter((c) => c.opts.length > 1).slice(-2)), cnt = {}; perks.forEach((cs) => new Set(cs.flatMap((c) => c.opts.map((o) => gnm(o.n)))).forEach((n) => { cnt[n] = (cnt[n] || 0) + 1; }));
+    const pk = [0, 1].map((k) => row('Perk ' + (k + 1), perks.map((cs) => (cs[k] ? `<div class="fcks">${cs[k].opts.filter((o, oi) => cs[k].opts.findIndex((q) => gnm(q.n) === gnm(o.n)) === oi).map((o) => `<span class="${cnt[gnm(o.n)] === L.length ? 'all' : ''}" title="${esc(o.d || '')}">${img(o.i) ? `<img src="${esc(img(o.i))}" alt="" loading="lazy">` : ''}${esc(o.n)}</span>`).join('')}</div>` : '<span class="fcn">Fixed perks</span>')))).join('');
+    m.innerHTML = wrap(`<div class="fcg" style="--n:${L.length}"><div class="fcl"></div>${L.map((d, i) => `<div class="fcc fct">${icon({ i: d.i, wm: d.wm })}<div><b>${esc(d.n)}</b><small>${sub(d)}</small><button type="button" class="g" data-fco="${CMP[i] ? CMP[i].h : d.h}">Open</button></div></div>`).join('')}
+${row('Frame', L.map((d) => (d.fr ? esc(d.fr.n) : '\u2013')))}${row('You have', L.map((d, i) => { const n = owned(CMP[i] ? CMP[i].hs : [d.h]); return n ? n + (n === 1 ? ' copy' : ' copies') : 'None'; }))}${row('How to get', L.map((d) => { const g = howTo(d); return g ? esc(g.t) : 'Bungie does not say.'; }))}
+${sec('Stats', 'before perks and mods, best in gold')}${stat}${sec('Perks', L.length > 1 ? (L.length === 2 ? 'highlighted ones roll on both' : 'highlighted ones roll on all of them') : '')}${pk}</div>`);
+  }
 
   const owned = (hs) => { try { const D = V().D && V().D(); if (!D || !D.items) return 0; const set = new Set((hs || []).map(Number)); return D.items.filter((x) => set.has(Number(x.h))).length; } catch (e) { return 0; } };
   const elem = (e) => (ELEM[e] ? `<span style="color:${ELEM[e][1]}">${ELEM[e][0]}</span>` : '');
   const icon = (w) => `<span class="fdic">${img(w.i) ? `<img src="${esc(img(w.i))}" alt="" loading="lazy">` : ''}${img(w.wm) ? `<img class="wm" src="${esc(img(w.wm))}" alt="" loading="lazy">` : ''}</span>`;
   const sub = (w) => [esc(w.t), elem(w.e), AMMO[w.am] ? esc(AMMO[w.am]) : ''].filter(Boolean).join('<i>·</i>');
   const wCard = (w, extra) => {
-    const n = owned(w.hs);
-    return `<button type="button" class="fdc" style="--gc:${RCOL(w.r)}" data-fw="${w.h}" data-hs="${esc((w.hs || []).join(','))}">
+    const n = owned(w.hs), inC = CMP.some((q) => q.h === w.h);
+    return `<div class="fdcw"><button type="button" class="fdcmp${inC ? ' on' : ''}" data-fcmp="${w.h}" data-hs="${esc((w.hs || []).join(','))}" data-n="${esc(w.n)}" data-ic="${esc(w.i || '')}" aria-pressed="${inC}" aria-label="Compare ${esc(w.n)}" title="Compare this weapon with others">${CIC(inC)}</button><button type="button" class="fdc" style="--gc:${RCOL(w.r)}" data-fw="${w.h}" data-hs="${esc((w.hs || []).join(','))}">
 <div class="fdct">${icon(w)}<div class="fdn"><b>${esc(w.n)}</b><small>${sub(w)}</small></div></div>
-<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${cardGone(w) ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button>`;
+<div class="fdtags">${w.fr ? `<span class="fdtag">${esc(w.fr)}</span>` : ''}${cardGone(w) ? '<span class="fdtag gone">No longer drops</span>' : ''}${extra || ''}${n ? `<span class="fdtag own">You have ${n}</span>` : ''}</div></button></div>`;
   };
   const aCard = (a) => {
     const n = owned(a.hs);
@@ -533,6 +578,8 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     st.pbusy = 0; draw();
   }
 
+  let POPM = (() => { try { return localStorage.getItem('gt.popm') || 'all'; } catch (e) { return 'all'; } })();
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#fdm [data-popm]'); if (!t) return; POPM = t.dataset.popm; try { localStorage.setItem('gt.popm', POPM); } catch (er) {   } wDraw(); const n = document.querySelector('#fdm [data-popm="' + POPM + '"]'); if (n) n.focus({ preventScroll: true }); });
   const GP = {};
   const gnm = (n) => String(n || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim();
   function godLoad(d) {
@@ -562,9 +609,11 @@ ${list.length ? `<div class="fdgrid">${list.map((w) => wCard(w, `${w.col ? `<spa
     const chip = (o, l) => `<span class="fvgp" title="${esc(l)}">${img(o.i) ? `<img src="${esc(img(o.i))}" alt="">` : ''}<span>${esc(o.n)}</span>${o.pct ? `<em>${o.pct}%</em>` : ''}</span>`;
     const rows = g.md.map((m, mi) => { const c = g.cols.map((q) => (q.ex[mi] && q.ex[mi][0] ? `<span class="fvgo">${q.ex[mi].map((o) => chip(o, q.l)).join('<i>or</i>')}</span>` : '')).join(''); return c ? `<div class="fvgr"><b>Expert pick${m === 'pvp' ? ' (PvP)' : ' (PvE)'}</b><div>${c}</div></div>` : ''; });
     if (!rows.join('')) rows.push('<div class="fvgr"><b>Expert pick</b><div class="fvgn">Your wish lists have not rated this weapon yet.</div></div>');
-    const enough = g.t >= 30;
-    if (g.on) rows.push(`<div class="fvgr"><b>Most popular</b><div>${enough ? g.cols.map((q) => (q.pop[0] ? chip(q.pop[0], q.l) : '')).join('') + `<small>${g.t < 100 ? 'Early numbers: only ' : 'From '}${g.t.toLocaleString()} copies players had equipped, PvE and PvP together.${g.combo ? ` Most used pair: ${esc(g.combo.a)} + ${esc(g.combo.b)} (${g.combo.pct}%).` : ''}</small>` : `<span class="fvgn">Not enough people seen with it yet (${g.t} so far).</span>`}</div></div>`);
-    const useEx = g.md.length && g.cols.some((q) => q.ex[0] && q.ex[0].length), b = n && (useEx || enough) ? bestCopy(WV.hs, g.cols.map((q) => ({ l: q.l, names: (useEx ? q.ex[0] : q.pop.slice(0, 1)).map((o) => o.n) }))) : null;
+    const pm = g.by && (POPM === 'pve' || POPM === 'pvp') ? POPM : 'all', P = pm === 'all' ? g : g.by[pm], ML = { pve: 'PvE', pvp: 'PvP' };
+    const seg = g.by ? `<span class="fvgm" role="radiogroup" aria-label="Most popular in">${[['all', 'All'], ['pve', 'PvE'], ['pvp', 'PvP']].map(([k, l]) => `<button type="button" role="radio" data-popm="${k}" aria-checked="${pm === k}" class="${pm === k ? 'on' : ''}">${l}</button>`).join('')}</span>` : '';
+    const enough = P.t >= 30;
+    if (g.on) rows.push(`<div class="fvgr"><b>Most popular${seg}</b><div>${enough ? P.cols.map((q) => (q.pop[0] ? chip(q.pop[0], q.l) : '')).join('') + `<small>${P.t < 100 ? 'Early numbers: only ' : 'From '}${P.t.toLocaleString()} copies ${pm === 'all' ? 'players had equipped, PvE and PvP together' : 'players used in ' + ML[pm] + ' games'}.${g.combo && pm === 'all' ? ` Most used pair: ${esc(g.combo.a)} + ${esc(g.combo.b)} (${g.combo.pct}%).` : ''}</small>` : `<span class="fvgn">Not enough people seen with it${pm === 'all' ? '' : ' in ' + ML[pm]} yet (${P.t} so far).${pm === 'all' ? '' : ' All shows every game together.'}</span>`}</div></div>`);
+    const useEx = g.md.length && g.cols.some((q) => q.ex[0] && q.ex[0].length), b = n && (useEx || enough) ? bestCopy(WV.hs, g.cols.map((q) => ({ l: q.l, names: (useEx ? q.ex[0] : ((P.cols.find((z) => z.l === q.l) || q).pop || []).slice(0, 1)).map((o) => o.n) }))) : null;
     const what = useEx ? 'expert pick' : 'popular roll';
     const signed = !!(V().D && V().D());
     rows.push(`<div class="fvgr"><b>Yours</b><div>${!signed ? '<span class="fvgn">Sign in to check your own copies.</span>' : !n ? 'You don\'t have this one.' : b ? (b.g === 'S' ? '<strong class="ok">You already have the god roll.</strong>' : b.ok === b.n ? `<strong class="ok">You already have every perk of the ${what}.</strong> Check the right ones are switched on.` : `Your closest copy has <strong>${b.ok} of ${b.n}</strong> perks of the ${what}. Missing: ${esc(b.miss.join(', '))}.`) : `You have ${n}.`}</div></div>`);
@@ -708,7 +757,7 @@ ${d.cols.length ? `<div class="fvcols">${cols}</div>` : '<div class="fdl">This w
 ${window.__gtWStats(d.stats, adds, d.cols.length ? 'Click perks above to see how they change the stats. No masterwork or mods.' : '')}
 ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b> ${g ? `${esc(g.t)}${g.pre ? ` <span class="fvpre">${esc(g.pre)}</span>` : ''}${g.how ? ` <span class="fvhow">${esc(g.how)}</span>` : ''}` : 'Bungie does not say where this drops. It may be from an event, a past season or a reissue.'}</div>`; })()}${(d.ar || []).length && !(howTo(d) || {}).gone ? `<div class="fvfr fvget"><b>Also drops in:</b> ${esc(d.ar.slice(0, 6).join(', '))}</div>` : ''}${encH(d.n, d.t, d.src)}
 <p class="fvhint">Every perk this version can drop with today. Click a perk for what it does and how it changes the stats.</p>
-<div class="fva">${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
+<div class="fva">${s.classList.contains('on') ? `<button type="button" data-fcadd>${CMP.some((q) => q.h === d.h) ? 'Remove from compare' : 'Compare with others'}</button>` : ''}${n ? `<button type="button" data-finv>Show my copies in Inventory</button>` : ''}${window.__gtTabLocked && !window.__gtTabLocked('wishmaker') ? '<button type="button" data-fwm>Make a wish list roll</button>' : ''}</div></div>`;
     if (sy) m.scrollTop = sy;
   }
   document.addEventListener('click', async (e) => {
@@ -718,6 +767,7 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     const v = e.target.closest('[data-fv]'); if (v && WV.d && +v.dataset.fv !== WV.d.h) { const hs = WV.hs; WV.d = null; WV.sel = {}; wDraw(); try { WV.d = await gt.fdWeapon({ h: +v.dataset.fv, hs }); } catch (er) { WV.err = clean(er); } wDraw(); return; }
     const pk = e.target.closest('[data-fpk]'); if (pk) { const n = pk.dataset.fpk; wClose(); if (!s.classList.contains('on')) window.show('finder'); openPerk(n); return; }
     if (e.target.closest('[data-finva]')) { const n = m.dataset.an || ''; wClose(); window.show('vault'); const q = document.getElementById('vq'); if (q && n) { q.value = '"' + n + '"'; q.dispatchEvent(new Event('input', { bubbles: true })); } return; }
+    if (e.target.closest('[data-fcadd]') && WV.d) { const d = WV.d; cmpTog({ h: d.h, hs: WV.hs, n: d.n, i: d.i }); wClose(); return; }
     if (e.target.closest('[data-finv]') && WV.d) { const n = WV.d.n; wClose(); window.show('vault'); const q = document.getElementById('vq'); if (q) { q.value = '"' + n + '"'; q.dispatchEvent(new Event('input', { bubbles: true })); } return; }
     if (e.target.closest('[data-fwm]') && WV.d) { const n = WV.d.n; wClose(); window.show('wishmaker'); setTimeout(() => { const q = document.querySelector('#wishmaker input[type=search], #wishmaker input'); if (q) { q.value = n; q.dispatchEvent(new Event('input', { bubbles: true })); } }, 200); }
   });
@@ -729,6 +779,8 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
   s.addEventListener('change', (e) => {
     const t = e.target, onRoll = st.mode === 'roll' && !st.perk, F = onRoll ? RF.f : PF, X = onRoll ? RF : PF.x;
     if (t.dataset.rff !== undefined) { F[t.dataset.rff] = t.value; if (onRoll && t.dataset.rff !== 't' && t.dataset.rff !== 'e' && t.dataset.rff !== 'am' && t.dataset.rff !== 'sl' && t.dataset.rff !== 'fr' && t.dataset.rff !== 'r') { rollSoon(); return; } if (onRoll) { rollSoon(); return; } draw(); return; }
+    if (t.dataset.rfs !== undefined) { const q = RF.sts[+t.dataset.i]; if (q) { q[+t.dataset.rfs] = t.value; rollSoon(); } return; }
+    if (t.dataset.rfsby !== undefined) { RF.sby = t.value; rollSoon(); return; }
     if (t.dataset.rfx) { X[t.dataset.rfx] = t.checked ? 1 : 0; draw(); return; }
     if (t.dataset.rfsort !== undefined) { RF.sort = t.value; rollSoon(); return; }
     if (t.dataset.rfin !== undefined && t.value) { if (rfAdd(+t.dataset.rfin, t.value)) t.value = ''; return; }
@@ -739,9 +791,13 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
     if (e.target.dataset && e.target.dataset.rfin !== undefined && e.key === 'Enter') { e.preventDefault(); const v = e.target.value; const q = nameOf(v) || (RF.names || []).find((x) => x[0].toLowerCase().startsWith(v.trim().toLowerCase())); if (q && rfAdd(+e.target.dataset.rfin, q[0])) e.target.value = ''; }
   });
   s.addEventListener('click', (e) => {
+    const cp = e.target.closest('[data-fcmp]'); if (cp) { cmpTog({ h: +cp.dataset.fcmp, hs: cp.dataset.hs.split(',').map(Number).filter(Boolean), n: cp.dataset.n, i: cp.dataset.ic }); return; }
+    if (e.target.closest('[data-rfsadd]')) { const L = (RF.res && RF.res.facets.st) || [], n = ['Range', 'Stability', 'Handling', 'Rounds Per Minute', ...L].find((q) => L.includes(q) && !RF.sts.some((p) => p[0] === q)); if (n) { RF.sts.push([n, '', '']); draw(); rollSoon(); } return; }
+    const sx = e.target.closest('[data-rfsx]'); if (sx) { RF.sts.splice(+sx.dataset.rfsx, 1); draw(); rollSoon(); return; }
+    if (e.target.closest('[data-rfsdir]')) { RF.sdir = RF.sdir === 'desc' ? 'asc' : 'desc'; draw(); rollSoon(); return; }
     const fm = e.target.closest('[data-fm]'); if (fm) { st.mode = fm.dataset.fm; st.perk = st.mode === 'roll' ? null : st.perk; draw(); if (st.mode === 'roll' && !RF.res) rollRun(); return; }
     const rm = e.target.closest('[data-rfrm]'); if (rm) { const [i, j] = rm.dataset.rfrm.split(':').map(Number); RF.g[i].splice(j, 1); draw(); rollSoon(); return; }
-    if (e.target.closest('[data-rfclr]')) { const onRoll = st.mode === 'roll' && !st.perk; if (onRoll) { RF.f = {}; RF.drops = 0; RF.own = 0; rollSoon(); } else { Object.keys(PF).forEach((k) => { if (k !== 'x') delete PF[k]; }); PF.x = { drops: 0, own: 0 }; } draw(); return; }
+    if (e.target.closest('[data-rfclr]')) { const onRoll = st.mode === 'roll' && !st.perk; if (onRoll) { RF.f = {}; RF.sts = []; RF.sby = ''; RF.drops = 0; RF.own = 0; rollSoon(); } else { Object.keys(PF).forEach((k) => { if (k !== 'x') delete PF[k]; }); PF.x = { drops: 0, own: 0 }; } draw(); return; }
     const fs = e.target.closest('[data-fs]'); if (fs) { st.q = fs.dataset.fs; st.perk = null; st.res = null; draw(); search(); return; }
     if (e.target.closest('[data-fback]')) { st.perk = null; draw(); return; }
     const fp = e.target.closest('[data-fp]'); if (fp) { openPerk(fp.dataset.fp); return; }
@@ -751,4 +807,5 @@ ${(() => { const g = howTo(d); return `<div class="fvfr fvget"><b>How to get:</b
   });
   new MutationObserver(() => { if (s.classList.contains('on') && !s.firstChild) draw(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
   if (s.classList.contains('on')) draw();
+  new MutationObserver(() => { cmpBar(); if (!s.classList.contains('on')) cmpShut(); }).observe(s, { attributes: true, attributeFilter: ['class'] });
 })();

@@ -1128,6 +1128,7 @@ html:has(#exom){overflow:hidden}
     guides: 'Raid, dungeon and exotic mission guides, encounter by encounter.',
     loadouts: 'Save full loadouts with subclass, mods and armor, then equip them in one click.',
     builds: 'Community builds you can import straight into your loadouts.',
+    weapons: 'God rolls, the Finder and the Wish list maker in one place.',
     godrolls: 'God rolls for every weapon and how close your copies are.',
     activity: 'Rotations, lost sectors, Xûr, bounties, vendors and your activity history.',
     finder: 'Look up any weapon or armor: perks, stats and where it drops.',
@@ -1142,7 +1143,7 @@ html:has(#exom){overflow:hidden}
     optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
     wishmaker: 'Make your own wish lists of the rolls you want and share them.',
   };
-  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', weapons: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
@@ -1351,7 +1352,7 @@ html:has(#exom){overflow:hidden}
   const popH = (sz) => canPop() ? `<button type="button" class="mub mupop${M.popped ? ' on' : ''}" data-mua="popout" aria-pressed="${!!M.popped}" aria-label="${M.popped ? 'Close the pop-out player' : 'Pop out the player'}" title="${M.popped ? 'Close the pop-out player' : 'Pop out the player (stays on top of other windows)'}">${ic('popout', sz)}</button>` : '';
   const src = (s) => `${M.base}/music/${s.id}?tk=${encodeURIComponent(M.tk)}`;
   const cov = (s) => (s && s.c ? `${M.base}/music/c/${s.id}?tk=${encodeURIComponent(M.tk)}&v=${s.c}` : '');
-  const offH = () => (M.off ? '<p class="muoff">🔴 Music server offline: Deki\'s PC may be down. Playing the backup songs.</p>' : '');
+  const offH = () => (M.off ? '<p class="muoff">🔴 Music server offline. Playing the backup songs.</p>' : '');
   const song = () => M.songs.find((x) => x.id === M.cur) || null;
   const hue = (s) => { let h = 0; for (const c of String((s && s.t) || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const art = (s, cls) => { const u = cov(s); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${cls} mufake" style="--h:${hue(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>`; };
@@ -2074,6 +2075,17 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   let genBusy = false;
   let aiT = 0;
   function aiWatch() { clearTimeout(aiT); aiT = setTimeout(async () => { try { const r = await gt.muAi({}); await load(true); if (r.queued) { MUOK = 'Deki is making covers: ' + r.queued + ' to go.' + (r.last ? ' ' + r.last : ''); aiWatch(); } else MUOK = r.last || 'Covers done.'; admFill(); } catch (e) {   } }, 20000); }
+  let MVS = null, mvBusy = false;
+  const mvLoad = async () => { if (!gt.muMove || !M.sec || M.host !== 'deki') { MVS = null; admFill(); return; } try { MVS = await gt.muMove({}); } catch (e) { MVS = null; } admFill(); };
+  const mvHTML = () => (!MVS || MVS.ready ? '' : `<div class="muedbar"><span class="mute">${mvBusy ? `Copying songs: ${MVS.have} of ${MVS.total} done. Keep this open.` : `Move the music from Deki's PC to Cloudflare: ${MVS.have} of ${MVS.total} songs copied. Nothing changes for players until every song is there.`}</span><button type="button" class="b" data-mumove="go"${mvBusy ? ' disabled' : ''}>${mvBusy ? 'Copying…' : MVS.have ? 'Carry on' : 'Start the move'}</button></div>`);
+  async function mvRun(back) {
+    if (mvBusy) return; mvBusy = true; M.err = ''; MUOK = ''; let bad = ''; admFill();
+    try {
+      if (back) { await gt.muMove({ back: 1 }); MUOK = 'Music plays from Deki\'s PC again.'; }
+      else { let n = 0; do { MVS = await gt.muMove({ go: 1 }); admFill(); } while (!MVS.ready && ++n < 2000); if (MVS.ready) MUOK = 'All ' + MVS.total + ' songs are on Cloudflare and playing from there.'; }
+    } catch (er) { bad = 'The move stopped: ' + clean(er); }
+    mvBusy = false; await load(true); await mvLoad(); if (bad) M.err = bad; admFill(); draw();
+  }
   let UPSEC = false;
   const gb = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + ' GB' : mb(b));
   let MUED = false, MUALL = false, UPALL = false;
@@ -2081,11 +2093,11 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const used = M.used || 0, max = M.max || 419430400;
     const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${s.sec ? '<span class="musecb" title="Secret: only people the Secret music switch allows see it">' + ic('lock', 12) + '</span>' : ''}${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
     const SH = MUALL ? M.songs : M.songs.slice(0, 5), more = M.songs.length > 5 ? `<button type="button" class="g mumore" data-mumore="songs">${MUALL ? 'Show fewer' : 'Show all ' + M.songs.length + ' songs'}</button>` : '';
-    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mugen="${s.id}" title="${M.host === 'deki' ? 'Deki makes an AI picture for this song (press again later for a different one)' : 'Make a pattern cover for this song (press again for a different one)'}">Generate cover</button>${M.sec ? `<button type="button" class="g" data-musect="${s.id}" title="${s.sec ? 'Secret now: only people the Secret music switch allows see it' : 'Public now: everyone who can use the player sees it'}">${s.sec ? ic('lock', 12) + ' Make public' : 'Make secret'}</button>` : ''}<button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
+    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mugen="${s.id}" title="${M.host === 'deki' && M.where !== 'cf' ? 'Deki makes an AI picture for this song (press again later for a different one)' : 'Make a pattern cover for this song (press again for a different one)'}">Generate cover</button>${M.sec ? `<button type="button" class="g" data-musect="${s.id}" title="${s.sec ? 'Secret now: only people the Secret music switch allows see it' : 'Public now: everyone who can use the player sees it'}">${s.sec ? ic('lock', 12) + ' Make public' : 'Make secret'}</button>` : ''}<button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
     return `<p class="mute">Everyone the switch above allows can play these from the top-right menu (Music). Only founders and the owner can add or change songs.</p>
 ${M.sec ? `<div class="musecpick"><span>Add new songs as</span><div class="admseg" role="group" aria-label="Add new songs as"><button type="button" data-musecup="0" class="${UPSEC ? '' : 'on'}" aria-pressed="${!UPSEC}">Public</button><button type="button" data-musecup="1" class="${UPSEC ? 'on' : ''}" aria-pressed="${UPSEC}">${ic('lock', 12)} Secret</button></div><small>${UPSEC ? 'Only people the Secret music switch allows will see them (in Music &gt; Secret).' : 'Everyone who can use the player will see them.'}</small></div>` : ''}<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
 ${UP.length ? `<div class="muup">${(UPALL ? UP.slice().reverse() : UP.slice(-5).reverse()).map((u) => `<div class="${u.cls}">${esc(u.n)}: ${esc(u.st)}</div>`).join('')}<div class="muupb">${UP.length > 5 ? `<button type="button" class="g mumore" data-mumore="up">${UPALL ? 'Show fewer' : 'Show all ' + UP.length}</button>` : ''}${UP.some((u) => u.cls) && !upBusy ? '<button type="button" class="g mumore" data-mumore="clr">Clear</button>' : ''}</div></div>` : ''}
-<div class="mumeter">${M.host === 'deki' ? `${M.songs.length} song${M.songs.length === 1 ? '' : 's'}${M.songs.some((x) => x.sec) ? ' (' + M.songs.filter((x) => x.sec).length + ' secret)' : ''} · ${gb(used)} of ${gb(max)} used (on Deki's PC)` : `${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)`}<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
+<div class="mumeter">${M.host === 'deki' ? `${M.songs.length} song${M.songs.length === 1 ? '' : 's'}${M.songs.some((x) => x.sec) ? ' (' + M.songs.filter((x) => x.sec).length + ' secret)' : ''} · ${gb(used)} of ${gb(max)} used (on ${M.where === 'cf' ? 'Cloudflare' : 'Deki\'s PC'})` : `${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)`}<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>${mvHTML()}
 ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${M.songs.length ? `<div class="muedbar"><span class="mute">${MUED ? 'Editing: rename, drag to reorder, change covers or remove.' : 'Songs are locked so nothing changes by accident.'}</span>${MUED && M.songs.some((x) => !x.c) ? `<button type="button" class="g" data-mugenall>Generate covers for ${M.songs.filter((x) => !x.c).length} without one</button>` : ''}<button type="button" class="g${MUED ? ' on' : ''}" data-mued aria-pressed="${MUED}">${MUED ? 'Done editing' : 'Edit songs'}</button></div>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
   }
   function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
@@ -2102,7 +2114,7 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUO
     }
     bfBusy = false;
   }
-  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(backfill); } }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(() => { mvLoad(); return backfill(); }); } }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', async (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtmuadm')) return;
     if (t.dataset.mufile !== undefined && t.files.length) { addFiles([...t.files]); t.value = ''; return; }
@@ -2111,8 +2123,9 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUO
   });
   document.addEventListener('click', async (e) => {
     const mo = e.target.closest('#gtmuadm [data-mumore]'); if (mo) { const k = mo.dataset.mumore; if (k === 'songs') MUALL = !MUALL; else if (k === 'up') UPALL = !UPALL; else { for (let i = UP.length - 1; i >= 0; i--) if (UP[i].cls) UP.splice(i, 1); UPALL = false; } admFill(); return; }
+    const mv = e.target.closest('#gtmuadm [data-mumove]'); if (mv) { const back = mv.dataset.mumove === 'back'; if (back && !confirm('Play music from Deki\'s PC again? Songs added since the move only show up when you move back to Cloudflare.')) return; mvRun(back); return; }
     const gn = e.target.closest('#gtmuadm [data-mugen],#gtmuadm [data-mugenall]');
-    if (gn && MUED && M.host === 'deki' && gt.muAi) {
+    if (gn && MUED && M.host === 'deki' && M.where !== 'cf' && gt.muAi) {
       const ids = gn.dataset.mugen ? [gn.dataset.mugen] : M.songs.filter((x) => !x.c).map((x) => x.id);
       try { const r = await gt.muAi({ ids }); M.err = ''; MUOK = 'Deki is making ' + (ids.length === 1 ? 'a cover' : ids.length + ' covers') + (r.key ? '.' : ' (about 45 seconds each).') + ' They show up as they finish' + (ids.length === 1 ? '; press again later for a different one.' : '.'); aiWatch(); } catch (er) { M.err = 'Not started: ' + clean(er); }
       admFill(); return;
