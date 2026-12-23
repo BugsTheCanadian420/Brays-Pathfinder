@@ -3496,5 +3496,15 @@ gtLangIn('es', 'ui', {
 "1 weapon": "1 arma",
 "Weekly": "Semanal",
 "All": "Todo",
-"by": "de"
+"by": "de",
+"List view": "Vista de lista",
+"Grid view": "Vista de cuadrícula",
+"How songs are shown": "Cómo se muestran las canciones",
+"Music has a list view and a grid view now. The two buttons next to the search box switch between them, and each device remembers what you picked.": "Música ahora tiene vista de lista y vista de cuadrícula. Los dos botones junto al buscador cambian entre ellas, y cada dispositivo recuerda la que elegiste.",
+"Fixed the Music page on phones: the library buttons and search bar were getting cut off, and the button to close the full-screen player was stuck under the top bar. Turning your phone sideways works too.": "Arreglada la página de Música en teléfonos: los botones de la biblioteca y el buscador salían cortados, y el botón para cerrar el reproductor a pantalla completa quedaba debajo de la barra superior. También funciona con el teléfono en horizontal.",
+"Switching back to your inventory is instant now, even with a full vault, and Pathfinder doesn't freeze for a moment right after it opens anymore.": "Volver a tu inventario ahora es instantáneo, incluso con el depósito lleno, y Pathfinder ya no se congela un momento justo después de abrirse.",
+"Fixed white text on light buttons that was hard to read in the Custom and Orbit styles.": "Arreglado el texto blanco sobre botones claros que costaba leer en los estilos Personalizado y Orbit.",
+"Play": "Reproducir",
+"Secret: hidden": "Secretas: ocultas",
+"Secret: shown": "Secretas: visibles"
 });

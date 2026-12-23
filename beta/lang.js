@@ -1,6 +1,6 @@
 (() => {
   const NAMES = { en: 'English', es: 'Español', fr: 'Français' }, LOC = { es: 'es-MX', fr: 'fr-FR' };
-  const SKIP = 'script,style,textarea,noscript,code,[contenteditable="true"],[data-notr],.admcard,#gthq,#gtse,#gtsechip,.gtse-ed,.gtwnd';
+  const SKIP = 'script,style,textarea,noscript,code,[contenteditable="true"],[data-notr],.admcard,#gthq,#gtse,#gtsechip,.gtse-ed,.gtwnd,.mur>div,.mufrow>div,.muupr>div,.mumbar>div,#gtmumini .mumt,[data-muv^="pl:"]';
   const ATT = ['title', 'placeholder', 'aria-label', 'data-tip', 'alt'];
   let cur = 'en', on = false, UI = null, LOW = null, GAME = null, PAT = null, cache = new Map(), obs = null;
   const got = {}, tn = new WeakMap(), ta = new WeakMap();

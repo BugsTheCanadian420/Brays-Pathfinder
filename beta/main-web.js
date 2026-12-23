@@ -1053,6 +1053,11 @@ H('mu:raw', async (e, v) => {
 });
 H('mu:ai', async (e, v) => { OBJ(v); if (!MUD) throw new Error('AI covers need the music server.'); const ids = Array.isArray(v.ids) ? ARR(v.ids, 2000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) : null; const r = await muDeki(ids ? 'POST' : 'GET', '/music/ai', ids ? { ids } : null); return { queued: Number(r.queued) || 0, done: Number(r.done) || 0, failed: Number(r.failed) || 0, last: String(r.last || '').slice(0, 200), key: !!r.key }; });
 H('mu:move', async (e, v) => { OBJ(v); if (!MUD) throw new Error('The music server is offline.'); const r = await muDeki(v.go || v.back ? 'POST' : 'GET', '/music/move', v.back ? { back: 1 } : v.go ? {} : null, null, null, 150e3); if (typeof r.ready !== 'boolean') throw new Error('Not ready yet.'); return { ready: r.ready, have: Number(r.have) || 0, total: Number(r.total) || 0 }; });
+H('mu:now', async (e, v) => {
+  if (v) { OBJ(v); const id = TXT(v.id || '', 12); if (id && !/^[a-f0-9]{12}$/.test(id)) throw bad(); await muCall('POST', '/music/now', { id, left: Math.max(0, Math.min(10800, Math.round(Number(v.left) || 0))) }); return true; }
+  const r = await muCall('GET', '/music/now'); if (!Array.isArray(r.now)) return [];
+  return r.now.slice(0, 200).map((x) => ({ n: String(x.n || 'Someone').slice(0, 40), id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : '', t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 60), sec: x.sec ? 1 : 0, me: x.me ? 1 : 0, till: Date.now() + Math.max(0, Math.min(10800, Number(x.left) || 0)) * 1000 }));
+});
 H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('DELETE', '/music/' + id); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
@@ -2243,8 +2248,9 @@ function unpackRolls(o, cap) {
   }
   return { rolls: out, n };
 }
-H('wl:syncGet', () => {
-  const lists = wlRead();
+H('wl:syncGet', async () => {
+  await wlWarm(); const PK = WLC ? null : WLJ, own = PK && new Map(wlUnpack({ ...PK, lists: PK.lists.filter((l) => l.id === 'mine' || !l.url) }).map((l) => [l.id, l]));
+  const lists = PK ? PK.lists.map((l) => own.get(l.id) || l) : wlRead();
   let t = wlT(); if (!t && lists.length) t = 1;
   const doc = { links: [], pasted: [], mine: null, left: 0 };
   for (const l of lists) {

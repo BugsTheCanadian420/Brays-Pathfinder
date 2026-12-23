@@ -1472,7 +1472,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const sAcc = (() => { try { const a = window.__gtSite && window.__gtSite().accent; return /^#[0-9a-f]{6}$/i.test(a || '') ? a : ''; } catch (e) { return ''; } })();
     const ac0 = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#7ab8e8', ac = sAcc && ac0.toLowerCase() === '#7ab8e8' ? sAcc : ac0, rgb = [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16));
     const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
-    const light = lum > 0.45, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
+    const light = lum > 0.3, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
     r.style.setProperty('--g-accent', ac); r.style.setProperty('--g-accent2', a2); r.style.setProperty('--g-on-accent', light ? '#15171b' : '#ffffff');
     r.style.setProperty('--g-accent-soft', 'rgba(' + rgb.join(',') + ',.16)');
   }
@@ -4691,6 +4691,20 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     }
     t.innerHTML = gridHTML(now); el.replaceChildren(t.content); now.root = el.firstElementChild;
   }
+  { const vs = document.getElementById('vault'), idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)); let run = 0, held = [];
+    const free = () => { held.forEach((c) => { c.style.contentVisibility = ''; }); held = []; };
+    const go = () => {
+      clearTimeout(run); const on = vs.classList.contains('on');
+      if (on) { free(); if (vs.dataset.warm) { delete vs.dataset.warm; vs.inert = false; } return; }
+      if (vs.dataset.warm) return;
+      run = setTimeout(() => {
+        if (vs.classList.contains('on')) return; held = [...vs.querySelectorAll('#vgrid .dgrid>div,#vgrid .obw>div')]; if (!held.length) return;
+        held.forEach((c) => { c.style.contentVisibility = 'hidden'; }); vs.inert = true; vs.dataset.warm = '1';
+        const step = () => { if (vs.classList.contains('on') || !held.length) return; held.splice(0, 4).forEach((c) => { c.style.contentVisibility = ''; const q = c.querySelector('.vt'); if (q) void getComputedStyle(q).color; }); idle(step); };
+        idle(step);
+      }, 700);
+    };
+    if (vs) new MutationObserver(go).observe(vs, { attributes: true, attributeFilter: ['class'] }); }
   let gridDirty = false;
   new MutationObserver(() => { if (gridDirty && sec.classList.contains('on')) { gridDirty = false; renderGrid(); } }).observe(sec, { attributes: true, attributeFilter: ['class'] });
   let shareT = 0;

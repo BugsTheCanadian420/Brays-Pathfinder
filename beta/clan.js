@@ -66,14 +66,14 @@
 #clan .rw img{width:26px;height:26px;border-radius:3px}#clan .rw.got{border-color:#2f6b3a}#clan .rw.got b{color:#7be08c}
 #clan .ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 #clan .ctabs button{border-radius:999px;padding:6px 14px}
-#clan .ctabs button.on{background:var(--g-accent2,#2b4a6b);border-color:var(--cl-acc);color:#fff}
+#clan .ctabs button.on{background:var(--g-accent2,#2b4a6b);border-color:var(--cl-acc);color:var(--g-on-accent,#fff)}
 #clan .ctabs button i{font-style:normal;margin-left:6px;font-size:11.5px;color:#cfd2d8;background:rgba(255,255,255,.1);border-radius:999px;padding:1px 7px}
 #clan .ctabs button i.hot{background:#d9534f;color:#fff}
 #clan .tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 #clan .tbar input,#clan .tbar select{width:auto}#clan .tbar input[type=search]{flex:1 1 220px;min-width:0}
 #clan .chips{display:flex;gap:6px;flex-wrap:wrap}
 #clan .chips button{border-radius:999px;padding:4px 12px;min-height:30px;font-size:12.5px}
-#clan .chips button.on{background:var(--g-accent2,#2b4a6b);border-color:var(--cl-acc);color:#fff}
+#clan .chips button.on{background:var(--g-accent2,#2b4a6b);border-color:var(--cl-acc);color:var(--g-on-accent,#fff)}
 #clan .rost{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:8px}
 #clan .mem{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:68px;padding:10px 12px;border:1px solid var(--cl-line);border-radius:6px;background:#121418;overflow:hidden;box-sizing:border-box}
 #clan .mem .eb{position:absolute;inset:0;background:left center/cover no-repeat;opacity:.38;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent 85%);mask-image:linear-gradient(90deg,#000 30%,transparent 85%)}

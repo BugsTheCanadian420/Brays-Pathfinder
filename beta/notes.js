@@ -286,7 +286,7 @@
 .nt-pages button{text-align:left;background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);color:#e6e7ea;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;border-radius:3px}
 .nt-pages button b{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nt-pages button small{color:var(--mute,#9aa0a8);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nt-pages button.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b)}
+.nt-pages button.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff)}.nt-pages button.on small{color:inherit;opacity:.8}
 .nt-main{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;flex:1}
 .nt-top,.nt-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .nt-bar .sp{flex:1}

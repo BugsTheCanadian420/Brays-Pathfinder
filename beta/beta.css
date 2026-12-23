@@ -169,6 +169,8 @@
 :root[data-ui="beta"][data-uin="bray"] :is(.dpm,.dps,.gtdrop,#vnote,#gtctx,#dlpp){border:1px solid transparent!important;background:var(--br-in) padding-box,var(--br-edge) border-box!important}
 @media (min-width:1500px){:root[data-ui="beta"][data-uin="bray"] #hub .hgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 :root[data-ui="beta"][data-uin="bray"] :is(#music .mut>div,#gtmu .mup){border:1px solid transparent;background:var(--br-in) padding-box,var(--br-edge) border-box;box-shadow:0 24px 54px -30px rgba(123,77,255,.9)}
+
+@media (max-width:760px),(max-height:520px){:root[data-ui="beta"][data-uin="bray"] #music .mut>div:not(.mutn){border:0;background:none;box-shadow:none}}
 :root[data-ui="beta"][data-uin="bray"] #music .mut>.mutn,:root[data-ui="beta"][data-uin="bray"] #gtmu .munow{background:radial-gradient(120% 60% at 15% 0%,hsla(var(--h,262),80%,58%,.6),transparent 70%),radial-gradient(110% 55% at 100% 30%,hsla(calc(var(--h,262) + 60),80%,55%,.38),transparent 70%),radial-gradient(120% 50% at 40% 105%,rgba(255,150,60,.26),transparent 70%),#10121c}
 :root[data-ui="beta"][data-uin="bray"] :is(#music,#gtmu) .mubig{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 60px -16px hsla(var(--h,262),85%,55%,.75)}
 :root[data-ui="beta"][data-uin="bray"] :is(#music,#gtmu) .mur.on{background:linear-gradient(90deg,rgba(123,77,255,.34),rgba(255,178,62,.12) 60%,transparent)}
@@ -244,29 +246,29 @@
 :root[data-ui="beta"][data-uin="bray"] #music .mutlb .g{height:38px;padding:0 18px!important;border-radius:999px!important}
 :root[data-ui="beta"][data-uin="bray"] #music .mutlb .g[data-muplay=list]{background:linear-gradient(180deg,color-mix(in srgb,var(--b-acc) 82%,#fff),color-mix(in srgb,var(--b-acc) 88%,#c0401a))!important;color:#15171b!important;border-color:transparent!important;font-weight:700}
 :root[data-ui="beta"][data-uin="bray"] #music .muqs{height:38px;border-radius:999px!important;padding-left:16px!important}
-:root[data-ui="beta"][data-uin="bray"] #music .mutl{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,8.6vw,240px),1fr));gap:12px;align-content:start;padding:4px 22px 22px}
-:root[data-ui="beta"][data-uin="bray"] #music .mutl>:is(.mufind,.muempty){grid-column:1/-1}
-:root[data-ui="beta"][data-uin="bray"] #music .mur{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 10px 12px;border-radius:14px;border:1px solid rgba(190,170,255,.1);background:rgba(255,255,255,.035);transition:background .15s,border-color .15s}
-:root[data-ui="beta"][data-uin="bray"] #music .mur:is(:hover,:focus-visible){background:rgba(255,255,255,.08);border-color:rgba(255,190,92,.55)}
-:root[data-ui="beta"][data-uin="bray"] #music .mur.on{background:linear-gradient(160deg,rgba(123,77,255,.34),rgba(255,138,43,.14))!important;border-color:rgba(192,107,255,.6)}
-:root[data-ui="beta"][data-uin="bray"] #music .mur .muth{width:100%;height:auto;aspect-ratio:1;border-radius:9px;box-shadow:0 12px 26px -14px #000}
-:root[data-ui="beta"][data-uin="bray"] #music .mur .muth.mufake svg{width:34%;height:34%}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>div{min-width:0}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>div small{padding-right:42px}
-:root[data-ui="beta"][data-uin="bray"] #music .mur b{font-size:15px}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>em{position:absolute;right:12px;bottom:14px;font-size:12px}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>i{position:absolute;top:0;left:0;right:0;aspect-ratio:1;margin:10px;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>i span{display:none}
-:root[data-ui="beta"][data-uin="bray"] #music .mur>i svg{display:block;box-sizing:border-box;width:42px;height:42px;padding:12px;margin:0 8px 8px 0;border-radius:50%;background:var(--b-acc);color:#15171b;box-shadow:0 8px 20px -6px #000;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
-:root[data-ui="beta"][data-uin="bray"] #music .mur:is(:hover,:focus-visible,:focus-within,.on)>i svg{opacity:1;transform:none}
-:root[data-ui="beta"][data-uin="bray"] #music .mur .muacts{position:absolute;top:16px;right:16px;display:flex;gap:4px;padding:2px;border-radius:999px;background:rgba(10,11,20,.72);opacity:0;transition:opacity .15s}
-:root[data-ui="beta"][data-uin="bray"] #music .mur:is(:hover,:focus-visible,:focus-within) .muacts,:root[data-ui="beta"][data-uin="bray"] #music .mur .muacts:has(.muhf.on){opacity:1}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mutl{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,8.6vw,240px),1fr));gap:12px;align-content:start;padding:4px 22px 22px}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mutl>:is(.mufind,.muempty){grid-column:1/-1}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 10px 12px;border-radius:14px;border:1px solid rgba(190,170,255,.1);background:rgba(255,255,255,.035);transition:background .15s,border-color .15s}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur:is(:hover,:focus-visible){background:rgba(255,255,255,.08);border-color:rgba(255,190,92,.55)}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur.on{background:linear-gradient(160deg,rgba(123,77,255,.34),rgba(255,138,43,.14))!important;border-color:rgba(192,107,255,.6)}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur .muth{width:100%;height:auto;aspect-ratio:1;border-radius:9px;box-shadow:0 12px 26px -14px #000}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur .muth.mufake svg{width:34%;height:34%}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>div{min-width:0}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>div small{padding-right:42px}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur b{font-size:15px}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>em{position:absolute;right:12px;bottom:14px;font-size:12px}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>i{position:absolute;top:0;left:0;right:0;aspect-ratio:1;margin:10px;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>i span{display:none}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>i svg{display:block;box-sizing:border-box;width:42px;height:42px;padding:12px;margin:0 8px 8px 0;border-radius:50%;background:var(--b-acc);color:#15171b;box-shadow:0 8px 20px -6px #000;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur:is(:hover,:focus-visible,:focus-within,.on)>i svg{opacity:1;transform:none}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur .muacts{position:absolute;top:16px;right:16px;display:flex;gap:4px;padding:2px;border-radius:999px;background:rgba(10,11,20,.72);opacity:0;transition:opacity .15s}
+:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur:is(:hover,:focus-visible,:focus-within) .muacts,:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur .muacts:has(.muhf.on){opacity:1}
 :root[data-ui="beta"][data-uin="bray"] #music .mutn h3{font-size:24px}
 }
 @media (min-width:2200px){:root[data-ui="beta"][data-uin="bray"] #music :is(.mutsd,.mutn){zoom:1.12}}
 :root[data-ui="beta"][data-uin="bray"] #music .mub.muhf.on{background:none!important;box-shadow:none!important;border-color:transparent!important;color:#ff8a2b!important}
 :root[data-ui="beta"][data-uin="bray"] #hub .hcard[data-ht="music"] p:empty::after{content:"The Pathfinder player: every song, your favourites and your playlists."}
-@media (min-width:2200px){:root[data-ui="beta"][data-uin="bray"] #music .mur b{font-size:18px}:root[data-ui="beta"][data-uin="bray"] #music .mur small,:root[data-ui="beta"][data-uin="bray"] #music .mur>em{font-size:14.5px}:root[data-ui="beta"][data-uin="bray"] #music .mur>i svg{width:52px;height:52px;padding:15px}:root[data-ui="beta"][data-uin="bray"] #music .mutlt h2{font-size:44px!important}:root[data-ui="beta"][data-uin="bray"] #music :is(.mutlt>small,.mutlb .g,.muqs){font-size:16px}:root[data-ui="beta"][data-uin="bray"] #music .mutlb .g{height:44px}:root[data-ui="beta"][data-uin="bray"] #music .muqs{height:44px;width:300px}}
+@media (min-width:2200px){:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur b{font-size:18px}:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur small,:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>em{font-size:14.5px}:root[data-ui="beta"][data-uin="bray"] #music .mut[data-vw="grid"] .mur>i svg{width:52px;height:52px;padding:15px}:root[data-ui="beta"][data-uin="bray"] #music .mutlt h2{font-size:44px!important}:root[data-ui="beta"][data-uin="bray"] #music :is(.mutlt>small,.mutlb .g,.muqs){font-size:16px}:root[data-ui="beta"][data-uin="bray"] #music .mutlb .g{height:44px}:root[data-ui="beta"][data-uin="bray"] #music .muqs{height:44px;width:300px}}
 
 :root[data-ui="beta"]:is([data-uin="bray"],[data-uin="manta"]) #settings button.admtile.on{background:linear-gradient(90deg,rgba(123,77,255,.42),rgba(255,178,62,.16))!important;color:#fff!important;border-color:transparent!important;box-shadow:inset 3px 0 0 var(--b-acc)!important}
 :root[data-ui="beta"]:is([data-uin="bray"],[data-uin="manta"]) #settings button.admtile.on small{color:#c9cbe0!important}

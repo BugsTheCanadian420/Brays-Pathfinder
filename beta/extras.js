@@ -1362,7 +1362,7 @@ html:has(#exom){overflow:hidden}
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    up: '<path d="M7 14l5-5 5 5"/>', popout: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>', up: '<path d="M7 14l5-5 5 5"/>', popout: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   };
   const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -1431,13 +1431,13 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 .mulibh{margin:12px 10px 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7d8590}.mulibn{margin:6px 10px;font-size:12.5px;color:#7d8590;line-height:1.45}
 .mupf{display:flex;gap:6px;margin:10px 4px 0}.mupf input{flex:1;min-width:0;height:34px;margin:0!important}.mupf .g{height:34px}
 @media (max-width:1180px){#music .musplit{display:none}#music .mut{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:14px;height:auto}#music .mutn,#music .mutc{height:calc(100vh - 110px)}#music .mutsd{grid-column:1/-1}}
-@media (max-width:760px){#music .mut{grid-template-columns:1fr!important}#music .mutn{height:auto}#music .mutn .mubig{max-height:200px}#music .mutc{height:70vh}#music .muqs{width:100%}}
+@media (max-width:760px),(max-height:520px){#music .mut{grid-template-columns:1fr!important}#music .mutn{height:auto}#music .mutn .mubig{max-height:200px}#music .mutc{height:70vh}#music .muqs{width:100%}}
 /* add to a playlist */
 #mupop{position:fixed;z-index:9700;width:240px;max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#171a1f;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#c9cdd4;font-size:13.5px}
 #mupop b{display:block;margin:2px 4px 8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mupop p{margin:4px;color:#8b929c}
 #mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:var(--g-accent,#1ed760)}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mupop form{display:flex;gap:6px;margin-top:8px}#mupop input{flex:1;min-width:0;height:32px;margin:0!important}#mupop .g{height:32px}
-#gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
+#gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px),(max-height:520px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mupop.on,#music .mupop.on,#gtmu .mupop.on{color:#c06bff}#gtmumini .mub.mupp{width:36px;height:36px}
@@ -1447,7 +1447,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 #gtmumini .mumgrip{flex:none;display:grid;place-items:center;width:18px;align-self:stretch;cursor:grab;color:#6f7680;touch-action:none;border-radius:6px}#gtmumini .mumgrip:hover{color:#fff;background:rgba(255,255,255,.06)}
 #gtmumini .mumrs{position:absolute;touch-action:none;z-index:2}#gtmumini .mumrs.e{top:0;right:0;width:7px;height:100%;cursor:ew-resize}#gtmumini .mumrs.c{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.28) 60%,transparent 60%,transparent 72%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.28) 82%,transparent 82%)}
 #gtmumini.sized .mumart{width:calc(var(--mh,60px) - 16px);height:calc(var(--mh,60px) - 16px)}#gtmumini.sized .mumt b{font-size:clamp(13px,calc(var(--mh,60px) / 4.2),18px)}#gtmumini.tight .mumv{display:none}
-@media (max-width:760px){:is(#gtmu,#music) .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}:is(#gtmu,#music) .munow{flex-direction:row;flex-wrap:wrap;padding:16px}:is(#gtmu,#music) .munow .mubig{width:96px}:is(#gtmu,#music) .muvol{display:none}#gtmumini .mumv{display:none}}
+@media (max-width:760px),(max-height:520px){:is(#gtmu,#music) .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}:is(#gtmu,#music) .munow{flex-direction:row;flex-wrap:wrap;padding:16px}:is(#gtmu,#music) .munow .mubig{width:96px}:is(#gtmu,#music) .muvol{display:none}#gtmumini .mumv{display:none}}
 :root[data-anim="off"] .mub:hover{transform:none}
 /* Founder > Music player */
 #gtmuadm .mudz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px;border:2px dashed rgba(255,255,255,.18);border-radius:14px;text-align:center;cursor:pointer;color:#c9cdd4;transition:border-color .15s,background .15s}
@@ -1468,7 +1468,20 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
    full-screen player (big cover, seek, controls, up next). The phone-only parts are hidden on bigger screens. */
 :is(#gtmu,#music) .munow .mubig.mufake{display:grid!important;place-items:center}
 .mumbar,.mumchips,.mufullh,.mumnew{display:none}.mumbarw{display:contents}
-@media (max-width:760px){
+/* library chips (All songs, Favourites, playlists, + New) */
+.mumchips{gap:8px;overflow-x:auto;scrollbar-width:none!important;margin:2px -14px 0;padding:2px 24px 6px 14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.mumchips::-webkit-scrollbar{display:none!important}
+.mumchip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#e6e7ea;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;max-width:200px}
+.mumchip span{overflow:hidden;text-overflow:ellipsis}.mumchip svg{flex:none}.mumchip.on{background:var(--mua);color:var(--muon)}.mumchip:focus-visible{outline:2px solid var(--mua)}
+.mumnew{gap:8px;margin:2px 0 4px}.mumnew input{flex:1;min-width:0;height:38px;margin:0!important}.mumnew .g{height:38px}
+@media (max-width:1180px),(max-height:520px){.mumchips{display:flex}.mumnew:not([hidden]){display:flex}}
+/* tablets and small windows: the library is the row of buttons above the songs (it used to sit below the page, out of sight) */
+@media (min-width:761px) and (min-height:521px) and (max-width:1180px){#music .mutsd{display:none}#music .mumchips{margin:0;padding:2px 28px 10px 22px;flex:none}#music .mumnew{padding:0 22px 8px}#music .muctl{gap:4px}#music .muctl .mub{flex:none}#music .muctl .mub:not(.mupp){width:32px}}
+#music .mutlb .g{white-space:nowrap;flex:none}#music .mutlb{flex-wrap:wrap}
+/* list or grid: the two buttons next to the search box (gt.mu.vw, kept on this device) */
+#music .musrow{display:flex;align-items:center;gap:8px}#music .musrow .muqs{flex:0 1 auto;min-width:0}
+#music .muvw{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.07)}
+#music .muvw button{all:unset;box-sizing:border-box;display:grid!important;place-items:center;width:32px;height:28px;border-radius:7px!important;color:#9aa1ab;cursor:pointer}#music .muvw button:hover{color:#fff}#music .muvw button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;color:#fff}#music .muvw button:focus-visible{outline:2px solid var(--mua,var(--g-accent,#1ed760))}
+@media (max-width:760px),(max-height:520px){
 :is(#gtmu,#music,#gtmumini){--mua:var(--g-accent,#1ed760);--muon:var(--g-on-accent,#0a0d12)}
 input.mu-rng:hover{background:linear-gradient(90deg,var(--mua) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
 :is(#gtmu,#music) .mu-rng::-webkit-slider-thumb{opacity:1}
@@ -1500,11 +1513,6 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--mua) var(--p,0%),rgba(
 #music .mutlb .g[data-mupdel]{font-size:12px;padding:6px 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px;color:#c9cdd4}
 #music .mutlb .g[data-mupdel].bad{border-color:#ff6b61!important;color:#ff9b93}
 #music .muqs{width:100%;height:40px;border-radius:8px!important}
-/* library chips (All songs, Favourites, playlists, + New) */
-.mumchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -14px 0;padding:2px 14px 6px}.mumchips::-webkit-scrollbar{display:none}
-.mumchip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#e6e7ea;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;max-width:200px}
-.mumchip span{overflow:hidden;text-overflow:ellipsis}.mumchip svg{flex:none}.mumchip.on{background:var(--mua);color:var(--muon)}.mumchip:focus-visible{outline:2px solid var(--mua)}
-.mumnew:not([hidden]){display:flex;gap:8px;margin:2px 0 4px}.mumnew input{flex:1;min-width:0;height:38px;margin:0!important}.mumnew .g{height:38px}
 /* the bottom bar: what is playing, tap it for the full player */
 .mumbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9300;display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;height:58px;padding:0 6px 0 8px;border-radius:10px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(90deg,hsl(var(--h,210) 38% 22%),hsl(var(--h,210) 30% 15%));box-shadow:0 10px 30px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
 .mumbar .mumart{width:42px;height:42px;border-radius:5px;object-fit:cover}
@@ -1572,17 +1580,17 @@ body:has(#gtmu) :is(#gtnfab,#gtmufab,#gthfab,#gtfnfab){visibility:hidden}
 #gtmumini .mbr .mumv{display:flex;align-items:center;gap:4px;width:130px}
 #gtmumini .mub.muhf.on{color:#ff6a2b!important;border:0!important;background:none!important;box-shadow:none!important}
 #gtmumini .mub.on1{position:relative}#gtmumini .mub.on1::after{content:'1';position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;line-height:1}
-@media (min-width:761px){
+@media (min-width:761px) and (min-height:521px){
 #gtmumini{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:72px!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.6fr) minmax(0,1fr);gap:16px;padding:0 16px!important;border-radius:0!important;border:0!important;border-top:1px solid rgba(255,255,255,.08)!important;background:rgba(10,12,16,.96)!important;box-shadow:0 -10px 30px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:mbin .22s ease-out}
 @keyframes mbin{from{transform:translateY(100%)}to{transform:none}}
 :root[data-anim=off] #gtmumini{animation:none}
 body:has(#gtmumini) main{padding-bottom:80px}
 body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-74px)}
 }
-@media (min-width:761px) and (max-width:1000px){#gtmumini .mbr .mumv{width:90px}#gtmumini .mbb{gap:2px}}
+@media (min-width:761px) and (min-height:521px) and (max-width:1000px){#gtmumini .mbr .mumv{width:90px}#gtmumini .mbb{gap:2px}}
 /* phones: like Spotify's, a rounded bar tinted with the song's colour sitting just above the tab bar; the whole bar opens the
    full player, with the heart and play/pause on the right and a thin progress line along its bottom edge */
-@media (max-width:760px){
+@media (max-width:760px),(max-height:520px){
 #gtmumini{touch-action:pan-x;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;height:64px!important;padding:0 8px 0 10px!important;border-radius:12px!important;border:0!important;cursor:pointer;background:linear-gradient(90deg,hsl(var(--h,210) 40% 24%),hsl(var(--h,210) 32% 16%))!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;-webkit-tap-highlight-color:transparent;animation:mbup .2s ease-out;transition:background .4s}
 @keyframes mbup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 :root[data-anim=off] #gtmumini{animation:none}
@@ -1604,6 +1612,22 @@ body:has(#gtmumini) main{padding-bottom:84px}
 body:has(#gtw-tabs):has(#gtmumini,#music.on .mumbar) #gtinstb{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
 body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-172px)!important}
 }
+/* the grid view: cover tiles */
+#music .mut[data-vw="grid"] .mutl{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;align-content:start}
+#music .mut[data-vw="grid"] .mutl>:is(.mufind,.muempty){grid-column:1/-1}
+#music .mut[data-vw="grid"] .mur{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 10px;border-radius:12px;background:rgba(255,255,255,.045);min-width:0}
+#music .mut[data-vw="grid"] .mur .muth{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+#music .mut[data-vw="grid"] .mur .muth.mufake svg{width:34%;height:34%}
+#music .mut[data-vw="grid"] .mur>div{min-width:0}#music .mut[data-vw="grid"] .mur>div small{padding-right:40px}
+#music .mut[data-vw="grid"] .mur>i{display:none}#music .mut[data-vw="grid"] .mur>em{display:block;position:absolute;right:10px;bottom:11px;font-size:12px}
+#music .mut[data-vw="grid"] .muacts{position:absolute;top:13px;right:13px;padding:2px;border-radius:999px;background:rgba(10,11,20,.72);opacity:0;transition:opacity .15s}
+#music .mut[data-vw="grid"] .mur:is(:hover,:focus-visible,:focus-within) .muacts,#music .mut[data-vw="grid"] .muacts:has(.muhf.on){opacity:1}
+@media (max-width:760px),(max-height:520px),(hover:none){#music .mut[data-vw="grid"] .muacts{opacity:1}#music .mut[data-vw="grid"] .muacts .mub{opacity:1;width:32px;height:32px}}
+/* the full-screen player covers the whole phone: the app's top bar sat over its Close button */
+@media (max-width:760px),(max-height:520px){body:has(#music.on .mufull) :is(header.gtbar,#gtw-tabs,#gtinstb,#gtnfab,#gthfab,#gtfnfab,#gtmufab){visibility:hidden!important}}
+/* phones: search box full width with the switch beside it, a round play button, and a sideways full-screen player */
+@media (max-width:760px),(max-height:520px){#music .mutlh{flex-wrap:nowrap}#music .musrow .muqs{flex:1;width:auto}#music .muvw button{width:36px;height:34px}#music .mutlb .g[data-muplay=list]{border-radius:50%!important;align-content:center;justify-content:center;line-height:0}}
+@media (max-height:520px) and (min-width:600px){:is(#gtmu,#music) .mufull .munow{display:grid!important;grid-template-columns:min(52vh,260px) minmax(0,1fr);gap:8px 22px;align-content:start}:is(#gtmu,#music) .mufull .munow>:is(.mufullh,.muup2){grid-column:1/-1}:is(#gtmu,#music) .mufull .munow .mubig{width:100%!important;grid-row:2/span 3;margin:0}:is(#gtmu,#music) .mufull .munow>:is(.mubar,.muctl){grid-column:2}}
 `;
   document.head.appendChild(css);
 
@@ -1700,12 +1724,12 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
   function nowH() {
     const s = song(), d = A.duration || (s && s.d) || 0;
     return `<div class="mufullh"><button type="button" class="mub" data-mua="unfull" aria-label="Close the player">${ic('down', 26)}</button><span><small>Playing from</small><b>${esc(viewName(M.ctx || 'all'))}</b></span><span></span></div>${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
-<div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
+<div${s ? ' data-notr' : ''}><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
 <div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}${popH()}</div>
 ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
-  const mob = () => window.matchMedia('(max-width:760px)').matches;
+  const mob = () => window.matchMedia('(max-width:760px),(max-height:520px)').matches;
   function barH() {
     const s = song(); if (!s) return '';
     const d = A.duration || s.d || 0, p = d ? (A.currentTime / d) * 100 : 0, fav = isFav(s.id);
@@ -1750,12 +1774,14 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     return item('all', 'All songs', viewIds('all').length, 'note') + (M.songs.some((x) => x.sec) ? item('sec', 'Secret', viewIds('sec').length, 'lock') : '') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
       + (L.pl.length ? '<div class="mulibh">Playlists</div>' + L.pl.map((p) => item('pl:' + p.id, p.n, viewIds('pl:' + p.id).length, 'list')).join('') : '<p class="mulibn">No playlists yet. Make one below, then add songs with +.</p>');
   }
+  const vw = () => { const v = ls('gt.mu.vw'); return v === 'grid' || v === 'list' ? v : document.documentElement.dataset.uin === 'bray' && innerWidth > 1180 && innerHeight > 520 ? 'grid' : 'list'; };
+  const vwH = () => `<span class="muvw" role="group" aria-label="How songs are shown">${[['list', 'List view', 'list'], ['grid', 'Grid view', 'grid']].map(([k, n, i]) => `<button type="button" data-muvw="${k}" aria-pressed="${vw() === k}" aria-label="${n}" title="${n}">${ic(i, 17)}</button>`).join('')}</span>`;
   function tabHTML() {
     const s = song();
     let cw = null; try { cw = JSON.parse(localStorage.getItem('gt.mu.cols') || 'null'); } catch (e) {   }
     const cst = cw && cw.f && cw.l > 0 && cw.r > 0 ? ` style="--mul:${(cw.l * 100).toFixed(2)}%;--mur:${(cw.r * 100).toFixed(2)}%"` : '';
-    return `<div class="mut${M.full ? ' mufull' : ''}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
-<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div>${offH()}<div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+    return `<div class="mut${M.full ? ' mufull' : ''}" data-vw="${vw()}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><div class="musrow"><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs">${vwH()}</div></div>${offH()}<div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
 <div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div><div class="mumbarw">${barH()}</div></div>`;
   }
   function tabDraw(tb) {
@@ -1766,7 +1792,8 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const l = root.querySelector('.mutl'); if (l) { const y = l.scrollTop, fq = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-mufq]'); l.innerHTML = tabListH(); l.scrollTop = y; if (fq) { const f = l.querySelector('[data-mufq]'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
     const sd = root.querySelector('.mutsdl'); if (sd) sd.innerHTML = tabSideH();
     root.classList.toggle('mufull', !!M.full);
-    const ch = root.querySelector('.mumchips'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = chipsH(); ch.scrollLeft = x; }
+    root.dataset.vw = vw(); root.querySelectorAll('[data-muvw]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.muvw === vw()));
+    const ch = root.querySelector('.mumchips'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = chipsH(); ch.scrollLeft = x; const on = ch.querySelector('.mumchip.on[data-muv]'); if (on && ch.dataset.v !== M.view) { const p = on.offsetLeft - ch.offsetLeft; if (p < x || p + on.offsetWidth > x + ch.clientWidth - 30) ch.scrollLeft = Math.max(0, p - 14); } ch.dataset.v = M.view; }
     const nf = root.querySelector('.mumnew'); if (nf) nf.hidden = !M.newPl;
     const bw = root.querySelector('.mumbarw'); if (bw) bw.innerHTML = barH();
   }
@@ -1865,7 +1892,13 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; M.full = false; draw(); }
-  window.__gtMusic = { open, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
+  { let t = 0, sent = '';
+    const tell = (jump) => { clearTimeout(t); t = setTimeout(() => {
+      const s = song(), on = !!s && !A.paused && allowed(), k = on ? s.id : ''; if (!gt.muNow || (k === sent && !(jump && on)) ) return; sent = k;
+      Promise.resolve(gt.muNow(on ? { id: s.id, left: Math.max(0, Math.round((A.duration || s.d || 0) - A.currentTime)) } : { id: '' })).catch(() => { sent = '?'; });
+    }, 1500); };
+    ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => tell(n === 'play'))); A.addEventListener('seeked', () => tell(true)); }
+  window.__gtMusic = { open, cover: (id) => { const s = M.songs.find((x) => x.id === id); return s ? cov(s) : ''; }, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
   ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => setTimeout(() => window.dispatchEvent(new Event('gtmusic')), 0)));
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
@@ -1907,6 +1940,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const pd = e.target.closest('[data-mupdel]'); if (pd) { const v = 'pl:' + pd.dataset.mupdel; if (M.delArm !== v) { M.delArm = v; draw(); return; } const L = lib(); L.pl = L.pl.filter((x) => x.id !== pd.dataset.mupdel); saveLib(L); M.delArm = ''; if (M.ctx === v) M.ctx = 'all'; M.view = 'all'; draw(); return; }
     const pa = e.target.closest('[data-muplay]'); if (pa) { const ids = viewIds(M.view); if (!ids.length) return; M.ctx = M.view; if (pa.dataset.muplay === 'shuffle') { M.shuffle = true; ls('gt.mu.sh', 1); play(ids[Math.floor(Math.random() * ids.length)]); } else { if (M.shuffle) { M.shuffle = false; ls('gt.mu.sh', 0); } play(ids[0]); } return; }
     const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) { if (e.detail < 2) toggle(); } else play(p.dataset.mup); return; }
+    const vb = e.target.closest('[data-muvw]'); if (vb) { ls('gt.mu.vw', vb.dataset.muvw); draw(); return; }
     const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
     if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
     else if (a === 'popout') { if (!canPop()) return; if (!M.popped && !song()) { M.err = 'Play a song first, then pop the player out.'; draw(); return; } pushState(true); gt.muPop(!M.popped); }

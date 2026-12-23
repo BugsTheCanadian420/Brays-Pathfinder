@@ -107,7 +107,7 @@
 #targets .lbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0 10px;border-bottom:1px solid var(--g-line,#2b2e33);margin-bottom:12px}
 #targets button.lchip{display:inline-flex;gap:7px;align-items:center;border:1px solid #3a3d43;background:var(--g-btn,#202226);color:#cfd2d8;border-radius:16px;padding:5px 13px;cursor:pointer;font:inherit;font-size:13px;letter-spacing:0;text-transform:none}
 #targets button.lchip:hover{border-color:#8fb3d9;color:#fff}
-#targets button.lchip.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b);color:#fff}
+#targets button.lchip.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff)}
 #targets button.lchip i{font-style:normal;font-size:11.5px;color:#9fd3a8}
 #targets button.lchip.on i{color:#cfe9d4}
 #targets #tfln{width:200px}

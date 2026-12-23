@@ -3505,5 +3505,15 @@ gtLangIn('fr', 'ui', {
 "All": "Tout",
 "Crimson": "Cramoisi",
 "None": "Aucun",
-"by": "par"
+"by": "par",
+"List view": "Vue en liste",
+"Grid view": "Vue en grille",
+"How songs are shown": "Affichage des chansons",
+"Music has a list view and a grid view now. The two buttons next to the search box switch between them, and each device remembers what you picked.": "Musique a maintenant une vue liste et une vue grille. Les deux boutons à côté de la recherche passent de l'une à l'autre, et chaque appareil retient ton choix.",
+"Fixed the Music page on phones: the library buttons and search bar were getting cut off, and the button to close the full-screen player was stuck under the top bar. Turning your phone sideways works too.": "Corrigé : la page Musique sur téléphone. Les boutons de la bibliothèque et la recherche étaient coupés, et le bouton pour fermer le lecteur plein écran restait caché sous la barre du haut. Ça marche aussi avec le téléphone à l'horizontale.",
+"Switching back to your inventory is instant now, even with a full vault, and Pathfinder doesn't freeze for a moment right after it opens anymore.": "Revenir à ton inventaire est maintenant instantané, même avec un coffre plein, et Pathfinder ne se fige plus un instant juste après l'ouverture.",
+"Fixed white text on light buttons that was hard to read in the Custom and Orbit styles.": "Corrigé : le texte blanc difficile à lire sur les boutons clairs dans les styles Personnalisé et Orbit.",
+"Play": "Lire",
+"Secret: hidden": "Secrètes : cachées",
+"Secret: shown": "Secrètes : affichées"
 });
