@@ -137,8 +137,9 @@
 #clan .lform{margin-bottom:14px}#clan .lfg3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.9fr);gap:12px}
 #clan .lform label{display:grid;gap:5px;font-size:13px;color:#cfd2d8;align-content:start}#clan .lform :is(input,select){width:100%;min-width:0;color-scheme:dark}#clan .lform .chips{margin:10px 0 12px}
 #clan .lempty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:44px 16px;text-align:center;color:var(--mute,#9aa0a8)}#clan .lempty b{color:#fff;font-size:18px}
-:root[data-ui="beta"][data-uin="bray"] #clan button.pri[data-l]{background:linear-gradient(180deg,color-mix(in srgb,var(--b-acc) 82%,#fff),color-mix(in srgb,var(--b-acc) 88%,#c0401a))!important;border-color:transparent!important;color:var(--g-on-accent,#15171b)!important;font-weight:700;box-shadow:0 6px 18px -8px var(--b-acc),inset 0 1px 0 rgba(255,255,255,.45)!important}
-:root[data-ui="beta"][data-uin="bray"] #clan .ctabs button.on i{background:rgba(20,14,4,.28);color:#15171b;font-weight:700}
+:root[data-ui="beta"]:is([data-uin="bray"],[data-uin="beta"]) #clan button.pri[data-l]{background:linear-gradient(180deg,color-mix(in srgb,var(--b-acc) 82%,#fff),color-mix(in srgb,var(--b-acc) 88%,#c0401a))!important;border-color:transparent!important;color:var(--g-on-accent,#15171b)!important;font-weight:700;box-shadow:0 6px 18px -8px var(--b-acc),inset 0 1px 0 rgba(255,255,255,.45)!important}
+:root[data-ui="beta"][data-uin="beta"] #clan button.pri[data-l]{background:linear-gradient(180deg,color-mix(in srgb,var(--b-acc) 82%,#fff),var(--b-acc))!important}
+:root[data-ui="beta"]:is([data-uin="bray"],[data-uin="beta"]) #clan .ctabs button.on i{background:rgba(20,14,4,.28);color:#15171b;font-weight:700}
 @media (max-width:860px){#clan .lfg3{grid-template-columns:1fr 1fr}#clan .lfg3>label:first-child{grid-column:1/-1}}
 @media (max-width:460px){#clan .lsq{grid-template-columns:1fr}#clan .lfg3{grid-template-columns:1fr}}
 #clan .skel{height:68px;border-radius:6px;background:linear-gradient(90deg,#14161a,#1b1e23,#14161a);background-size:200% 100%;animation:clsk 1.4s ease-in-out infinite}

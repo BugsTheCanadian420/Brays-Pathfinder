@@ -105,9 +105,10 @@
   const setNarrowCls = () => html.classList.toggle('gtnarrow', narrow.matches);
   const HIDK = 'gt.nav.hide';
   const hidSet = () => { try { const a = JSON.parse(localStorage.getItem(HIDK)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
-  try { if (localStorage.getItem('gt.nav.mus1') !== '1') { const a = hidSet(); if (a.delete('music')) localStorage.setItem(HIDK, JSON.stringify([...a])); const s0 = JSON.parse(localStorage.getItem('gt.nav.defhid') || '[]'); if (!s0.includes('music')) localStorage.setItem('gt.nav.defhid', JSON.stringify(s0.concat('music'))); localStorage.setItem('gt.nav.mus1', '1'); } } catch (e) {   }
-  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); localStorage.setItem(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
-  try { if (localStorage.getItem('gt.nav.wpn1') !== '1') { const a = hidSet(); if (MEM.every((id) => a.has(id))) { a.add('weapons'); localStorage.setItem(HIDK, JSON.stringify([...a])); } localStorage.setItem('gt.nav.wpn1', '1'); } } catch (e) {   }
+  const quiet = window.__gtQuiet || ((k, v) => localStorage.setItem(k, v));
+  try { if (localStorage.getItem('gt.nav.mus1') !== '1') { const a = hidSet(); if (a.delete('music')) quiet(HIDK, JSON.stringify([...a])); const s0 = JSON.parse(localStorage.getItem('gt.nav.defhid') || '[]'); if (!s0.includes('music')) localStorage.setItem('gt.nav.defhid', JSON.stringify(s0.concat('music'))); localStorage.setItem('gt.nav.mus1', '1'); } } catch (e) {   }
+  try { const DK = 'gt.nav.defhid', seen = JSON.parse(localStorage.getItem(DK) || '[]'), add = ['report'].filter((id) => !seen.includes(id)); if (add.length) { const a = hidSet(); add.forEach((id) => a.add(id)); quiet(HIDK, JSON.stringify([...a])); localStorage.setItem(DK, JSON.stringify(seen.concat(add))); } } catch (e) {   }
+  try { if (localStorage.getItem('gt.nav.wpn1') !== '1') { const a = hidSet(); if (MEM.every((id) => a.has(id))) { a.add('weapons'); quiet(HIDK, JSON.stringify([...a])); } localStorage.setItem('gt.nav.wpn1', '1'); } } catch (e) {   }
   let HID = hidSet();
   const hidden = (id) => (id === 'weapons' && !memOk().length) || (HID.has(id) && !MEM.includes(id) && id !== 'vault' && id !== 'settings') || !!(window.__gtTabLocked && window.__gtTabLocked(id));
   function applyHide() { nav.querySelectorAll('button[data-t]').forEach((b) => { b.classList.toggle('gthide', hidden(b.dataset.t)); if (MEM.includes(b.dataset.t)) { b.classList.add('gtx'); b.classList.remove('gtp'); } }); }
@@ -186,6 +187,7 @@
   if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(hd);
   new MutationObserver(fitSoon).observe(slot, { childList: true, subtree: true });
   window.addEventListener('gtflags', () => { const a = active(); if (a && window.__gtTabLocked && window.__gtTabLocked(a.dataset.t)) { const v = btn('vault'); if (v) v.click(); } fit(); window.dispatchEvent(new Event('gtnavchange')); });
+  window.addEventListener('gtsynced', (e) => { if (!e.detail.some((k) => /^gt\.nav\./.test(k))) return; ORD = order(); HID = hidSet(); close(); applyOrder(); fit(); window.dispatchEvent(new Event('gtnavchange')); });
   window.__gtnav = {
     name: (id) => NAME[id] || '',
     list: (all) => (all ? [...ORD.filter((id) => id !== 'weapons'), 'weapons', ...MEM] : ORD).filter((id) => btn(id) && NAME[id] && !(window.__gtTabLocked && window.__gtTabLocked(id))).map((id) => [id, NAME[id], hidden(id), id === 'vault']),
@@ -308,11 +310,11 @@ html.gtsq-open #gtsrch .vbar input{display:block!important;flex:1;height:46px;fo
 html.gtsq-open #gtsqx{display:inline-flex;position:fixed;right:8px;top:calc(var(--gt-sat,0px) + 6px);z-index:9601;width:46px;height:46px;align-items:center;justify-content:center;padding:0!important;font-size:22px;line-height:1;background:var(--g-btn,#1b1d21)!important;border:1px solid #33363c!important;border-radius:8px!important;color:#e6e7ea!important;cursor:pointer}
 }
 html[data-ui="beta"][data-uin="orbit"] nav#nav button[data-t="weapons"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221%22/%3E%3Cpath%20d%3D%22M12%202v5M12%2017v5M2%2012h5M17%2012h5%22/%3E%3C/svg%3E")}
-:root[data-ui="beta"][data-uin="bray"] #hub .hcard[data-ht="weapons"]{--ca:url(themes/jupiter-rise.jpg)}:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="weapons"]{--ca:url(themes/crimson-spire_t.jpg)}
+:root[data-ui="beta"]:is([data-uin="bray"],[data-uin="beta"]) #hub .hcard[data-ht="weapons"]{--ca:url(themes/jupiter-rise.jpg)}:root[data-ui="beta"][data-uin="orbit"] #hub .hcard[data-ht="weapons"]{--ca:url(themes/crimson-spire_t.jpg)}
 #gtwtabs{display:none}html.gtwtab #gtwtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:12px 16px 0;box-sizing:border-box;width:100%;max-width:none}
 #gtwtabs button{min-height:38px;padding:0 18px;border-radius:10px;border:1px solid var(--g-line,#2b2e33);background:var(--g-panel,#1a1c20);color:#b9bec6;font:inherit;font-size:14px;font-weight:600;cursor:pointer}#gtwtabs button:hover{color:#fff;border-color:#4a4f58}#gtwtabs button.on{color:#fff;border-color:var(--g-accent,#7ab8e8);background:var(--g-accent-soft,rgba(122,184,232,.16))}#gtwtabs button:focus-visible{outline:2px solid var(--g-accent,#7ab8e8);outline-offset:2px}
 @media (max-width:640px){html.gtwtab #gtwtabs{padding:10px 10px 0}#gtwtabs button{flex:1 1 30%;padding:0 6px;font-size:13px}}
-@media (min-width:2200px){:root[data-ui="beta"][data-uin="bray"] #gtwtabs{zoom:var(--br-big,1)}}
+@media (min-width:2200px){:root[data-ui="beta"]:is([data-uin="bray"],[data-uin="beta"]) #gtwtabs{zoom:var(--br-big,1)}}
 #gtmp{position:fixed;z-index:70;min-width:260px;max-width:320px;max-height:calc(100vh - 70px);overflow:auto;background:var(--g-panel,#1a1c20);border:1px solid #4a4d54;box-shadow:0 12px 34px rgba(0,0,0,.65);padding:4px 0 6px;display:none}
 #gtmp.open{display:block}
 #gtmp .gl{padding:10px 16px 3px;font-size:10px;letter-spacing:0;text-transform:none;color:#6f737b}

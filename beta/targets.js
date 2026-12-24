@@ -84,7 +84,7 @@
 
   const bump = () => { ver++; if (window.__gtRender) window.__gtRender(); };
   async function persist() {
-    try { T = await gt().tfSet({ t: T }); st.msg = ''; } catch (e) { st.msg = clean(e); }
+    try { T = await gt().tfSet({ t: T }); st.msg = ''; window.dispatchEvent(new Event('gttf')); } catch (e) { st.msg = clean(e); }
     bump(); draw();
   }
   async function load() {
@@ -92,6 +92,8 @@
     T.forEach((t) => { t.id = String(t.id).toLowerCase(); });
     loaded = true; bump(); draw();
   }
+
+  window.addEventListener('gtsynced', (e) => { if (e.detail.includes('gt.sl.lists')) order = lsGet('gt.sl.lists', []); if (e.detail.includes('shop')) load(); else if (e.detail.includes('gt.sl.lists')) draw(); });
 
   const s = document.createElement('section'); s.id = 'targets'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Shopping'; b.dataset.t = 'targets';

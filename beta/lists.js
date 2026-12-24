@@ -85,11 +85,13 @@
     C = DEF();
     const old = lsGet('gt_chk', null);
     if (old && Array.isArray(old.items) && old.items.length) C.items = old.items.filter((i) => i && i.t).map((i) => ({ id: uid(), t: String(i.t).slice(0, 120), s: i.k === 'w' ? 'w' : 'd', pc: 0, x: i.x ? { all: 1 } : {} }));
-    lsSet('gt_chk2', C);
+    if (window.__gtQuiet) window.__gtQuiet('gt_chk2', JSON.stringify(C)); else lsSet('gt_chk2', C);
   }
   try { if (!localStorage.getItem('gt.chk.noce')) { const n0 = C.items.length; C.items = C.items.filter((i) => !(i && i.t === 'Clan engrams' && !i.auto)); if (C.items.length !== n0) lsSet('gt_chk2', C); localStorage.setItem('gt.chk.noce', '1'); } } catch (e) {   }
   const cs = { edit: '', addS: '', drag: '' };
   const saveC = () => lsSet('gt_chk2', C);
+  const saveQ = () => { if (window.__gtQuiet) window.__gtQuiet('gt_chk2', JSON.stringify(C)); else saveC(); };
+  window.addEventListener('gtsynced', (e) => { if (!e.detail.includes('gt_chk2')) return; const n = lsGet('gt_chk2', null); if (!n || !Array.isArray(n.items)) return; C = n; rollover(); auSync(); if (csec && csec.classList.contains('on') && !cs.edit) drawC(); });
   const wkNow = () => Math.floor((Date.now() - Date.UTC(1970, 0, 6, 17)) / 6048e5);
   const dyNow = () => Math.floor((Date.now() - Date.UTC(1970, 0, 1, 17)) / 864e5);
   const okI = (p) => (/^\/[\w./%-]{1,300}$/.test(String(p || '')) ? p : '');
@@ -122,7 +124,7 @@
     let ch = 0;
     if (C.auto === 0) {
       if (C.items.some((i) => i.a) || C.secs.some((q) => q.a)) { C.items = C.items.filter((i) => !i.a); C.secs = C.secs.filter((q) => !q.a); ch = 1; }
-      if (ch) saveC(); return;
+      if (ch) saveQ(); return;
     }
     const A = auOk(); if (!A) return;
     const list = auList();
@@ -141,7 +143,7 @@
       C.items.push({ id: uid(), t: m.n.slice(0, 120), s: sid, pc, x: {}, m: m.h, a: 1 }); ch = 1;
     });
     C.secs = C.secs.filter((q) => { if (q.a && !C.items.some((i) => i.s === q.id)) { ch = 1; return false; } return true; });
-    if (ch) saveC();
+    if (ch) saveQ();
   }
   async function auLoad(force) {
     if (au.busy || !window.gt || !window.gt.chkAuto) return;
@@ -160,7 +162,7 @@
     const clear = (r) => C.items.forEach((i) => { const s = C.secs.find((q) => q.id === i.s); if (s && s.r === r) i.x = {}; });
     if (C.dr < d) { clear('d'); C.dr = d; ch = 1; }
     if (C.wr < w) { clear('w'); C.wr = w; ch = 1; }
-    if (ch) saveC();
+    if (ch) saveQ();
   }
   const keys = (it) => (it.pc ? chars().map((c) => c.id) : ['all']);
   const isDone = (it) => { const k = keys(it); return k.length > 0 && k.every((q) => it.x[q] || autoDone(it, q)); };

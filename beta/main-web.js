@@ -1993,7 +1993,7 @@ app.whenReady().then(async () => {
     } catch (e) {   }
   }
   const openExt = (u) => { try { const p = new URL(u); if (p.protocol === 'https:' || p.protocol === 'http:' || (p.protocol === 'mailto:' && /^help@d2pathfinder\.com$/i.test(decodeURIComponent(p.pathname)))) shell.openExternal(p.href); } catch (er) {   } };
-  win.webContents.on('will-navigate', (ev, u) => { ev.preventDefault(); openExt(u); });
+  win.webContents.on('will-navigate', (ev, u) => { const own = (x) => String(x).split('#')[0]; if (win && /^file:/i.test(u) && own(u) === own(win.webContents.getURL())) return; ev.preventDefault(); openExt(u); });
   win.webContents.setWindowOpenHandler(({ url }) => { openExt(url); return { action: 'deny' }; });
   win.webContents.on('will-attach-webview', (e, prefs, params) => {
     delete prefs.preload; delete prefs.preloadURL; prefs.nodeIntegration = false; prefs.nodeIntegrationInSubFrames = false; prefs.contextIsolation = true; prefs.sandbox = true; prefs.webSecurity = true; prefs.allowRunningInsecureContent = false;
@@ -2003,6 +2003,11 @@ app.whenReady().then(async () => {
   win.webContents.on('context-menu', (e, params) => {
     if (!params.isEditable && !params.selectionText) return;
     Menu.buildFromTemplate([{ role: 'cut', enabled: params.isEditable }, { role: 'copy' }, { role: 'paste', enabled: params.isEditable }, { type: 'separator' }, { role: 'selectAll' }]).popup();
+  });
+  win.webContents.session.webRequest.onHeadersReceived({ urls: ['https://api.d2pathfinder.com/music/*'] }, (d, cb) => {
+    if (d.resourceType !== 'media') return cb({});
+    const h = {}; for (const k in d.responseHeaders) if (k.toLowerCase() !== 'access-control-allow-origin') h[k] = d.responseHeaders[k];
+    h['Access-Control-Allow-Origin'] = ['*']; cb({ responseHeaders: h });
   });
   await win.loadFile(path.join(__dirname, 'app', 'index.html'));
   setupUpdater();

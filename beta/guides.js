@@ -63,6 +63,7 @@
   const trkRead = () => { try { const a = JSON.parse(localStorage.getItem(TKEY()) || '[]'); return new Set(Array.isArray(a) ? a.filter((n) => typeof n === 'string') : []); } catch (e) { return new Set(); } };
   let TRK = trkRead();
   window.addEventListener('gt-out', () => { PT.list = null; PT.by = {}; PT.other = []; PT.state = 'idle'; patAt = 0; ART.own = null; });
+  window.addEventListener('gtsynced', (e) => { if (e.detail.includes('patterns')) { TRK = trkRead(); if (PT.list) patDraw(); } });
   const trkSave = () => { try { localStorage.setItem(TKEY(), JSON.stringify([...TRK].slice(0, 300))); } catch (e) {   } };
   window.__gtPat = { names: () => [...trkRead()], star: (n) => { TRK = trkRead(); if (TRK.has(n)) TRK.delete(n); else TRK.add(n); trkSave(); if (PT.list) patDraw(); } };
   const real = () => GG.filter((g) => !g.base && ['Raid', 'Dungeon', 'Exotic mission'].includes(g.type));

@@ -41,6 +41,7 @@
   }
   let LS = null;
   const all = () => { if (!LS) { try { const a = JSON.parse(localStorage.getItem(KEY())); LS = Array.isArray(a) ? a.map(norm).filter(Boolean) : []; } catch (e) { LS = []; } } return LS; };
+  window.addEventListener('gtsynced', (e) => { if (e.detail.includes('loadouts')) { LS = null; const b = document.querySelector('#nav button.on[data-t=loadouts]'); if (b && !document.querySelector('#loadouts :is(input,textarea):focus')) render(); } });
   const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(all())); } catch (e) {   } };
   const b64e = (s) => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i++) o += String.fromCharCode(u[i]); return btoa(o); };
   const b64d = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new TextDecoder().decode(u); };
