@@ -873,7 +873,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 /* settings page */
 #settings{--t:var(--gt-t,44px)}
 :root[data-gsec="settings"] main{max-width:none!important;padding:14px 16px 40px!important}
-#settings.on{max-width:min(1760px,100%)!important;width:100%;box-sizing:border-box;margin:0 auto;padding-left:clamp(0px,2vw,40px);padding-right:clamp(0px,2vw,40px)}#settings .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#settings .sxtabs{margin-top:10px;border-top:1px solid var(--g-line,#2b2e33);padding-top:8px}#settings .fxsub{margin-top:14px;border-top:1px solid var(--g-line,#2b2e33);padding-top:10px}
+#settings.on{max-width:min(1760px,100%)!important;width:100%;box-sizing:border-box;margin:0 auto;padding-left:clamp(0px,2vw,40px);padding-right:clamp(0px,2vw,40px);padding-bottom:48px}body:has(#gtmumini) #settings.on{padding-bottom:84px}#settings .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#settings .sxtabs{margin-top:10px;border-top:1px solid var(--g-line,#2b2e33);padding-top:8px}#settings .fxsub{margin-top:14px;border-top:1px solid var(--g-line,#2b2e33);padding-top:10px}
 #settings .scols{display:flex;gap:16px;align-items:flex-start}#settings .scol{flex:1 1 0;min-width:0}
 #settings .sg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#settings .sg.wlps{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}#settings .th{padding:6px 6px 7px;font-size:12.5px}#settings .th i{height:20px;margin-bottom:5px}
 #settings .uis{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
@@ -989,6 +989,18 @@ body.gtann #gtmaint{top:calc(var(--gt-bar-h,56px) + 74px)}
 .dgrid.sep .vsl{font-size:12px;color:var(--mute,#9aa1ab);margin:8px 0 3px}
 .dgrid.sep .dsr>.dsec+.vsl{margin-top:2px}
 .dgrid.sep .dsr>.dc.v{min-height:calc(var(--t) + 6px)!important;height:auto!important}
+.dgrid{--ob:rgba(255,255,255,.24);--obg:rgba(255,255,255,.022)}
+.dgrid>.obw{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:inherit;column-gap:inherit;align-items:start;position:relative;isolation:isolate;min-width:0}
+#vault .dgrid.obc>:is(.obw,.dsl,.dsr){content-visibility:visible;contain-intrinsic-size:none}
+.obw>*{min-width:0}.obw>.dc{align-self:stretch}.dgrid.obc>.dsl{position:relative;isolation:isolate}.dgrid.obc .dsec::after{display:none!important}
+#vault .obw>div:not(.obx){content-visibility:auto;contain-intrinsic-size:auto 120px;padding-left:6px;padding-right:6px;margin-left:-6px;margin-right:-6px}
+.obx{position:absolute;inset:-8px 6px;display:grid;grid-template-columns:inherit;column-gap:inherit;pointer-events:none;z-index:-1}
+.obw>.obx{grid-template-columns:repeat(var(--n),calc(var(--t)*(var(--iw,3) + 1.9) + 10px)) minmax(240px,1fr)}.obx>i{display:block;margin:0 -11px;border:1px solid var(--ob);border-radius:10px;background:var(--obg)}
+.dgrid.obc{padding:8px 12px 0;row-gap:14px}
+#vault .dgrid.obc>.dsr{border:1px solid var(--ob);border-radius:10px;background:var(--obg);margin:-8px -11px;padding:8px 11px}
+#vault .dgrid.obs .dc{border-radius:8px;padding:7px 6px 8px;box-shadow:inset 0 0 0 1px var(--ob)!important;background:var(--obg)!important;margin-bottom:4px}
+#vault .dgrid.obs :is(.dsl,.dsr)>.dc{margin-left:-6px;margin-right:-6px}
+#vault .dgrid.obs.obc{--ob:rgba(255,255,255,.19)}
 .dgrid.sep.under{grid-template-columns:minmax(0,1fr)!important}.dgrid.sep.under>.dsr{margin-top:14px}.dgrid.sep.phone>.dsl{grid-template-columns:minmax(0,1fr)!important}
 /* touch drag (phones and tablets): the bar of places to drop on, and no browser long-press menu or text selection on items */
 #vgrid .vt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1123,6 +1135,7 @@ html:has(#gvm){overflow:hidden}#gvm{overscroll-behavior:contain;position:fixed;i
 #godrolls .gpp{list-style:none;margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--g-line,#2b2e33)}
 #godrolls .gpp li{display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0;font-size:14px;font-weight:600;color:#e8ecf2;background:none}
 #godrolls .gpp li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#111}
+#godrolls .gpp li:not(.want) em{color:#aeb4bd}#godrolls .gpp em u{text-decoration:none;color:#aeb4bd}#godrolls .gppop{margin:0;font-size:12.5px;min-height:44px;color:#9aa1ab}#godrolls .gppop small{display:block;font-size:11.5px;color:#8b9099;margin-bottom:5px}#godrolls .gppop span{display:flex;flex-wrap:wrap;gap:6px}#godrolls .gppop b{padding:2px 9px;border-radius:999px;font-weight:600;color:#cfd3da;background:rgba(255,255,255,.06)}#godrolls .gppop b.have{color:#fff;background:rgba(53,227,207,.16)}#godrolls .gppop i{font-style:normal;opacity:.7}
 #godrolls .gpp li.want{color:#fff}#godrolls .gpp li.want i{background:#35e3cf;border-color:#35e3cf}
 #godrolls .gpp li em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#35e3cf}
 #godrolls .gpnote{margin:2px 0 0;padding-top:10px;border-top:1px solid var(--g-line,#2b2e33);font-size:12.5px;line-height:1.45;color:#9aa1ab;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1205,6 +1218,19 @@ body:has(#vsheet .dp) #gtnfab{visibility:hidden}
 @media (max-width:760px){#gtdrops{left:12px;right:12px;width:auto;top:calc(env(safe-area-inset-top,0px) + 56px);bottom:auto}}
 #junkm.grf .jkr{grid-template-columns:26px 48px 1fr auto}#junkm .grb{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 4px;border-radius:4px;font:800 12px/1 'Open Sans',system-ui,sans-serif;font-style:normal;color:#111;background:var(--gc)}#junkm .jkt .grb{min-width:18px;height:16px;font-size:10.5px;margin-right:2px}@media (max-width:640px){#junkm.grf .jkr{grid-template-columns:26px 44px 1fr}}
 html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscroll-behavior:contain;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}#junkm .jk{background:var(--g-panel,#1a1c20);border:1px solid var(--g-line,#2b2e33);width:min(720px,100%);max-height:86vh;overflow:auto;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#junkm .jkh{display:flex;align-items:baseline;gap:12px}#junkm .jkh b{font-size:16px;color:#fff}#junkm .jkh button{margin-left:auto}#junkm .jkl{display:flex;flex-direction:column;gap:4px;margin:8px 0}#junkm .jkr{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:4px;border:1px solid transparent;cursor:pointer}#junkm .jkr:hover{border-color:var(--g-line,#3a3d43);background:rgba(255,255,255,.03)}#junkm .jkr .vt{--t:48px;width:48px;height:48px;pointer-events:none}#junkm .jkr small{display:block;color:#b9bec6;font-size:12px}#junkm .jkb{position:sticky;bottom:-14px;background:var(--g-panel,#1a1c20);padding:10px 0;margin:0}#junkm .jk{display:flex;flex-direction:column;overflow:hidden}#junkm .jkl{overflow:auto;min-height:0;flex:1}#junkm .jkb{position:static}#junkm .jkr{grid-template-columns:22px 48px 1fr auto}#junkm .jkr input{width:16px;height:16px;margin:0;cursor:pointer}#junkm .jkr.sel{background:rgba(255,255,255,.04);border-color:var(--g-line,#3a3d43)}#junkm .jkt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#junkm .jkt button{background:transparent;border:1px solid var(--g-line,#3a3d43);color:#cfd3da;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}#junkm .jkt button.on{border-color:var(--acc,#e8b84a);color:#fff;background:rgba(255,255,255,.06)}#junkm .jkt i{font-style:normal;opacity:.7;margin-left:4px}#junkm .jkd{margin:6px 0}#junkm .jks{display:flex;gap:12px;align-items:center;font-size:12.5px;margin:4px 0}#junkm .jks label{display:flex!important;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;width:auto!important;margin:0!important;padding:0!important}#junkm .jkb button[disabled]{opacity:.4!important;cursor:default;pointer-events:none}#junkm .jke{margin:16px 0}@media (max-width:640px){#junkm{padding:8px}#junkm .jk{max-height:calc(100dvh - 90px);padding:12px}#junkm .jkr{grid-template-columns:22px 44px 1fr}#junkm .jkr>.mute{display:none}}
+#junkm.jcl{padding:4vh 16px;font-size:14px}#junkm.jcl .jk{width:min(1180px,100%);max-height:92vh;padding:20px 24px 16px;border-radius:14px}#junkm.jcl .jkh{align-items:center}#junkm.jcl .jkh b{font-size:21px;font-weight:700}#junkm.jcl .jkh button{width:36px;height:36px;padding:0}
+#junkm .jcm{display:flex;align-items:center;gap:14px;margin:10px 0 14px;color:#b9bec6;font-size:13px}#junkm .jcm>div{flex:1;display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.1)}#junkm .jcm i{background:#8d94a3}#junkm .jcm i.fr{background:var(--acc,#e8b84a)}#junkm .jcm b{color:#fff}
+#junkm.jcl .jkt{gap:8px;margin:0}#junkm.jcl .jkt button{min-height:38px;padding:0 14px;border-radius:9px;font-size:13.5px}#junkm.jcl .jkt button.on{border-color:var(--acc,#e8b84a);background:rgba(255,255,255,.08)}#junkm.jcl .jkt i{margin-left:8px;font-weight:700}#junkm.jcl .jkd{margin:12px 0 8px;font-size:14px;color:#d6dae2}
+#junkm.jcl .jks{gap:16px;flex-wrap:wrap;font-size:13px;margin:0 0 6px}#junkm .jcf{display:flex;gap:4px}#junkm .jcf button{min-height:30px;padding:0 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:#b9bec6;font:inherit;cursor:pointer}#junkm .jcf button.on{background:rgba(255,255,255,.1);color:#fff}#junkm .jcq{margin-left:auto!important}
+#junkm.jcl .jkl{gap:8px;margin:4px -8px 0 0;padding-right:8px;min-height:120px}#junkm .jcr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;padding:12px 14px;border:1px solid var(--g-line,#2b2e33);border-radius:11px;background:rgba(255,255,255,.025);flex:none}#junkm .jcr.two{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)}#junkm .jcr.sel{border-color:var(--acc,#e8b84a);background:rgba(255,255,255,.05)}#junkm .jcr>label{grid-row:1/3;display:flex!important;align-items:center;justify-content:center;width:auto!important;margin:0!important;padding:0!important;cursor:pointer}#junkm .jcr input,#junkm.jcl .jks input{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--acc,#e8b84a)}#junkm .jcr>p{grid-column:2/-1;margin:0;font-size:13.5px;color:#e6e9ef}
+#junkm .jci{display:flex;gap:12px;min-width:0;padding:8px;border-radius:9px;cursor:pointer}#junkm .jci:hover{background:rgba(255,255,255,.06)}#junkm .jci .vt{--t:48px;width:48px;height:48px;flex:none;pointer-events:none}#junkm .jci>div:last-child{min-width:0;flex:1}#junkm .jci b{display:block;color:#fff;font-size:14.5px}#junkm .jci small{display:block;color:#a9afb9;font-size:12.5px}#junkm .jci.keep{background:rgba(76,175,80,.09)}#junkm .jci.keep:hover{background:rgba(76,175,80,.16)}#junkm .jci u{text-decoration:none;color:#7fd283}
+#junkm .jcp{display:flex;flex-direction:column;gap:4px;margin-top:6px}#junkm .jcp span{display:flex;flex-wrap:wrap;gap:4px}#junkm .jcp i{font-style:normal;font-size:12.5px;line-height:1.5;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:#d6dae2}#junkm .jcp i.hot{background:rgba(232,184,74,.2);color:#ffd77a}#junkm .jci small.jcs{margin-top:5px;color:#e3c47c}
+#junkm .jcst{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:#fff}#junkm .jcst em{font-style:normal;color:#a9afb9;margin-right:5px}#junkm .jcst .lo{color:#ff9aa5}#junkm .jcst .hi{color:#8fe08f}
+#junkm.jcl .jkb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0 6px;background:none}#junkm.jcl .jkb>div{display:flex;gap:8px;flex-wrap:wrap}#junkm.jcl .jkb button{min-height:38px}#junkm .jcn{color:#a9afb9;font-size:12.5px}#junkm.jcl .jke{display:flex;flex-direction:column;gap:4px;align-items:center;margin:auto;padding:30px;text-align:center}#junkm.jcl .jke b{font-size:16px;color:#fff}#junkm.jcl .jke span{color:#b9bec6}#junkm .jcmore{align-self:center;flex:none;margin:6px 0}
+#junkm.jcl .jkl.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start}#junkm .tg .jcr{padding:6px 10px}#junkm .tg .jcmore{grid-column:1/-1;justify-self:center}
+@media (max-width:760px){#junkm.jcl{padding:8px}#junkm.jcl .jk{max-height:calc(100dvh - 90px);padding:14px 12px}#junkm .jcr.two{grid-template-columns:30px minmax(0,1fr)}#junkm .jcr>label{grid-row:1/4}#junkm .jcr.two .jci{grid-column:2}#junkm .jcm{flex-wrap:wrap}#junkm .jcm>div{order:3;flex-basis:100%}#junkm.jcl .jkt{flex:none}#junkm.jcl .jkt button{flex:1 1 40%}#junkm .jcq{margin-left:0!important}}
+#gtrules{padding:2px 0 8px}#gtrules .rul{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--g-line,#2b2e33);border-radius:11px;background:rgba(255,255,255,.03)}#gtrules .rul.off>:not(.tgl):not(button){opacity:.5}#gtrules .rul>b{color:var(--acc,#e8b84a);min-width:14px}#gtrules .rul>i{flex:1}#gtrules .rul select{width:auto;margin:0;min-width:0;max-width:100%}#gtrules .rul input[type=number]{width:74px;margin:0}#gtrules .rul input[type=text]{flex:1 1 220px;width:auto;margin:0}#gtrules .rul label:not(.tgl){display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;white-space:nowrap}#gtrules .rul button{min-width:32px;height:32px;padding:0}#gtrules .rul button:disabled{opacity:.35}
+#gtrules .rulg{display:flex;flex-direction:column;gap:4px}#gtrules .rulg>div{display:flex;align-items:center;gap:10px;padding:4px 0}#gtrules .rulg small{flex:1;color:#a9afb9}
 .pmh{display:flex;align-items:baseline;gap:6px;margin:16px 0 0;min-height:18px}
 .pmh .dsec{display:inline-flex;grid-column:auto;margin:0;font-size:13px;letter-spacing:1.5px;color:#d9dce1}
 .pmh .pmn{font-size:13px;letter-spacing:.5px;color:#d9dce1}
@@ -1220,7 +1246,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 .vt.full .ft{background:#d6454b!important;color:#fff!important}
 .pml{align-items:center}.pml .vt{flex:1 1 0!important;min-width:0!important;max-width:27px;width:auto!important;height:auto!important;aspect-ratio:1;margin:0}.pml .vt>img{width:100%!important;height:100%!important}
 /* narrow character columns: the name gets the room (the power is in the row underneath anyway), and Collect Postmaster wraps instead of running into the next column */
-.cht{container-type:inline-size}.cht .chnm{min-width:0;flex:1 1 0;overflow:hidden}.cht .chnm b,.cht .chnm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cht .chp{flex:none}@container (max-width:130px){.cht .chp{display:none}.cht .chnm b{font-size:13px;letter-spacing:0}.cht .chnm small{font-size:10px;letter-spacing:0}}
+.cht{container-type:inline-size}.cht .chnm{min-width:0;flex:1 1 0;overflow:hidden}.cht .chnm b,.cht .chnm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cht .chp{flex:none}@container (max-width:165px){.cht .chnm b{font-size:14.5px;letter-spacing:0}.cht .chnm small{font-size:10.5px;letter-spacing:0}.cht .chp{font-size:16px}}@container (max-width:130px){.cht .chp{display:none}.cht .chnm b{font-size:13px;letter-spacing:0}.cht .chnm small{font-size:10px;letter-spacing:0}}
 .pmc .pmb{max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.2;text-align:left}.pml .vt .ft,.pml .vt .br,.pml .vt .tp{display:none}
 .xg2{margin-top:10px}
 .vcm{position:relative;cursor:default}
@@ -1247,8 +1273,8 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   document.head.appendChild(st4);
 
 
-  const DEFSET = { theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
-    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
+  const DEFSET = { lang: 'en', theme: 'dim', accent: '#7ab8e8', accentUser: '', bgdim: 45, tile: 44, scale: 100, power: true, emblems: true, postmaster: true, compact: false, sort: 'rarity',
+    ui: 'beta', wview: 'gr', aview: 'gr', ornaments: true, locksync: false, clarity: 'both', single: false, charsort: 'recent', charorder: [], vgroup: 'none', armorsep: false, vaultunder: false, vaultsep: false, boxes: 'off', matchfirst: true, commrate: true, ownonly: false, sharerolls: false, invw: 3, hidecollect: false, pmbadge: true, pmkeep: false, pmmin: false, touchdrag: true, nrmark: true, dropalert: true, dropover: true, droprules: [], anim: 'subtle', cardart: true, glow: 55, starttab: 'vault', farmspaces: 3, sortkeys: null, cst: { 0: [0, 0, 0, 0, 0, 0], 1: [0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 0] } };
   const SORTK = [['power', 'Power level'], ['name', 'Name'], ['type', 'Type'], ['rarity', 'Rarity'], ['stack', 'Stack size'], ['class', 'Required class'], ['tag', 'Tag (favorite, keep, junk, infuse, archive)'], ['season', 'Season'], ['dmg', 'Damage type'], ['champ', 'Anti-champion type'], ['mw', 'Masterworked'], ['crafted', 'Crafted'], ['tier', 'Tier']];
   const sortFromOld = (m) => { const on = m === 'power' ? ['power', 'rarity', 'name'] : m === 'name' ? ['name', 'power'] : m === 'tag' ? ['tag', 'power', 'rarity', 'name'] : ['rarity', 'power', 'name']; return [...on.map((k) => ({ k, d: 1, on: true })), ...SORTK.filter((q) => !on.includes(q[0])).map((q) => ({ k: q[0], d: 1, on: false }))]; };
   const fresh = () => JSON.parse(JSON.stringify(DEFSET));
@@ -1365,13 +1391,15 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (LOCK[SET.ui]) SET.lkd = { ...(SET.lkd || {}), [SET.ui]: { ...lkDraft(SET.ui), ...o } }; else Object.assign(SET, o);
     return true;
   }
-  const EDIT = ['beta'];
+  const READY = { orbit: { n: 'Orbit', d: 'Destiny art behind everything, dark glass panels and a floating menu at the bottom.', theme: 'blue', accent: '#ff9466', bg: '', fonts: ['sora'] } };
+  const EDIT = ['beta', ...Object.keys(READY)];
   function switchUi(to) {
     const from = SET.ui;
     if (to === from) return;
     SET.looks = SET.looks && typeof SET.looks === 'object' ? SET.looks : {};
     if (EDIT.includes(from)) SET.looks[from] = { theme: SET.theme, accent: SET.accent, bg: SET.bg };
-    const sv = SET.looks[to];
+    else if (!SET.looks.beta) SET.looks.beta = { theme: SET.theme, accent: SET.accent, bg: SET.bg };
+    const sv = SET.looks[to] || (READY[to] ? { theme: READY[to].theme, accent: READY[to].accent, bg: bgKnown(READY[to].bg) ? READY[to].bg : '' } : null);
     if (EDIT.includes(to) && sv && typeof sv === 'object') { if (tById(sv.theme)) SET.theme = sv.theme; if (/^#[0-9a-f]{6}$/i.test(String(sv.accent))) SET.accent = sv.accent; SET.bg = typeof sv.bg === 'string' ? (BGREN[sv.bg] || sv.bg) : ''; }
     SET.ui = to;
   }
@@ -1385,6 +1413,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (BGREN[SET.bg]) SET.bg = BGREN[SET.bg];
     if (SET.bg === undefined || !bgKnown(SET.bg)) SET.bg = '';
     if (SET.ui === 'd2') SET.ui = 'bray';
+    if (['vanguard', 'vgscene', 'holo', 'gild'].includes(SET.ui)) switchUi('beta');
     if (SET.ui === 'dim' || SET.ui === 'pf' || !SET.ui) SET.ui = 'beta';
   }
   const hs = (t, l, a) => `hsl(${t.h} ${t.s}% ${l}%${a !== undefined && a !== '' ? ' / ' + a : ''})`;
@@ -1414,6 +1443,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     document.head.appendChild(el);
   })();
   const ACCS = ['#f2b441', '#7ab8e8', '#6fc7ff', '#b38cff', '#ff8a3d', '#ff5a5a', '#f2c14e', '#5fd38a', '#35e3cf', '#ff7ad9', '#d8dde5'];
+  const GRADACC = '#ffb23f', gradOn = (L) => LOCK_BASE.includes(SET.ui) && String(L.accent).toLowerCase() === GRADACC;
   function bgLayers(L) {
     const t = tById(L.theme) || COLS[1], d = Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100));
     const veil = t.id === 'black' ? [`rgba(0,0,0,${(d - .12).toFixed(2)})`, `rgba(0,0,0,${Math.min(.97, d + .12).toFixed(2)})`] : t.id === 'beta' ? [`rgba(6,8,12,${(d - .12).toFixed(2)})`, `rgba(6,8,12,${Math.min(.97, d + .12).toFixed(2)})`] : [hs(t, 4, (d - .12).toFixed(2)), hs(t, 4, Math.min(.97, d + .12).toFixed(2))];
@@ -1423,27 +1453,28 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     return `linear-gradient(180deg,${veil[0]},${veil[1]}),url("${u}"),${glow},${hs(t, 4)}`;
   }
   function applySet() {
-    migTheme();
+    gtLang.set(SET.lang || 'en'); migTheme();
     const r = document.documentElement;
     const L = look();
     if (L.theme === 'dim') r.removeAttribute('data-gt'); else r.setAttribute('data-gt', L.theme);
     r.setAttribute('data-gx', L.bg ? '1' : '0'); r.setAttribute('data-gan', '0'); r.setAttribute('data-gbg', L.bg || 'none');
     if (L.bg) r.style.setProperty('--g-layers', bgLayers(L)); else r.style.removeProperty('--g-layers');
     r.style.setProperty('--g-dim', String(Math.max(.25, Math.min(.9, (+L.bgdim || 45) / 100))));
-    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) || isCl(SET.ui) ? SET.ui : 'beta';
+    const ui = ['beta', 'bray', 'manta'].includes(SET.ui) || READY[SET.ui] || isCl(SET.ui) ? SET.ui : 'beta';
     r.setAttribute('data-ui', 'beta'); r.setAttribute('data-uin', isCl(ui) ? 'cl' : ui);
     const lk = !!LOCK[ui], fb = lk && GFONT[L.fb] ? L.fb : '', fh = lk && GFONT[L.fh] ? L.fh : '';
     if (fb) r.style.setProperty('--b-font', gfStack(fb)); else if (isCl(ui)) r.style.setProperty('--b-font', (CLFONT[L.font] || CLFONT.manrope)[1] + ",'Manrope','Segoe UI',system-ui,sans-serif"); else r.style.removeProperty('--b-font');
     if (fh) { r.style.setProperty('--h-font', gfStack(fh)); r.setAttribute('data-gfh', fh); } else { r.style.removeProperty('--h-font'); r.removeAttribute('data-gfh'); }
-    gfLoad([fb, fh]);
+    gfLoad([fb, fh, ...((READY[ui] && READY[ui].fonts) || [])]);
     r.setAttribute('data-anim', ANIMS.includes(L.anim) ? L.anim : 'subtle'); r.setAttribute('data-cardart', L.cardart === false ? '0' : '1');
+    if (gradOn(L)) r.setAttribute('data-agrad', '1'); else r.removeAttribute('data-agrad');
     r.style.setProperty('--gt-glow', String(Math.max(0, Math.min(100, +L.glow)) / 100));
     r.setAttribute('data-gcompact', SET.compact ? '1' : '0'); r.setAttribute('data-gpower', SET.power ? '1' : '0');
     r.style.setProperty('--gt-t', SET.tile + 'px'); if (window.__gtfitscale) window.__gtfitscale(); else r.style.setProperty('--gt-z', SET.scale / 100);
     const sAcc = (() => { try { const a = window.__gtSite && window.__gtSite().accent; return /^#[0-9a-f]{6}$/i.test(a || '') ? a : ''; } catch (e) { return ''; } })();
     const ac0 = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#7ab8e8', ac = sAcc && ac0.toLowerCase() === '#7ab8e8' ? sAcc : ac0, rgb = [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16));
     const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
-    const light = lum > 0.45, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
+    const light = lum > 0.3, a2 = light ? ac : '#' + rgb.map((c) => Math.round(c * 0.62).toString(16).padStart(2, '0')).join('');
     r.style.setProperty('--g-accent', ac); r.style.setProperty('--g-accent2', a2); r.style.setProperty('--g-on-accent', light ? '#15171b' : '#ffffff');
     r.style.setProperty('--g-accent-soft', 'rgba(' + rgb.join(',') + ',.16)');
   }
@@ -1537,6 +1568,21 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (w.v < 0) return 'D';
     return unrated(x) ? '?' : 'C';
   }
+  window.__gtExpert = (h) => {
+    const out = {}; if (!WL) return out;
+    for (const md of ['pve', 'pvp']) {
+      let best = null, bs = -1;
+      for (const q of WL.rolls[h] || []) {
+        if (q[2] || !q[0] || !q[0].length) continue;
+        const note = String(typeof q[1] === 'number' ? (WL.notes || [])[q[1]] || '' : q[1] || ''), m = rollMode(q, note); if (m && m !== md) continue;
+        if (!m && md === 'pvp') continue;
+        const sc = q[4] === 1 ? 4 : GODT.test(q[3] || '') || (GODN.test(note) && !NOTGOD.test(note)) ? 3 : SRE.test(note) ? 2 : 1;
+        if (sc > bs) { bs = sc; best = q; }
+      }
+      if (best) out[md] = (typeof best[0] === 'string' ? best[0].split(',') : best[0]).map(Number);
+    }
+    return out;
+  };
   window.__gtgrade = (id) => { const x = byId(id); return x ? grade(x) : ''; };
   function wish(x) {
     const r = wish0(x), T = window.__gtt, h = T && T.hit ? T.hit(x) : null;
@@ -1577,8 +1623,6 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     <div class="sr"><label>Link</label><input id="wlurl" placeholder="https://.../wishlist.txt (one or several links)" value="${esc(WLD.wlurl)}" style="flex:1"><button class="g" data-sa="wlpl">Paste</button><button class="b" data-sa="wlload">Add list</button></div>
     <p><button class="g" data-sa="wlfile">Upload a file…</button> <button class="g" data-sa="wlrefresh">Refresh all</button> ${lists.length ? '<button class="g" data-sa="wlclear">Remove all</button>' : ''}<input type="file" id="wlfile" accept=".txt,text/plain" hidden></p>
     <div class="sx"><div class="sxt"><b>Mark weapons no list has rated yet</b><small>A small <span style="color:#ffd27a;font-weight:700">?</span> on legendary weapons that none of your lists mention, so a blank tile always means "not a keeper". Search <code>is:unrated</code>.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="nrmark"${SET.nrmark !== false ? ' checked' : ''}><i></i></label></div></div>
-    <div class="sx"><div class="sxt"><b>New drop alerts</b><small>While you are in the game, Pathfinder checks Bungie every 10 seconds and pops up each new weapon as God roll, Keeper, Not a keeper or Not yet rated (plus a Windows notification when the game is in front). Bungie's API only; nothing touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropalert"${SET.dropalert !== false ? ' checked' : ''}><i></i></label></div></div>
-    ${window.gt && window.gt.dropShow && !document.documentElement.classList.contains('gtweb') ? `<div class="sx"><div class="sxt"><b>Show new drops over the game</b><small>A small card in the bottom-right corner for a few seconds while the game is in front. Works with windowed and borderless games; in exclusive fullscreen only the Windows notification can show. It is a normal window of this app and never touches the game.</small></div><div class="sxc"><label class="tgl"><input type="checkbox" data-sk="dropover"${SET.dropover !== false ? ' checked' : ''}><i></i></label></div></div>` : ''}
     <p><button class="b" data-sa="grf">&#128269; Open the god roll finder</button></p>
     <textarea id="wltext" placeholder="Or paste wish list text here (lines starting with dimwishlist:)" style="width:100%;height:56px">${esc(WLD.wltext)}</textarea><p><button class="g" data-sa="wlpt">Paste from clipboard</button> <button class="g" data-sa="wlpaste">Add pasted text</button></p></div>`;
   }
@@ -1619,11 +1663,11 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     return `<button type="button" class="lkb${on ? ' on' : ''}${LKBUSY ? ' busy' : ''}" data-lk="1" aria-pressed="${on}" title="${tip}"${LKBUSY ? ' disabled' : ''}>${on ? LKI : LKO}<span>${LKBUSY ? 'Sending…' : on ? 'Locked' : 'Unlocked'}</span></button>`;
   }
   let LKBUSY = false, LKMSG = '';
-  const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
+  const accGrid = () => { const L = look(), ed = lookEdit(); return `<div class="acs">${ACCS.map((c) => `<div role="button" tabindex="0" class="acw${String(L.accent).toLowerCase() === c ? ' on' : ''}" data-acc="${c}" style="background:${c}" title="${c}" aria-label="Accent ${c}"${ed ? '' : ' aria-disabled="true"'}></div>`).join('')}${LOCK_BASE.includes(SET.ui) && myLook() ? `<button type="button" class="acg${gradOn(L) ? ' on' : ''}" data-acc="${GRADACC}" title="Use the Pathfinder logo colours as the accent"${ed ? '' : ' disabled'}>Gradient</button>` : ''}<input type="color" data-sk="accent" value="${esc(L.accent)}" title="Any colour"${ed ? '' : ' disabled'}>${lockBtn()}</div>`; };
   const bgAdmin = () => { try { return ['owner', 'founder'].includes(FLG.role); } catch (e) { return false; } };
   let BGMSG = '';
   const bgGrid = () => { const L = look(), me = myLook() ? SET.ui : '', adm = bgAdmin(); return `<div class="bgs">${bgAll().map(([id, n]) => { const lk0 = lockBgOf(id), lk = lk0 && lk0 !== me ? lk0 : ''; return `<div class="bgo${id ? '' : ' none'}${lk ? ' lk' : ''}${(L.bg || '') === id ? ' on' : ''}${!id && LOCK[SET.ui] ? ' off' : ''}" data-bg="${id}"${lk ? ` title="${(L.bg || '') === id ? `You can keep using it, but once you pick another picture it stays ${LOCK[lk].n}'s` : `Locked: only the ${LOCK[lk].n} style uses this picture`}"` : ''}${id === 'topo' ? ' style="background-image:url(topo.svg);background-color:#0b0e13;background-size:180%"' : id && bgUrl(id, true) ? ` style="background-image:url('${esc(bgUrl(id, true))}')"` : ''}>${lk ? LKI : ''}<span>${esc(n)}${lk ? `<small>${LOCK[lk].n} only</small>` : isUbg(id) ? '<small>Uploaded</small>' : ''}</span>${adm && id && window.gt && gt.bgMeta ? `<span class="bgact"><button type="button" class="bgren" data-bgren="${esc(id)}" title="Rename for everyone" aria-label="Rename ${esc(n)}">&#9998;</button><button type="button" class="bgdel" data-bgdel="${esc(id)}" title="Remove for everyone" aria-label="Remove ${esc(n)}">&times;</button></span>` : ''}</div>`; }).join('')}</div>${adm && window.gt && gt.bgAdd ? `<div class="bgup"><button type="button" class="b bgupb" data-bgup="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload a background</button><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden><span class="mute">Owner and founders only. Cropped to 1920 by 1080 and added for everyone. &#9998; renames and &times; removes a picture for everyone.</span>${BGMETA.hide.length && gt.bgMeta ? `<div class="bgrm"><span class="mute">Removed:</span>${BGMETA.hide.map((h) => { const b0 = BGS.find((b) => b[0] === h); return b0 ? `<button type="button" class="g" data-bgunhide="${esc(h)}" title="Put it back for everyone">&#8634; ${esc(BGMETA.names[h] || b0[1])}</button>` : ''; }).join('')}</div>` : ''}${BGMSG ? `<p class="pfam">${esc(BGMSG)}</p>` : ''}</div>` : ''}`; };
-  const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta'].indexOf(k) : i; };
+  const uiPos = (k) => { const o = Array.isArray(SET.uiorder) ? SET.uiorder : [], i = o.indexOf(k); return i < 0 ? 1000 + ['beta', 'bray', 'manta', ...Object.keys(READY)].indexOf(k) : i; };
   const clList = () => Object.keys(CLD).filter((k) => LOCK[k]).map((k) => { const L = pubLook(k), v = CLD[k], who = (v.who || []).join(', '), th = L.bg && L.bg !== 'topo' ? bgUrl(L.bg, true) : ''; const ac = /^#[0-9a-f]{6}$/i.test(String(L.accent)) ? L.accent : '#e8b84a'; return [k, v.n || 'Style', v.d || (who ? who + '\'s style.' : 'A custom style.'), th ? `background:linear-gradient(90deg,${ac} 0 6px,transparent 6px),url('${esc(th)}') center/cover` : `background:linear-gradient(90deg,${ac} 0 6px,#15171b 6px)`]; });
   let CLFORM = null, CLMSG = '', CLBUSY = false;
   let CLQ = '', CLACC = false;
@@ -1839,7 +1883,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
 <div class="pfrow"><span class="pfk">Login name</span><span class="pfv pflg">${PFAEYE ? lg : stars}</span><button class="g pfeye" data-pfa="eye" title="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-label="${PFAEYE ? 'Hide' : 'Show'} your login name" aria-pressed="${PFAEYE}">${EYE}</button><button class="g" data-pfa="ed-login">Change</button></div>
 <div class="pfrow"><span class="pfk">Password</span><span class="pfv">${DOTS}</span><button class="g" data-pfa="ed-pw">Change</button></div>
 </div>${ed}
-<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p>${gt.pfaKey ? `<div class="pfaf pfakey"><input id="pfakeyin" type="password" placeholder="Got an access key from the team? Paste it here" autocomplete="off" spellcheck="false"><button class="g" data-pfa="redeem">Redeem key</button></div><p class="mute pfan">Your role: <b style="color:${roleCol(FLG.role, FLG.cr)}">${esc(roleName(FLG.role, FLG.cr))}</b>. A key from an owner gives this account the role it was made for.</p>` : ''}<p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
+<p class="mute">${PFA.n} Bungie account${PFA.n === 1 ? '' : 's'} saved${when ? ' &middot; last synced ' + esc(when) : ''}.${PFA.err ? ' <span class="pfae">Last sync did not work: ' + esc(PFA.err) + '</span>' : ''}</p>${msg}<p><button class="g" data-pfa="sync" title="Syncs your Bungie accounts, plus loadouts, tags and settings when Sync across devices is on">Sync now</button> <button class="g" data-pfa="logout">Sign out</button> <button class="g" data-pfa="logoutall">Sign out on all devices</button> <button class="g" data-pfa="del">Delete Pathfinder account</button></p>${gt.pfaKey ? `<div class="pfaf pfakey"><input id="pfakeyin" type="password" placeholder="Got an access key from the team? Paste it here" autocomplete="off" spellcheck="false"><button class="g" data-pfa="redeem">Redeem key</button></div><p class="mute pfan">Your role: <b style="color:${roleCol(FLG.role, FLG.cr)}">${esc(roleName(FLG.role, FLG.cr))}</b>. A key from an owner gives this account the role it was made for, or unlocks what it was made for.</p>` : ''}<p class="mute pfan">Every Bungie account you add here is saved to your Pathfinder account, locked with your password before it leaves this device. Removing an account here only removes it from ${GT_HERE}.</p></div>`;
     }
     return `<div class="pfa"><div class="pfah"><b>Pathfinder account</b><span class="mute">Optional</span></div><p class="mute">Sign in once on another PC, the beta, the website or your phone and all your Bungie accounts (alts too) come with you. Everything works without one.</p>${PFA.out ? `<p class="pfae">Your Pathfinder account sign-in ended. Sign in again to keep syncing, or <button class="g pfalink" data-pfa="logout">forget ${esc(pdn())} on ${GT_HERE}</button>.</p>` : ''}<div class="pfaf"><input id="pfanm" type="text" class="pfmask${PFAEYE ? ' show' : ''}" placeholder="Login name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(PFANM || PFA.name || '')}"><button class="g pfeye" data-pfa="eye" title="Show or hide the login name" aria-label="Show or hide the login name" aria-pressed="${PFAEYE}">${EYE}</button><input id="pfapw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password"><button class="b" data-pfa="login">Sign in</button><button class="g" data-pfa="signup">Create account</button></div><p><button class="g pfalink" data-pfa="forgot">Forgot your password? Reset it at the Help Desk</button></p>${msg}<p class="mute pfan">Your password never leaves this device. Your Bungie sign-ins are locked with it before they are saved, so nobody else can open them, including Pathfinder. If you forget it, the team can reset it for you from a help request.</p></div>`;
   }
@@ -1955,7 +1999,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     if (a === 'forgot') { HLP.view = 'new'; HLP.kind = 'question'; HLP.msg = 'I forgot my Pathfinder password.\nMy login name is: \nSomething that shows the account is mine (my Bungie name, roughly when I made it): '; HLP.note = ''; const s2 = settingsSec.querySelector('.sni[data-ssec="About & help"]'); if (s2) s2.click(); else drawSettings(); setTimeout(() => { const m = document.getElementById('hmsg'); if (m) { m.scrollIntoView({ block: 'center' }); m.focus(); } }, 60); return; }
     if (a === 'redeem') {
       const k = ((document.getElementById('pfakeyin') || {}).value || '').trim(); if (!k) return;
-      try { PFAMSG = 'Checking the key…'; drawSettings(); const r = await gt.pfaKey({ key: k }); flagsLoad(true); PFAMSG = 'Key redeemed: you are now ' + roleName(r.role, r.cr) + '. Settings updates in a moment.'; } catch (er) { PFAMSG = clean(er); }
+      try { PFAMSG = 'Checking the key…'; drawSettings(); const r = await gt.pfaKey({ key: k }); flagsLoad(true); PFAMSG = r.music ? 'Key redeemed: the secret songs are in the Music tab now.' : 'Key redeemed: you are now ' + roleName(r.role, r.cr) + '. Settings updates in a moment.'; if (r.music && window.__gtMusic && window.__gtMusic.reload) window.__gtMusic.reload(); } catch (er) { PFAMSG = clean(er); }
       drawSettings(); return;
     }
     if (a === 'setpw') {
@@ -1971,7 +2015,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   }
   function siteApply() {
     const st = (FLG && FLG.site) || {}, tabs = st.tabs || {};
-    document.querySelectorAll('#nav button[data-t]').forEach((b) => { const id = b.dataset.t; if (!b.dataset.gtn0) b.dataset.gtn0 = b.textContent; const want = tabs[id] || b.dataset.gtn0; if (b.textContent !== want && !b.children.length) b.textContent = want; });
+    document.querySelectorAll('#nav button[data-t]').forEach((b) => { const id = b.dataset.t; if (!b.dataset.gtn0) b.dataset.gtn0 = gtEn(b); const want = tabs[id] || b.dataset.gtn0; if (gtEn(b) !== want && !b.children.length) b.textContent = want; });
     const sa = /^#[0-9a-f]{6}$/i.test(st.accent || '') ? st.accent : ''; if (siteApply.acc !== sa) { siteApply.acc = sa; try { applySet(); } catch (e) {   } }
     if (window.__gtEdits) window.__gtEdits.apply();
     window.dispatchEvent(new Event('gtsite'));
@@ -1986,7 +2030,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   const seCount = (e) => Object.keys(e.t).length + e.h.length + Object.keys(e.o).length;
   const SKIP = '#vgrid .vt,#vtdock,.vghost,#gtask,#gtse,#gtsechip,script,style,textarea,input,select,option,svg,[contenteditable="true"]';
   const seScope = (el) => { const s = el.closest && el.closest('main>section[id]'); if (s) return el.closest('.admcard') ? '' : s.id; if (el.closest && el.closest('#nav,header')) return 'top'; return 'page'; };
-  const seTxt = (n) => (SEd.orig.has(n) ? SEd.orig.get(n) : n.nodeValue);
+  const seTxt = (n) => (SEd.orig.has(n) ? SEd.orig.get(n) : gtEn(n));
   const SECX = '⟩';
   function seCtx(el) {
     for (let x = el; x && x !== document.body && !x.matches('main>section'); x = x.parentElement) {
@@ -2038,6 +2082,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
     const x = list[up || 0]; return x ? x[0] : null;
   }
   const seKey = (el, s) => seScope(el) + '|' + s;
+  window.addEventListener('gtlang', () => seApply());
   function seApply(root) {
     const E = seCur(); if (!seCount(E) && !SEd.on && !document.querySelector('.gtse-t,.gtse-h,.gtse-x')) return;
     SEd.busy = true;
@@ -2048,10 +2093,10 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
         if (want.size) {
           const w = document.createTreeWalker(r, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeType === 1 ? (n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
           let n; const todo = [];
-          while ((n = w.nextNode())) { const o = n.nodeValue.trim(); if (!want.has(o)) continue; const host = n.parentElement.classList.contains('gtse-t') ? n.parentElement.parentElement : n.parentElement, sc = seScope(host); if (!sc) continue; const v = seTextFor(E, sc, host, o); todo.push([n, v == null ? null : n.nodeValue.replace(o, v)]); }
+          while ((n = w.nextNode())) { const o = gtEn(n).trim(); if (!want.has(o)) continue; const host = n.parentElement.classList.contains('gtse-t') ? n.parentElement.parentElement : n.parentElement, sc = seScope(host); if (!sc) continue; const v = seTextFor(E, sc, host, o); const nv = v == null ? null : gtEn(n).replace(o, v); todo.push([n, nv === null || SEd.on ? nv : gtLang.tr(nv)]); }
           todo.forEach(([x, v]) => seShow(x, v));
         }
-        (r.matches && r.matches('.gtse-t') ? [r] : []).concat([...r.querySelectorAll('.gtse-t')]).forEach((sp) => { const n = sp.firstChild; if (!n || !want.has(n.nodeValue.trim())) seShow(n, null, sp); });
+        (r.matches && r.matches('.gtse-t') ? [r] : []).concat([...r.querySelectorAll('.gtse-t')]).forEach((sp) => { const n = sp.firstChild; if (!n || !want.has(gtEn(n).trim())) seShow(n, null, sp); });
       }
       const H = new Set(E.h.filter((k) => k[0] !== '!')), R = new Set(E.h.filter((k) => k[0] === '!').map((k) => k.slice(1)));
       const sels = new Set(); E.h.forEach((k) => { const s = seSel(k.slice(k.indexOf('|') + 1)); if (s) sels.add(s); });
@@ -2127,7 +2172,7 @@ html:has(#junkm),html:has(#junkm) body{overflow:hidden!important}#junkm{overscro
   function seEditText(el, at) {
     if (el.classList.contains('gtse-t')) { at = el.firstChild; el = el.parentElement; }
     const nodes = [...el.childNodes].map((x) => (x.nodeType === 1 && x.classList.contains('gtse-t') ? x.firstChild : x)).filter((x) => x && x.nodeType === 3 && x.nodeValue.trim()); if (!nodes.length) return;
-    const n = (at && nodes.includes(at)) ? at : nodes.sort((a, b) => b.nodeValue.trim().length - a.nodeValue.trim().length)[0], o = n.nodeValue.trim(), key = seTKey(el, o);
+    const n = (at && nodes.includes(at)) ? at : nodes.sort((a, b) => b.nodeValue.trim().length - a.nodeValue.trim().length)[0], o = gtEn(n).trim(), key = seTKey(el, o);
     const shown = n.parentElement.classList.contains('gtse-t') ? n.parentElement : n, now = shown === n ? o : (shown.dataset.v || '').trim();
     const span = document.createElement('span'); span.className = 'gtse-ed'; span.contentEditable = 'true'; span.spellcheck = true; span.textContent = now;
     SEd.edit = { n, span }; shown.replaceWith(span); seChip(null);
@@ -2327,7 +2372,7 @@ body:has(#gtse){padding-bottom:70px}`;
   setInterval(() => { if (document.hidden) return; flT++; if (((FLG.dev || FLG.role === 'tester') && flT % 3 === 0) || (PFA && PFA.on && flT % 5 === 0)) flagsLoad(true); }, 6e4);
   window.__gtFlagsNow = () => flagsLoad(true);
   function redrawCard(t, fn) {
-    const c = [...settingsSec.querySelectorAll('.card')].find((x) => ((x.querySelector('h2') || {}).textContent || '').trim() === t);
+    const c = [...settingsSec.querySelectorAll('.card')].find((x) => gtEn(x.querySelector('h2')).trim() === t);
     if (!c) { if (settingsSec.classList.contains('on')) drawSettings(); return; }
     const box = document.createElement('div'); box.innerHTML = fn(); const n = box.firstElementChild;
     const act = document.activeElement, aid = act && act.id && c.contains(act) ? act.id : '', pos = aid && act.selectionStart != null ? act.selectionStart : null;
@@ -2460,11 +2505,11 @@ body:has(#gtse){padding-bottom:70px}`;
     DSK.loading = true; if (!quiet) dDraw();
     const was = JSON.stringify(DSK.list);
     try {
-      DSK.list = await gt.deskList(); SECN['Help desk'] = DSK.list.filter((x) => x.unread).length; if (!quiet) DSK.note = '';
+      DSK.list = await gt.deskList(); DSK.fail = false; SECN['Help desk'] = DSK.list.filter((x) => x.unread).length; if (!quiet) DSK.note = '';
       const here = (x) => !document.hidden && DSK.t && DSK.t.id === x.id && !!document.getElementById('dreply');
       noted('gt_dnot', DSK.list, (x, n0) => x.unread && x.last === 'player' && (n0 || 0) < x.n && !here(x), (x, n0) => (notifOn('gt_notify_desk') ? { title: x.n > 1 ? 'New reply on a help request' : 'New help request', body: (HKN[x.kind] || 'Request') + (x.acct ? ' from ' + x.acct : '') + ': "' + String(x.first || '').slice(0, 80) + '"' } : null));
     }
-    catch (er) { if (!quiet) { DSK.note = clean(er); DSK.bad = true; } if (!DSK.list) DSK.list = []; }
+    catch (er) { DSK.fail = true; if (!quiet) { DSK.note = clean(er); DSK.bad = true; } if (!DSK.list) DSK.list = []; }
     DSK.loading = false; badges(); if (!quiet || JSON.stringify(DSK.list) !== was) dDraw();
   }
   function deskCard() {
@@ -2631,19 +2676,22 @@ body:has(#gtse){padding-bottom:70px}`;
     }
   });
   const ADM = { keys: [], newKey: null, ren: '', key: '', on: false, acc: [], fl: {}, q: '', msg: '', code: '', codeFor: '', busy: false, cat: null, rf: 'all', log: null, logN: 5, ann: null, annText: '', annLv: 'info', annH: '0', tnTab: 'godrolls', tnText: '', tnLv: 'info', blocks: null, kn: '1', ku: 'never', view: (() => { try { return localStorage.getItem('gt.adm.view') || 'home'; } catch (e) { return 'home'; } })(), fq: '', flim: false, ur: (() => { try { return localStorage.getItem('gt.adm.ur') || '7'; } catch (e) { return '7'; } })() };
-  const FEATFIX = { 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
+  const FEATFIX = { 'opt-wview': ['God roll style weapon pop-up', 'The Settings > Item display option that opens Inventory weapons in the God roll view'], 'tab-targets': ['Shopping tab', 'Shopping lists: the weapon rolls, exotics and armor stats you are after'], 'tab-hub': ['Hub tab', 'Every tab in one place, including the ones hidden from the top bar'] };
   const fixCat = (c) => {
     if (!Array.isArray(c)) return null;
     const out = c.map((x) => (FEATFIX[x.k] ? { ...x, name: FEATFIX[x.k][0], about: FEATFIX[x.k][1] } : x)), have = new Set(out.map((x) => x.k));
     let at = out.reduce((i, x, j) => (x.group === 'Tabs' ? j + 1 : i), 0);
     document.querySelectorAll('#nav [data-t]').forEach((b) => {
-      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || have.has(k)) return; have.add(k);
-      out.splice(at++, 0, { k, name: (b.textContent.trim() || id) + ' tab', about: b.title || '', group: 'Tabs' });
+      const id = b.dataset.t, k = 'tab-' + id; if (['vault', 'home', 'settings'].includes(id) || id === 'weapons' || have.has(k)) return; have.add(k);
+      out.splice(at++, 0, { k, name: FEATFIX[k] ? FEATFIX[k][0] : (gtEn(b).trim() || id) + ' tab', about: FEATFIX[k] ? FEATFIX[k][1] : b.title || '', group: 'Tabs' });
     });
     return out;
   };
   const AIC = (p) => `<svg class="admi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const AICO = {
+    roles: AIC('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6L8.2 11l2.6-.4z"/>'),
+    site: AIC('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4M13 20h7"/>'),
+    hq: AIC('<path d="M4 21V5l9-2v18M13 9l7 2v10M2 21h20"/><path d="M7.5 8.5h2M7.5 12h2M7.5 15.5h2M16.5 14h1M16.5 17.5h1"/>'),
     home: AIC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     acc: AIC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>'),
     sw: AIC('<rect x="2.5" y="5" width="19" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.6"/><rect x="2.5" y="13" width="19" height="6" rx="3"/><circle cx="6.5" cy="16" r="1.6"/>'),
@@ -2831,6 +2879,7 @@ body:has(#gtse){padding-bottom:70px}`;
 #gtmp{background:linear-gradient(var(--g-panel,#1a1c20),var(--g-panel,#1a1c20)),var(--g-solid,#121418)!important;backdrop-filter:blur(14px)}
 #gtsrch .vbar button.g.ib.ibw{color:#e6e7ea!important;opacity:1} /* Farming and friends: readable labels */
 #gvm .gvbtns button[data-gv=mv]:disabled{display:none}
+@media (max-width:760px){#vnote#vnote{left:12px!important;right:12px!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;transform:none!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center}} /* phones: above the bottom bar and the round buttons, full width, long item names wrap instead of being cut off */
 #vnote{left:50%!important;right:auto!important;bottom:22px!important;transform:translateX(-50%);z-index:9000!important;border-radius:10px!important;padding:8px 14px!important;max-width:min(560px,80vw)!important;text-align:center;color:#e6e7ea} /* move/lock messages: bottom middle, clear of the mini player and Notes buttons */ /* Move to: hide where the item already is */
 :is(#gtnp,#gtfnp){background:linear-gradient(var(--g-panel,#16181c),var(--g-panel,#16181c)),var(--g-solid,#121418)!important;backdrop-filter:blur(14px)} /* Notes: solid, so the page does not show through */ /* the More menu: solid, so the page does not show through */
 `; document.head.appendChild(ac); }
@@ -2888,14 +2937,12 @@ body:has(#gtse){padding-bottom:70px}`;
     const H = (v) => ((v / top) * 100).toFixed(1) + '%';
     const cols = vals.map((v, i) => { const tot = v.app + v.wb + v.ph, today = i === vals.length - 1; return `<div class="ucol${today ? ' tod' : ''}" title="${esc(fmt(v.d))}: ${v.n} people &middot; ${v.app} PC app, ${v.wb} website, ${v.ph} mobile &middot; ${v.bt} beta${has ? ' &middot; ' + v.a + ' signed in' : ''}"><em>${nD <= 10 || v.n === top || today ? v.n : ''}</em><div class="ubar" style="height:${H(Math.max(tot, v.n))}">${tot ? `<span class="usg-pc" style="flex:${v.app}"></span><span class="usg-wb" style="flex:${v.wb}"></span><span class="usg-ph" style="flex:${v.ph}"></span>` : ''}${v.bt ? `<b class="ubt" style="height:${Math.min(100, (v.bt / Math.max(1, Math.max(tot, v.n))) * 100).toFixed(1)}%"></b>` : ''}</div></div>`; }).join('');
     const dayl = vals.map((v, i) => `<span${i === vals.length - 1 ? ' class="tod"' : ''}>${i === vals.length - 1 ? 'Today' : nD <= 10 ? esc(fmt(v.d, { weekday: 'short' })) : (nD - 1 - i) % 5 === 0 ? esc(fmt(v.d, { month: 'short', day: 'numeric' })) : ''}</span>`).join('');
-    const vers = (u.vers || []).slice(0, 6).map((x) => `<span class="uver${/beta/.test(x.v) ? ' bt' : ''}"><b>${esc(x.v)}</b>${N(x.n)}</span>`).join('');
     const rowsU = D.slice().reverse().slice(0, 7).map((d, i) => { const x = per[d] || { n: 0 }, n = x.n || 0, web = x.web !== undefined ? x.web || 0 : n - (x.app || 0); return `<tr${i === 0 ? ' class="tod"' : ''}><th>${esc(fmt(d))}${i === 0 ? ' <span class="mute">(so far)</span>' : ''}</th><td><b>${n}</b></td><td>${has ? x.a || 0 : '&ndash;'}</td><td>${x.app || 0}</td><td>${Math.max(0, web - (x.ph || 0))}</td><td>${x.ph || 0}</td><td>${x.beta !== undefined ? x.beta || 0 : '&ndash;'}</td></tr>`; }).join('');
     const rng = [['1', 'Today'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => `<button type="button" class="${R === v ? 'on' : ''}" data-adm="urange" data-v="${v}" aria-pressed="${R === v}">${l}</button>`).join('');
     return `<div class="admuse2"><div class="uh"><b>People using Pathfinder</b><div class="urng" role="group" aria-label="Range">${rng}</div></div>
       ${heroH}${cardsH}
       <div class="uchartw"><div class="uch"><b>${R !== '30' ? 'Last 7 days' : nD < 30 ? 'Since counting began (' + nD + ' days)' : 'Last 30 days'}</b><div class="ulegend"><span><b style="background:#7ab8e8"></b>PC app</span><span><b style="background:#b98cf0"></b>Website</span><span><b style="background:#4fd1b5"></b>Website (Mobile)</span><span><b class="dot"></b>Beta</span></div></div>
       <div class="uchart" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${cols}</div><div class="udays" style="grid-template-columns:repeat(${nD},minmax(0,1fr))">${dayl}</div></div>
-      ${vers ? `<div class="uvers"><span class="mute">Versions this week</span>${vers}</div>` : ''}
       <details><summary>Show the numbers</summary><div class="admut" style="margin-top:8px"><table><thead><tr><th>Day</th><th>People</th><th>Signed in</th><th>PC app</th><th>Website</th><th>Mobile</th><th>Beta</th></tr></thead><tbody>${rowsU}</tbody></table></div>
       <p class="mute admusel">Each copy of Pathfinder checks in once a day, anonymously. Someone signed in to a Pathfinder account counts once across their devices; without an account, once per device. Days start at midnight Edmonton time${u.since ? ', counted since ' + esc(fmt(u.since, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}. People can turn it off in Settings &gt; About &amp; help.</p></details></div>`;
   }
@@ -2917,7 +2964,7 @@ body:has(#gtse){padding-bottom:70px}`;
     const wkIn = ADM.acc.filter((a) => a.lastLogin > wk).length, wkNew = ADM.acc.filter((a) => a.created > wk).length;
     const rfH = `<div class="admseg admrf" role="group" aria-label="Show accounts">${[['all', 'All'], ['', 'Users'], ['tester', 'Testers'], ['dev', 'Developers'], ['founder', 'Founders'], ['locked', 'Locked'], ['sus', 'Suspended']].filter(([v]) => (v !== 'locked' || cnt.locked) && (v !== 'sus' || cnt.sus) && (v !== 'tester' || cnt.tester)).map(([v, l]) => `<button type="button" data-adm="rf" data-rf="${v}" class="${ADM.rf === v ? 'on' : ''}" aria-pressed="${ADM.rf === v}">${l} ${cnt[v]}</button>`).join('')}</div>`;
     const RANK = { owner: 0, founder: 1, dev: 2, tester: 3 }, rk = (a) => (a.role in RANK ? RANK[a.role] : 4);
-    const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}">
+    const rows = ADM.acc.filter((a) => inRf(a) && (!q || (a.name || '').toLowerCase().includes(q) || (a.display || '').toLowerCase().includes(q))).sort((a, b) => rk(a) - rk(b) || String(a.display || a.name || '').localeCompare(String(b.display || b.name || ''), undefined, { sensitivity: 'base' })).map((a) => `<div class="admr" data-aid="${esc(a.id)}" style="--rc:${roleCol(a.role, a.cr) || '#9aa1ab'}"><i class="admav" aria-hidden="true">${esc(String(a.display || a.name || '?').slice(0, 1).toUpperCase())}</i>
       <div class="admn"><b>${esc(a.display || a.name || '') || '<span class="mute">(name not saved yet)</span>'}</b><small>${a.name ? `Login: <span class="admlg">${ADM.eye ? esc(a.name) : DOTS}</span> &middot; ` : ''}Created ${esc(admWhen(a.created))} &middot; last sign-in ${esc(admWhen(a.lastLogin))}${a.locked ? ' &middot; <span class="bad">locked 15 min</span>' : ''}${a.tmp ? ' &middot; password 123456' : ''}${a.suspended ? ' &middot; <span class="bad">suspended</span>' : ''}</small></div>
       <div class="admc">${!may(a.role) ? `<span class="admtag${a.role === 'owner' ? ' own' : ''}">${esc(roleName(a.role, a.cr))}</span>` : `<select data-adm="role" aria-label="Role for ${esc(a.name || 'account')}" style="--rc:${roleCol(a.role, a.cr)}">${roleOpts.map(([v, l]) => `<option value="${v}"${(a.cr ? 'cr:' + a.cr : a.role || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`}
       ${a.locked ? '<button class="g" data-adm="unlockacc">Unlock</button>' : ''}${may(a.role) ? `<details class="admmore"><summary class="g" title="More actions" aria-label="More actions">&#8943;</summary><div class="admmenu"><button class="g" data-adm="rename" title="Change the display name; their login name and password stay the same">Rename</button><button class="g" data-adm="quick" title="Set the password to 123456">Reset password to 123456</button><button class="g" data-adm="signout" title="End every saved sign-in; the password stays the same">Sign out everywhere</button><button class="g" data-adm="suspend" title="${a.suspended ? 'Let them sign in again' : 'Block sign-in without deleting anything'}">${a.suspended ? 'Unsuspend' : 'Suspend'}</button><button class="g admdel" data-adm="del">Delete account</button></div></details>` : ''}</div>${ADM.ren === a.id ? `<div class="admc admren"><input type="text" id="admren" maxlength="32" value="${esc(a.display || a.name)}" aria-label="New display name" spellcheck="false"><button class="b" data-adm="rensave">Save name</button><button class="g" data-adm="rencancel">Cancel</button><small class="mute">Changes the display name only. Their login name and password stay the same.</small></div>` : ''}</div>`).join('') || '<p class="mute">No accounts.</p>';
@@ -2934,28 +2981,29 @@ body:has(#gtse){padding-bottom:70px}`;
     const old = Object.keys(ADM.fl).filter((k) => !known.has(k)).sort();
     if (old.length) frows += `<div class="admswg">Old switches</div><p class="mute">Nothing in the app uses these any more. Remove them to tidy up.</p>` + old.map((k) => `<div class="admr" data-fk="${esc(k)}"><div class="admn"><b>${esc(k)}</b><small>${esc(ADM.fl[k].note || '')}</small></div><div class="admc"><button class="g admdel" data-adm="frm">Remove</button></div></div>`).join('');
     if (!frows) frows = `<p class="mute">${ADM.cat ? (fq || ADM.flim ? 'No switches match.' : 'No switches.') : 'Deploy the latest token-service/worker.js to see the switches here.'}</p>`;
+    if (!ADM.logSet) { ADM.logSet = true; if (['beta', 'bray', 'manta'].includes(SET.ui)) ADM.logN = 20; }
     const LR = { owner: 'owner', founder: 'founder', dev: 'developer', tester: 'tester' };
-    const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
-    const KR = [['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')], ['owner', bn('owner')]].concat(MR.map((m) => [m.id, m.n])).concat([['', 'Panel only (no role)']]);
-    const krName = (r) => (r === '' ? 'Panel only' : r === 'p' ? bn('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).n || 'Removed role') : bn(r));
-    const krCol = (r) => (r === '' ? '#9aa1ab' : r === 'p' ? roleCol('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).c || '#9aa1ab') : roleCol(r));
+    const logH = !ADM.log ? '<p class="mute">Deploy the latest token-service/worker.js to see this.</p>' : `<div class="adml">${ADM.log.slice(0, ADM.logN).map((e) => `<div class="admlog"><i class="admav" aria-hidden="true">${esc(String(e.by || '?').slice(0, 1).toUpperCase())}</i><small>${esc(admWhen(e.t))}</small><span><b>${esc(e.by || 'Someone')}</b>${LR[e.role] ? ` <span class="mute">(${LR[e.role]})</span>` : ''} ${esc(e.a)}${e.who ? ` <b>${esc(e.who)}</b>` : ''}${e.d ? (e.who ? ' ' : ': ') + esc(e.d) : ''}</span></div>`).join('') || '<p class="mute">Nothing yet.</p>'}</div><p>${ADM.log.length > 5 ? `<button class="g" data-adm="logmore">${ADM.logN > 5 ? 'Show less' : 'Show more (' + Math.min(ADM.log.length, 20) + ')'}</button> ` : ''}${ADM.log.length && gt.saveCsv ? '<button class="g" data-adm="logdl">Download (CSV)</button>' : ''}${PFA.owner && gt.saveCsv ? ' <button class="g" data-adm="backup" title="Accounts (names, roles and dates only), help requests, founder notes, switches, keys (without the keys themselves) and this list, as one file">Download a full backup</button>' : ''}</p>`;
+    const KR = [['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')], ['owner', bn('owner')]].concat(MR.map((m) => [m.id, m.n])).concat([['s', 'Secret songs only'], ['', 'Panel only (no role)']]);
+    const krName = (r) => (r === '' ? 'Panel only' : r === 's' ? 'Secret songs only' : r === 'p' ? bn('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).n || 'Removed role') : bn(r));
+    const krCol = (r) => (r === '' ? '#9aa1ab' : r === 's' ? '#b98cf0' : r === 'p' ? roleCol('') : RID_RE.test(r) ? ((MR.find((m) => m.id === r) || {}).c || '#9aa1ab') : roleCol(r));
     const kAct = (ADM.keys || []).filter((k) => !k.exp || k.exp > Date.now()), kRed = (ADM.keys || []).filter((k) => k.acct).length;
     const keysH = PFA.owner ? `${stripH([[kAct.length, 'working keys', '#5fd38a'], [kRed, 'redeemed', '#7ab8e8'], [(ADM.keys || []).length - kAct.length, 'run out', '#ef6b6b'], [(ADM.keys || []).filter((k) => k.role === 'owner').length, roleName('owner') + ' keys', '#f2b441']], AICO.keys || null)}
-      <p class="mute">Make a key for each person, pick the role it gives, and send it to them privately. They redeem it in Settings &gt; Accounts while signed in, and get that role (and dev access if the role has it). Take a key back and they go back to the role they had.</p>
+      <p class="mute">Make a key for each person, pick the role it gives, and send it to them privately. They redeem it in Settings &gt; Accounts while signed in, and get that role (and dev access if the role has it). Take a key back and they go back to the role they had. Secret songs only gives no role: it just unlocks the secret songs in Music for that one account.</p>
       ${ADM.newKey ? `<div class="admcode"><p>Key for <b>${esc(ADM.newKey.name)}</b> (${esc(krName(ADM.newKey.role || ''))}). Copy it now: it is not shown again.</p><code class="admkey">${esc(ADM.newKey.key)}</code><p><button class="g" data-adm="kcopy">Copy key</button></p></div>` : ''}
       <div class="admkform"><input type="text" id="admkname" maxlength="40" placeholder="Who is it for? (for example Frosty)"><label class="admkl">Gives<select id="admkrole" aria-label="Role the key gives">${KR.map(([v, l]) => `<option value="${esc(v)}"${(ADM.kr === undefined ? 'tester' : ADM.kr) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="admkl">Works for${ADM.ku === 'never' ? '' : `<input type="number" id="admkn" min="1" max="99" value="${esc(ADM.kn)}" style="width:64px">`}<select id="admku" aria-label="How long the key works">${[['never', 'Always'], ['day', 'days'], ['week', 'weeks'], ['month', 'months'], ['year', 'years']].map(([v, l]) => `<option value="${v}"${ADM.ku === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="b" data-adm="kadd">Make key</button></div>
       <div class="admseg admkf" role="group" aria-label="Show keys">${[['all', 'All'], ['work', 'Working'], ['red', 'Redeemed'], ['out', 'Run out']].map(([v, l]) => `<button type="button" data-adm="kf" data-v="${v}" class="${(ADM.kf || 'all') === v ? 'on' : ''}" aria-pressed="${(ADM.kf || 'all') === v}">${l}</button>`).join('')}</div>
       <div class="adml admcards">${(ADM.keys || []).filter((k) => { const f = ADM.kf || 'all', out = k.exp && k.exp < Date.now(); return f === 'all' || (f === 'work' ? !out : f === 'red' ? k.acct : out); }).map((k) => `<div class="admr" data-kid="${esc(k.id)}"><div class="admn"><b>${esc(k.name)} <span class="admrc" style="--rc:${krCol(k.role || '')}">${esc(krName(k.role || ''))}</span></b><small>Made ${esc(admWhen(k.made))}${k.by ? ' by ' + esc(k.by) : ''} &middot; ${k.acct ? 'redeemed' + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : k.used ? 'last used ' + esc(admWhen(k.used)) + (k.usedBy ? ' by ' + esc(k.usedBy) : '') : 'not used yet'} &middot; ${!k.exp ? 'works until taken back' : k.exp < Date.now() ? '<span class="bad">ran out ' + esc(admWhen(k.exp)) + '</span>' : 'works until ' + esc(admWhen(k.exp))}</small></div><div class="admc"><button class="g admdel" data-adm="krev">Take back</button></div></div>`).join('') || '<p class="mute">No access keys here. Your ADMIN_KEY always works for you.</p>'}</div>` : '';
     const RE = ADM.redit || (ADM.redit = JSON.parse(JSON.stringify(ADM.roles || FLG.roles || { b: {}, c: [] })));
     if (!RE.b) RE.b = {}; if (!Array.isArray(RE.c)) RE.c = [];
-    const rolesH = PFA.owner ? `${stripH([[5, 'built-in roles', '#7ab8e8'], [RE.c.length, 'roles you made', '#b98cf0'], [ADM.acc.filter((a) => a.cr).length, 'accounts with a made role', '#4fd1b5']], AICO.acc || null)}
+    const rolesH = PFA.owner ? `${stripH([[5, 'built-in roles', '#7ab8e8'], [RE.c.length, 'roles you made', '#b98cf0'], [ADM.acc.filter((a) => a.cr).length, 'accounts with a made role', '#4fd1b5']], AICO.roles)}
       <p class="mute">Rename or recolour any role, and make new ones (for example Streamer or Clan mod). Each new role sits on a built-in level, which decides what it can do. Feature switches can then be set to just that role. Press Save roles when you are done.</p>
       <div class="admswg">Built-in roles</div><div class="adml admcards">${['', 'tester', 'dev', 'founder', 'owner'].map((k) => { const v = (k && RE.b[k]) || {}; return `<div class="admr admrl" data-rb="${k}"><span class="admrdot" style="--rc:${v.c || ROLEDEF[k][1]}"></span><div class="admn"><b>${esc(v.n || ROLEDEF[k][0])}</b><small>${esc({ '': 'Everyone signed in. This name is shown, but it cannot be changed.', tester: 'Sees switches set to testers.', dev: 'Help desk, the rename tool and switches set to developers.', founder: 'The Founder section, with an access key: accounts, switches, help, announcements.', owner: 'Everything, including roles, access keys and site text.' }[k])}</small></div>${k ? `<div class="admc"><input type="text" maxlength="24" data-rbn="${k}" value="${esc(v.n || '')}" placeholder="${esc(ROLEDEF[k][0])}" aria-label="Name for ${esc(ROLEDEF[k][0])}"><input type="color" data-rbc="${k}" value="${esc(v.c || ROLEDEF[k][1])}" aria-label="Colour"></div>` : ''}</div>`; }).join('')}</div>
       <div class="admswg">Roles you made</div><div class="adml admcards">${RE.c.map((m, i) => `<div class="admr admrl" data-rc="${i}"><span class="admrdot" style="--rc:${m.c}"></span><div class="admn"><b>${esc(m.n || 'New role')}</b><small>${esc(roleName(m.base) + ' level')}${m.id ? ' &middot; ' + ADM.acc.filter((a) => a.cr === m.id).length + ' accounts' : ''}</small></div><div class="admc"><input type="text" maxlength="24" data-rcn="${i}" value="${esc(m.n || '')}" placeholder="Role name" aria-label="Role name"><select data-rcb="${i}" aria-label="Level">${[['', bn('')], ['tester', bn('tester')], ['dev', bn('dev')], ['founder', bn('founder')]].map(([v, l]) => `<option value="${v}"${(m.base || '') === v ? ' selected' : ''}>${esc(l)} level</option>`).join('')}</select><input type="color" data-rcc="${i}" value="${esc(m.c || '#8fb3d9')}" aria-label="Colour"><button class="g admdel" data-adm="rdel" data-i="${i}">Remove</button></div></div>`).join('') || '<p class="mute">No roles of your own yet.</p>'}</div>
       <div class="admrow"><button class="g" data-adm="radd"${RE.c.length >= 20 ? ' disabled' : ''}>+ New role</button><button class="b" data-adm="rsave">Save roles</button><button class="g" data-adm="rreset">Undo changes</button></div>` : '';
     const SE = ADM.sedit || (ADM.sedit = (() => { const s0 = JSON.parse(JSON.stringify(ADM.site || FLG.site || {})); if (!Array.isArray(s0.team) || !s0.team.length) s0.team = TEAM0.map((m) => ({ ...m })); if (!s0.tabs) s0.tabs = {}; return s0; })());
-    const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []);
-    const siteH = PFA.owner ? `${stripH([[SE.team.length, 'people in the team list', '#e8b84a'], [Object.keys(SE.tabs || {}).length, 'tabs renamed', '#7ab8e8'], [SE.about ? 1 : 0, SE.about ? 'custom About text' : 'default About text', '#b98cf0']], AICO.ann || null)}
+    const navL = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list(1) : []);
+    const siteH = PFA.owner ? `${stripH([[SE.team.length, 'people in the team list', '#e8b84a'], [Object.keys(SE.tabs || {}).length, 'tabs renamed', '#7ab8e8'], [SE.about ? 1 : 0, SE.about ? 'custom About text' : 'default About text', '#b98cf0']], AICO.site)}
       <div class="admswg">Edit the app</div><div class="admr admrl gtseu"><div class="admn"><b>${window.__gtEdits && window.__gtEdits.on() ? 'Unlocked' : 'Locked'}</b><small>${window.__gtEdits && window.__gtEdits.on() ? 'The app works as normal: click your way around. Double-click any text to change it. Hover anything for Move (drag it up or down in its section), Hide (gone for everyone else, you still see it striped), Remove (gone for everyone, you too; undo it in the list below) and Bigger (pick the box around it). Only you see changes until you press Lock &amp; publish on the bar at the bottom; then every copy (stable, beta, dev, PC app) gets them within 10 minutes.' : 'Unlock to change text, order and what shows anywhere in the app. Nothing changes for anyone else until you lock it again.'}</small></div><div class="admc"><label class="tgl"><input type="checkbox" data-adm="seon"${window.__gtEdits && window.__gtEdits.on() ? ' checked' : ''}><i></i></label></div></div>
       ${(() => { const E = window.__gtEdits ? window.__gtEdits.list() : { t: {}, h: [], o: {} }, rows = [...Object.entries(E.t).map(([k, v]) => ['t', k, `<b>${esc(k.slice(k.indexOf('\u27e9') >= 0 ? k.indexOf('\u27e9') + 1 : k.indexOf('|') + 1))}</b> &rarr; ${esc(v)}`]), ...E.h.map((k) => ['h', k, (k[0] === '!' ? 'Removed: <b>' : 'Hidden: <b>') + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, '')) + '</b>']), ...Object.keys(E.o).map((k) => ['o', k, 'New order in <b>' + esc(k.slice(0, k.indexOf('|'))) + '</b>: ' + esc(k.slice(k.indexOf('|') + 1).replace(/^[a-z-]+:/, ''))])]; return rows.length ? `<div class="adml admcards gtsel">${rows.map(([kd, k, h]) => `<div class="admr"><div class="admn"><small>${esc(k.slice(k[0] === '!' ? 1 : 0, k.indexOf('|')))}</small><span>${h}</span></div>${window.__gtEdits.on() ? `<div class="admc"><button class="g" data-adm="sedrop" data-sek="${esc(kd)}" data-sev="${esc(k)}">${kd === 'h' && k[0] === '!' ? 'Bring back' : 'Undo'}</button></div>` : ''}</div>`).join('')}</div>` : ''; })()}
       <p class="mute">Changes here show in every copy of Pathfinder and the website within 10 minutes, no publish needed.${ADM.site && ADM.site.at ? ' Last saved ' + esc(admWhen(ADM.site.at)) + (ADM.site.by ? ' by ' + esc(ADM.site.by) : '') + '.' : ''}</p>
@@ -2965,9 +3013,11 @@ body:has(#gtse){padding-bottom:70px}`;
       <div class="admswg">Tab names <span class="mute">(empty keeps the normal name)</span></div><div class="admtabs">${navL.map(([id, n]) => `<label><span>${esc((document.querySelector('#nav button[data-t="' + id + '"]') || {}).dataset ? ((document.querySelector('#nav button[data-t="' + id + '"]').dataset.gtn0) || n) : n)}</span><input type="text" maxlength="24" data-stab="${esc(id)}" value="${esc((SE.tabs || {})[id] || '')}" placeholder="${esc(n)}"></label>`).join('')}</div>
       <div class="admswg">Default accent colour</div><div class="admrow"><input type="color" id="admsacc" value="${esc(SE.accent || '#7ab8e8')}" aria-label="Default accent"><label class="admkl"><input type="checkbox" id="admsaccon"${SE.accent ? ' checked' : ''}> Use it for everyone who never picked their own accent</label></div>
       <div class="admrow"><button class="b" data-adm="ssave">Save About, team and tabs</button><button class="g" data-adm="sreset">Undo changes</button></div>` : '';
-    const helpN = DSK.list ? DSK.list.filter((x) => x.status === 'open').length : null;
+    const helpN = DSK.list && !DSK.fail ? DSK.list.filter((x) => x.status === 'open').length : null;
+    if (!DSK.list && !DSK.loading && !ADM.dskTried && FLG.dev && gt.deskList) { ADM.dskTried = true; setTimeout(() => deskLoad(true).then(aDraw, () => {}), 0); }
     const VIEWS = [
       ['home', 'Overview', 'Numbers at a glance'],
+      PFA.owner ? ['hq', 'Office', 'Who is working on what'] : null,
       ['acc', 'Accounts', ADM.acc.length + ' account' + (ADM.acc.length === 1 ? '' : 's') + (cnt.sus ? ' · ' + cnt.sus + ' suspended' : '')],
       ['sw', 'Feature switches', limN ? limN + ' not for everyone' : 'Everything is on for everyone'],
       ['help', 'Help requests', helpN === null ? 'Answered in Help desk' : helpN ? helpN + ' waiting' : 'Nothing waiting', helpN],
@@ -2980,31 +3030,34 @@ body:has(#gtse){padding-bottom:70px}`;
       ['log', 'Recent actions', ADM.log && ADM.log[0] ? 'Last ' + admWhen(ADM.log[0].t) : 'Who changed what'],
     ].filter(Boolean);
     const view = VIEWS.some((v) => v[0] === ADM.view) ? ADM.view : 'home', curV = VIEWS.find((v) => v[0] === view);
-    const NGRP = [['', ['home']], ['People', ['acc', 'roles', 'keys', 'help']], ['App', ['sw', 'music', 'site']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
+    const NGRP = [['', ['home', 'hq']], ['People', ['acc', 'roles', 'keys', 'help']], ['App', ['sw', 'music', 'site']], ['Messages', ['ann', 'tabn']], ['Records', ['log']]];
     const navH = `<nav class="admnav" role="tablist" aria-label="${ADT()}">${NGRP.map(([gn, ids]) => { const its = ids.map((id) => VIEWS.find((v) => v[0] === id)).filter(Boolean); if (!its.length) return ''; return `${gn ? `<div class="admng">${gn}</div>` : ''}${its.map(([v, l, sub, badge]) => `<button type="button" role="tab" class="admtile${view === v ? ' on' : ''}" data-adm="view" data-v="${v}" aria-selected="${view === v}" title="${esc(sub)}">${AICO[v] || AICO.ann}<span><b>${l}</b><small>${esc(sub)}</small></span>${badge ? `<i class="admbadge">${badge}</i>` : ''}</button>`).join('')}`; }).join('')}</nav>`;
     const SIC = { new: AIC('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2"/><path d="M18 14v6M15 17h6"/>'), week: AIC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.2 2 4.8-4.5"/>'), sus: AIC('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>') };
     const st = (n, l, v, rf, col, ic, hot) => `<button type="button" class="admst${hot ? ' hot' : ''}" style="--sc:${col}" data-adm="view" data-v="${v}"${rf !== undefined ? ` data-rf="${rf}"` : ''}><i class="sic">${ic || ''}</i><span class="stx"><b>${n}</b><span>${l}</span></span></button>`;
     const homeH = `<div class="admstats2">${st(ADM.acc.length, 'accounts', 'acc', 'all', '#7ab8e8', AICO.acc)}${st(wkIn, 'signed in this week', 'acc', 'all', '#5fd38a', SIC.week)}${st(wkNew, 'new this week', 'acc', 'all', '#e8b84a', SIC.new)}${helpN === null ? '' : st(helpN, 'help ' + (helpN === 1 ? 'request' : 'requests') + ' waiting', 'help', undefined, '#b98cf0', AICO.help, helpN > 0)}${st(limN, 'switches not for everyone', 'sw', undefined, '#4fd1b5', AICO.sw)}${cnt.sus ? st(cnt.sus, 'suspended', 'acc', 'sus', '#ef6b6b', SIC.sus, 1) : ''}</div>
-      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${useH()}`;
+      <div class="admqa"><button class="g" data-adm="view" data-v="ann">${ADM.ann ? 'Change the announcement' : 'Post an announcement'}</button><button class="g" data-adm="godesk">Open Help desk</button>${PFA.owner ? '<button class="g" data-adm="view" data-v="keys">Make an access key</button>' : ''}</div>${['beta', 'bray', 'manta'].includes(SET.ui) && ADM.use && !ADM.use.off ? '<div id="gtuse"></div>' : useH()}`;
+    window.__gtHQd = { use: ADM.use, acc: ADM.acc.map((a) => ({ created: a.created, locked: !!a.locked, suspended: !!a.suspended })), log: ADM.log, ann: ADM.ann, blocks: ADM.blocks, keys: ADM.keys, help: helpN, asks: (DSK.list || []).filter((x) => x.status === 'open').slice(0, 3).map((x) => ({ k: HKN[x.kind] || 'Other', t: String(x.first || '').slice(0, 110), at: x.at })), me: (PFA && PFA.dn) || '', lvs: LV, notes: Object.values(TABN || {}).filter((v) => v && v.text).length, still: SET.anim === 'off', cat: cat.map((c) => { const lv = lvOf(c.k) || 'on'; return { k: c.k, name: c.name, lv, about: c.about || '', who: LVNAME[lv] || (/^r:/.test(lv) ? 'A role you made' : lv) }; }) };
+    window.__gtAdmUse = () => admCall('GET', '/usage').then((u2) => { if (u2 && !u2.off) { ADM.use = u2; if (window.__gtHQd) window.__gtHQd.use = u2; } return u2; });
     const bodies = {
       home: homeH,
+      hq: '<div id="gthq"></div>',
       acc: `${stripH([[ADM.acc.length, 'accounts', '#7ab8e8', 'acc', 'all'], [cnt.founder, roleName('founder') + 's and ' + roleName('owner') + 's', '#e8b84a', 'acc', 'founder'], [cnt.dev, roleName('dev') + 's', '#5fd38a', 'acc', 'dev'], [cnt.tester, roleName('tester') + 's', '#4fd1b5', 'acc', 'tester'], [wkIn, 'signed in this week', '#b98cf0']], AICO.acc || null)}${rfH}
       <div class="pfaf"><input type="search" id="admq" placeholder="Filter by display or login name" value="${esc(ADM.q)}"><input type="text" id="admfind" class="pfmask${ADM.eye ? ' show' : ''}" placeholder="Find by exact login name" autocomplete="off" spellcheck="false"><button class="g" data-adm="find">Find</button><button class="g" data-adm="reload">${ADM.busy ? 'Loading…' : 'Reload'}</button><button class="g pfeye" data-adm="eye" title="${ADM.eye ? 'Hide' : 'Show'} login names" aria-label="${ADM.eye ? 'Hide' : 'Show'} login names" aria-pressed="${!!ADM.eye}">${EYE}</button></div>
       <div class="adml admcards">${rows}</div>`,
       sw: `${stripH([[cat.length, 'switches', '#7ab8e8'], [limN, 'not for everyone', '#e8b84a'], [cat.filter((c) => lvOf(c.k) === 'off').length, 'hidden for everyone', '#ef6b6b'], [cat.filter((c) => /^r:/.test(lvOf(c.k))).length, 'for a role you made', '#b98cf0']], AICO.sw || null)}<p class="mute">Choose who sees each part of Pathfinder. Each choice also shows to every role above it, so Testers means testers, developers, founders and you. A click saves it; every copy of the app follows within 10 minutes.</p>
       <div class="admfbar"><input type="search" id="admfq" placeholder="Find a switch" value="${esc(ADM.fq || '')}"><button type="button" class="admchip${ADM.flim ? ' on' : ''}" data-adm="flim" aria-pressed="${!!ADM.flim}">Not for everyone (${limN})</button></div><div class="adml">${frows}</div>`,
-      help: `${stripH([[helpN === null ? '-' : helpN, 'waiting for an answer', '#b98cf0'], [DSK.list ? DSK.list.length : '-', 'requests in all', '#7ab8e8'], [(ADM.blocks || []).length, 'blocked', '#ef6b6b']], AICO.help || null)}<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
+      help: `${stripH([[helpN === null ? '-' : helpN, 'waiting for an answer', '#b98cf0'], [DSK.list ? DSK.list.length : '-', 'requests in all', '#7ab8e8'], [(ADM.blocks || []).length, 'blocked', '#ef6b6b']], AICO.help || null)}<p class="mute">${DSK.list ? (helpN ? helpN + ' waiting for an answer.' : 'Nothing waiting for an answer.') : 'Answered in the Help desk section.'} <button class="g" data-adm="godesk">Open Help desk</button></p>${['bray', 'manta'].includes(SET.ui) && helpN ? `<div class="admhw">${DSK.list.filter((x) => x.status === 'open').slice(0, 12).map((x) => `<button type="button" class="admhq" data-adm="godesk"><b>${esc(HKN[x.kind] || 'Other')}</b><span>${esc(String(x.first || '').slice(0, 160))}</span></button>`).join('')}</div>` : ''}${ADM.blocks && ADM.blocks.length ? `<div class="admswg">Blocked from help requests</div><div class="adml admcards">${ADM.blocks.map((x) => `<div class="admr" data-bk="${esc(x.k)}"><div class="admn"><b>${esc(x.name)}</b><small>Blocked ${esc(admWhen(x.at))}${x.by ? ' by ' + esc(x.by) : ''}${x.why ? ' &middot; &ldquo;' + esc(x.why) + '&rdquo;' : ''}</small></div><div class="admc"><button class="g" data-adm="unblock">Unblock</button></div></div>`).join('')}</div>` : '<p class="mute">Nobody is blocked from sending help requests.</p>'}`,
       ann: `${ADM.ann ? `<div class="admann${ADM.ann.level === 'warn' ? ' warn' : ''}"><p><b>Showing now:</b> ${esc(ADM.ann.text)}</p><small>${ADM.ann.level === 'warn' ? 'Warning' : 'Info'} &middot; posted by ${esc(ADM.ann.by || 'the team')}, ${esc(admWhen(ADM.ann.at))} &middot; ${ADM.ann.until ? 'ends ' + esc(admWhen(ADM.ann.until)) : 'until removed'}</small><p style="margin-top:6px"><button class="g admdel" data-adm="annclear">Remove it</button></p></div>` : '<p class="mute">Nothing showing. Write a short message and every copy of the app and the website shows it at the top, within 10 minutes. Players can close it.</p>'}
       <textarea id="admanntext" maxlength="300" rows="2" placeholder="For example: Loadouts is broken after today's Destiny update. A fix is on the way.">${esc(ADM.annText)}</textarea>
-      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div>
+      <div class="admrow"><select id="admannlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.annLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select><select id="admannh" aria-label="How long">${[['0', 'Until I remove it'], ['1', 'For 1 hour'], ['6', 'For 6 hours'], ['24', 'For 1 day'], ['72', 'For 3 days'], ['168', 'For 1 week']].map(([v, l]) => `<option value="${v}"${ADM.annH === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="b" data-adm="annpost">${ADM.ann ? 'Replace it' : 'Post it'}</button></div><div class="admprev" data-for="ann"></div>
       `,
       tabn: `
       <p class="mute">A note at the top of one tab only, for everyone who opens it (for example how God rolls gets its data). Players can close it. Posting again on the same tab replaces its note.</p>
       ${(() => { const L = Object.entries(TABN || {}).filter(([, v]) => v && v.text); return L.length ? `<div class="adml admcards">${L.map(([k, v]) => `<div class="admr" data-tnk="${esc(k)}"><div class="admn"><b>${esc((window.__gtnav && window.__gtnav.name(k)) || k)}</b><small>${v.level === 'warn' ? 'Warning' : 'Info'} &middot; ${esc(admWhen(v.at))}</small><p style="margin:4px 0 0">${esc(v.text)}</p></div><div class="admc"><button class="g admdel" data-adm="tnclear">Remove</button></div></div>`).join('')}</div>` : '<p class="mute">No tab notes yet.</p>'; })()}
-      <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list() : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="admrow"><select id="admtntab" aria-label="Tab">${(window.__gtnav ? window.__gtnav.list(1) : []).map(([id, n]) => `<option value="${id}"${ADM.tnTab === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="admtnlv" aria-label="Style">${[['info', 'Info'], ['warn', 'Warning']].map(([v, l]) => `<option value="${v}"${ADM.tnLv === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       <textarea id="admtntext" maxlength="400" rows="3" placeholder="For example: God rolls gets better the more players share their kept rolls. Turn it on in Settings > Item display.">${esc(ADM.tnText)}</textarea>
-      <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div>`,
-      music: (() => { const c = (ADM.cat || []).find((x) => x.k === 'opt-music'), cur = (ADM.fl['opt-music'] && ADM.fl['opt-music'].level) || ''; return (c ? `<div class="admfc lv-${cur || 'off'}" data-fk="opt-music"><div class="admn"><b>Who sees the music player</b><small>${cur ? esc(LVSEE[cur] || '') : 'Not set yet, so nobody sees it. Pick Founders while it is being built.'}</small></div><div class="admseg" role="group" aria-label="Who sees the music player">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '<p class="mute">Deploy the latest token-service/worker.js to see the switch here.</p>') + '<div id="gtmuadm"></div>'; })(),
+      <div class="admrow"><button class="b" data-adm="tnpost">${TABN && TABN[ADM.tnTab] ? 'Replace the note' : 'Post the note'}</button></div><div class="admprev" data-for="tn"></div>`,
+      music: (() => { const c = (ADM.cat || []).find((x) => x.k === 'opt-music'), cur = (ADM.fl['opt-music'] && ADM.fl['opt-music'].level) || ''; const c2 = (ADM.cat || []).find((x) => x.k === 'opt-musicsecret'), cur2 = (ADM.fl['opt-musicsecret'] && ADM.fl['opt-musicsecret'].level) || '', sh = cur2 || 'owner';   return (c ? `<div class="admfc lv-${cur || 'off'}" data-fk="opt-music"><div class="admn"><b>Who sees the music player</b><small>${cur ? esc(LVSEE[cur] || '') : 'Not set yet, so nobody sees it. Pick Founders while it is being built.'}</small></div><div class="admseg" role="group" aria-label="Who sees the music player">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${cur === v ? 'on ' + v : ''}" aria-pressed="${cur === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '<p class="mute">Deploy the latest token-service/worker.js to see the switch here.</p>') + (c2 ? `<div class="admfc lv-${sh}" data-fk="opt-musicsecret"><div class="admn"><b>Who sees the secret list</b><small>${esc(LVSEE[sh] || '')}${cur2 ? '' : ' (not set yet, so owner only)'}. Secret songs only show in Music &gt; Secret.</small></div><div class="admseg" role="group" aria-label="Who sees the secret list">${['on', 'tester', 'dev', 'founder', 'owner', 'off'].map((v) => `<button type="button" data-adm="flv" data-lv="${v}" class="${sh === v ? 'on ' + v : ''}" aria-pressed="${sh === v}">${LVNAME[v]}</button>`).join('')}</div></div>` : '') + '<div id="gtmuadm"></div>'; })(),
       keys: keysH,
       roles: rolesH,
       site: siteH,
@@ -3062,7 +3115,7 @@ body:has(#gtse){padding-bottom:70px}`;
     }
     if (a === 'kadd') { const n = ((document.getElementById('admkname') || {}).value || '').trim(); if (!n) { ADM.msg = 'Give the key a name, like who it is for.'; aDraw(); return; } const kr = ADM.kr === undefined ? 'tester' : ADM.kr; if (kr === 'owner' && !confirm('Make a key that gives ' + roleName('owner') + '? Whoever redeems it can do everything you can.')) return; return run(async () => { const r = await admCall('POST', '/keys', { name: n, n: +ADM.kn || 1, unit: ADM.ku, ...(kr ? { role: kr } : {}) }); ADM.keys = r.keys || []; ADM.newKey = { name: n, key: r.key, role: kr }; }, 'Key made' + (ADM.ku === 'never' ? '' : ' (works for ' + (+ADM.kn || 1) + ' ' + ADM.ku + ((+ADM.kn || 1) > 1 ? 's' : '') + ')') + '. Copy it now and give it to ' + n + ' privately.'); }
     if (a === 'kcopy' && ADM.newKey) { const k = ADM.newKey.key; (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => { b.textContent = 'Copied'; }).catch(() => { const c = settingsSec.querySelector('.admkey'); if (c) { const r = document.createRange(); r.selectNodeContents(c); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }); return; }
-    if (a === 'krev') { const k = (ADM.keys || []).find((x) => x.id === b.closest('[data-kid]').dataset.kid); if (!k || !confirm('Take back the key for ' + k.name + '? Anyone using it is locked out of admin right away.')) return; return run(async () => { ADM.keys = (await admCall('POST', '/keyrevoke', { id: k.id })).keys || []; if (ADM.newKey && ADM.newKey.name === k.name) ADM.newKey = null; }, 'Key taken back.'); }
+    if (a === 'krev') { const k = (ADM.keys || []).find((x) => x.id === b.closest('[data-kid]').dataset.kid); if (!k || !confirm('Take back the key for ' + k.name + '? ' + (k.role === 's' ? 'They lose the secret songs within about a minute.' : 'Anyone using it is locked out of admin right away.'))) return; return run(async () => { ADM.keys = (await admCall('POST', '/keyrevoke', { id: k.id })).keys || []; if (ADM.newKey && ADM.newKey.name === k.name) ADM.newKey = null; }, 'Key taken back.'); }
   });
   settingsSec.addEventListener('change', async (e) => {
     const t = e.target;
@@ -3115,8 +3168,14 @@ body:has(#gtse){padding-bottom:70px}`;
     const st = S.status(), onv = S.on();
     const when = st.at ? new Date(st.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const line = !onv ? 'Off. Everything stays on ' + GT_HERE + ' only.' : st.err ? 'Last try did not work: ' + esc(st.err) : when ? 'Last synced ' + esc(when) + '.' : 'Syncing…';
-    return sx('Sync across devices', 'Keeps loadouts, tags, notes, settings, tracked triumphs, Home pins and wish lists (including My wish list) the same on every device, for this Bungie account. On by default: a new window or device signed in to the same account picks up your settings by itself. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
+    return sx('Sync across devices', 'Keeps loadouts, tags, item notes, settings, tab order, tracked triumphs, starred patterns, your Shopping list, the checklist, Home pins and wish lists (including My wish list) the same on every device, for this Bungie account. On by default: a new window or device signed in to the same account picks up your settings by itself. Stored in your own token service. <br><span class="syst">' + line + '</span>' + (onv && !(PFA && PFA.on) ? ' <button class="g" data-sa="syncnow" style="margin-left:6px">Sync now</button>' : onv ? ' <span class="mute">(Sync now under Pathfinder account syncs this too.)</span>' : ''), `<label class="tgl"><input type="checkbox" data-syncon${onv ? ' checked' : ''}><i></i></label>`);
   }
+  window.addEventListener('gtsynced', (e) => {
+    if (e.detail.includes('wishlists')) WLV++;
+    if (e.detail.includes('gt_settings')) { try { SET = { ...fresh(), ...(JSON.parse(localStorage.getItem('gt_settings')) || {}) }; fixSort(); applySet(); } catch (er) {   } }
+    if (settingsSec.classList.contains('on') && !settingsSec.querySelector(':is(input:not([type=checkbox]),textarea):focus')) drawSettings();
+    if (D && window.__gtRender) window.__gtRender();
+  });
   window.addEventListener('gtsync', () => { if (settingsSec.classList.contains('on')) drawSettings(); });
   function drawSettings() {
     const keep = {}; settingsSec.querySelectorAll('input[id^="pfa"]:not([type=file]):not([type=checkbox])').forEach((i) => { keep[i.id] = i.value; });
@@ -3161,38 +3220,62 @@ body:has(#gtse){padding-bottom:70px}`;
     const acct = `<div class="card sc"><h2>Accounts</h2><p class="mute">${D && D.name ? 'Signed in as <b>' + esc(D.name) + '</b>.' : 'Signed in with Bungie.'} Add your alts, or a friend's account if they sign in here themselves, and switch between them. Switching ${window.__GT_WEB__ ? 'reloads the page' : 'restarts the app'}. Tags and notes are shared; loadouts are kept per account.</p><div class="acl">${aclHTML()}</div>${pfaHTML()}${syncHTML(sx)}<p><button class="b" data-sa="addacct">Add another account</button> <button class="g" data-sa="out">Sign out of this account</button></p>${window.__GT_WEB__ ? '<p class="mute" style="font-size:12px">If Bungie signs you straight back in as the same account, sign out on bungie.net first, then press Add another account again.</p>' : ''}</div>`;
     settingsSec.innerHTML = `<div class="setgrid">
     <div class="card sc"><h2>Item display</h2>${pv}
-      ${sx('Interface scale', 'Makes everything bigger or smaller. A page that would not fit the window at that size is shown as large as fits.', rng('scale', 80, 140, '%'))}
+      <div class="thh">Item tiles</div>
       ${sx('Item size', 'An item size of 50px looks sharpest.', rng('tile', 32, 72, 'px'))}
       ${sx('Show power level on items', '', tgl('power'))}
       ${sx('Show ornaments on item tiles', 'Off shows the plain weapon or armor art instead of its ornament.', tgl('ornaments'))}
+      <div class="thh">Pop-ups and perks</div>
+      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}>` + sx('Weapon pop-up in Inventory', 'Bray Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. Manta Style is the full pop-up, laid out like DIM; Bray Style\'s Manta Style details button opens it too.', opt('wview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + sx('Armor pop-up in Inventory', 'Bray Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. Manta Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + '</div>'}
       ${sx('Community perk insights', 'What perks really do, from the Clarity community database. Shown when you open a perk in the item pop-up.', opt('clarity', [['both', 'Both descriptions'], ['clarity', 'Community insights only'], ['bungie', 'Bungie descriptions only']]))}
-      ${sx('Sync item lock state with tag', 'Favorite, keep and archive lock the item. Junk and infuse unlock it. Crafted items stay unlocked so you can reshape them. The lock icon is hidden on tagged items.', tgl('locksync'))}
-      ${sx('Custom stat total', 'Pick the armor stats you care about for each class. The total shows in the item pop-up, and you can search customtotal:&gt;=60.', cst, true)}
-    </div>
-    <div class="card sc"><h2>Inventory display</h2>
-      ${sx('Show emblems on characters', '', tgl('emblems'))}
-      ${sx('Show postmaster', '', tgl('postmaster'))}
-      ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
-      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
-      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
-      ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
-      ${sx('Sort characters by', '', csort + charList, true)}
-      ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
-      ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
-      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
-      ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
       ${sx('Community perk ratings', 'Shows how often each perk turns up on a weapon across the community (public equipped gear plus Pathfinder players who share), like light.gg.', tgl('commrate'))}
       ${sx('Share my kept rolls anonymously', 'Helps the community ratings: sends only the weapon and perk numbers of weapons you lock, tag favorite or keep, or have equipped. Nothing about you or your account. Off unless you turn it on.', tgl('sharerolls'))}
-      ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
-      ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
+      ${sx('Custom stat total', 'Pick the armor stats you care about for each class. The total shows in the item pop-up, and you can search customtotal:&gt;=60.', cst, true)}
+      <div class="thh">Tags and locks</div>
+      ${sx('Sync item lock state with tag', 'Favorite, keep and archive lock the item. Junk and infuse unlock it. Crafted items stay unlocked so you can reshape them. The lock icon is hidden on tagged items.', tgl('locksync'))}
+    </div>
+    <div class="card sc"><h2>Inventory display</h2>
+      ${  ''}
+      <div class="sgrp">
+      <div class="thh">Characters</div>
+      ${sx('Show emblems on characters', '', tgl('emblems'))}
+      ${sx('Single-character view', 'Show only the most recently played character. Items held by the others appear with the vault if this character can use them.', tgl('single'))}
+      ${sx('Sort characters by', '', csort + charList, true)}
       ${sx('Character inventory width', '', opt('invw', [[3, '3 items'], [4, '4 items'], [5, '5 items'], [6, '6 items']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Layout</div>
+      ${sx('Keep characters packed together', 'The vault gets its own section, so a full vault no longer opens gaps between Kinetic, Energy, Power and armor on your characters. Beside the characters it is its own column; under them (and on a phone held upright) it comes after them.', tgl('vaultsep'))}
+      ${sx('Tighter spacing', 'Packs items, rows and sections closer together so more fits on screen.', tgl('compact'))}
+      ${sx('Show vaulted items under equipped items', 'Puts the vault below the characters instead of beside them.', tgl('vaultunder'))}
+      ${sx('Outlines around sections', 'Thin boxes so you can tell where one part ends and the next begins. Each slot: a box around Kinetic, Energy, Power and every armor slot. Each character: one box around each character and one around the vault. Works with or without packed characters.', opt('boxes', [['off', 'Off'], ['slots', 'Each slot'], ['chars', 'Each character'], ['both', 'Characters and slots']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Vault</div>
+      ${sx('Separate armor on different lines by class', '', tgl('armorsep'))}
+      ${sx('Group vault weapons by', '', opt('vgroup', [['none', 'None'], ['type', 'Type'], ['rarity', 'Rarity'], ['element', 'Element'], ['tag', 'Tag']]))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Sorting and search</div>
+      ${sx('Sort items by', 'Tick the rules to use and drag them into order. The arrow flips a rule.', sortList, true)}
+      ${sx('Search: matches first', 'While you search, items that match move to the front of each slot and the greyed-out ones go after them.', tgl('matchfirst'))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Postmaster</div>
+      ${sx('Show postmaster', '', tgl('postmaster'))}
+      ${sx('Keep Postmaster minimized', 'Once you minimize the Postmaster it stays minimized when Pathfinder loads, and on your other devices, until you open it again. Off: it opens every time.', tgl('pmkeep'))}
       ${sx('Hide the Collect Postmaster button', '', tgl('hidecollect'))}
       ${sx('Show the number of postmaster items on the taskbar icon', 'For the first character shown. Windows only.', tgl('pmbadge'))}
+      </div>
+      <div class="sgrp" style="margin-top:18px">
+      <div class="thh">Touch screens</div>
+      ${sx('Drag items on touch screens', 'Phones and tablets: press and hold an item for a moment, then drag it to a character, an equipped slot or the vault (a bar along the bottom has the vault and every character). A normal swipe always scrolls.', tgl('touchdrag'))}
+      </div>
     </div>
     <div class="card sc"><h2>Appearance</h2>
-      ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
+      <div class="thh">Language</div>
+      ${sx('App language', 'The words of the app and the game. Item names come from Bungie. Guides and What\'s new stay in English.', `<select data-sk="lang" data-notr>${Object.entries(gtLang.names).map(([k, n]) => `<option value="${k}"${(SET.lang || 'en') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
       <div class="thh">Interface style</div>
-      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...clList()].sort((p, q) => uiPos(p[0]) - uiPos(q[0])).map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}" draggable="true" title="Click to use it &middot; drag to move it">${isCl(k) && bgAdmin() && window.gt && gt.lookCustom ? `<span class="uied"><button type="button" data-cle="${k}" title="Edit ${esc(n)}" aria-label="Edit ${esc(n)}">&#9998;</button><button type="button" data-cld="${k}" title="Delete ${esc(n)}" aria-label="Delete ${esc(n)}">&times;</button></span>` : ''}<i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}${bgAdmin() && window.gt && gt.lookCustom ? '<button type="button" class="uic uinew" data-cln="1" title="Owner and founders: make a style for someone"><span>+</span><b>New style</b><small>Pick who can unlock it</small></button>' : ''}</div>${clAdmin()}
+      <div class="uis">${[['beta', 'Custom', 'Your own mix of colour, accent and background picture. Saved for this style.'], ['bray', 'Bray', 'The founder\'s style. Bray created Pathfinder and builds it.'], ['manta', 'Manta', 'The dev and tester\'s style. Manta builds and tests Pathfinder.'], ...Object.keys(READY).map((k) => [k, READY[k].n, READY[k].d]), ...clList()].sort((p, q) => uiPos(p[0]) - uiPos(q[0])).map(([k, n, d, st]) => `<div class="uic u-${isCl(k) ? 'cl' : k}${(SET.ui || 'beta') === k ? ' on' : ''}" data-uis="${k}" draggable="true" title="Click to use it &middot; drag to move it">${isCl(k) && bgAdmin() && window.gt && gt.lookCustom ? `<span class="uied"><button type="button" data-cle="${k}" title="Edit ${esc(n)}" aria-label="Edit ${esc(n)}">&#9998;</button><button type="button" data-cld="${k}" title="Delete ${esc(n)}" aria-label="Delete ${esc(n)}">&times;</button></span>` : ''}<i${st ? ` style="${st}"` : ''}></i><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join('')}${bgAdmin() && window.gt && gt.lookCustom ? '<button type="button" class="uic uinew" data-cln="1" title="Owner and founders: make a style for someone"><span>+</span><b>New style</b><small>Pick who can unlock it</small></button>' : ''}</div>${clAdmin()}
       ${lockNote()}<div class="lkw${lookEdit() ? '' : ' on'}${myLook() ? ' mine' : ''}">
       <div class="thh">Colour</div>
       <p class="mute" style="margin:2px 0 6px">The tint of every panel. Mix it with any accent and any background picture.</p>
@@ -3207,14 +3290,15 @@ body:has(#gtse){padding-bottom:70px}`;
       ${sx('Activity pictures on cards', 'The raid, dungeon and activity art behind cards on Home, Activity and Rotations.', ltgl('cardart'))}
       ${sx('Glow strength', 'The soft colored glow around activity cards: purple for raids, bronze for dungeons, and so on.', lrng('glow', 0, 100))}${LOCK[SET.ui] && myLook() ? (() => { const fl = Object.keys(GFONT).sort((a, b) => GFONT[a][0].localeCompare(GFONT[b][0])).map((f) => [f, GFONT[f][0]]), def = isCl(SET.ui) ? (CLFONT[LV.font] || CLFONT.manrope)[0] : SET.ui === 'bray' ? 'Shantell Sans' : SET.ui === 'manta' ? 'Blinker' : 'Manrope', defH = SET.ui === 'manta' ? 'Exile' : def;
         return sx('Top bar font', 'The font of the bar at the top: the tabs and the name. Google Fonts.', lopt('fh', [['', 'Style default (' + defH + ')'], ...fl])) + sx('Text font', 'The font of everything else in this style.', lopt('fb', [['', 'Style default (' + def + ')'], ...fl])); })() : ''}</div>
-      ${`<div data-fl="opt-wview"${!window.__gtFlag || window.__gtFlag('opt-wview', true) ? '' : ' hidden'}><div class="thh">Weapons and armor</div>` + sx('Weapon pop-up in Inventory', 'Bray Style opens weapons in the same view as the God rolls tab (every perk column, wish list picks, Apply), with tag, move and equip. Manta Style is the full pop-up, laid out like DIM; Bray Style\'s Manta Style details button opens it too.', opt('wview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + sx('Armor pop-up in Inventory', 'Bray Style shows stats with bars, archetype, set bonus and mods, with tag, move and equip. Manta Style is the full pop-up, laid out like DIM.', opt('aview', [['gr', 'Bray Style'], ['classic', 'Manta Style']])) + '</div>'}
+      <div class="thh">Size</div>
+      ${sx('Interface scale', 'Makes everything bigger or smaller. A page that would not fit the window at that size is shown as large as fits.', rng('scale', 80, 140, '%'))}
+      <div class="thh">Start page</div>
+      ${sx('Open the app on', 'The tab Pathfinder shows when it starts.', opt('starttab', [['vault', 'Inventory'], ['home', 'Home'], ['loadouts', 'Loadouts'], ['activity', 'Activity'], ['last', 'The last tab I used']]))}
       ${tabsCard}
-      <div class="thh">Start over</div>
-      <p><button class="g" data-sa="reset">Reset all settings</button> <span class="mute">Puts every setting on this page back to its default. Your accounts, tags, notes, loadouts and wish lists stay.</span></p>
     </div>${window.matchMedia && matchMedia('(pointer:coarse)').matches && innerWidth < 900 ? '' : keysCard()}${wlc}${acct}${helpCard()}${devCard()}${deskCard()}${admCard()}</div>`; void upd;
     balanceSettings(true);
   }
-  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Reminders & farming', 'Shortcuts', 'Stream overlay', 'Backup', 'What\'s new', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder', 'Owner'];
+  const SORD = ['Accounts', 'Appearance', 'Item display', 'Inventory display', 'Wish lists', 'Reminders & farming', 'Game overlay', 'Shortcuts', 'Stream overlay', 'Backup', 'What\'s new', 'About & help', 'Help', 'Problems', 'Help desk', 'Developer', 'Tester', 'Founder', 'Owner'];
   const SICO = {
     'Accounts': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     'Item display': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15l3-3 2 2 3-4"/>',
@@ -3226,6 +3310,7 @@ body:has(#gtse){padding-bottom:70px}`;
     'Reminders': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
     'Reminders & farming': '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
     'Shortcuts': '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    'Game overlay': '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M13 7.5h5M13 10.5h5"/><path d="M8 21h8"/>',
     'Stream overlay': '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 9l4 2-4 2z"/>',
     'Backup': '<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/>',
     "What's new": '<path d="M12 3l2.2 5.2L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.8z"/>',
@@ -3249,7 +3334,7 @@ body:has(#gtse){padding-bottom:70px}`;
     const pane = wrap.querySelector('.spane'), nav = wrap.querySelector('.snav');
     loose.forEach((c) => { if (c.parentElement && (c.parentElement === root || c.parentElement.classList.contains('setgrid') || c.parentElement.classList.contains('scol') || c.parentElement.classList.contains('scols'))) pane.appendChild(c); });
     root.querySelectorAll(':scope > .setgrid, :scope > .scols').forEach((g2) => { if (!g2.querySelector('.card')) g2.remove(); });
-    const title = (c) => ((c.querySelector('h2') || {}).textContent || '').trim();
+    const title = (c) => gtEn(c.querySelector('h2')).trim();
     const sect = (c) => (title(c) === 'Help' || title(c) === 'Problems' ? 'About & help' : title(c));
     const key = (c) => { const i = SORD.indexOf(title(c)); return i < 0 ? 99 : i; };
     const now = [...pane.children].filter((c) => c.classList.contains('card')), cards = now.slice().sort((a, b) => key(a) - key(b));
@@ -3395,7 +3480,7 @@ body:has(#gtse){padding-bottom:70px}`;
       } catch (er) { CLMSG = 'Not saved: ' + clean(er); }
       CLBUSY = false; applySet(); drawSettings(); return;
     }
-    const uis = e.target.closest('[data-uis]'); if (uis) { switchUi(uis.dataset.uis); applySet(); saveSet(); drawSettings(); return; }
+    const uis = e.target.closest('[data-uis]'); if (uis) { switchUi(uis.dataset.uis); applySet(); saveSet(); drawSettings(); if (D) renderGrid(); return; }
     const th = e.target.closest('[data-th]'); if (th) { pickTheme(th.dataset.th); return; }
     const nm = e.target.closest('[data-navm]'); if (nm && window.__gtnav && !nm.disabled) { const L = window.__gtnav.list().map((x) => x[0]), i = L.indexOf(nm.dataset.navm), d = +nm.dataset.d, j = i + d; if (i >= 0 && j >= 0 && j < L.length) { window.__gtnav.move(L[i], d < 0 ? L[j] : L[j + 1] || null); drawSettings(); const b = settingsSec.querySelector(`[data-navm="${CSS.escape(L[i])}"][data-d="${d}"]`); if (b && !b.disabled) b.focus(); } return; }
     if (e.target.closest('[data-navreset]') && window.__gtnav) { window.__gtnav.resetOrder(); drawSettings(); return; }
@@ -3416,7 +3501,7 @@ body:has(#gtse){padding-bottom:70px}`;
       catch (er) { WLMSG = 'Could not read the clipboard.'; }
       drawSettings(); return;
     }
-    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) {   } if (r && r.switched) { afterAcct(r); return; } sel = null; ACL = null; show('vault'); init(); return; }
+    if (a === 'out') { if (!confirm('Sign out of this Bungie account? Your tags, notes and loadouts stay on ' + GT_HERE + '.')) return; let r = null; try { r = await gt.logout(); } catch (er) {   } if (r && r.switched) { afterAcct(r); return; } window.dispatchEvent(new Event('gt-out')); sel = null; ACL = null; show('vault'); init(); return; }
     if (a === 'wlfile') { const f = document.getElementById('wlfile'); if (f) f.click(); return; }
     if (a === 'wlload') { const url = ((document.getElementById('wlurl') || {}).value || WLD.wlurl).trim(); if (!url) { WLMSG = 'Enter a link or pick one above.'; drawSettings(); return; } await wlDo({ url }); return; }
     if (a === 'wlpaste') { const text = (document.getElementById('wltext') || {}).value || WLD.wltext; if (!text.trim()) { WLMSG = 'Paste the wish list text first.'; drawSettings(); return; } await wlDo({ text }); return; }
@@ -3530,7 +3615,7 @@ body:has(#gtse){padding-bottom:70px}`;
   const SORTV = {
     power: (x) => -(x.p || 0), name: (x) => String(x.n || '').toLowerCase(), type: (x) => String(x.t || '').toLowerCase(),
     rarity: (x) => (TIER[x.r] !== undefined ? TIER[x.r] : 5), stack: (x) => -(x.q || 0), class: (x) => (x.c === undefined ? 4 : x.c),
-    tag: (x) => { const i = TAGORD.indexOf(TAGS()[x.id]); return i < 0 ? 9 : i; }, season: (x) => String(x.wm || ''), dmg: (x) => x.el || 0,
+    tag: (x) => { const i = TAGORD.indexOf(tagsR()[x.id]); return i < 0 ? 9 : i; }, season: (x) => String(x.wm || ''), dmg: (x) => x.el || 0,
     champ: (x) => x.bt || 9, mw: (x) => (x.mw ? 0 : 1), crafted: (x) => (x.cr ? 0 : 1), tier: (x) => -(x.gt || 0),
   };
   const sortI = (a, b) => {
@@ -3572,6 +3657,10 @@ body:has(#gtse){padding-bottom:70px}`;
   };
   const tagSvg = (k, z) => `<svg viewBox="0 0 24 24" width="${z || 12}" height="${z || 12}" fill="currentColor" aria-hidden="true"><path d="${TGP[k] || ''}"/></svg>`;
   const TG = [['favorite', tagSvg('favorite'), '#e8b84a', 'Favorite'], ['keep', tagSvg('keep'), '#4caf50', 'Keep'], ['infuse', tagSvg('infuse'), '#4aa3df', 'Infuse'], ['junk', tagSvg('junk'), '#d9534f', 'Junk'], ['archive', tagSvg('archive'), '#9a7bd1', 'Archive']];
+  let GRC = null;
+  const rcNew = () => { const all = allI(), by = new Map(); all.forEach((x) => { const l = by.get(x.b); if (l) l.push(x); else by.set(x.b, [x]); }); return { tags: TAGS(), m: new Map(), all, by, n: null }; };
+  const tagsR = () => (GRC ? GRC.tags : TAGS());
+  const slotI = (b) => (GRC ? GRC.by.get(b) || [] : allI().filter((x) => x.b === b));
   const TAGS = () => { try { return JSON.parse(localStorage.getItem('gt_tags')) || {}; } catch (e) { return {}; } };
   const saveTAGS = (o) => { const old = TAGS(); try { localStorage.setItem('gt_tags', JSON.stringify(o)); } catch (e) {   } if (SET.locksync) lockSync(old, o); };
   async function lockSync(old, now) {
@@ -3625,7 +3714,7 @@ body:has(#gtse){padding-bottom:70px}`;
   function maintHide() { clearTimeout(maintT); const b = document.getElementById('gtmaint'); if (b) b.remove(); }
   const maintPreview = () => { maintOff = false; maintShow(true); };
   window.__gtMaint = { show: maintShow, hide: maintHide };
-  const setNote = (t) => { if (t && MAINT_RE.test(t)) maintShow(); else if (t && /up to date/i.test(t)) { maintOff = false; maintHide(); } if (t && /^(Failed|Could not|Error)/i.test(t) && window.__gtLog) window.__gtLog(t, 'inventory'); const n = g('vnote'); if (!n) return; n.textContent = t || ''; clearTimeout(noteT); if (t && !/^Working/.test(t)) noteT = setTimeout(() => { if (n.textContent === t) n.textContent = ''; }, /^Failed/.test(t) ? 9000 : 3500); };
+  const setNote = (t) => { if (t && MAINT_RE.test(t)) maintShow(); else if (t && /up to date/i.test(t)) { maintOff = false; maintHide(); } if (t && /^(Failed|Could not|Error)/i.test(t) && window.__gtLog) window.__gtLog(t, 'inventory'); const n = g('vnote'); if (!n) return; n.textContent = t || ''; clearTimeout(noteT); if (t && !/^Working/.test(t)) noteT = setTimeout(() => { if (gtEn(n) === t) n.textContent = ''; }, /^Failed/.test(t) ? 9000 : 3500); };
   gt.onProgress((m) => { if (sec.dataset.busy) msg(m); });
 
   const homeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
@@ -3701,7 +3790,7 @@ body:has(#gtse){padding-bottom:70px}`;
     if (!o) { if (l) l.remove(); return; }
     const n = document.getElementById('vnote'); if (!n) return;
     if (!l) { l = document.createElement('p'); l.id = 'vro'; l.setAttribute('role', 'status'); n.parentNode.insertBefore(l, n); }
-    l.innerHTML = `<b>${o.maint ? 'Bungie is down for maintenance' : 'Bungie is not answering'}</b>, so this is your vault from ${esc(new Date(o.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. You can look around; moving and equipping come back when Bungie does. <button type="button" class="g" data-act="retryon">Try again now</button>`;
+    l.innerHTML = `<b>${o.maint ? 'Bungie is down for maintenance' : navigator.onLine === false ? 'You\'re offline' : 'Bungie is not answering'}</b>, so this is your vault from ${esc(new Date(o.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. You can look around; moving and equipping come back when ${navigator.onLine === false && !o.maint ? 'you\'re connected again' : 'Bungie does'}. <button type="button" class="g" data-act="retryon">Try again now</button>`;
   }
   async function retryOnline() {
     clearTimeout(offT); if (!D || !D.offline) return;
@@ -3710,6 +3799,7 @@ body:has(#gtse){padding-bottom:70px}`;
     catch (e) { offT = setTimeout(retryOnline, 120000); roLine(); }
   }
   sec.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-act=retryon]')) retryOnline(); });
+  window.addEventListener('online', () => { if (D && D.offline) setTimeout(retryOnline, 1500); });
   async function load() {
     let liveP = null;
     const live = () => liveP || (liveP = gt.loadVault());
@@ -3721,7 +3811,7 @@ body:has(#gtse){padding-bottom:70px}`;
         try {
           D = reconcile(await live()); Object.keys(DET).forEach((k) => delete DET[k]);
           renderGrid(); renderLoTab(); if (window.__gtl) window.__gtl.reset();
-          setNote('Vault up to date.'); setTimeout(() => { const v = document.getElementById('vnote'); if (v && /up to date/.test(v.textContent)) setNote(''); }, 2500);
+          setNote('Vault up to date.'); setTimeout(() => { const v = document.getElementById('vnote'); if (v && /up to date/.test(gtEn(v))) setNote(''); }, 2500);
         } catch (e) {
           const t = clean(e);
           if (!MAINT_RE.test(t) && /sign-?in|session expired|not signed|authoriz|token/i.test(t)) { D = null; msg(t, true); } else offline(c.cachedAt, t);
@@ -3751,11 +3841,11 @@ body:has(#gtse){padding-bottom:70px}`;
   let LOSET = null, LOSETq = '';
   let QC = { t: 0, tags: {}, notes: {} };
   const qc = () => { const n = Date.now(); if (n - QC.t > 400) QC = { t: n, tags: TAGS(), notes: NOTES() }; return QC; };
-  const SX = new WeakMap();
+  let SX = new WeakMap(); window.addEventListener('gtlang', () => { SX = new WeakMap(); });
   const sx = (x) => {
     let o = SX.get(x); if (o) return o;
     const pn = D.pn || {}, names = [...new Set([...(x.pk || []), ...(x.ap || [])].map((h) => pn[h]).filter(Boolean))];
-    o = { w: (x.n + ' ' + (x.t || '') + ' ' + (x.orn || '')).toLowerCase(), p: names.map((n) => n.toLowerCase()), pz: names.map(nz) };
+    o = { w: (gtLh(x.n) + ' ' + gtLh(x.t || '') + ' ' + gtLh(x.orn || '')).toLowerCase(), p: names.map((n) => gtLh(n).toLowerCase()), pz: names.map(nz) };
     SX.set(x, o); return o;
   };
   const isOf = (x, v) => {
@@ -3772,7 +3862,7 @@ body:has(#gtse){padding-bottom:70px}`;
     if (v === 'tagged') return !!qc().tags[x.id];
     if (v === 'untagged') return !qc().tags[x.id];
     if (v === 'hasnotes' || v === 'notes') return !!qc().notes[x.id];
-    if (v === 'duplicate' || v === 'dupe' || v === 'dupes') return D.items.filter((o) => o.h === x.h).length > 1;
+    if (v === 'duplicate' || v === 'dupe' || v === 'dupes') { if (!GRC) return D.items.filter((o) => o.h === x.h).length > 1; if (!GRC.n) { GRC.n = new Map(); D.items.forEach((o) => GRC.n.set(o.h, (GRC.n.get(o.h) || 0) + 1)); } return GRC.n.get(x.h) > 1; }
     if (v === 'vault') return x.loc === 'vault';
     if (v === 'postmaster') return !!x.pm;
     if (v === 'target') return !!(window.__gtt && window.__gtt.hit(x));
@@ -3806,7 +3896,7 @@ body:has(#gtse){padding-bottom:70px}`;
     if ((m = t.match(/^breaker:(\w+)$/))) return !!BRKQ[m[1]] && x.bt === BRKQ[m[1]];
     if ((m = t.match(/^(perk|perkname):(.+)$/))) { const w = u(m[2]), wz = nz(w); return sx(x).p.some((n) => n.includes(w)) || (!!wz && sx(x).pz.some((n) => n.includes(wz))); }
     if ((m = t.match(/^exactperk:(.+)$/))) { const wz = nz(u(m[1])); return sx(x).pz.includes(wz); }
-    if ((m = t.match(/^name:(.+)$/))) return x.n.toLowerCase().includes(u(m[1]));
+    if ((m = t.match(/^name:(.+)$/))) return gtLh(x.n).toLowerCase().includes(u(m[1]));
     if ((m = t.match(/^exactname:(.+)$/))) return nz(x.n) === nz(u(m[1]));
     if ((m = t.match(/^notes?:(.+)$/))) return (qc().notes[x.id] || '').toLowerCase().includes(u(m[1]));
     if ((m = t.match(/^hash:(\d+)$/))) return String(x.h) === m[1];
@@ -3825,14 +3915,15 @@ body:has(#gtse){padding-bottom:70px}`;
     const tg = qc().tags[x.id]; return !!tg && tg === w;
   }
   let QP = { q: null, g: [] };
-  const qparts = () => {
-    if (QP.q === q) return QP.g;
+  const qsplit = (q) => {
     const toks = (q.match(/-?[a-z]+:"[^"]*"?|-?"[^"]*"?|\S+/g) || []).filter((t) => t && t !== '-' && !/^-?[^:"]*:[<>=!]*$/.test(t));
     const g2 = [[]]; toks.forEach((t) => { if (t === 'or' || t === '|') g2.push([]); else if (t !== 'and') g2[g2.length - 1].push(t); });
-    QP = { q, g: g2.filter((l) => l.length) }; return QP.g;
+    return g2.filter((l) => l.length);
   };
+  const qparts = () => { if (QP.q !== q) QP = { q, g: qsplit(q) }; return QP.g; };
   const one = (x, t) => ((t[0] === '-' && t.length > 1) ? !ok(x, t.slice(1)) : ok(x, t));
-  const match = (x) => { if (!q) return true; const G = qparts(); return !G.length || G.some((l) => l.every((t) => one(x, t))); };
+  const match0 = (x) => { const G = qparts(); return !G.length || G.some((l) => l.every((t) => one(x, t))); };
+  const match = (x) => { if (!q) return true; if (!GRC) return match0(x); let v = GRC.m.get(x); if (v === undefined) GRC.m.set(x, v = match0(x)); return v; };
 
   const SKEYS = ['is:', 'not:', 'perk:', 'exactperk:', 'name:', 'exactname:', 'notes:', 'tag:', 'element:', 'slot:', 'class:', 'ammo:', 'breaker:', 'power:>=', 'stat:', 'total:>=', 'customtotal:>=', 'energy:>=', 'tier:>=', 'target:', 'wishlistnotes:'];
   const ISV = () => {
@@ -3961,83 +4052,122 @@ body:has(#gtse){padding-bottom:70px}`;
   if (gt && gt.farmGet) { gt.farmGet().then((m) => { FARM = m || FARM; const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); }).catch(() => {}); }
   if (gt && gt.onFarm) gt.onFarm((m) => { const was = FARM.on; FARM = m || FARM; if (was !== !!FARM.on) { const b = document.querySelector('.vbar [data-act=farm]'); if (b) b.classList.toggle('on', !!FARM.on); } });
   const tot = (o) => (o.st ? o.st.reduce((a, b) => a + b, 0) : 0);
+  let JLK = false; const JGV = { S: 5, R: 4, A: 3, '?': 2, C: 1, D: 0 };
   function junkScan() {
-    const T = TAGS(), byH = {}, out = [], gear = (o) => (WEAPON.has(o.b) || ARMOR.has(o.b)) && !o.pm && !o.ro;
-    D.items.forEach((o) => { if (gear(o)) (byH[o.h] = byH[o.h] || []).push(o); });
-    const score = (o) => [wish(o).v === 1 ? 1 : 0, o.cr ? 1 : 0, o.lk ? 1 : 0, o.mw ? 1 : 0, ARMOR.has(o.b) ? tot(o) : 0, o.p || 0];
-    const better = (a, b) => { const x = score(a), y = score(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-    const bestArm = {}; D.items.forEach((o) => { if (ARMOR.has(o.b) && !o.pm && o.st) { const k = o.b + '|' + o.c; bestArm[k] = Math.max(bestArm[k] || 0, tot(o)); } });
-    const topPow = Math.max(0, ...D.items.filter(gear).map((o) => o.p || 0));
-    for (const x of D.items) {
-      if (!gear(x) || x.e || x.lk || ['favorite', 'keep'].includes(T[x.id])) continue;
-      const w = wish(x);
-      if (w.v === -1) { out.push({ x, k: 'trash', why: 'Trash roll on your wish list' }); continue; }
-      if (w.v === 1) continue;
-      const grp = byH[x.h] || [];
-      if (grp.length > 1) {
-        const best = grp.reduce((a, b2) => (better(b2, a) ? b2 : a));
-        if (best !== x) {
-          if (ARMOR.has(x.b)) { if (tot(x) < tot(best)) { out.push({ x, k: 'dupe', why: `Duplicate with lower stats (total ${tot(x)}, your best copy has ${tot(best)})` }); continue; } }
-          else { out.push({ x, k: 'dupe', why: best.lk || best.cr || wish(best).v === 1 ? 'Duplicate: you have a better copy' + (wish(best).v === 1 ? ' (a wish list roll)' : best.cr ? ' (crafted)' : ' (locked)') : 'Duplicate: you have a copy with higher power' }); continue; }
-        }
-      }
-      if (ARMOR.has(x.b) && x.r !== 'Exotic' && x.st) { const bt = bestArm[x.b + '|' + x.c] || 0; if (bt && tot(x) <= bt - 20) { out.push({ x, k: 'lowst', why: `Stat total ${tot(x)}, your best ${String((SL.find((q) => q[0] === x.b) || [0, 'piece'])[1]).toLowerCase()} for this class has ${bt}` }); continue; } }
-      if (x.r !== 'Exotic' && !x.cr && topPow && (x.p || 0) && x.p <= topPow - 100) out.push({ x, k: 'lowpw', why: `Power ${x.p}, your best gear is ${topPow}` });
-    }
-    return out.sort((a, b2) => (a.x.n < b2.x.n ? -1 : a.x.n > b2.x.n ? 1 : 0));
+    const T = TAGS(), N = NOTES(), LO = inLo(), pn = (D && D.pn) || {}, out = [], kept = { lo: 0, lk: 0, tag: 0, other: 0 }, gone = new Map(), held = new Set()  , M = new Map();
+    const info = (x) => { let o = M.get(x.id); if (o) return o; const wp = WEAPON.has(x.b); o = { gr: wp && x.pk && x.r === 'Legendary' ? (WL ? grade(x) : '?') : '', pi: wp && popOn() ? popInfo(x) : null, cols: Array.isArray(x.pc) ? x.pc.map((c) => new Set(c.map((h) => popN(pn[h] || h)))) : null, oo: new Set((x.oo || []).map((h) => popN(pn[h] || h))), sb: (x.op && x.op.sb) || x.st || null, tu: new Set(((x.op && x.op.tu) || []).filter((q) => q[1]).map((q) => q[0])), sp: (x.ap || []).map((h) => pn[h] || '').filter((n) => /^Spirit of/.test(n)).sort().join('|') }; M.set(x.id, o); return o; };
+    const why = (x) => (x.e ? 'other' : LO.has(x.id) ? 'lo' : ['favorite', 'keep', 'archive'].includes(T[x.id]) ? 'tag' : N[x.id] || x.cr || x.ds ? 'other' : x.lk && !JLK ? 'lk' : '');
+    const gear = D.items.filter((o) => (WEAPON.has(o.b) || ARMOR.has(o.b)) && !o.pm && !o.ro && T[o.id] !== 'junk'), P = new Map(gear.map((x) => [x.id, why(x)])), free = (x) => !P.get(x.id);
+    P.forEach((v) => { if (v) kept[v]++; });
+    const sub = (a, b) => { for (const v of a) if (!b.has(v)) return false; return true; }, tr = (x) => x.gt || 0;
+    const add = (k, x, y, w, more) => { gone.set(x.id, y ? y.id : ''); if (y) held.add(y.id); out.push({ k, x, y, why: w + (k === 'weak' && y && tr(x) > tr(y) ? ` But this one is a higher tier (${tr(x)}, not ${tr(y)}).` : ''), ...(more || {}) }); };
+    const sum = (x) => (info(x).sb || []).reduce((a, b) => a + b, 0), leq = (x, y) => { const a = info(x).sb, b = info(y).sb; return !!a && !!b && a.every((v, n) => v <= b[n]); };
+    const group = (l, f) => { const m = new Map(); l.forEach((x) => { const k = f(x); if (k) { const a = m.get(k); if (a) a.push(x); else m.set(k, [x]); } }); return [...m.values()]; };
+    const rank = (x) => [free(x) ? 0 : 1, JGV[info(x).gr] || 0, info(x).pi ? info(x).pi.have : 0, tr(x), sum(x), x.lk ? 1 : 0, x.mw ? 1 : 0, x.p || 0];
+    const byRank = (a, b) => { const p = rank(a), q2 = rank(b); for (let n = 0; n < p.length; n++) if (p[n] !== q2[n]) return p[n] - q2[n]; return 0; };
+    const wg = group(gear.filter((x) => WEAPON.has(x.b)), (x) => x.h).map((l) => l.sort(byRank));
+    const covers = (y, x) => { const a = info(x), b = info(y); return a.cols && b.cols && a.cols.length === b.cols.length && tr(y) >= tr(x) && a.cols.every((c, n) => sub(c, b.cols[n])) && sub(a.oo, b.oo); };
+    wg.forEach((l) => l.forEach((x) => { if (!free(x)) return; const y = l.find((o) => o !== x && !gone.has(o.id) && covers(o, x)); if (y) add('safe', x, y, 'Your other copy has every perk this one has.'); }));
+    const good = (x) => { const o = info(x); return ['S', 'R', 'A'].includes(o.gr) || (o.pi && o.pi.have === 2); };
+    wg.forEach((l) => l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || held.has(x.id)) return; const a = info(x), alive = l.filter((o) => o !== x && !gone.has(o.id)).reverse();
+      if (x.r === 'Exotic') { const y = alive.find((o) => (o.ep || []).length && sub(new Set(x.ep || []), new Set(o.ep))); if (y) add('weak', x, y, 'You have another one with the same perks.'); return; }
+      if (!a.cols) return;
+      const y0 = alive.find((o) => { const b = info(o); return b.cols && b.cols.length === a.cols.length && tr(o) >= tr(x) && a.cols.slice(-2).every((c, n) => sub(c, b.cols.slice(-2)[n])); });
+      if (y0) { add('weak', x, y0, 'Same two main perks. Only the smaller parts are different.'); return; }
+      if (good(x)) return;
+      const y = alive.find((o) => { const b = info(o); if (!b.cols) return false; const p = JGV[a.gr], q2 = JGV[b.gr]; return (q2 > p && ['S', 'R', 'A'].includes(b.gr)) || (b.pi && a.pi && b.pi.have > a.pi.have && q2 >= p); });
+      if (y) { const b = info(y); add('weak', x, y, b.gr === 'S' ? 'Your other copy is a god roll.' : ['R', 'A'].includes(b.gr) && !['R', 'A'].includes(a.gr) ? 'Your other copy is a roll from your wish lists. This one is not.' : `Your other copy has ${b.pi.have} of the 2 perks most people run. This one has ${a.pi.have}.`); return; }
+      if (a.gr === 'D') add('look', x, null, 'Your wish lists call this a trash roll.');
+      else if (a.gr === 'C') add('look', x, null, a.pi ? `Not a roll from your lists, and it has ${a.pi.have} of the 2 perks most people run.` : 'Your lists rate this gun, and this is not one of their rolls.');
+    }));
+    const arm = gear.filter((x) => ARMOR.has(x.b) && x.st), okA = (y, x) => y !== x && !gone.has(y.id) && tr(y) >= tr(x) && info(y).sp === info(x).sp && leq(x, y);
+    group(arm, (x) => x.n + '|' + x.b + '|' + x.c + '|' + x.r).forEach((l) => { l.sort(byRank); ['safe', 'weak'].forEach((k) => l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || (k === 'weak' && held.has(x.id))) return; const y = l.find((o) => okA(o, x) && (k === 'weak' || sub(info(x).tu, info(o).tu))); if (!y) return;
+      add(k, x, y, k === 'safe' ? (sum(x) === sum(y) ? 'You have the exact same piece twice.' : 'The same piece, and your other one is as good or better on every stat.') : 'The same piece with stats as good or better, but it can be tuned for a different stat.');
+    })); });
+    group(arm.filter((x) => x.r !== 'Exotic'), (x) => x.b + '|' + x.c).forEach((l) => { l.sort(byRank); const best = l.reduce((a, b) => (sum(b) > sum(a) ? b : a), l[0]); l.forEach((x) => {
+      if (!free(x) || gone.has(x.id) || held.has(x.id)) return; const y = l.find((o) => okA(o, x) && (sum(o) > sum(x) || o.r === x.r));
+      if (y) add('look', x, y, x.r === 'Legendary' ? 'Another piece beats it on every stat, but it is from a different set, so the set bonus is different.' : 'Another piece beats it on every stat.');
+      else if (sum(x) <= sum(best) - 20) add('look', x, best, `Stats add up to ${sum(x)}. Your best for this slot is ${sum(best)}.`);
+    }); });
+    const top = Math.max(0, ...gear.map((o) => o.p || 0));
+    gear.forEach((x) => { if (free(x) && !gone.has(x.id) && !held.has(x.id) && x.r !== 'Exotic' && !good(x) && (x.p || 0) && x.p <= top - 100) add('look', x, null, `Power ${x.p}. Your best gear is ${top}.`); });
+    const at = new Map(out.map((o) => [o.x.id, o])); out.forEach((o) => { let n = 0; while (o.y && gone.has(o.y.id) && n++ < 20) { const z = at.get(o.y.id); if (!z || !z.y || z.k !== 'safe') break; o.y = z.y; } });
+    const lost = (o) => { const a = info(o.x), b = o.y && info(o.y); return { gr: a.gr, pi: a.pi, sb: a.sb, yb: b && b.sb, only: a.cols ? a.cols.map((c) => (b && b.cols && o.x.h === o.y.h ? new Set([...c].filter((v) => !b.cols.some((q2) => q2.has(v)))) : new Set())) : [] }; };
+    out.forEach((o) => Object.assign(o, lost(o)));
+    out.sort((a, b) => (a.x.n < b.x.n ? -1 : a.x.n > b.x.n ? 1 : 0));
+    return { out, kept };
   }
-  const JTABS = [['sug', 'Suggested', 'Trash rolls on your wish lists and duplicates of something better you own.'], ['lowst', 'Low armor stats', 'Legendary armor with a stat total at least 20 below your best piece for that slot and class.'], ['lowpw', 'Low power', 'Legendary weapons and armor 100 or more below your best gear. Some may still be worth keeping for perks or looks.'], ['tagged', 'Tagged junk', 'Everything you have tagged Junk, ready to dismantle in game.']];
-  let JTAB = 'sug'; const JSEL = new Set();
+  const JTABS = [['safe', 'Safe to dismantle', 'You lose nothing: another copy you are keeping has everything these have.'], ['weak', 'Weaker copies', 'You own a better copy of each of these. The gold perks are the ones you would lose, so check them first.'], ['look', 'Worth a look', 'Gear that looks weak, but you do not own a better version of the same item. Nothing is ticked, you decide.'], ['tagged', 'Tagged junk', 'Everything you tagged Junk. Bring it to a character, then dismantle it in game.']];
+  let JTAB = 'safe', JKIND = 'all', JMAX = 60, JUNDO = null, JPT = 0; const JSEL = new Set();
   function junkOpen(keepSel) {
+    if (!D) return;
     let m = g('junkm'); const had = !!m, st = m ? m.querySelector('.jkl') : null, scroll = st ? st.scrollTop : 0; if (m) m.remove();
-    const all = junkScan(), T = TAGS();
-    const tagged = D.items.filter((o) => T[o.id] === 'junk' && !o.pm).map((x) => ({ x, k: 'tagged', why: x.lk ? 'Tagged junk, but locked' : x.e ? 'Tagged junk, but equipped' : 'Tagged junk' }));
-    const lists = { sug: all.filter((o) => o.k === 'trash' || o.k === 'dupe'), lowst: all.filter((o) => o.k === 'lowst'), lowpw: all.filter((o) => o.k === 'lowpw'), tagged };
-    if (!keepSel) { JSEL.clear(); if (JTAB === 'sug') lists.sug.forEach((o) => JSEL.add(o.x.id)); }
+    const { out: all, kept } = junkScan(), T = TAGS(), pn = D.pn || {};
+    const tagged = D.items.filter((o) => T[o.id] === 'junk' && !o.pm).map((x) => ({ x, k: 'tagged', why: x.e ? 'Equipped, so it stays where it is.' : x.lk ? 'Locked: unlock it in game before you dismantle it.' : '' }));
+    const kind = (o) => JKIND === 'all' || (JKIND === 'w') === WEAPON.has(o.x.b), lists = { tagged: tagged.filter(kind) }; ['safe', 'weak', 'look'].forEach((k) => { lists[k] = all.filter((o) => o.k === k && kind(o)); });
+    if (!keepSel) { JSEL.clear(); JMAX = 60; if (JTAB === 'safe') lists.safe.forEach((o) => JSEL.add(o.x.id)); }
     const list = lists[JTAB] || [], ids = new Set(list.map((o) => o.x.id)); [...JSEL].forEach((id) => { if (!ids.has(id)) JSEL.delete(id); });
-    const nSel = JSEL.size, vc = D.items.filter((o) => o.loc === 'vault').length;
-    m = document.createElement('div'); m.id = 'junkm'; if (had) m.classList.add('noan');
+    const vc = D.items.filter((o) => o.loc === 'vault').length, plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    m = document.createElement('div'); m.id = 'junkm'; m.className = 'jcl' + (had ? ' noan' : '');
     const whereTxt = (o) => { if (o.loc === 'vault') return 'Vault'; const c = D.chars.find((k) => k.id === o.loc); return c ? CL[c.cls] || 'Guardian' : ''; };
-    const tabInfo = JTABS.find((t) => t[0] === JTAB) || JTABS[0];
-    const acts = JTAB === 'tagged'
-      ? `<button class="b" data-jk="untag"${nSel ? '' : ' disabled'}>Remove junk tag</button> <button class="g" data-jk="vault"${nSel ? '' : ' disabled'}>Move to vault</button> <button class="g" data-jk="show">Show in the vault</button>`
-      : `<button class="b" data-jk="tag"${nSel ? '' : ' disabled'}>Tag ${nSel || ''} as junk</button> <button class="g" data-jk="vault"${nSel ? '' : ' disabled'} title="Frees space on your characters">Move to vault</button> <button class="g" data-jk="keep"${nSel ? '' : ' disabled'} title="Tags them Keep, so they are never suggested again">Keep (stop suggesting)</button>`;
-    m.innerHTML = `<div class="jk"><div class="jkh"><b>Vault cleanup</b><span class="mute">Vault ${vc} / ${VCAP} spaces &middot; ${all.length} suggestion${all.length === 1 ? '' : 's'}</span><button class="g" data-jk="x" title="Close">&#10005;</button></div>
-<div class="jkt">${JTABS.map(([k, lbl]) => `<button data-jt="${k}" class="${k === JTAB ? 'on' : ''}">${esc(lbl)} <i>${lists[k].length}</i></button>`).join('')}</div>
-<p class="mute jkd">${esc(tabInfo[2])} Nothing is dismantled here (Bungie does not allow it): tag them, then dismantle them in game.</p>
-${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${nSel && nSel === list.length ? ' checked' : ''}> Select all</label><span class="mute">${nSel} selected</span></div>
-<div class="jkl">${list.map((o) => `<div class="jkr${JSEL.has(o.x.id) ? ' sel' : ''}" data-jid="${esc(o.x.id)}"><input type="checkbox" data-jc="${esc(o.x.id)}"${JSEL.has(o.x.id) ? ' checked' : ''} aria-label="Select ${esc(o.x.n)}">${tile(o.x)}<div><b>${esc(o.x.n)}</b><small>${esc(o.why)}</small></div><span class="mute">${esc(whereTxt(o.x))}</span></div>`).join('')}</div>
-<p class="jkb">${acts}</p>` : `<p class="jke"><b>${JTAB === 'tagged' ? 'Nothing is tagged junk.' : 'Nothing to clean up here.'}</b></p>`}</div>`;
+    const tabInfo = JTABS.find((t) => t[0] === JTAB) || JTABS[0], STS = ['Weapons', 'Health', 'Class', 'Grenade', 'Super', 'Melee'];
+    const perks = (x, only) => { if (!Array.isArray(x.pc)) return ''; const n0 = Math.max(0, x.pc.length - 2), small = only ? x.pc.slice(0, n0).flatMap((c, n) => c.filter((h) => only[n] && only[n].has(popN(pn[h]))).map((h) => pn[h])) : []; const chip = (h, hot) => `<i${hot ? ' class="hot" title="Your other copy does not have this"' : ''}>${esc(pn[h] || '')}</i>`; return `<div class="jcp">${x.pc.slice(n0).map((c, n) => `<span>${c.filter((h, i) => c.findIndex((v) => popN(pn[v] || v) === popN(pn[h] || h)) === i).map((h) => chip(h, only && only[n0 + n] && only[n0 + n].has(popN(pn[h])))).join('')}</span>`).join('')}</div>${small.length ? `<small class="jcs">Also only on this one: ${esc([...new Set(small)].join(', '))}</small>` : ''}`; };
+    const stats = (a, b) => (a ? `<div class="jcst">${a.map((v, n) => (v || (b && b[n]) ? `<span class="${b ? (v < b[n] ? 'lo' : v > b[n] ? 'hi' : '') : ''}"><em>${STS[n]}</em>${v}</span>` : '')).join('')}</div>` : '');
+    const item = (x, lbl, body, cls) => `<div class="jci ${cls}" data-jid="${esc(x.id)}" title="Show it in your inventory">${tile(x).replace(' draggable="true"', '')}<div><b>${lbl ? `<u>${lbl}</u> ` : ''}${esc(x.n)}</b><small>${esc([whereTxt(x), x.gt ? 'Tier ' + x.gt : '', x.lk ? 'Locked' : ''].filter(Boolean).join(' · '))}</small>${body}</div></div>`;
+    const row = (o) => { const wp = WEAPON.has(o.x.b), on = JSEL.has(o.x.id), cmp = o.k !== 'tagged'; return `<div class="jcr${on ? ' sel' : ''}${o.y ? ' two' : ''}"><label><input type="checkbox" data-jc="${esc(o.x.id)}"${on ? ' checked' : ''} aria-label="Select ${esc(o.x.n)}"></label>${o.why ? `<p>${esc(o.why)}</p>` : ''}${item(o.x, '', cmp ? (wp ? perks(o.x, o.y && o.k !== 'safe' ? o.only : null) : stats(o.sb, o.yb)) : '', 'out')}${o.y ? item(o.y, 'Keep', wp ? perks(o.y) : stats(o.yb, o.sb), 'keep') : ''}</div>`; };
+    const nFree = (c) => { const n = {}; D.items.forEach((o) => { if (o.loc === c.id && !o.e && !o.pm) n[o.b] = (n[o.b] || 0) + 1; }); return (b) => 9 - (n[b] || 0); };
+    const chars = D.chars.filter((c) => CL[c.cls]);
+    const acts = () => { const n = JSEL.size, d = n ? '' : ' disabled'; return JTAB === 'tagged'
+      ? chars.map((c, i) => `<button class="${i ? 'g' : 'b'}" data-jk="to" data-c="${esc(c.id)}"${d}>Bring to ${esc(CL[c.cls])}</button>`).join('') + `<button class="g" data-jk="untag"${d}>Remove the tag</button><button class="g" data-jk="show">Show in the vault</button>`
+      : `<button class="b" data-jk="tag"${d}>Tag ${n ? n + ' ' : ''}as junk</button><button class="g" data-jk="keep"${d} title="Tags them Keep, so they are never suggested again">Keep, stop suggesting</button>`; };
+    const nSafe = lists.safe.length, saved = [kept.lo && plural(kept.lo, 'item') + ' in loadouts', kept.lk && kept.lk + ' locked', kept.tag && kept.tag + ' you tagged'].filter(Boolean);
+    const pct = (n) => Math.min(100, n / VCAP * 100).toFixed(2) + '%', inV = list.filter((o) => o.x.loc === 'vault').length;
+    m.innerHTML = `<div class="jk" role="dialog" aria-label="Vault cleanup"><div class="jkh"><b>Vault cleanup</b><button class="g" data-jk="x" title="Close" aria-label="Close">&#10005;</button></div>
+<div class="jcm"><span><b>${vc.toLocaleString()}</b> of ${VCAP.toLocaleString()} spaces used</span><div><i style="width:${pct(vc - inV)}"></i><i class="fr" style="width:${pct(inV)}"></i></div><span>${inV ? `This list would free <b>${inV}</b>` : `<b>${(VCAP - vc).toLocaleString()}</b> free`}</span></div>
+<div class="jkt" role="tablist">${JTABS.map(([k, lbl]) => `<button role="tab" aria-selected="${k === JTAB}" data-jt="${k}" class="${k === JTAB ? 'on' : ''}">${esc(lbl)}<i>${lists[k].length}</i></button>`).join('')}</div>
+<p class="jkd">${esc(tabInfo[2])}</p>
+<div class="jks"><label><input type="checkbox" data-jk="all"> <span></span></label><div class="jcf">${[['all', 'All'], ['w', 'Weapons'], ['a', 'Armor']].map(([k, l]) => `<button data-jf="${k}" class="${JKIND === k ? 'on' : ''}" aria-pressed="${JKIND === k}">${l}</button>`).join('')}</div>${JTAB === 'tagged' ? '' : `<label class="jcq" title="Locked gear is left alone unless you turn this on"><input type="checkbox" data-jk="lk"${JLK ? ' checked' : ''}> Include locked</label>`}</div>
+${list.length ? `<div class="jkl${JTAB === 'tagged' ? ' tg' : ''}">${list.slice(0, JMAX).map(row).join('')}${list.length > JMAX ? `<button class="g jcmore" data-jk="more">Show ${Math.min(60, list.length - JMAX)} more</button>` : ''}</div>` : `<div class="jkl"><div class="jke"><b>${JTAB === 'tagged' ? 'Nothing is tagged junk.' : JTAB === 'safe' ? 'No true doubles.' : 'Nothing here.'}</b><span>${JTAB === 'safe' && lists.weak.length ? 'Check Weaker copies next.' : JTAB === 'tagged' ? 'Tag something from the other lists and it shows up here.' : 'You are all caught up.'}</span></div></div>`}
+<div class="jkb"><div></div>${JUNDO ? `<button class="g" data-jk="undo">Undo: ${esc(JUNDO.n)}</button>` : ''}</div>
+${JTAB !== 'tagged' && saved.length ? `<small class="jcn">Left alone: ${esc(saved.join(', '))}. Pathfinder can't dismantle anything, only you can, in game.</small>` : `<small class="jcn">Pathfinder can't dismantle anything, only you can, in game.</small>`}</div>`;
+    const bar = () => { const n = JSEL.size, a = m.querySelector('[data-jk=all]'); m.querySelector('.jkb>div').innerHTML = acts(); a.checked = !!n && n === list.length; a.indeterminate = !!n && n < list.length; a.disabled = !list.length; a.nextElementSibling.textContent = n ? n + ' selected' : 'Select all'; }; bar();
     const after = (msg) => { renderGrid(); junkOpen(true); if (msg) setNote(msg); };
-    const sel = () => list.filter((o) => JSEL.has(o.x.id)).map((o) => o.x);
-    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const setTags = (its, v, name) => { const o = TAGS(), was = its.map((x) => [x.id, o[x.id]]); its.forEach((x) => { if (v) o[x.id] = v; else delete o[x.id]; }); saveTAGS(o); JSEL.clear(); JUNDO = { n: name, was }; };
     m.onclick = (e) => {
-      if (e.target === m) { m.remove(); return; }
+      if (e.target === m) { junkShut(); return; }
       const tb = e.target.closest('[data-jt]'); if (tb) { JTAB = tb.dataset.jt; junkOpen(); return; }
-      const cb = e.target.closest('[data-jc]'); if (cb) { if (cb.checked) JSEL.add(cb.dataset.jc); else JSEL.delete(cb.dataset.jc); junkOpen(true); return; }
+      const fb = e.target.closest('[data-jf]'); if (fb) { JKIND = fb.dataset.jf; junkOpen(); return; }
+      const cb = e.target.closest('[data-jc]'); if (cb) { if (cb.checked) JSEL.add(cb.dataset.jc); else JSEL.delete(cb.dataset.jc); cb.closest('.jcr').classList.toggle('sel', cb.checked); bar(); return; }
       const b = e.target.closest('[data-jk]'), r = e.target.closest('[data-jid]');
-      if (r && !b) { e.stopPropagation(); m.remove(); goItem(r.dataset.jid); return; }
+      if (r && !b) { e.stopPropagation(); junkShut(); goItem(r.dataset.jid); return; }
       if (!b || b.disabled) return;
       const k = b.dataset.jk;
-      if (k === 'x') { m.remove(); return; }
-      if (k === 'all') { if (b.checked) list.forEach((o) => JSEL.add(o.x.id)); else JSEL.clear(); junkOpen(true); return; }
-      if (k === 'show') { m.remove(); const i = g('vq'); if (i) i.value = 'tag:junk'; q = 'tag:junk'; renderGrid(); return; }
-      const its = sel(); if (!its.length) return;
-      if (k === 'tag' || k === 'keep' || k === 'untag') {
-        const o = TAGS(); its.forEach((x) => { if (k === 'untag') delete o[x.id]; else o[x.id] = k === 'tag' ? 'junk' : 'keep'; }); saveTAGS(o); JSEL.clear();
-        after(k === 'tag' ? plural(its.length, 'item') + ' tagged junk.' : k === 'keep' ? plural(its.length, 'item') + ' tagged Keep: they will not be suggested again.' : 'Junk tag removed from ' + plural(its.length, 'item') + '.');
-        return;
-      }
-      if (k === 'vault') {
-        const mv = its.filter((x) => x.loc !== 'vault' && !x.e);
-        if (!mv.length) { setNote('Those are already in the vault (equipped items stay where they are).'); return; }
-        if (vc + mv.length > VCAP) { setNote('Not enough vault space for ' + plural(mv.length, 'item') + ' (' + (VCAP - vc) + ' free).'); return; }
-        mv.forEach((x) => doMove(x, 'vault')); JSEL.clear(); after('Moving ' + plural(mv.length, 'item') + ' to the vault…');
+      if (k === 'x') { junkShut(); return; }
+      if (k === 'more') { JMAX += 60; junkOpen(true); return; }
+      if (k === 'lk') { JLK = b.checked; junkOpen(); return; }
+      if (k === 'all') { if (b.checked) list.forEach((o) => JSEL.add(o.x.id)); else JSEL.clear(); m.querySelectorAll('[data-jc]').forEach((c) => { c.checked = b.checked; c.closest('.jcr').classList.toggle('sel', b.checked); }); bar(); return; }
+      if (k === 'show') { junkShut(); const i = g('vq'); if (i) i.value = 'tag:junk'; q = 'tag:junk'; renderGrid(); return; }
+      if (k === 'undo') { const u = JUNDO, o = TAGS(); JUNDO = null; u.was.forEach(([id, t]) => { if (t) o[id] = t; else delete o[id]; }); saveTAGS(o); after('Undone.'); return; }
+      const its = list.filter((o) => JSEL.has(o.x.id)).map((o) => o.x); if (!its.length) return;
+      if (k === 'tag') { setTags(its, 'junk', plural(its.length, 'junk tag')); after(plural(its.length, 'item') + ' tagged junk.'); }
+      else if (k === 'keep') { setTags(its, 'keep', plural(its.length, 'keep tag')); after(plural(its.length, 'item') + ' tagged Keep: they will not be suggested again.'); }
+      else if (k === 'untag') { setTags(its, '', plural(its.length, 'removed tag')); after('Junk tag removed from ' + plural(its.length, 'item') + '.'); }
+      else if (k === 'to') {
+        const c = D.chars.find((q2) => q2.id === b.dataset.c), room = nFree(c), used = {}, fits = (x) => !ARMOR.has(x.b) || x.c === 3 || x.c === undefined || x.c === c.cls, mv = its.filter((x) => { if (x.e || !fits(x) || x.loc === c.id || (used[x.b] || 0) >= room(x.b)) return false; used[x.b] = (used[x.b] || 0) + 1; return true; }), who = CL[c.cls] || 'your character', left = its.filter((x) => x.loc !== c.id && !x.e && fits(x)).length - mv.length, oc = its.filter((x) => !x.e && x.loc !== c.id && !fits(x)).length;
+        if (!mv.length) { setNote(left ? 'No free spaces on ' + who + ' for these. Dismantle or move something first.' : oc ? 'That is armor for another class. Bring it to that class instead.' : 'Those are already on ' + who + '.'); return; }
+        const sn = mv.map((x) => [slim(x), x.loc]); JSEL.clear();
+        act('bring ' + plural(mv.length, 'junk item') + ' to ' + who, () => mv.forEach((x) => { x.loc = c.id; }), () => pmap(sn, ([it, from]) => gt.move({ item: it, from, to: c.id })), true);
+        after('Bringing ' + plural(mv.length, 'item') + ' to ' + who + (left ? '. ' + left + ' did not fit, so do them next.' : '.') + (oc ? ' ' + plural(oc, 'armor piece') + ' for another class stayed put.' : ''));
       }
     };
     document.body.appendChild(m);
     const nl = m.querySelector('.jkl'); if (nl && keepSel) nl.scrollTop = scroll;
+    if (popOn()) { const want = [...new Set(D.items.filter((x) => WEAPON.has(x.b) && x.r === 'Legendary' && x.pc && !x.pm).map((x) => x.h))].filter((h) => !GPOP[h]); if (want.length) { let left = want.length; const again = () => { JPT = 0; const n = g('junkm'); if (n && n.classList.contains('jcl')) junkOpen(JTAB !== 'safe' || JSEL.size > 0); }; want.forEach((h) => popGet(h).then(() => { if (!--left) { clearTimeout(JPT); again(); } else if (!JPT) JPT = setTimeout(again, 1500); })); } }
   }
+  function junkShut() { const m = g('junkm'); if (m) m.remove(); JUNDO = null; clearTimeout(JPT); JPT = 0; }
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const m = g('junkm'); if (m && m.classList.contains('jcl')) { e.stopPropagation(); junkShut(); } }, true);
 
   let GTAB = 'S';
   const GTABS = [['S', 'God rolls', 'The best of the best: the perk in every column of this copy (barrel, magazine, both traits, and the origin trait when it matters) is the top pick for an S tier weapon. Keep these.'], ['R', 'S rated', 'S tier weapons that are not a god roll as they are: some columns do not have the top perk in. Worth keeping; the God roll view says which.'], ['A', 'Keepers', 'Rolls on your wish lists (thumbs up). Keep these.'], ['CD', 'Not keepers', 'Your lists rate these weapons and this copy is not one of their rolls (or is a trash roll). Safe to dismantle unless you use it.'], ['?', 'Not yet rated', 'No wish list mentions these weapons yet, so keep them until you check them.']];
@@ -4047,16 +4177,36 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
   function grfOpen() { grfRender(null); }
   let GPQ = '', GPS = 'name';
   const GNAME = { S: 'God roll', R: 'S rated', A: 'Keeper', C: 'Not a keeper', D: 'Trash roll', '?': 'Not rated yet' };
+  const GPOP = {}; let gpBusy = 0; const gpQ = [];
+  const popN = (n) => String(n || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim();
+  const popOn = () => SET.commrate !== false && !!(window.gt && gt.fdPop);
+  function popGet(h) {
+    const c = GPOP[h]; if (c && (c.p || c.r || Date.now() - c.at < 60e3)) return c.p || Promise.resolve(c.r);
+    const o = (GPOP[h] = { at: Date.now(), r: null });
+    o.p = new Promise((res) => { gpQ.push([h, res]); popPump(); }).then((r) => { o.p = null; o.at = Date.now(); o.r = r && r.on ? r : null; o.done = 1; return o.r; });
+    return o.p;
+  }
+  function popPump() { while (gpBusy < 5 && gpQ.length) { const [h, res] = gpQ.shift(); gpBusy++; gt.fdPop({ h }).then(res, () => res(null)).then(() => { gpBusy--; popPump(); }); } }
+  function popInfo(x) {
+    const c = GPOP[x.h]; let r = c && c.r, md = ''; if (!r) return null;
+    const m = grMode(), q0 = m !== 'all' && r.by && r.by[m]; if (q0 && q0.t >= 30) { r = q0; md = m === 'pvp' ? 'PvP' : 'PvE'; }
+    if (r.t < 30) return null;
+    const top = r.cols.filter((q) => /trait/i.test(q.l) && !/origin/i.test(q.l) && q.pop.length).slice(-2).map((q) => q.pop[0]);
+    if (top.length < 2) return null;
+    const pn = (D && D.pn) || {}, mine = new Set((x.pk || []).map((h) => popN(pn[h])));
+    return { md, t: r.t, pct: r.pct || {}, top: top.map((q) => ({ n: q.n, pct: q.pct, have: mine.has(popN(q.n)) })), have: top.filter((q) => mine.has(popN(q.n))).length };
+  }
   function grPage(host) {
     if (!D) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Sign in on the Inventory tab first.</p></div></div></div>'; return; }
-    if (!WL) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Add a wish list first (Settings &gt; Wish lists). Every weapon you own is then graded against it.</p></div></div></div>'; return; }
+    if (!WL && !popOn()) { host.innerHTML = '<div class="gpg"><div class="gph"><div><h2>God rolls</h2><p>Add a wish list first (Settings &gt; Wish lists). Every weapon you own is then graded against it.</p></div></div></div>'; return; }
     const ws = D.items.filter((x) => WEAPON.has(x.b) && x.r === 'Legendary' && x.pk && !x.pm);
     const by = { S: [], R: [], A: [], CD: [], '?': [] };
-    ws.forEach((x) => { const gr = grade(x); (by[gr === 'C' || gr === 'D' ? 'CD' : gr]).push({ x, gr }); });
+    ws.forEach((x) => { const gr = WL ? grade(x) : '?'; (by[gr === 'C' || gr === 'D' ? 'CD' : gr]).push({ x, gr }); });
     if (!GTABS.some((t) => t[0] === GTAB)) GTAB = 'S';
+    if (!WL) GTAB = '?';
     const T = TAGS(), info = GTABS.find((t) => t[0] === GTAB), q = GPQ.trim().toLowerCase();
     const whereTxt = (o) => { if (o.loc === 'vault') return 'Vault'; const c = D.chars.find((k) => k.id === o.loc); return c ? CL[c.cls] || 'Guardian' : ''; };
-    let list = (by[GTAB] || []).filter((o) => !q || String(o.x.n).toLowerCase().includes(q) || String(o.x.t || '').toLowerCase().includes(q));
+    let list = (by[GTAB] || []).filter((o) => !q || gtLh(String(o.x.n)).toLowerCase().includes(q) || gtLh(String(o.x.t || '')).toLowerCase().includes(q));
     list = list.slice().sort((a, b2) => (GPS === 'power' ? (b2.x.p || 0) - (a.x.p || 0) : GPS === 'type' ? String(a.x.t).localeCompare(b2.x.t) || String(a.x.n).localeCompare(b2.x.n) : String(a.x.n).localeCompare(b2.x.n) || (b2.x.p || 0) - (a.x.p || 0)));
     const junkable = (by[GTAB] || []).filter((o) => !['favorite', 'keep', 'junk'].includes(T[o.x.id]) && !o.x.e);
     const card = (o) => {
@@ -4066,36 +4216,54 @@ ${list.length ? `<div class="jks"><label><input type="checkbox" data-jk="all"${n
       let rows;
       if (Array.isArray(x.pc) && x.pc.length) {
         const base = [ep.length ? { n: ep[0], want: false } : null, ...x.pc.slice(0, 2).map((c) => row(c[0]))].filter((r) => r && r.n);
-        const tr = [...x.pc.slice(2).map((c) => row(c[0])), ...(x.og ? [row(x.og)] : [])].filter((r) => r.n);
+        const tr = [...x.pc.slice(2).map((c) => row(c[0])), ...(x.og ? [{ ...row(x.og), og: 1 }] : [])].filter((r) => r.n);
         rows = [...base.map((r) => ({ ...r, i: 0 })), ...tr.map((r) => ({ ...r, i: 3 }))];
       } else rows = ep.map((n, i) => ({ n, i, want: want.has(String(n).toLowerCase()) }));
-      const perkRow = (r) => `<li class="${r.want ? 'want' : ''}"><i aria-hidden="true">${r.want ? '&#10003;' : ''}</i><span>${esc(r.n)}</span>${r.want ? '<em>wish list</em>' : ''}</li>`;
+      const pi = popOn() ? popInfo(x) : null, pc = GPOP[x.h];
+      const perkRow = (r) => { const u = pi && !r.og ? pi.pct[popN(r.n)] : 0; return `<li class="${r.want ? 'want' : ''}"><i aria-hidden="true">${r.want ? '&#10003;' : ''}</i><span>${esc(r.n)}</span>${r.want || u ? `<em>${[r.want ? 'wish list' : '', u ? `<u title="${u}% of the ${pi.t.toLocaleString()} copies players ${pi.md ? 'used in ' + pi.md : 'had equipped'}">${u}% run it</u>` : ''].filter(Boolean).join(' &middot; ')}</em>` : ''}</li>`; };
+      const popH = !popOn() ? '' : pi ? `<p class="gppop h${pi.have}"><small>Most people run${pi.md ? ' in ' + pi.md : ''}</small><span>${pi.top.map((q) => `<b class="${q.have ? 'have' : ''}">${q.have ? '&#10003; ' : ''}${esc(q.n)} <i>${q.pct}%</i></b>`).join('')}</span></p>`
+        : `<p class="gppop"><small>Most people run</small><span>${!pc || !pc.done ? 'Checking&hellip;' : pc.r ? 'Too few copies seen to say' : 'Could not load this right now'}</span></p>`;
       const traits = rows.filter((r) => r.i >= 3), base = rows.filter((r) => r.i < 3);
-      const note = (w.notes && w.notes[0]) || (o.gr === '?' ? 'No wish list has this weapon yet. Keep it until one does.' : o.gr === 'C' ? 'Your lists rate this weapon; this copy is not one of their rolls.' : o.gr === 'D' ? 'Your wish list marks this roll as trash.' : '');
+      const note = (w.notes && w.notes[0]) || (o.gr === '?' ? (pi ? 'The experts have not rated this weapon yet. ' + (pi.have === 2 ? 'This copy has both of the perks most people run, so keep it.' : pi.have === 1 ? 'This copy has one of the two perks most people run.' : 'This copy has neither of the perks most people run.') : 'No wish list has this weapon yet. Keep it until one does.') : o.gr === 'C' ? (pi && pi.have === 2 ? 'Not one of your lists\' rolls, but it has both of the perks most people run. Look before you dismantle it.' : 'Your lists rate this weapon; this copy is not one of their rolls.') : o.gr === 'D' ? 'Your wish list marks this roll as trash.' : '');
       const tg = T[x.id];
       return `<div class="gpc g-${o.gr === '?' ? 'q' : o.gr}" data-jid="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}: ${esc(GNAME[o.gr])}">
         <div class="gpt">${tile(x)}<div class="gpn"><b>${esc(x.n)}</b><small>${esc(x.t || 'Weapon')}${el ? ` &middot; <span style="color:${el[1]}">${el[0]}</span>` : ''} &middot; ${esc(whereTxt(x))}${x.e ? ' (equipped)' : ''}</small></div></div>
         <div class="gpb"><span class="gpg-pill">${o.gr === 'S' ? '&#9733; ' : ''}${esc(GNAME[o.gr])}</span>${o.gr === 'S' || o.gr === 'R' ? modeChip(x) : ''}${tg ? `<span class="gptag">${esc(tg)}</span>` : ''}</div>
         ${base.length ? `<p class="gpbase">${base.map((r) => `<span class="${r.want ? 'want' : ''}">${r.want ? '&#10003; ' : ''}${esc(r.n)}</span>`).join('<i>&middot;</i>')}</p>` : ''}
         ${traits.length ? `<ul class="gpp">${traits.map(perkRow).join('')}</ul>` : ''}
+        ${popH}
         ${note ? `<p class="gpnote">${esc(note)}</p>` : ''}
       </div>`;
     };
     const tiles = GTABS.map(([k, lbl]) => `<button type="button" data-gt="${k}" class="gpf g-${k === '?' ? 'q' : k === 'CD' ? 'C' : k}${k === GTAB ? ' on' : ''}" aria-pressed="${k === GTAB}"><b>${by[k].length}</b><span>${k === 'S' ? '&#9733; ' : ''}${esc(lbl)}</span></button>`).join('');
     host.innerHTML = `<div class="gpg">
-      <div class="gph"><div><h2>God rolls</h2><p>${ws.length} legendary weapons, graded against your wish lists.</p></div>
+      <div class="gph"><div><h2>God rolls</h2><p>${ws.length} legendary weapons, graded with your wish lists${popOn() ? ', next to what most people run' : ''}.</p></div>
         <div class="gptools"><div class="gpmode" role="radiogroup" aria-label="God rolls for">${[['all', 'All'], ['pve', 'PvE'], ['pvp', 'PvP']].map(([v, l]) => `<button type="button" role="radio" data-gmode="${v}" aria-checked="${grMode() === v}" class="${grMode() === v ? 'on' : ''}">${l}</button>`).join('')}</div><input type="search" id="gpq" placeholder="Search weapons" value="${esc(GPQ)}" aria-label="Search weapons"><select id="gps" aria-label="Sort">${[['name', 'Name'], ['power', 'Power'], ['type', 'Weapon type']].map(([v, l]) => `<option value="${v}"${GPS === v ? ' selected' : ''}>Sort: ${l}</option>`).join('')}</select></div></div>
       <div class="gpfs" role="group" aria-label="Show">${tiles}</div>
       <p class="gphint">${esc(info[2])} Click a weapon to see every perk column and put the wish list perks in.</p>
-      ${GTAB === 'CD' && junkable.length ? `<div class="gpjunk"><button class="b" data-gk="junk">Tag ${junkable.length} as junk</button><span>Skips equipped items and anything tagged favorite or keep. Dismantle them in game afterwards.</span></div>` : ''}
+      ${GTAB === 'CD' && junkable.length ? `<div class="gpjunk"><button class="b" data-gk="junk">Tag ${junkable.length} as junk</button><span>Skips equipped items, anything tagged favorite or keep, and copies with both of the perks most people run. Dismantle them in game afterwards.</span></div>` : ''}
       ${list.length ? `<div class="gpgrid">${list.map(card).join('')}</div>` : `<div class="gpempty">${q ? 'No weapon here matches "' + esc(GPQ) + '".' : GTAB === '?' ? 'Every weapon you own is rated.' : 'Nothing here yet.'}</div>`}
     </div>`;
+    if (host._io) host._io.disconnect();
+    if (popOn() && list.length) {
+      const byI = new Map(list.map((o) => [String(o.x.id), o]));
+      const fill = (h) => host.querySelectorAll('.gpc[data-jid]').forEach((n) => { const o = byI.get(n.dataset.jid); if (!o || o.x.h !== h) return; const f = document.activeElement === n, t = document.createElement('div'); t.innerHTML = card(o); const k = t.firstElementChild; n.replaceWith(k); if (f) k.focus({ preventScroll: true }); });
+      const io = (host._io = new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting) return; io.unobserve(en.target); const o = byI.get(en.target.dataset.jid); if (!o || (GPOP[o.x.h] && GPOP[o.x.h].r)) return; popGet(o.x.h).then(() => { if (host._io === io) fill(o.x.h); }); }), { rootMargin: '500px' }));
+      host.querySelectorAll('.gpc[data-jid]').forEach((n) => io.observe(n));
+    }
     const redraw = () => { const f = document.activeElement && document.activeElement.id === 'gpq', pos = f ? document.activeElement.selectionStart : 0; grPage(host); if (f) { const i = document.getElementById('gpq'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } };
     host.onclick = (e) => {
       const gm = e.target.closest('button[data-gmode]'); if (gm && host.contains(gm)) { SET.grmode = gm.dataset.gmode; saveSet(); Object.keys(gcache).forEach((k2) => delete gcache[k2]); Object.keys(wcache).forEach((k2) => delete wcache[k2]); redraw(); return; }
       const tb = e.target.closest('button[data-gt]'); if (tb && host.contains(tb) && GTABS.some((t) => t[0] === tb.dataset.gt)) { GTAB = tb.dataset.gt; redraw(); return; }
       const b = e.target.closest('[data-gk]');
-      if (b && b.dataset.gk === 'junk') { const o = TAGS(); junkable.forEach((q2) => { o[q2.x.id] = 'junk'; }); saveTAGS(o); renderGrid(); setNote(junkable.length + ' weapons tagged junk.'); redraw(); return; }
+      if (b && b.dataset.gk === 'junk') {
+        b.disabled = true; b.textContent = 'Checking\u2026';
+        (popOn() ? Promise.all([...new Set(junkable.map((q2) => q2.x.h))].map(popGet)) : Promise.resolve()).then(() => {
+          const o = TAGS(); let n = 0, kept = 0; junkable.forEach((q2) => { if (o[q2.x.id]) return; const pi = q2.gr === 'C' && popOn() ? popInfo(q2.x) : null; if (pi && pi.have === 2) { kept++; return; } o[q2.x.id] = 'junk'; n++; });
+          saveTAGS(o); renderGrid(); setNote(n + ' weapons tagged junk.' + (kept ? ' ' + kept + ' left alone: they have the perks most people run.' : '')); redraw();
+        });
+        return;
+      }
       const r = e.target.closest('[data-jid]'); if (r) { e.stopPropagation(); gvOpen(r.dataset.jid); }
     };
     host.onkeydown = (e) => { const r = e.target.closest && e.target.closest('.gpc[data-jid]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } };
@@ -4367,7 +4535,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const CLSV = ['<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 6v7c0 4 3.6 7.4 9 9 5.4-1.6 9-5 9-9V6zM12 5.2l6 2.6v5c0 2.7-2.3 5-6 6.3-3.7-1.3-6-3.6-6-6.3v-5z"/><path d="M12 8l3.5 1.6v3.1c0 1.6-1.4 3-3.5 3.8-2.1-.8-3.5-2.2-3.5-3.8V9.6z"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2.5 20h4.2L12 9.6 17.3 20h4.2z"/><path d="M12 14.5 9.6 20h4.8z"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 9 9 2.5 7l3 8L12 21l6.5-6 3-8L15 9zM12 8.2l1.6 2.8L12 18l-1.6-7z"/></svg>'];
   const mfirst = (arr) => { if (!q || SET.matchfirst === false) return arr; const a = [], b = []; arr.forEach((x) => (match(x) ? a : b).push(x)); return a.concat(b); };
   const tile = (x) => {
-    const w = wish(x), tgv = TAGS()[x.id], tgd = tgv && TG.find((t) => t[0] === tgv), ic = (D && D.ic) || {};
+    const w = wish(x), tgv = tagsR()[x.id], tgd = tgv && TG.find((t) => t[0] === tgv), ic = (D && D.ic) || {};
     const bkI = x.bt && ic.bk && ic.bk[x.bt], elI = x.el && x.el !== 1 && ic.el && ic.el[x.el];
     const num = x.q > 1 ? x.q : x.p ? x.p : '';
     const left = w.v ? `<i class="wl${w.v < 0 ? ' dn' : ''}">${SV_UP}</i>` : SET.nrmark !== false && unrated(x) ? '<i class="wl nr" title="Not yet rated: none of your wish lists has this weapon. Keep it until you check it.">?</i>' : '';
@@ -4387,7 +4555,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   const SV_SEAL = '<svg class="sl" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 5v6c0 5 3.2 8.6 7.5 11 4.3-2.4 7.5-6 7.5-11V5z" fill-opacity=".92"/><path d="M12 6.5 15.2 12 12 17.5 8.8 12z" fill="#1b1d22"/></svg>';
   function maxPow(c) {
     let t = 0;
-    [...WEAPON, ...ARMOR].forEach((b) => { let m = 0; allI().forEach((x) => { if (x.b === b && !x.pm && (WEAPON.has(b) || x.c === 3 || x.c === undefined || x.c === c.cls) && (x.p || 0) > m) m = x.p; }); t += m; });
+    [...WEAPON, ...ARMOR].forEach((b) => { let m = 0; slotI(b).forEach((x) => { if (!x.pm && (WEAPON.has(b) || x.c === 3 || x.c === undefined || x.c === c.cls) && (x.p || 0) > m) m = x.p; }); t += m; });
     return Math.floor(t / 8);
   }
   function armorStats(c) {
@@ -4418,17 +4586,17 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   };
   const inVault = (x) => x.loc === 'vault' || hiddenUsable(x);
   function charCell(c, h) {
-    const mine = allI().filter((x) => x.loc === c.id && !x.pm && x.b === h);
+    const mine = slotI(h).filter((x) => x.loc === c.id && !x.pm);
     const eq = mine.find((x) => x.e), inv = mfirst(mine.filter((x) => !x.e).sort(sortI));
     return `<div class="dc" data-drop="char" data-loc="${esc(c.id)}" data-b="${h}"><div class="eq" title="${esc(slotName(h))}: drop here to equip" data-drop="eq" data-loc="${esc(c.id)}" data-b="${h}">${eq ? tile(eq) : ''}<i class="eqp" data-act="eqpick" data-c="${esc(c.id)}" data-b="${h}" title="Choose something to equip">+</i></div><div class="inv">${inv.map(tile).join('')}</div></div>`;
   }
   function vaultCell(h) {
-    const its = mfirst(allI().filter((x) => x.b === h && inVault(x)).sort(sortI)), under = SET.vaultunder || PHONE.matches ? ' under' : '';
+    const its = mfirst(slotI(h).filter((x) => inVault(x)).sort(sortI)), under = SET.vaultunder || PHONE.matches ? ' under' : '';
     const grp = (label, arr) => `<div class="vg"><div class="vgl">${esc(label)}</div><div class="vgt">${arr.map(tile).join('')}</div></div>`;
     const split = (key, order) => { const m = new Map(); its.forEach((x) => { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return [...m.entries()].sort(order); };
     let body = its.map(tile).join(''), cls = '';
     if (WEAPON.has(h) && SET.vgroup !== 'none' && its.length) {
-      const keys = { type: (x) => x.t || 'Other', rarity: (x) => x.r || 'Other', element: (x) => (ELEM[x.el] || [])[0] || 'Kinetic', tag: (x) => { const t = TAGS()[x.id]; return t ? t[0].toUpperCase() + t.slice(1) : 'No tag'; } };
+      const keys = { type: (x) => x.t || 'Other', rarity: (x) => x.r || 'Other', element: (x) => (ELEM[x.el] || [])[0] || 'Kinetic', tag: (x) => { const t = tagsR()[x.id]; return t ? t[0].toUpperCase() + t.slice(1) : 'No tag'; } };
       const ord = SET.vgroup === 'rarity' ? (a, b) => (TIER[a[0]] !== undefined ? TIER[a[0]] : 5) - (TIER[b[0]] !== undefined ? TIER[b[0]] : 5) : (a, b) => String(a[0]).localeCompare(b[0]);
       body = split(keys[SET.vgroup] || keys.type, ord).map(([k, a]) => grp(k, a)).join(''); cls = ' grouped';
     } else if (ARMOR.has(h) && SET.armorsep && its.length) {
@@ -4507,24 +4675,45 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   { const vs = document.getElementById('vault'); if (vs) new MutationObserver(() => { if (vs.classList.contains('on')) requestAnimationFrame(fitTiles); }).observe(vs, { attributes: true, attributeFilter: ['class'] }); }
   let fitQ = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitTiles); });
-  let lastGridHTML = '';
-  function patchGrid(el, html) {
-    if (html === lastGridHTML && el.firstElementChild) return;
-    lastGridHTML = html;
-    const t = document.createElement('template'); t.innerHTML = html;
-    const nu = t.content.firstElementChild, old = el.firstElementChild;
-    if (!old || !nu || el.children.length !== 1 || old.className !== nu.className) { el.replaceChildren(t.content); return; }
-    if (old.getAttribute('style') !== nu.getAttribute('style')) old.setAttribute('style', nu.getAttribute('style') || '');
-    const a = old.children, b = nu.children;
-    if (a.length !== b.length) { el.replaceChildren(t.content); return; }
-    for (let i = a.length - 1; i >= 0; i--) {
-      if (a[i].isEqualNode(b[i])) continue;
-      if ((a[i].className === 'dsl' || a[i].className === 'dsr') && a[i].className === b[i].className && a[i].children.length === b[i].children.length) {
-        const ca = a[i].children, cb = b[i].children;
-        for (let j = ca.length - 1; j >= 0; j--) if (!ca[j].isEqualNode(cb[j])) ca[j].replaceWith(cb[j]);
-      } else a[i].replaceWith(b[i]);
+  let lastGrid = null;
+  const gridHTML = (t) => (typeof t === 'string' ? t : t.open + t.kids.map(gridHTML).join('') + '</div>');
+  function patchKids(host, was, now, out) {
+    if (was.kids.length !== now.kids.length || host.children.length !== now.kids.length) return false;
+    for (let i = 0; i < now.kids.length; i++) {
+      const a = was.kids[i], b = now.kids[i];
+      if (a === b && !host.children[i].gtDirty) continue;
+      if (typeof a !== 'string' && typeof b !== 'string' && a.open === b.open) { if (!patchKids(host.children[i], a, b, out)) return false; } else out.push([host.children[i], gridHTML(b)]);
     }
+    return true;
   }
+  const cellDirty = (n) => { while (n && n.parentElement && !/(^| )(dgrid|dsl|dsr|obw)( |$)/.test(n.parentElement.className)) n = n.parentElement; if (n) n.gtDirty = true; };
+  function patchGrid(el, now) {
+    const was = lastGrid, root = el.firstElementChild, out = [], t = document.createElement('template');
+    lastGrid = now;
+    if (was && root && was.root === root && el.children.length === 1 && was.cls === now.cls && patchKids(root, was, now, out)) {
+      now.root = root;
+      if (was.open !== now.open) root.setAttribute('style', now.style);
+      if (!out.length) return;
+      t.innerHTML = out.map((o) => o[1]).join('');
+      const nu = [...t.content.children];
+      if (nu.length === out.length) { out.forEach((o, i) => o[0].replaceWith(nu[i])); return; }
+    }
+    t.innerHTML = gridHTML(now); el.replaceChildren(t.content); now.root = el.firstElementChild;
+  }
+  { const vs = document.getElementById('vault'), idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)); let run = 0, held = [];
+    const free = () => { held.forEach((c) => { c.style.contentVisibility = ''; }); held = []; };
+    const go = () => {
+      clearTimeout(run); const on = vs.classList.contains('on');
+      if (on) { free(); if (vs.dataset.warm) { delete vs.dataset.warm; vs.inert = false; } return; }
+      if (vs.dataset.warm) return;
+      run = setTimeout(() => {
+        if (vs.classList.contains('on')) return; held = [...vs.querySelectorAll('#vgrid .dgrid>div,#vgrid .obw>div')]; if (!held.length) return;
+        held.forEach((c) => { c.style.contentVisibility = 'hidden'; }); vs.inert = true; vs.dataset.warm = '1';
+        const step = () => { if (vs.classList.contains('on') || !held.length) return; held.splice(0, 4).forEach((c) => { c.style.contentVisibility = ''; const q = c.querySelector('.vt'); if (q) void getComputedStyle(q).color; }); idle(step); };
+        idle(step);
+      }, 700);
+    };
+    if (vs) new MutationObserver(go).observe(vs, { attributes: true, attributeFilter: ['class'] }); }
   let gridDirty = false;
   new MutationObserver(() => { if (gridDirty && sec.classList.contains('on')) { gridDirty = false; renderGrid(); } }).observe(sec, { attributes: true, attributeFilter: ['class'] });
   let shareT = 0;
@@ -4542,60 +4731,67 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       try { localStorage.setItem('gt_shared', JSON.stringify(done)); } catch (e) {   }
     }, 15000);
   }
-  function renderGrid() {
+  function renderGrid() { try { renderGrid0(); } finally { GRC = null; } }
+  function renderGrid0() {
     shareRolls();
     if (dragId) { dragPend = true; return; }
     if (!sec.classList.contains('on') && g('vgrid') && g('vgrid').firstChild) { gridDirty = true; return; }
     const y = window.scrollY, el = g('vgrid'); if (!el || !D) return;
+    GRC = rcNew();
     const vc = D.items.filter((x) => x.loc === 'vault').length, vis = visChars(), under = SET.vaultunder || PHONE.matches;
     const sep = !!SET.vaultsep;
-    let L = '', R = '';
-    const add = (left, right) => { if (sep) { L += left; R += right || ''; } else h += left + (right || ''); };
-    let h = `<div class="dgrid${under ? ' under' : ''}${sep ? ' sep' : ''}${PHONE.matches ? ' phone' : ''}" style="--n:${vis.length};--iw:${SET.invw}">`;
-    if (PHONE.matches) { const all = sortedChars(), on = vis[0] && vis[0].id; h += `<div class="phsw" role="tablist">${all.map((c) => `<button type="button" role="tab" data-act="phch" data-c="${esc(c.id)}" class="${c.id === on ? 'on' : ''}" style="--cc:${CC[c.cls] || '#3a3d43'}"><b>${esc(CL[c.cls] || 'Guardian')}</b><span>${SV_LIGHT}${c.light}</span></button>`).join('')}</div>`; }
-    const curAll = (D.cur || []).slice(), cell = (c) => `<span title="${esc(c.n)}"><img src="${esc(icon(c.i))}" alt="">${Number(c.q).toLocaleString()}</span>`;
+    const obC = /^(chars|both)$/.test(SET.boxes) && (sep || !under), obS = /^(slots|both)$/.test(SET.boxes) || (SET.boxes === 'chars' && !obC);
+    const L = [], R = [], K = [];
+    const put = (to, c) => { if (Array.isArray(c)) c.forEach((k) => k && to.push(k)); else if (c) to.push(c); };
+    const add = (left, right) => { put(sep ? L : K, left); put(sep ? R : K, right); };
+    const gcls = `dgrid${under ? ' under' : ''}${sep ? ' sep' : ''}${PHONE.matches ? ' phone' : ''}${obS ? ' obs' : ''}${obC ? ' obc' : ''}`, gsty = `--n:${vis.length};--iw:${SET.invw}`;
+    if (PHONE.matches) { const all = sortedChars(), on = vis[0] && vis[0].id; K.push(`<div class="phsw" role="tablist">${all.map((c) => `<button type="button" role="tab" data-act="phch" data-c="${esc(c.id)}" class="${c.id === on ? 'on' : ''}" style="--cc:${CC[c.cls] || '#3a3d43'}"><b>${esc(CL[c.cls] || 'Guardian')}</b><span>${SV_LIGHT}${c.light}</span></button>`).join('')}</div>`); }
+    const curAll = (D.cur || []).slice(), cell = (c) => `<span title="${esc(c.n)}" data-l="${esc(c.n)}"><img src="${esc(icon(c.i))}" alt="">${Number(c.q).toLocaleString()}</span>`;
     const pick = (re) => { const k = curAll.findIndex((c) => re.test(c.n)); return k < 0 ? null : curAll.splice(k, 1)[0]; };
     const top3 = [pick(/glimmer/i), pick(/chronolog|legendary shard/i), pick(/bright dust/i)].filter(Boolean);
     while (top3.length < 3 && curAll.length) top3.push(curAll.shift());
-    const vcell = `<span title="${vc} of ${VCAP} vault spaces">${SV_HELM}${vc}/${VCAP}</span>`, kinds = new Map();
+    const vcell = `<span title="${vc} of ${VCAP} vault spaces" data-l="Vault space" style="--f:${Math.min(1, vc / VCAP).toFixed(3)}">${SV_HELM}${vc}/${VCAP}</span>`, kinds = new Map();
     (D.gen || []).filter((x) => x.b === 1469714392 || x.b === 3865314626).forEach((x) => kinds.set(x.h, { n: x.n, i: x.i, q: (kinds.has(x.h) ? kinds.get(x.h).q : 0) + (x.q || 1) }));
     const modsN = new Set((D.gen || []).filter((x) => x.b === 3313201758).map((x) => x.h)).size;
     const mpop = [...kinds.values()].sort((a, b) => b.q - a.q).map((k) => `<div><b>${Number(k.q).toLocaleString()}</b><img src="${esc(icon(k.i))}" alt=""><span>${esc(k.n)}</span></div>`).join('');
-    const vgrid = top3.map(cell).join('') + vcell + `<span class="vcm" title="Consumables and materials">${SV_TRI}${kinds.size}/50<div class="mpop"><h4>Material counts</h4><div class="mpg">${mpop}</div></div></span><span title="Modifications">${SV_MODS}${modsN}/50</span>`;
+    const vgrid = top3.map(cell).join('') + vcell + `<span class="vcm" title="Consumables and materials" data-l="Consumables" style="--f:${Math.min(1, kinds.size / 50).toFixed(3)}">${SV_TRI}${kinds.size}/50<div class="mpop"><h4>Material counts</h4><div class="mpg">${mpop}</div></div></span><span title="Modifications" data-l="Mods" style="--f:${Math.min(1, modsN / 50).toFixed(3)}">${SV_MODS}${modsN}/50</span>`;
     const maxAll = Math.max(0, ...vis.map(maxPow));
     const lastP = D.chars.reduce((m, c) => Math.max(m, c.dp || 0), 0);
     const srHits = () => {
       const ord = new Map(); GROUPS.forEach(([, ids], gi) => ids.forEach((b, i) => ord.set(b, gi * 100 + i)));
       const at = (x) => (ord.has(x.b) ? ord.get(x.b) : 9000);
-      return allI().filter((x) => match(x)).sort((a, b) => at(a) - at(b) || (b.p || 0) - (a.p || 0) || String(a.n || '').localeCompare(String(b.n || '')));
+      return GRC.all.filter((x) => match(x)).sort((a, b) => at(a) - at(b) || (b.p || 0) - (a.p || 0) || String(a.n || '').localeCompare(String(b.n || '')));
     };
     const SRMAX = 300, srL = q ? srHits() : [];
     const srHead = () => `<div class="vsrh"><b>${srL.length ? srL.length.toLocaleString() + (srL.length === 1 ? ' result' : ' results') : 'No results'}</b><span class="vsrq">for “${esc(q)}”${srL.length > SRMAX ? ` · showing the first ${SRMAX}` : ''}</span><button type="button" class="vsrx" data-act="qclear" title="Clear the search" aria-label="Clear the search">&times;</button></div>`;
     const srBody = () => `<div class="vsrw"><div class="vsr" role="region" aria-label="Search results">${srL.length ? `<div class="vsrg">${srL.slice(0, SRMAX).map(tile).join('')}</div>` : '<p class="vsre">Nothing you own matches. Try fewer words, or a filter like is:handcannon or perk:rampage. <button type="button" class="g" data-vsrf style="margin-left:4px">Look it up in Finder</button></p>'}</div></div>`;
-    const span = !!q && !under && !sep && !!SET.postmaster, spanN = 1 + (SET.postmaster ? (pmOpen ? 2 : 1) : 0);
-    const chH = vis.map((c) => `<div class="ch${SET.emblems && c.em ? ' em' : ''}" style="--cc:${CC[c.cls] || '#3a3d43'}"><div class="chb"><div class="cht" style="${SET.emblems && c.em ? `background-image:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.45)),url(${esc(icon(c.em))})` : ''}">${lastP && c.dp === lastP ? '<i class="chn" title="Last played"></i>' : ''}<div class="chnm"><b>${esc(CL[c.cls] || 'Guardian')}</b>${c.tt ? `<small class="ttl${c.gl ? ' gld' : ''}">${esc(c.tt)}${c.gl ? SV_SEAL : ''}</small>` : ''}</div><span class="chp" title="Light level">${SV_LIGHT}${c.light}</span></div><button class="chm" data-act="chmenu" data-c="${esc(c.id)}" title="Character menu">&#8942;</button></div><div class="chr"><span class="chx" title="Highest power level you could reach with the gear you own">${SV_HELM}${maxPow(c)}</span><span class="chs">${(c.sb || []).map((q) => `<span class="cbn" title="${esc((q.sn ? q.sn + ' - ' : '') + q.n + (q.d ? '\n' + q.d : ''))}"><img src="${esc(icon(q.i))}" alt="" draggable="false"></span>`).join('')}</span></div>${armorStats(c)}</div>`).join(''), vH = `<div class="ch vlt${q ? ' srch' : ''}${span ? ' span' : ''}"${span ? ` style="grid-row:span ${spanN}"` : ''}><div class="chb"><div class="cht vh"><svg class="vlg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="6"/><path d="M16 4v6M16 22v6M4 16h6M22 16h6" stroke-linecap="round"/></svg><div class="chnm"><b>Vault</b></div><span class="chp" title="Highest power level you could reach">${SV_LIGHT}${maxAll}</span><button class="vrf${qload ? ' spin' : ''}" data-act="qrefresh" title="Reload your vault from Bungie (R)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div><div class="vbd">${q ? `<div class="vtop"><div class="vcg">${vgrid}</div>${srHead()}</div>${srBody()}` : `<div class="vcg">${vgrid}</div>`}</div></div>`;
+    const span = (!!q || (SET.ui === 'orbit' && pmOpen)) && !under && !sep && !!SET.postmaster, spanN = 1 + (SET.postmaster ? (pmOpen ? 2 : 1) : 0);
+    const chH = vis.map((c) => `<div class="ch${SET.emblems && c.em ? ' em' : ''}" style="--cc:${CC[c.cls] || '#3a3d43'}"><div class="chb"><div class="cht" style="${SET.emblems && c.em ? `background-image:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.45)),url(${esc(icon(c.em))})` : ''}">${lastP && c.dp === lastP ? '<i class="chn" title="Last played"></i>' : ''}<div class="chnm"><b>${esc(CL[c.cls] || 'Guardian')}</b>${c.tt ? `<small class="ttl${c.gl ? ' gld' : ''}">${esc(c.tt)}${c.gl ? SV_SEAL : ''}</small>` : ''}</div><span class="chp" title="Light level">${SV_LIGHT}${c.light}</span></div><button class="chm" data-act="chmenu" data-c="${esc(c.id)}" title="Character menu">&#8942;</button></div><div class="chr"><span class="chx" title="Highest power level you could reach with the gear you own">${SV_HELM}${maxPow(c)}</span><span class="chs">${(c.sb || []).map((q) => `<span class="cbn" title="${esc((q.sn ? q.sn + ' - ' : '') + q.n + (q.d ? '\n' + q.d : ''))}"><img src="${esc(icon(q.i))}" alt="" draggable="false"></span>`).join('')}</span></div>${armorStats(c)}</div>`), vH = `<div class="ch vlt${q ? ' srch' : ''}${span ? ' span' : ''}"${span ? ` style="grid-row:span ${spanN}"` : ''}><div class="chb"><div class="cht vh"><svg class="vlg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="6"/><path d="M16 4v6M16 22v6M4 16h6M22 16h6" stroke-linecap="round"/></svg><div class="chnm"><b>Vault</b></div><span class="chp" title="Highest power level you could reach">${SV_LIGHT}${maxAll}</span><button class="vrf${qload ? ' spin' : ''}" data-act="qrefresh" title="Reload your vault from Bungie (R)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div><div class="vbd">${q ? `<div class="vtop"><div class="vcg">${vgrid}</div>${srHead()}</div>${srBody()}` : `<div class="vcg">${vgrid}</div>`}</div></div>`;
+    const obAt = K.length, obx = `<div class="obx" aria-hidden="true">${'<i></i>'.repeat(vis.length + (sep ? 0 : 1))}</div>`;
+    if (obC) (sep ? L : K).push(obx);
     add(chH, vH);
     if (SET.postmaster) {
-      add(vis.map((c, k) => { const n = D.items.filter((x) => x.loc === c.id && x.pm).length; return `<div class="pmh">${k === 0 ? `<span class="dsec tg" data-tg="1">${pmOpen ? '&#9662;' : '&#9656;'} Postmaster</span>` : ''}<span class="pmn">(${n}/21)</span></div>`; }).join(''), under || sep || span ? '' : '<div></div>');
-      if (pmOpen) add(vis.map(pmCell).join(''), under || sep || span ? '' : '<div></div>');
+      add(vis.map((c, k) => { const n = D.items.filter((x) => x.loc === c.id && x.pm).length; return `<div class="pmh">${k === 0 ? `<span class="dsec tg" data-tg="1">${pmOpen ? '&#9662;' : '&#9656;'} Postmaster</span>` : ''}<span class="pmn">(${n}/21)</span></div>`; }), under || sep || span ? '' : '<div></div>');
+      if (pmOpen) add(vis.map(pmCell), under || sep || span ? '' : '<div></div>');
     }
-    const owned = new Set(allI().map((x) => x.b));
+    const owned = new Set(GRC.all.map((x) => x.b));
     GROUPS.forEach(([label, ids]) => {
       add(`<div class="dsec">${label}</div>`, sep ? `<div class="dsec">${label}</div>` : '');
       if (label === 'General') ids = [3284755031, ...ids, ...XROWS.slice(1).map((r) => r[0])].filter((b) => SL.some((s) => s[0] === b) || owned.has(b));
-      ids.forEach((b) => add(vis.map((c) => charCell(c, b)).join(''), (sep ? `<div class="vsl">${esc(slotName(b))}</div>` : '') + vaultCell(b)));
+      ids.forEach((b) => add(vis.map((c) => charCell(c, b)), [sep ? `<div class="vsl">${esc(slotName(b))}</div>` : '', vaultCell(b)]));
     });
-    if (sep) h += `<div class="dsl">${L}</div><div class="dsr">${R}</div>`;
+    if (sep) K.push({ open: '<div class="dsl">', kids: L }, { open: '<div class="dsr">', kids: R });
+    else if (obC) K.push({ open: '<div class="obw">', kids: K.splice(obAt) });
     const gen = D.gen || [];
     if (gen.length) {
-      h += '<div class="dsec">Inventory</div>';
+      K.push('<div class="dsec">Inventory</div>');
       const merge = (bs) => { const m = {}; gen.filter((x) => bs.includes(x.b)).forEach((x) => { if (m[x.h]) m[x.h] = { ...m[x.h], q: m[x.h].q + x.q }; else m[x.h] = { ...x, id: 'a:' + x.h }; }); return mfirst(Object.values(m).sort(sortI)); };
       const g1 = merge([1469714392, 3865314626]), g2 = merge([3313201758, 2973005342]);
-      if (g1.length) h += `<div class="xg">${g1.map(tile).join('')}</div>`;
-      if (g2.length) h += `<div class="xg xg2">${g2.map(tile).join('')}</div>`;
+      if (g1.length) K.push(`<div class="xg">${g1.map(tile).join('')}</div>`);
+      if (g2.length) K.push(`<div class="xg xg2">${g2.map(tile).join('')}</div>`);
     }
-    patchGrid(el, h + '</div>');
-    watchGrid(); fitTiles();
+    patchGrid(el, { cls: gcls, style: gsty, open: `<div class="${gcls}" style="${gsty}">`, kids: K });
+    watchGrid(); fitTiles(); orbitBar();
     window.scrollTo(0, y);
     try { pmBadge(vis); } catch (e) {   }
     if (window.__gtf) { try { window.__gtf.after(); } catch (e) { console.error('features: ' + (e && e.stack || e)); } }
@@ -4724,8 +4920,76 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   let SEEN = null;
   const DROPW = { S: ['God roll', '#e8b84a'], R: ['S rated', '#c58cff'], A: ['Keeper', '#4caf50'], C: ['Not a keeper', '#8b8f97'], D: ['Trash roll', '#d9534f'], '?': ['Not yet rated', '#ffd27a'] };
+  const RWH = [['god', 'is a god roll'], ['good', 'is a roll from your wish lists'], ['pop', 'has both popular perks'], ['trash', 'is a trash roll on your lists'], ['dupe', 'is a true double of one you own'], ['exo', 'is an exotic'], ['t5', 'is Tier 5'], ['arm', 'is armor with total stats of at least'], ['q', 'matches this search']];
+  const RTG = [['', 'no tag'], ['favorite', 'Favorite'], ['keep', 'Keep'], ['archive', 'Archive'], ['infuse', 'Infuse'], ['junk', 'Junk']];
+  const RLOG = 'gt.rulelog', RLT = (t) => ['junk', 'infuse'].includes(t);
+  const rList = () => (Array.isArray(SET.droprules) ? SET.droprules : []), rOn = () => rList().some((r) => r && r.on && (r.t || r.l));
+  const rLog = () => { try { const a = JSON.parse(localStorage.getItem(RLOG)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const rSave = (a) => { try { localStorage.setItem(RLOG, JSON.stringify(a.slice(0, 12))); } catch (e) {   } };
+  const RPEND = new Set(); let SEENR = null;
+  function ruleHit(r, x) {
+    const wp = WEAPON.has(x.b), gr = wp && x.r === 'Legendary' && x.pk && WL ? grade(x) : '';
+    if (r.w === 'god') return gr === 'S';
+    if (r.w === 'good') return gr === 'S' || gr === 'R';
+    if (r.w === 'trash') return gr === 'D';
+    if (r.w === 'pop') { const p = wp && popOn() ? popInfo(x) : null; return !!p && p.have === 2; }
+    if (r.w === 'dupe') return junkScan().out.some((o) => o.k === 'safe' && o.x.id === x.id);
+    if (r.w === 'exo') return x.r === 'Exotic';
+    if (r.w === 't5') return x.gt === 5;
+    if (r.w === 'arm') return ARMOR.has(x.b) && !!x.st && +r.n > 0 && tot(x) >= +r.n;
+    if (r.w === 'q') { const G = qsplit(String(r.q || '').toLowerCase()); return !!G.length && G.some((l) => l.every((t) => one(x, t))); }
+    return false;
+  }
+  async function ruleRun(ids) {
+    const L = rList().filter((r) => r && r.on && (r.t || r.l)); if (!L.length || !D) return;
+    let its = ids.map(byId).filter((x) => x && !x.ro);
+    if (L.some((r) => r.w === 'pop') && popOn()) await Promise.all([...new Set(its.filter((x) => WEAPON.has(x.b)).map((x) => x.h))].map((h) => popGet(h).catch(() => {})));
+    its = its.map((x) => byId(x.id)).filter(Boolean);
+    const T = TAGS(), done = [], locks = [];
+    its.forEach((x) => { if (T[x.id]) return; const r = L.find((o) => { try { return ruleHit(o, x); } catch (e) { return false; } }); if (!r) return; const lock = !!r.l && !RLT(r.t) && !x.lk && !x.cr; if (!r.t && !lock) return; if (r.t) T[x.id] = r.t; if (lock) (x.pm ? RPEND.add(x.id) : locks.push(x)); done.push({ t: Date.now(), id: x.id, n: x.n, g: r.t || '', l: lock ? 1 : 0 }); });
+    if (!done.length) return;
+    if (done.some((o) => o.g)) saveTAGS(T);
+    await ruleLock(locks);
+    rSave([...done.reverse(), ...rLog()]); if (!sel) renderGrid(); ruleDraw();
+    done.forEach((o) => { const w = ruleTxt(o), s = document.querySelector(`#gtdrops .gtdrop[data-id="${window.CSS.escape(o.id)}"] .dt span`); if (s) s.append(' \u00b7 ' + w); });
+    setNote(done.length === 1 ? done[0].n + ': ' + ruleTxt(done[0]).toLowerCase() + ' by your rules.' : done.length + ' new drops sorted by your rules.');
+  }
+  const ruleTxt = (o) => [o.g ? 'Tagged ' + (RTG.find((t) => t[0] === o.g) || ['', o.g])[1] : '', o.l ? (o.g ? 'locked' : 'Locked') : ''].filter(Boolean).join(', ');
+  async function ruleLock(list) { if (!gt.itemLock) return; for (const x of list) { try { await gt.itemLock({ id: x.id, state: true, char: charFor(x) }); x.lk = 1; } catch (e) { const a = rLog(), o = a.find((q2) => q2.id === x.id); if (o) { o.l = 0; rSave(a); } } } }
+  function ruleCheck(n) {
+    const its = n.items.filter((x) => (WEAPON.has(x.b) || ARMOR.has(x.b)) && !x.ro);
+    if (!SEENR) { SEENR = new Set(its.map((x) => x.id)); return; }
+    const fresh = its.filter((x) => !SEENR.has(x.id)).map((x) => x.id); fresh.forEach((id) => SEENR.add(id));
+    const back = its.filter((x) => RPEND.has(x.id) && !x.pm).map((x) => x.id); back.forEach((id) => RPEND.delete(id));
+    if (back.length) setTimeout(() => ruleLock(back.map(byId).filter((x) => x && !x.lk)).then(() => { if (!sel) renderGrid(); }), 100);
+    if (fresh.length && fresh.length <= 20 && rOn()) setTimeout(() => ruleRun(fresh).catch(() => {}), 100);
+  }
+  function ruleHTML() {
+    const L = rList(), G = rLog(), pick = (k, i, list, cur, lbl) => `<select data-ru="${k}" data-i="${i}" aria-label="${lbl}">${list.map(([v, t]) => `<option value="${v}"${v === (cur || '') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; };
+    return `<p class="mute">Tag or lock new weapons and armor by your own rules while Pathfinder is open. The first rule that fits wins, and anything you tagged yourself is left alone.</p>
+${L.map((r, i) => `<div class="rul${r.on ? '' : ' off'}"><b>${i + 1}</b><span>If it</span>${pick('w', i, RWH, r.w, 'When')}${r.w === 'arm' ? `<input type="number" data-ru="n" data-i="${i}" min="1" max="200" value="${+r.n || 80}" aria-label="Total stats">` : ''}${r.w === 'q' ? `<input type="text" data-ru="q" data-i="${i}" maxlength="120" value="${esc(r.q || '')}" placeholder="is:handcannon perk:rampage" aria-label="Search">` : ''}<span>tag it</span>${pick('t', i, RTG, r.t, 'Tag')}<label title="${RLT(r.t) ? 'Junk and Infuse are never locked' : 'Lock it in game'}"><input type="checkbox" data-ru="l" data-i="${i}"${r.l && !RLT(r.t) ? ' checked' : ''}${RLT(r.t) ? ' disabled' : ''}> Lock it</label><i></i><button class="g" data-ru="up" data-i="${i}" title="Move up" aria-label="Move up"${i ? '' : ' disabled'}>&#8593;</button><button class="g" data-ru="del" data-i="${i}" title="Remove this rule" aria-label="Remove">&#10005;</button><label class="tgl"><input type="checkbox" data-ru="on" data-i="${i}"${r.on ? ' checked' : ''} aria-label="Rule on"><i></i></label></div>`).join('')}
+<p><button class="b" data-ru="add"${L.length >= 12 ? ' disabled' : ''}>Add a rule</button>${L.length ? '' : ' <button class="g" data-ru="start">Start with a good set</button>'}</p>
+${G.length ? `<div class="rulg"><span class="mute">Last sorted</span>${G.slice(0, 6).map((o) => `<div><b>${esc(o.n)}</b><small>${esc(ruleTxt(o) || 'Lock did not go through')} \u00b7 ${ago(o.t)}</small><button class="g" data-ru="undo" data-id="${esc(o.id)}">Undo</button></div>`).join('')}</div>` : ''}`;
+  }
+  function ruleDraw() { const b = document.getElementById('gtrules'); if (b && !b.contains(document.activeElement)) b.innerHTML = ruleHTML(); }
+  const ruleSet = (L, draw) => { SET.droprules = L; saveSet(); if (draw) { const b = document.getElementById('gtrules'); if (b) b.innerHTML = ruleHTML(); } };
+  document.addEventListener('change', (e) => { const t = e.target, k = t.dataset && t.dataset.ru; if (!k || !t.closest('#gtrules')) return; const L = rList().map((r) => ({ ...r })), r = L[+t.dataset.i]; if (!r) return;
+    r[k] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : k === 'n' ? Math.max(1, Math.min(200, +t.value || 80)) : String(t.value).slice(0, 120); if (k === 'w' && r.w === 'arm' && !r.n) r.n = 80; if (RLT(r.t)) r.l = 0; ruleSet(L, k !== 'q' && k !== 'n'); });
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('#gtrules button[data-ru]'); if (!b) return; const k = b.dataset.ru, i = +b.dataset.i, L = rList().map((r) => ({ ...r }));
+    if (k === 'add') ruleSet([...L, { on: 1, w: 'good', t: 'keep', l: 1 }], 1);
+    else if (k === 'start') ruleSet([{ on: 1, w: 'good', t: 'keep', l: 1 }, { on: 1, w: 'dupe', t: 'junk', l: 0 }, { on: 1, w: 'trash', t: 'junk', l: 0 }], 1);
+    else if (k === 'del') { L.splice(i, 1); ruleSet(L, 1); }
+    else if (k === 'up' && i > 0) { L.splice(i - 1, 0, L.splice(i, 1)[0]); ruleSet(L, 1); }
+    else if (k === 'undo') { const G = rLog(), o = G.find((q2) => q2.id === b.dataset.id); if (!o) return; b.disabled = true; const T = TAGS(), x = byId(o.id); if (o.g && T[o.id] === o.g) { delete T[o.id]; saveTAGS(T); }
+      RPEND.delete(o.id); if (o.l && x && x.lk && !x.pm && gt.itemLock) { try { await gt.itemLock({ id: x.id, state: false, char: charFor(x) }); x.lk = 0; } catch (er) { setNote('Could not unlock ' + o.n + ': ' + clean(er)); } }
+      rSave(G.filter((q2) => q2 !== o)); renderGrid(); const bx = document.getElementById('gtrules'); if (bx) bx.innerHTML = ruleHTML(); } });
+  window.__gtRules = { html: ruleHTML, run: ruleRun, check: ruleCheck, hit: ruleHit };
+
   function dropCheck(n) {
     if (!n || !n.items) return;
+    try { ruleCheck(n); } catch (e) {   }
+    try { if (window.__gtOv) window.__gtOv.items(n); } catch (e) {   }
     const ids = n.items.filter((x) => WEAPON.has(x.b) || (x.pm && x.pk)).map((x) => x.id);
     if (!SEEN) { SEEN = new Set(ids); return; }
     const fresh = n.items.filter((x) => !SEEN.has(x.id) && x.pk && (WEAPON.has(x.b) || x.pm) && (x.r === 'Legendary' || x.r === 'Exotic'));
@@ -4746,6 +5010,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   function dropAway(list) {
     if (!list.length || !(document.hidden || !document.hasFocus())) return;
+    if (window.__gtOv && window.__gtOv.on()) return;
     const web = document.documentElement.classList.contains('gtweb');
     if (!web && gt.dropShow) gt.dropShow({ items: list.slice(0, 4), over: SET.dropover !== false }).catch(() => {});
     else if (gt.notify) list.slice(0, 3).forEach((d) => gt.notify({ title: 'New drop: ' + d.n, body: d.s }).catch(() => {}));
@@ -4753,16 +5018,22 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   let dropT = 0, dropBusy = false;
   async function dropTick() {
     clearTimeout(dropT);
-    const playing = D && D.play && SET.dropalert !== false;
+    const playing = D && D.play && (SET.dropalert !== false || rOn() || (window.__gtOv && window.__gtOv.on()));
     dropT = setTimeout(dropTick, playing ? 10000 : 60000);
-    if (!playing || dropBusy || qn > 0 || sel || !gt.loadVault) return;
+    const open = () => sel && document.hasFocus();
+    if (!playing || dropBusy || qn > 0 || open() || !gt.loadVault) return;
     if (document.getElementById('dlmod') || document.getElementById('apm') || document.getElementById('dled')) return;
     dropBusy = true;
-    try { const n = await fetchD(); if (n !== D) { D = n; lastSync = Date.now(); if (!sel) { renderGrid(); renderLoTab(); } } } catch (e) {   }
+    try {
+      if (gt.vaultPeek) { const k = await gt.vaultPeek(); if (!k.play && D) D.play = 0; if (k.same) { dropBusy = false; return; } if (qn > 0 || open()) { dropBusy = false; return; } }
+      const n = await fetchD(); if (n !== D) { D = n; lastSync = Date.now(); if (!sel) { renderGrid(); renderLoTab(); } } } catch (e) {   }
     dropBusy = false;
   }
   setTimeout(dropTick, 15000);
-  window.__gtdrop = { check: dropCheck, toast: (id) => { const x = byId(id); if (x) dropToast(x); }, away: dropAway, seen: () => SEEN && SEEN.size };
+  window.__gtdrop = { check: dropCheck, toast: (id) => { const x = byId(id); if (x) dropToast(x); }, away: dropAway, seen: () => SEEN && SEEN.size,
+    now: (k) => { if (!D) return; D.play = k.play; if (k.play && !k.same) dropTick(); }, words: DROPW,
+    info: (x) => { if (x.pm) x = { ...x, pm: 0 }; const gr = !WEAPON.has(x.b) ? '' : x.r === 'Exotic' ? 'E' : WL ? grade(x) : '?', w = gr ? wish(x) : null; return { gr, perks: w && w.v ? [...w.perks] : [], notes: (w && w.notes) || [], pop: gr && x.r === 'Legendary' && popOn() ? popInfo(x) : null }; },
+    pop: (h) => (popOn() ? popGet(h) : Promise.resolve(null)) };
   window.addEventListener('focus', () => autoSync('focus'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) autoSync('focus'); });
   setInterval(() => autoSync('timer'), 60000);
@@ -4784,7 +5055,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (equip && eq) { const old = eq.querySelector('.vt'), inv = eq.parentElement.querySelector('.inv'); if (old && inv) inv.prepend(old); dst = eq; }
       else if (loc === 'vault') { const v = sec.querySelector('#vgrid .dc.v[data-b="' + it.b + '"]'); dst = v && (v.querySelector('.vgt') || v); }
       else if (eq) dst = eq.parentElement.querySelector('.inv');
-      if (dst) { dst.appendChild(t); t.classList.remove('dragging'); lastGridHTML = ''; lazyNext = true; }
+      if (dst) { cellDirty(t); dst.appendChild(t); cellDirty(t); t.classList.remove('dragging'); lazyNext = true; }
     } catch (e) {   }
   }
   function standIn(it) {
@@ -4941,7 +5212,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   }
   function tdScroll() {
     if (!td || !td.on) return;
-    const top = (document.querySelector('header') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
+    const top = safeArea().top;
     const bot = td.dock ? td.dock.getBoundingClientRect().top : window.innerHeight;
     let v = 0;
     if (td.ly < top + TD_EDGE) v = -Math.ceil(18 * Math.min(1, (top + TD_EDGE - td.ly) / TD_EDGE));
@@ -5062,7 +5333,7 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
     return d.stats.map((s) => { const dv = delta[s.h] || 0; return { ...s, nv: Math.max(Math.min(0, s.v), s.num ? s.v + dv : Math.min(s.max || 100, s.v + dv)), dv }; });
   }
   const RAT = {};
-  const ratOf = (x, h) => { const r = SET.commrate !== false && x && RAT[x.h]; if (!r || !r.perks) return null; const t = (r.seen.s || 0) + (r.seen.p || 0); if (t < 5) return null; const p = r.perks[h]; return { pct: p ? Math.round((((p.s || 0) + (p.p || 0)) / t) * 100) : 0, t }; };
+  const ratOf = (x, h) => { const r = SET.commrate !== false && x && RAT[x.h]; if (!r || !r.perks) return null; const t = (r.seen.s || 0) + (r.seen.p || 0); if (t < 30) return null; const nm = String((D && D.pn && D.pn[h]) || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim(), p = (r.names && nm && r.names[nm]) || r.perks[h]; const md = ['pve', 'pvp'].map((k) => { const q = r.by && r.by[k]; return q && q.n >= 30 && nm ? Math.round(((q.names[nm] || 0) / q.n) * 100) : -1; }); return { pct: p ? Math.round((((p.s || 0) + (p.p || 0)) / t) * 100) : 0, t, md }; };
   const MODO = {};
   function modPicker(x, d, col, on) {
     const key = x.id + ':' + on.si, got = MODO[key];
@@ -5210,13 +5481,13 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
       if (pex === k) {
         const bonus = (cur.s || []).map(([hh, v]) => (nm(hh) ? `<div class="pbn">${v > 0 ? '+' : ''}${v} ${esc(nm(hh))}</div>` : '')).join('');
         const crt = ratOf(x, cur.h);
-        h += `<div class="dpi" data-px="${k}">${crt ? `<div class="cpl">Community: on <b>${crt.pct}%</b> of ${crt.t.toLocaleString()} copies seen</div>` : ''}<b>${esc(cur.n)}</b>${cur === on ? '' : ' <small>(preview)</small>'}${wpHas(cur) ? ` <span class="pwi">${SV_UP}</span>` : ''}<span class="pds">${SET.clarity === 'clarity' && clr(cur) ? '' : esc(cur.d || '')}</span>${clr(cur) ? `<div class="clr"><small>Community insight</small>${clr(cur).split(/\n+/).map((l) => '<p>' + esc(l) + '</p>').join('')}</div>` : ''}${bonus}</div>`;
+        h += `<div class="dpi" data-px="${k}">${crt ? `<div class="cpl">Community: on <b>${crt.pct}%</b> of ${crt.t.toLocaleString()} copies seen${['PvE', 'PvP'].map((l, i) => (crt.md[i] >= 0 ? ` &middot; ${l} <b>${crt.md[i]}%</b>` : '')).join('')}</div>` : ''}<b>${esc(cur.n)}</b>${cur === on ? '' : ' <small>(preview)</small>'}${wpHas(cur) ? ` <span class="pwi">${SV_UP}</span>` : ''}<span class="pds">${SET.clarity === 'clarity' && clr(cur) ? '' : esc(cur.d || '')}</span>${clr(cur) ? `<div class="clr"><small>Community insight</small>${clr(cur).split(/\n+/).map((l) => '<p>' + esc(l) + '</p>').join('')}</div>` : ''}${bonus}</div>`;
       }
       prow.push(h);
     }); });
     const hasWp = x && wp.size && prow.length;
     const pbtn = (hasWp ? `<button class="g pbtn" data-a="wlp">${SV_UP} Preview Wishlist Perks</button>` : '') + (canApply ? `<button class="b pbtn" data-a="applyp">&#10003; Apply Perks</button>` : changed ? '<span class="mute pnoap">Preview only: Bungie does not let this item change perks in game.</span>' : '');
-    const rr = x && SET.commrate !== false && RAT[x.h], cmb = rr && rr.combos && rr.combos[0] && (rr.seen.s || 0) >= 5 ? rr.combos.slice(0, 2).map((c) => [(D.pn && D.pn[c[0]]) || '', (D.pn && D.pn[c[1]]) || '', Math.round(c[2] / rr.seen.s * 100)]).filter((c) => c[0] && c[1]) : [];
+    const rr = x && SET.commrate !== false && RAT[x.h], cmb = rr && rr.combos && rr.combos[0] && (rr.seen.s || 0) >= 30 ? rr.combos.slice(0, 2).map((c) => [c[3] || (D.pn && D.pn[c[0]]) || '', c[4] || (D.pn && D.pn[c[1]]) || '', Math.round(c[2] / rr.seen.s * 100)]).filter((c) => c[0] && c[1]) : [];
     const perks = subH || (prow.length ? `<div class="dpp">${prow.join('')}</div>` + (cmb.length ? `<div class="cmb">Most used together: ${cmb.map((c) => `<b>${esc(c[0])} + ${esc(c[1])}</b> (${c[2]}%)`).join(', ')}</div>` : '') : '');
     let mpick = '';
     const mrows = d.groups.map((gr, gi) => (gr.label !== 'Mods' ? '' : gr.cols.map((col, ci) => {
@@ -5383,12 +5654,27 @@ ${GTAB === 'CD' && junkable.length ? `<p class="jkb"><button class="b" data-gk="
   function safeArea() {
     let top = 0, bottom = innerHeight;
     const hd = document.querySelector('header.gtbar');
-    if (hd && hd.getClientRects().length) { const r = hd.getBoundingClientRect(); if (r.top <= 1 && r.bottom > 0 && r.bottom < innerHeight / 3) top = r.bottom; }
+    if (hd && hd.getClientRects().length) { const r = hd.getBoundingClientRect(); if (r.top <= 1 && r.bottom > 0 && r.bottom < innerHeight / 3) top = r.bottom; else if (r.top > innerHeight / 2) bottom = r.top; }
     const tb = document.getElementById('gtw-tabs');
     if (tb && tb.getClientRects().length) { const r = tb.getBoundingClientRect(); if (r.top > innerHeight / 2) bottom = Math.min(bottom, r.top); }
     return { top, bottom };
   }
   window.__gtsafe = safeArea;
+  function orbitBar() {
+    const h = document.documentElement, sl = document.getElementById('gtsrch'), v = document.querySelector('#vault .ch.vlt .cht.vh');
+    if (SET.ui === 'orbit' && h.dataset.gtab !== 'vault') return;
+    if (SET.ui !== 'orbit' || !sl || !v || !v.getClientRects().length || h.classList.contains('gtnarrow')) { if (h.classList.contains('orbin') && (SET.ui !== 'orbit' || (v && v.getClientRects().length))) h.classList.remove('orbin'); return; }
+    const c = document.querySelector('#vault .ch:not(.vlt)'), r = v.getBoundingClientRect(), nm = v.querySelector('.vlg').getBoundingClientRect(), p = v.querySelector('.chp').getBoundingClientRect();
+    const L = nm.right + 78 * (nm.width / 26), W = p.left - 16 - L, on = W >= 480 && (!c || Math.abs(c.getBoundingClientRect().top - r.top) < 24);
+    if (h.classList.contains('orbin') !== on) h.classList.toggle('orbin', on);
+    if (!on) return;
+    const r2 = v.getBoundingClientRect(), z = sl.offsetWidth ? sl.getBoundingClientRect().width / sl.offsetWidth || 1 : 1;
+    const put = (k, n) => { const t = Math.round(n / z) + 'px'; if (h.style.getPropertyValue(k) !== t) h.style.setProperty(k, t); };
+    put('--orl', L); put('--orw', W); put('--ort', r2.top + scrollY + (r2.height - 46 * z) / 2);
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(orbitBar));
+  window.addEventListener('scroll', () => { if (SET.ui === 'orbit') document.documentElement.classList.toggle('orbsc', scrollY > 24); }, { passive: true });
+  new MutationObserver(() => requestAnimationFrame(orbitBar)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gtab', 'data-uin'] });
   let PK = null;
   function popUnits(dp, own) {
     const key = (getComputedStyle(document.documentElement).getPropertyValue('--gt-z') || '1').trim() + '|' + (POPX ? 'x' : 'v') + '|' + innerWidth + 'x' + innerHeight + '|' + own;

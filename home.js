@@ -219,8 +219,8 @@
     const get = async (k) => { try { if (A().fetch) { H[k] = await A().fetch(k, force); H.err[k] = ''; } } catch (e) { H.err[k] = clean(e); } redraw(); };
     const pins = PINS();
     const jobs = [get('time')];
-    pins.filter((p) => p.t === 'act' && ACT[p.id]).forEach((p) => jobs.push((async () => { try { H.act[p.id] = await A().fetch(p.id, force); H.err['a' + p.id] = ''; } catch (e) { H.err['a' + p.id] = clean(e); } redraw(); })()));
-    pins.filter((p) => p.t === 'vendor').forEach((p) => jobs.push((async () => { try { H.ven[p.id] = await A().vendor(+p.id, force); H.err['v' + p.id] = ''; } catch (e) { H.err['v' + p.id] = clean(e); } redraw(); })()));
+    pins.filter((p) => p.t === 'act' && ACT[p.id]).forEach((p) => jobs.push((async () => { if (!H.act[p.id] && A().old) { const o = await A().old(p.id); if (o) { H.act[p.id] = o; redraw(); } } try { H.act[p.id] = await A().fetch(p.id, force); H.err['a' + p.id] = ''; } catch (e) { H.err['a' + p.id] = clean(e); } redraw(); })()));
+    pins.filter((p) => p.t === 'vendor').forEach((p) => jobs.push((async () => { if (!H.ven[p.id] && A().old) { const o = await A().old('ven', +p.id); if (o) { H.ven[p.id] = o; redraw(); } } try { H.ven[p.id] = await A().vendor(+p.id, force); H.err['v' + p.id] = ''; } catch (e) { H.err['v' + p.id] = clean(e); } redraw(); })()));
     await Promise.all(jobs);
     clearTimeout(holdT); hold = false; busy = false; redraw();
   }

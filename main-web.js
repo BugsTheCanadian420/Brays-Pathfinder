@@ -71,7 +71,41 @@ const trusted = (e) => {
     return u.protocol === 'file:' && decodeURIComponent(u.pathname).replace(/\\/g, '/').endsWith('/app/index.html');
   } catch (er) { return false; }
 };
-const H = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!trusted(e)) throw new Error('Blocked: this request did not come from the app.'); return fn(e, ...a); });
+const H = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!trusted(e)) throw new Error('Blocked: this request did not come from the app.'); return SVC[ch] ? svKeep(ch, a[0], () => fn(e, ...a)) : fn(e, ...a); });
+const SVC = { 'act:rot': 'r', 'act:xur': 'r', 'act:vendors': 'r', 'act:vendor': 'r', 'act:bounties': 'r', 'act:recent': 'a', 'act:weapons': 'a', 'act:clears': 'a', 'act:crucible': 'a', 'act:exotics': 'a', 'col:state': 'a', 'tr:state': 'a', 'clan:get': 'a', 'pat:list': 'a' };
+const svReset = () => Math.floor((Date.now() - 612e5) / 864e5) * 864e5 + 612e5;
+const svMid = () => { const t = rd().tok; return t && t.mid ? String(t.mid) : ''; };
+function svFile(ch, v) {
+  v = v && typeof v === 'object' ? v : {};
+  if (ch === 'act:vendor' && v.h === undefined) return '';
+  return apath('pg-' + ch.replace(':', '-') + (v.h !== undefined ? '-' + HASH(v.h) : '') + (v.char ? '-' + ID(v.char) : '') + '.json');
+}
+async function svKeep(ch, v, run) {
+  let f = '', mid = ''; try { mid = svMid(); f = mid && svFile(ch, v); } catch (e) { f = ''; }
+  const at = Date.now(), r = await run();
+  try { if (f && r && !r.off && svMid() === mid) fs.promises.writeFile(f, JSON.stringify({ at, mid, v: r })).catch(() => {}); } catch (e) {   }
+  return r;
+}
+H('sv:get', async (e, v) => {
+  OBJ(v); const ch = TXT(v.ch, 20); if (!Object.prototype.hasOwnProperty.call(SVC, ch)) throw bad();
+  const mid = svMid(); if (!mid) return null;
+  const f = svFile(ch, v); if (!f) return null;
+  if (WEB) await globalThis.__GT_WEB__.pagesReady;
+  try {
+    const o = JSON.parse(await fs.promises.readFile(f, 'utf8'));
+    if (!o || !o.v || o.mid !== mid || svMid() !== mid || !(o.at <= Date.now())) return null;
+    return o.at >= (SVC[ch] === 'r' ? svReset() : Date.now() - 14 * 864e5) ? { at: o.at, v: o.v } : null;
+  } catch (er) { return null; }
+});
+function svClean(all) {
+  let d = ''; try { d = path.dirname(apath('x')); } catch (e) { return; }
+  let l = []; try { l = fs.readdirSync(d); } catch (e) { return; }
+  l.forEach((n) => {
+    if (!/^pg-[a-z0-9-]+\.json$/i.test(n)) return; const f = path.join(d, n);
+    try { if (all || (/^pg-act-(rot|xur|vendor|vendors|bounties)\b/.test(n) && fs.statSync(f).mtimeMs < svReset())) fs.unlinkSync(f); } catch (e) {   }
+  });
+}
+{ const t = setTimeout(() => svClean(false), 60000); if (t && t.unref) t.unref(); }
 const bad = () => new Error('Invalid request.');
 const ID = (v) => { const s = String(v); if (!/^\d{1,20}$/.test(s)) throw bad(); return s; };
 const HASH = (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 4294967295) throw bad(); return n; };
@@ -175,11 +209,13 @@ async function fresh() {
   const c = rd();
   if (!c.tok) throw new Error('Not signed in');
   if (Date.now() < c.tok.exp - 60000) return;
+  let net = 0;
   if (c.tok.refresh && Date.now() < c.tok.rexp) {
-    try { await tokenReq({ grant_type: 'refresh_token', refresh_token: c.tok.refresh, ...(isForeign(c.tok, c) ? { ftok: c.tok } : {}) }); return; } catch (e) {   }
+    try { await tokenReq({ grant_type: 'refresh_token', refresh_token: c.tok.refresh, ...(isForeign(c.tok, c) ? { ftok: c.tok } : {}) }); return; } catch (e) { net = /failed to fetch|fetch failed|load failed|networkerror|network ?error|timed? ?out|HTTP 5\d\d/i.test(String((e && e.message) || e));   }
   }
+  if (net && (WEB || isForeign(c.tok, c))) throw new Error('Could not reach the internet.');
   if (isForeign(c.tok, c)) throw new Error('This Bungie account was added on the ' + (c.tok.app === 'web' ? 'website' : 'PC app') + ' and its sign-in has run out. Sign in to it here once (Settings > Accounts > Add a Bungie account).');
-  if (!(await silentAuth())) throw new Error('Session expired. Sign in again.');
+  if (!(await silentAuth())) throw new Error(net ? 'Could not reach the internet.' : 'Session expired. Sign in again.');
 }
 async function cookieLog(tag) {
   try {
@@ -224,16 +260,24 @@ function silentAuth() {
   }).finally(() => { setTimeout(() => { SILENT = null; }, 1000); });
   return SILENT;
 }
+const isThr = (j) => (j.ThrottleSeconds || 0) > 0 || /throttl/i.test(String(j.ErrorStatus || '')) || [36, 51, 1672].includes(j.ErrorCode);
+const thrWait = (j) => new Promise((res) => setTimeout(res, Math.min(5000, Math.max(600, (j.ThrottleSeconds || 1) * 1000))));
 async function api(p, auth = true) {
+  for (let t = 0; ; t++) {
+    const j = await apiOnce(p, auth);
+    if (j.ErrorCode === 1) return j.Response;
+    if (t < 3 && isThr(j)) { await thrWait(j); continue; }
+    throw new Error(j.Message || 'Bungie error ' + j.ErrorCode);
+  }
+}
+async function apiOnce(p, auth) {
   if (auth) await fresh();
   const c = rd();
   const h = auth ? bHead(c, c.tok) : { 'X-API-Key': c.apiKey, 'User-Agent': UA };
   if (auth) h.Authorization = 'Bearer ' + c.tok.access;
   const sig = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
   const r = await fetch(BASE + '/Platform' + p, sig ? { headers: h, signal: sig } : { headers: h });
-  const j = await readJson(r);
-  if (j.ErrorCode !== 1) throw new Error(j.Message || 'Bungie error ' + j.ErrorCode);
-  return j.Response;
+  return readJson(r);
 }
 let DEFS = null;
 let DEFSP = null;
@@ -272,12 +316,12 @@ function defs() {
 async function defsLoad() {
   const f = path.join(app.getPath('userData'), 'defs8.json'); await webBig();
   const m = await manifest();
-  const v = m.version + '.23';
+  const v = m.version + '.24';
   if (DEFS && DEFS.v === v) return DEFS;
   try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (o.v === v && o.psd && Object.keys(o.psd).length) { defsShare(o); return (DEFS = o); } } catch (e) {   }
   { const o = await defsShared(v); if (o) { try { fs.writeFileSync(f, JSON.stringify(o)); } catch (e) {   } return (DEFS = o); } }
   const PSNEED = new Set(), COLNEED = new Set(), CXNEED = new Set(), CXW = {};
-  const ATTL = [], ATTN = {};
+  const ATTL = [], ATTN = {}, ATTN2 = {}, ATTSKIP = /^(deactivate|gear|onslaught weapon|heirloom catalyst|prime) /i;
   send('Downloading item data. This only happens on the first run and after game updates.');
   const P = m.jsonWorldComponentContentPaths.en;
   const get = (k) => tableObj(P[k]);
@@ -292,7 +336,9 @@ async function defsLoad() {
     if (x.perks) for (const q of x.perks) if (brk[q.perkHash]) { plugBrk[k] = brk[q.perkHash]; break; }
     const dp = x.displayProperties;
     if (!dp || !dp.name) return;
-    if (/ Attunement$/.test(dp.name) && x.preview && Array.isArray(x.preview.derivedItemCategories)) ATTL.push([dp.name.replace(/ Attunement$/, ''), x.preview.derivedItemCategories.flatMap((c) => (c.items || []).map((q) => q.itemHash))]);
+    if (x.itemType === 20 && /^Attune to /.test(dp.name)) ATTN2[k] = dp.name.slice(10);
+    else if (x.itemType === 20) ATTN2[k] = dp.name;
+    if (/ Attunement$/.test(dp.name) && !ATTSKIP.test(dp.name) && k !== '1451828077' && x.preview && Array.isArray(x.preview.derivedItemCategories)) ATTL.push([dp.name.replace(/ Attunement$/, ''), x.preview.derivedItemCategories.flatMap((c) => (c.items || []).map((q) => q.itemHash))]);
     else if (!x.itemType && x.itemTypeDisplayName) ATTN[k] = dp.name;
     const b = x.inventory && x.inventory.bucketTypeHash;
     if (b === 1506418338 || x.itemTypeDisplayName === 'Artifact') ar[k] = 1;
@@ -359,7 +405,7 @@ async function defsLoad() {
   for (const k in stRaw) { const x = stRaw[k]; if (x.displayProperties && x.displayProperties.name) st[k] = { n: x.displayProperties.name, o: x.index }; }
   for (const k in sgRaw) sg[k] = (sgRaw[k].scaledStats || []).map((q) => ({ h: q.statHash, max: q.maximumValue || 100, num: !!q.displayAsNumeric, ip: (q.displayInterpolation || []).map((z) => [z.value, z.weight]) }));
   const att = {};
-  for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n); if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
+  for (const [act, hs] of ATTL) for (const h of hs) { const n = ATTN[h] || (d[h] && d[h].n) || ATTN2[h]; if (!n || /^deactivate/i.test(n)) continue; const k = n.toLowerCase(); (att[k] = att[k] || []).includes(act) || att[k].push(act); }
   const wn = new Set(Object.values(d).map((q) => String(q.n || '').toLowerCase())), an = {};
   for (const k in ATTN) if (wn.has(ATTN[k].toLowerCase())) an[k] = ATTN[k];
   const o = { v, d, p, st, sg, a: ar, g: gx, W, dm, bk, psd, srcs, att, an };
@@ -462,7 +508,7 @@ H('clip:read', () => clipboard.readText());
 H('clip:readimg', () => { try { if (typeof clipboard.readImage !== 'function') return ''; const im = clipboard.readImage(); return im && !im.isEmpty() ? im.toPNG().toString('base64') : ''; } catch (e) { return ''; } });
 H('clip:write', async (e, t) => { await clipboard.writeText(String(t || '')); return true; });
 H('auth:logout', async () => {
-  const c = rd(), part = (c.tok && c.tok.part) || 'persist:bungie'; delete c.tok; M = null; farm.on = false; clearInterval(farm.t);
+  svClean(true); const c = rd(), part = (c.tok && c.tok.part) || 'persist:bungie'; delete c.tok; M = null; farm.on = false; clearInterval(farm.t);
   const next = Object.keys(c.accts || {})[0];
   if (next) { c.tok = c.accts[next]; delete c.accts[next]; }
   wr(c);
@@ -632,10 +678,23 @@ const ratingsUrl = () => {
   const t = preset && preset.tokenUrl; return t && /^https:\/\/gt-token\./i.test(t) ? t.replace(/\/+$/, '').replace(/^https:\/\/gt-token\./i, 'https://pathfinder-ratings.') : '';
 };
 const RATC = {};
-H('ratings:get', async (e, v) => {
-  OBJ(v); const h = HASH(v.h), u = ratingsUrl(); if (!u) return null;
+const ratName = (n) => String(n || '').toLowerCase().replace(/^enhanced\s+|\s+enhanced$/g, '').trim();
+async function ratMerge(d) {
+  if (!d || !d.perks || !d.seen) return d;
+  const df = await defs(), nm = (h) => (df.p[h] ? ratName(df.p[h].n) : ''), names = {}, cb = {};
+  for (const [h, v] of Object.entries(d.perks)) { const n = nm(h); if (!n) continue; const o = names[n] || (names[n] = { s: 0, p: 0 }); o.s += +v.s || 0; o.p += +v.p || 0; }
+  for (const [a, b, n] of d.combos || []) { const na = nm(a), nb = nm(b); if (!na || !nb || na === nb) continue; const k = na < nb ? na + '|' + nb : nb + '|' + na; if (cb[k]) cb[k][2] += n; else cb[k] = [a, b, n, df.p[a].n, df.p[b].n]; }
+  const by = {};
+  for (const m of ['pve', 'pvp']) { const q = d.modes && d.modes[m]; if (!d.modes) break; const o = { n: (q && +q.n) || 0, names: {} }; for (const [h, c] of Object.entries((q && q.perks) || {})) { const n = nm(h); if (n) o.names[n] = (o.names[n] || 0) + (+c || 0); } by[m] = o; }
+  return { ...d, names, ...(d.modes ? { by } : {}), combos: Object.values(cb).sort((x, y) => y[2] - x[2]) };
+}
+async function ratGet(h) {
+  const u = ratingsUrl(); if (!u) return null;
   const c = RATC[h]; if (c && Date.now() - c.at < 30 * 60e3) return c.d;
-  try { const r = await fetch(u + '/r/' + h, { headers: { Accept: 'application/json' } }); if (!r.ok) return null; const d = await r.json(); RATC[h] = { at: Date.now(), d }; return d; } catch (er) { return null; }
+  try { const r = await fetch(u + '/r/' + h, { headers: { Accept: 'application/json' } }); if (!r.ok) return null; const d = await ratMerge(await r.json()); RATC[h] = { at: Date.now(), d }; return d; } catch (er) { return null; }
+}
+H('ratings:get', async (e, v) => {
+  OBJ(v); return ratGet(HASH(v.h));
 });
 H('ratings:share', async (e, v) => {
   OBJ(v); const u = ratingsUrl(); if (!u) return { ok: 0 };
@@ -989,23 +1048,51 @@ async function muCall(method, p, body, raw) {
   if (!r.ok) throw new Error((j && j.message) || (r.status === 404 ? 'The music player is not set up on the token service yet.' : 'The token service said no (' + r.status + ').'));
   return { ...j, base };
 }
-const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0 })), tk: /^\d+\.[a-f0-9]{24}$/.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0 });
-H('mu:list', async () => muSongs(await muCall('GET', '/music')));
+const MU_TK = /^(\d+\.[a-f0-9]{24}|v1\.\d{9,11}\.[a-z]{1,20}\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64}|v2\.\d{9,11}\.[a-z]{1,20}\.[01]\.[A-Za-z0-9_-]{0,200}\.[a-f0-9]{64})$/;
+let MUD = null;
+const muDekiOk = (d) => d && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(d.base || '')) && MU_TK.test(String(d.pass || '')) && /^v[12]\./.test(d.pass);
+async function muDeki(method, p, body, raw, d, ms) {
+  d = d || MUD; if (!d) throw new Error('The music server is offline.');
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (raw ? 120e3 : 6e3));
+  try {
+    const r = await fetch(d.base + p, { method, signal: ac.signal, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', Accept: 'application/json', 'X-Deki-Pass': d.pass }, body: raw || (body ? JSON.stringify(body) : undefined) });
+    const j = await readJson(r).catch(() => ({}));
+    if (!r.ok) throw new Error((j && j.message) || 'The music server said no (' + r.status + ').');
+    return { ...j, tk: d.pass, base: d.base, host: 'deki', off: false };
+  } catch (e) { if (e && e.name === 'AbortError') throw new Error('The music server is not answering. Try again in a minute.'); throw e; } finally { clearTimeout(t); }
+}
+const muSongs = (j) => ({ songs: (Array.isArray(j.songs) ? j.songs : []).filter((x) => x && /^[a-f0-9]{12}$/.test(x.id)).map((x) => ({ id: x.id, t: String(x.t || 'Untitled').slice(0, 80), a: String(x.a || '').slice(0, 60), d: Number(x.d) || 0, sz: Number(x.sz) || 0, by: String(x.by || '').slice(0, 40), at: Number(x.at) || 0, c: Number(x.c) || 0, sec: x.sec ? 1 : 0 })), sec: !!j.sec, tk: MU_TK.test(String(j.tk || '')) ? j.tk : '', base: j.base || '', used: Number(j.used) || 0, max: Number(j.max) || 0, per: Number(j.per) || 0, host: j.host === 'deki' ? 'deki' : 'kv', where: j.where === 'cf' ? 'cf' : '', off: !!j.off });
+const muEither = async (method, p, body, raw) => muSongs(MUD ? await muDeki(method, p, body, raw) : await muCall(method, p, body, raw));
+H('mu:list', async () => {
+  const j = await muCall('GET', '/music');
+  if (!muDekiOk(j.deki)) { MUD = null; return muSongs(j); }
+  const d = { base: String(j.deki.base).replace(/\/+$/, ''), pass: j.deki.pass };
+  try { const r = await muDeki('GET', '/music', null, null, d); MUD = d; return muSongs(r); }
+  catch (e) { MUD = null; return muSongs({ ...j, off: true }); }
+});
 H('mu:add', async (e, v) => {
   OBJ(v); const buf = v.buf instanceof ArrayBuffer ? Buffer.from(v.buf) : ArrayBuffer.isView(v.buf) ? Buffer.from(v.buf.buffer, v.buf.byteOffset, v.buf.byteLength) : null;
-  if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > 15 * 1048576) throw new Error('Songs can be up to 15 MB.');
+  const cap = MUD ? 50 : 15; if (!buf || !buf.length) throw new Error('That file is empty.'); if (buf.length > cap * 1048576) throw new Error('Songs can be up to ' + cap + ' MB.');
   const q = new URLSearchParams({ t: TXT(v.t || '', 80), a: TXT(v.a || '', 60), d: String(Math.max(0, Math.min(36000, Math.round(Number(v.d) || 0)))) });
-  return muSongs(await muCall('POST', '/music?' + q.toString(), null, buf));
+  if (v.s && MUD) q.set('s', '1');
+  return muEither('POST', '/music?' + q.toString(), null, buf);
 });
-H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muSongs(await muCall('POST', '/music/meta', { order: ARR(v.order, 100).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) })); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) })); });
-H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muSongs(await muCall('POST', '/music/c/' + id, { img })); });
+H('mu:meta', async (e, v) => { OBJ(v); if (Array.isArray(v.order)) return muEither('POST', '/music/meta', { order: ARR(v.order, 1000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) }); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); if (typeof v.sec === 'boolean') { if (!MUD) throw new Error('Secret songs need the music server, and it is offline right now.'); return muEither('POST', '/music/meta', { id, sec: v.sec }); } return muEither('POST', '/music/meta', { id, t: TXT(v.t || '', 80), a: TXT(v.a || '', 60) }); });
+H('mu:cover', async (e, v) => { OBJ(v); const id = TXT(v.id, 12), img = TXT(v.img, 400000); if (!/^[a-f0-9]{12}$/.test(id) || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw bad(); return muEither('POST', '/music/c/' + id, { img }); });
 H('mu:raw', async (e, v) => {
-  OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 40); if (!/^[a-f0-9]{12}$/.test(id) || !/^\d+\.[a-f0-9]{24}$/.test(tk)) throw bad();
-  const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : ''; if (!base) throw bad();
+  OBJ(v); const id = TXT(v.id, 12), tk = TXT(v.tk, 400); if (!/^[a-f0-9]{12}$/.test(id) || !MU_TK.test(tk)) throw bad();
+  const dk = MUD && tk === MUD.pass, base = dk ? MUD.base : preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : ''; if (!base) throw bad();
   const r = await fetch(base + '/music/' + id + '?tk=' + encodeURIComponent(tk)); if (!r.ok) throw new Error('Could not read the song (' + r.status + ').');
-  const b = await r.arrayBuffer(); if (b.byteLength > 16 * 1048576) throw bad(); return b;
+  const b = await r.arrayBuffer(); if (b.byteLength > (dk ? 51 : 16) * 1048576) throw bad(); return b;
 });
-H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muSongs(await muCall('DELETE', '/music/' + id)); });
+H('mu:ai', async (e, v) => { OBJ(v); if (!MUD) throw new Error('AI covers need the music server.'); const ids = Array.isArray(v.ids) ? ARR(v.ids, 2000).map((x) => TXT(x, 12)).filter((x) => /^[a-f0-9]{12}$/.test(x)) : null; const r = await muDeki(ids ? 'POST' : 'GET', '/music/ai', ids ? { ids } : null); return { queued: Number(r.queued) || 0, done: Number(r.done) || 0, failed: Number(r.failed) || 0, last: String(r.last || '').slice(0, 200), key: !!r.key }; });
+H('mu:move', async (e, v) => { OBJ(v); if (!MUD) throw new Error('The music server is offline.'); const r = await muDeki(v.go || v.back ? 'POST' : 'GET', '/music/move', v.back ? { back: 1 } : v.go ? {} : null, null, null, 150e3); if (typeof r.ready !== 'boolean') throw new Error('Not ready yet.'); return { ready: r.ready, have: Number(r.have) || 0, total: Number(r.total) || 0 }; });
+H('mu:now', async (e, v) => {
+  if (v) { OBJ(v); const id = TXT(v.id || '', 12); if (id && !/^[a-f0-9]{12}$/.test(id)) throw bad(); await muCall('POST', '/music/now', { id, left: Math.max(0, Math.min(10800, Math.round(Number(v.left) || 0))) }); return true; }
+  const r = await muCall('GET', '/music/now'); if (!Array.isArray(r.now)) return [];
+  return r.now.slice(0, 200).map((x) => ({ n: String(x.n || 'Someone').slice(0, 40), id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : '', t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 60), sec: x.sec ? 1 : 0, me: x.me ? 1 : 0, till: Date.now() + Math.max(0, Math.min(10800, Number(x.left) || 0)) * 1000 }));
+});
+H('mu:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return muEither('DELETE', '/music/' + id); });
 H('bg:add', async (e, v) => { OBJ(v); const img = TXT(v.img, 1400000); if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) throw new Error('That picture could not be used.'); return bgCall('POST', '/bg', { img, n: TXT(v.n || '', 40) }); });
 H('bg:meta', async (e, v) => { OBJ(v); const op = TXT(v.op, 10), id = TXT(v.id, 42); if (!['hide', 'unhide', 'rename'].includes(op) || !/^[a-z0-9-]{1,42}$/.test(id)) throw bad(); return bgCall('POST', '/bg/meta', { op, id, n: v.n === undefined ? '' : TXT(v.n, 40) }); });
 H('bg:del', async (e, v) => { OBJ(v); const id = TXT(v.id, 12); if (!/^[a-f0-9]{12}$/.test(id)) throw bad(); return bgCall('DELETE', '/bg/' + id); });
@@ -1015,7 +1102,7 @@ async function usagePing() {
     const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
     const c = rd(); if (!base || c.usageOff) return;
     if (IS_DEV || (WEB && globalThis.location && /^\/dev\b/.test(globalThis.location.pathname))) return;
-    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); if (c.usageDay === day) return;
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Edmonton' }); const si = !!(c.pfa && c.pfa.sess); if (c.usageDay === day && (!si || c.usageIn === day)) return;
     if (!/^[A-Za-z0-9]{16,40}$/.test(c.uid || '')) { c.uid = usageRnd(); wr(c); }
     const ua = (globalThis.navigator && globalThis.navigator.userAgent) || '';
     const beta = WEB ? !!(globalThis.location && /^\/beta\b/.test(globalThis.location.pathname)) : IS_BETA;
@@ -1023,10 +1110,10 @@ async function usagePing() {
     if (body.a && pfaName(c.pfa) && globalThis.crypto && globalThis.crypto.subtle) { try { const hb = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode('pathfinder-usage:' + pfaName(c.pfa).toLowerCase())); body.u = Array.from(new Uint8Array(hb)).map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32); } catch (e) {   } }
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
     const r = await fetch(base + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(tm));
-    if (r.ok) { const c2 = rd(); c2.usageDay = day; wr(c2); }
+    if (r.ok) { const c2 = rd(); c2.usageDay = day; c2.usageIn = body.a ? day : ''; wr(c2); }
   } catch (e) {   }
 }
-setTimeout(usagePing, 20000); setInterval(usagePing, 3 * 36e5);
+setTimeout(usagePing, 20000); setInterval(usagePing, 5 * 6e4);
 H('stream:me', async () => {
   await ensureM();
   let chars = [];
@@ -1064,7 +1151,7 @@ H('pfa:key', async (e, v) => {
   const key = TXT(v.key, 80).trim(); if (!/^pfk_[A-Za-z0-9_-]{20,60}$/.test(key)) throw new Error('That is not an access key. Keys start with pfk_.');
   const r = await pfaReq('POST', '/key', { key }, c.pfa.sess);
   const c2 = rd(); if (c2.pfa && typeof r.role === 'string') { c2.pfa.role = r.role; wr(c2); } FLAGS_AT = 0;
-  return { ok: true, role: r.role || '', cr: r.cr || '' };
+  return { ok: true, role: r.role || '', cr: r.cr || '', music: r.music ? 1 : 0 };
 });
 H('bungie:status', async () => {
   const base = preset && preset.tokenUrl && /^https:\/\//i.test(preset.tokenUrl) ? preset.tokenUrl.replace(/\/+$/, '') : '';
@@ -1177,10 +1264,28 @@ async function plugsGet() {
   if (!PLUGSP) PLUGSP = (async () => { const m = await memb(); const r = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=125`); PLUGS = { p: (r.profilePlugSets && r.profilePlugSets.data && r.profilePlugSets.data.plugs) || {}, c: (r.characterPlugSets && r.characterPlugSets.data) || {} }; PLUGSAT = Date.now(); return PLUGS; })().catch(() => PLUGS).finally(() => { PLUGSP = null; });
   return PLUGSP;
 }
+let VSIG = null;
+function vaultSig(pr) {
+  const out = [], add = (l, w) => (l || []).forEach((x) => { if (x.itemInstanceId || x.bucketHash === 215593132) out.push((x.itemInstanceId || x.itemHash + 'x' + x.quantity) + w + x.bucketHash + '.' + (x.state || 0)); });
+  add(pr.profileInventory && pr.profileInventory.data && pr.profileInventory.data.items, 'v');
+  for (const [k, w] of [['characterInventories', 'i'], ['characterEquipment', 'e']]) { const d = (pr[k] && pr[k].data) || {}; for (const c in d) add(d[c].items, w + c + '.'); }
+  return out.sort().join('|');
+}
+H('vault:peek', async () => {
+  const k = await peek(OV.on ? 8000 : 0); return { play: k.play, same: k.same };
+});
+let VCS = null, VCT = 0, VCAT = 0;
+function vcWrite() { clearTimeout(VCT); VCT = 0; const o = VCS; VCS = null; if (!o) return; VCAT = Date.now(); fs.promises.writeFile(o.f, JSON.stringify(o.j)).catch(() => {}); }
+function vcSave(f, mid, d) {
+  if (VCS && VCS.f !== f) vcWrite();
+  const first = !VCAT || (vcSave.f !== f); vcSave.f = f; VCS = { f, j: { v: 1, at: Date.now(), mid, d } };
+  if (!VCT) VCT = setTimeout(vcWrite, first ? 50 : Math.max(50, VCAT + 60000 - Date.now()));
+}
 H('vault:load', async () => {
-  const m = await memb();
+  const m = await memb(), at0 = Date.now();
   const ldP = lodefs().catch(() => ({ names: {}, colors: {}, icons: {} }));
   const [df, pr] = await Promise.all([defs(), api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,103,200,201,205,206,300,304,305,310,1000`)]);
+  VSIG = { mid: String(m.membershipId), s: vaultSig(pr), at: at0 };
   xdLoad(df);
   ICMP = { mid: String(m.membershipId), ic: pr.itemComponents || {} }; IDIRTY = new Set();
   PLUGSAT = 0;
@@ -1378,12 +1483,14 @@ H('vault:load', async () => {
   const play = trn ? 1 : 0;
   const res = { play, ts: Date.parse(pr.responseMintedTimestamp) || 0, ts2: Date.parse(pr.secondaryComponentsMintedTimestamp) || 0, chars, sti, items, gen, cur, ic: { el: df.dm || {}, bk: df.bk || {} }, pm, lo, art, pn, opm: df.opm, name: m.bungieGlobalDisplayName || m.displayName };
   xdSave(df);
-  { const mid = (rd().tok || {}).mid, f = apath('vcache.json'); setTimeout(() => { fs.promises.writeFile(f, JSON.stringify({ v: 1, at: Date.now(), mid, d: res })).catch(() => {}); }, 50); }
+  vcSave(apath('vcache.json'), (rd().tok || {}).mid, res);
   return res;
 });
 
 const ENTF = () => path.join(app.getPath('userData'), 'entdefs3.json');
 let ENTD = null, ENTW = 0;
+let ENTOLD = {}, ENTVP = null;
+const entVer = () => { if (!ENTVP) ENTVP = manifest().then((m) => { const d = entLoad(); if (d.$v === m.version) return; ENTOLD = d; ENTD = { $v: m.version }; }).catch(() => { ENTVP = null; }); return ENTVP; };
 const entLoad = () => { if (ENTD) return ENTD; try { ENTD = JSON.parse(fs.readFileSync(ENTF(), 'utf8')) || {}; } catch (e) { ENTD = {}; } return ENTD; };
 const entSave = () => { clearTimeout(ENTW); ENTW = setTimeout(() => { try { fs.writeFileSync(ENTF(), JSON.stringify(ENTD)); } catch (e) {   } }, 1500); };
 const entTrim = (tbl, o) => {
@@ -1420,8 +1527,8 @@ async function itemObjs(r, df) {
 H('item:counters', async (e, v) => { await ensureM(); OBJ(v); const id = ID(v.id); const df = await defs(); const r = await api(`/Destiny2/${M.membershipType}/Profile/${M.membershipId}/Item/${id}/?components=301,309`); return itemObjs(r, df); });
 const entDef = async (tbl, h) => {
   const k = tbl + h; if (ENTC[k] !== undefined) return ENTC[k];
-  await webBig(); const disk = entLoad(); if (disk[k] !== undefined) return (ENTC[k] = disk[k]);
-  if (!ENTP[k]) ENTP[k] = api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false).then((o) => entTrim(tbl, o), () => null).then((o) => { ENTC[k] = o; if (o) { disk[k] = o; entSave(); } delete ENTP[k]; return o; });
+  await webBig(); await entVer(); const disk = entLoad(); if (disk[k] !== undefined) return (ENTC[k] = disk[k]);
+  if (!ENTP[k]) ENTP[k] = api('/Destiny2/Manifest/' + tbl + '/' + h + '/', false).then((o) => entTrim(tbl, o), () => null).then((o) => { if (o) { disk[k] = o; entSave(); } delete ENTP[k]; return (ENTC[k] = o || ENTOLD[k] || null); });
   return ENTP[k];
 };
 const ARSH = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
@@ -1870,7 +1977,7 @@ app.whenReady().then(async () => {
   win = new BrowserWindow({ width: 1200, height: 850, backgroundColor: '#07090e', title: IS_BETA ? 'Pathfinder Beta' : 'Pathfinder', icon: winIcon(), autoHideMenuBar: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: true, spellcheck: false, backgroundThrottling: false } });
   if (IS_BETA) win.on('page-title-updated', (e) => { e.preventDefault(); try { win.setTitle('Pathfinder Beta ' + app.getVersion()); } catch (er) {   } });
   win.setMenuBarVisibility(false);
-  win.on('closed', () => muClose());
+  win.on('closed', () => { muClose(); ovQuit(); });
   win.on('close', (ev) => {
     if (muQuit || !muWin || muWin.isDestroyed() || !MUS) return;
     ev.preventDefault(); win.hide();
@@ -1886,7 +1993,7 @@ app.whenReady().then(async () => {
     } catch (e) {   }
   }
   const openExt = (u) => { try { const p = new URL(u); if (p.protocol === 'https:' || p.protocol === 'http:' || (p.protocol === 'mailto:' && /^help@d2pathfinder\.com$/i.test(decodeURIComponent(p.pathname)))) shell.openExternal(p.href); } catch (er) {   } };
-  win.webContents.on('will-navigate', (ev, u) => { ev.preventDefault(); openExt(u); });
+  win.webContents.on('will-navigate', (ev, u) => { const own = (x) => String(x).split('#')[0]; if (win && /^file:/i.test(u) && own(u) === own(win.webContents.getURL())) return; ev.preventDefault(); openExt(u); });
   win.webContents.setWindowOpenHandler(({ url }) => { openExt(url); return { action: 'deny' }; });
   win.webContents.on('will-attach-webview', (e, prefs, params) => {
     delete prefs.preload; delete prefs.preloadURL; prefs.nodeIntegration = false; prefs.nodeIntegrationInSubFrames = false; prefs.contextIsolation = true; prefs.sandbox = true; prefs.webSecurity = true; prefs.allowRunningInsecureContent = false;
@@ -1896,6 +2003,11 @@ app.whenReady().then(async () => {
   win.webContents.on('context-menu', (e, params) => {
     if (!params.isEditable && !params.selectionText) return;
     Menu.buildFromTemplate([{ role: 'cut', enabled: params.isEditable }, { role: 'copy' }, { role: 'paste', enabled: params.isEditable }, { type: 'separator' }, { role: 'selectAll' }]).popup();
+  });
+  win.webContents.session.webRequest.onHeadersReceived({ urls: ['https://api.d2pathfinder.com/music/*'] }, (d, cb) => {
+    if (d.resourceType !== 'media') return cb({});
+    const h = {}; for (const k in d.responseHeaders) if (k.toLowerCase() !== 'access-control-allow-origin') h[k] = d.responseHeaders[k];
+    h['Access-Control-Allow-Origin'] = ['*']; cb({ responseHeaders: h });
   });
   await win.loadFile(path.join(__dirname, 'app', 'index.html'));
   setupUpdater();
@@ -2174,8 +2286,9 @@ function unpackRolls(o, cap) {
   }
   return { rolls: out, n };
 }
-H('wl:syncGet', () => {
-  const lists = wlRead();
+H('wl:syncGet', async () => {
+  await wlWarm(); const PK = WLC ? null : WLJ, own = PK && new Map(wlUnpack({ ...PK, lists: PK.lists.filter((l) => l.id === 'mine' || !l.url) }).map((l) => [l.id, l]));
+  const lists = PK ? PK.lists.map((l) => own.get(l.id) || l) : wlRead();
   let t = wlT(); if (!t && lists.length) t = 1;
   const doc = { links: [], pasted: [], mine: null, left: 0 };
   for (const l of lists) {
@@ -2260,6 +2373,180 @@ H('drop:show', (e, v) => {
   if (v.over !== false) { try { dropCard(list); shown = true; } catch (er) {   } }
   try { if (Notification.isSupported()) new Notification({ title: list.length === 1 ? 'New drop: ' + list[0].n : list.length + ' new drops', body: list.map((d) => (list.length === 1 ? '' : d.n + ': ') + d.s).join('\n').slice(0, 240), silent: shown }).show(); } catch (er) {   }
   return shown;
+});
+
+let OV = { on: false }, ovKeyNow = '', ovT = 0, ovPanelData = null, PEEK = null;
+const ovW = { mini: null, panel: null }, ovQ = { mini: [], panel: [] }, ovKill = { mini: 0, panel: 0 };
+async function peek(max) {
+  const me = svMid();
+  if (!PEEK || PEEK.mid !== me || Date.now() - PEEK.at > max) {
+    const o = { at: Date.now(), mid: me };
+    o.p = (async () => {
+      const m = await memb(), pr = await api(`/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,201,205,1000${OV.on ? ',204' : ''}`);
+      const tr = pr.profileTransitoryData && pr.profileTransitoryData.data, r = { mid: String(m.membershipId), play: tr ? 1 : 0, sig: vaultSig(pr), act: null };
+      if (OV.on && tr) {
+        const ad = (pr.characterActivities && pr.characterActivities.data) || {};
+        const a = Object.values(ad).filter((x) => x && x.currentActivityHash).sort((x, y) => String(y.dateActivityStarted).localeCompare(String(x.dateActivityStarted)))[0];
+        if (a) { const f = await actInfo(a.currentActivityHash); r.act = { h: a.currentActivityHash, n: String(f.n || '').slice(0, 100), tn: String(f.tn || '').slice(0, 60), t: Date.parse(a.dateActivityStarted) || 0 }; }
+      }
+      return r;
+    })();
+    PEEK = o; o.p.catch(() => { if (PEEK === o) PEEK = null; });
+  }
+  const at = PEEK.at, r = await PEEK.p;
+  return { play: r.play, act: r.act, same: !!(VSIG && VSIG.mid === r.mid && (VSIG.s === r.sig || VSIG.at > at)) };
+}
+async function ovTick() {
+  clearTimeout(ovT); ovT = 0; if (WEB || !OV.on) return;
+  let play = 0;
+  try { if (svMid() && win && !win.isDestroyed()) { const k = await peek(8000); play = k.play; if (win && !win.isDestroyed()) win.webContents.send('ov:now', k); } } catch (e) {   }
+  clearTimeout(ovT); if (OV.on) ovT = setTimeout(ovTick, play ? 10000 : 60000);
+}
+const ovPin = () => (ovW.panel && !ovW.panel.isDestroyed() && ovW.panel.isVisible() ? (OV.pin && !ovW.panel.isFocused() ? 1 : 0) : 2);
+const ovDisp = () => { const { screen } = require('electron'); return (OV.disp && screen.getAllDisplays().find((d) => String(d.id) === OV.disp)) || screen.getPrimaryDisplay(); };
+const ovArea = () => ovDisp().workArea;
+const OVM = 16;
+const ovCorner = (kind) => (kind === 'mini' && OV.mcorner) || OV.corner;
+const ovSize = (kind) => (kind === 'mini' ? { w: OV.mw || 372 * OV.mscale / 100, h: 40 } : { w: OV.pw || 460 * OV.scale / 100, h: OV.ph || Math.min(780 * OV.scale / 100, ovArea().height - OVM * 2) });
+const ovAt = (c, a, w, h) => ({ width: w, height: h, x: c[1] === 'r' ? a.x + a.width - w - OVM : c[1] === 'l' ? a.x + OVM : Math.round(a.x + (a.width - w) / 2), y: c[0] === 'b' ? a.y + a.height - h - OVM : a.y + OVM });
+function ovRect(kind, w, h) {
+  const p = kind === 'mini' ? OV.mpos : OV.ppos, a = ovArea();
+  if (p) {
+    const b = ovDisp().bounds; w = Math.min(Math.round(w), b.width); h = Math.max(1, Math.min(Math.round(h), b.height));
+    const at = (e, o, from, len, size) => Math.round(Math.max(from, Math.min(from + len - size, e === 'c' ? from + (len - size) / 2 : e === 'a' ? from + o * len : from + len - size - o * len)));
+    return { width: w, height: h, x: at(p.h, p.x, b.x, b.width, w), y: at(p.v, p.y, b.y, b.height, h) };
+  }
+  w = Math.min(Math.round(w), a.width - OVM * 2); h = Math.max(1, Math.min(Math.round(h), a.height - OVM * 2));
+  const c = ovCorner(kind), r = ovAt(c, a, w, h);
+  if (kind === 'mini' && !OVED && ovPin() === 1) {
+    const q = ovW.panel.getBounds(), hit = (z) => z.x < q.x + q.width && q.x < z.x + z.width && z.y < q.y + q.height && q.y < z.y + z.height;
+    if (hit(r)) return ovAt(c[0] + (q.x + q.width / 2 > a.x + a.width / 2 ? 'l' : 'r'), a, w, h);
+  }
+  return r;
+}
+function ovPlace(kind, w, h) { const b = ovW[kind]; if (b && !b.isDestroyed()) b.setBounds(ovRect(kind, w, h)); }
+let ovDrag = null, OVED = null;
+const ovMin = (kind) => (kind === 'mini' ? [240, 1] : [300, 240]);
+function ovDragAt() {
+  const { screen } = require('electron'), g = ovDrag, w = g && ovW[g.kind]; if (!w || w.isDestroyed()) { ovDrag = null; return; }
+  const c = screen.getCursorScreenPoint(), dx = c.x - g.c.x, dy = c.y - g.c.y; if (!g.on && Math.abs(dx) + Math.abs(dy) < 4) return; g.on = 1;
+  let { x, y, width, height } = g.b; const near = (v, l) => { const q = l.find((t) => Math.abs(t - v) < 12); return q === undefined ? v : Math.round(q); };
+  if (g.k === 'move') {
+    const d = screen.getDisplayNearestPoint(c), b = d.bounds, a = d.workArea;
+    x = near(x + dx, [a.x + OVM, a.x + a.width - width - OVM, b.x + (b.width - width) / 2]); y = near(y + dy, [a.y + OVM, a.y + a.height - height - OVM, b.y + (b.height - height) / 2]);
+    x = Math.max(b.x, Math.min(b.x + b.width - width, x)); y = Math.max(b.y, Math.min(b.y + b.height - height, y));
+  } else {
+    const b = screen.getDisplayMatching(g.b).bounds, [mw, mh] = ovMin(g.kind), R = x + width, B = y + height;
+    if (/e/.test(g.k)) width = Math.max(mw, Math.min(b.x + b.width - x, width + dx));
+    if (/w/.test(g.k)) { x = Math.min(R - mw, Math.max(b.x, x + dx)); width = R - x; }
+    if (/s/.test(g.k)) height = Math.max(mh, Math.min(b.y + b.height - y, height + dy));
+    if (/n/.test(g.k)) { y = Math.min(B - mh, Math.max(b.y, y + dy)); height = B - y; }
+  }
+  g.r = { x, y, width, height }; w.setBounds(g.r);
+}
+function ovDragEnd() {
+  const g = ovDrag; ovDrag = null; if (!g || !g.on || !g.r) return;
+  const { screen } = require('electron'), r = g.r, d = screen.getDisplayMatching(r), b = d.bounds, a = d.workArea, same = (p, q) => Math.abs(p - q) <= 3;
+  const m = { a: 'pos', k: g.kind, disp: d.id === screen.getPrimaryDisplay().id ? '' : String(d.id), pos: null, corner: '' };
+  m.corner = ['tr', 'tl', 'br', 'bl', 'tc', 'bc'].find((c) => { const q = ovAt(c, a, r.width, r.height); return same(q.x, r.x) && same(q.y, r.y); }) || '';
+  if (!m.corner) {
+    const ax = (from, len, size, v) => { const l = v - from, q = from + len - v - size; return Math.abs(l - q) <= 3 ? ['c', 0] : l < q ? ['a', l / len] : ['z', q / len]; };
+    const [h, x] = ax(b.x, b.width, r.width, r.x), [v, y] = ax(b.y, b.height, r.height, r.y); m.pos = { h, x, v, y };
+  }
+  if (g.k !== 'move') { if (/[ew]/.test(g.k)) m.w = r.width; if (/[ns]/.test(g.k)) m.h = r.height; }
+  ovPage(m);
+}
+function ovArrangeEnd(back) { if (!OVED) return; const b = OVED.back; OVED = null; ovDrag = null; ovClose('mini', true); ovPage({ a: 'arranged' }); if (back && b) ovToggle(); }
+function ovSoft() { const w = ovW.panel; if (!w || w.isDestroyed()) return; const away = OV.pin && !w.isFocused(); w.setIgnoreMouseEvents(!!(away && OV.thru)); ovSend('panel', { t: 'away', on: away ? (OV.thru ? 2 : 1) : 0 }); }
+function ovMake(kind) {
+  clearTimeout(ovKill[kind]);
+  const old = ovW[kind]; if (old && !old.isDestroyed()) return old;
+  const mini = kind === 'mini', z = ovSize(kind);
+  const w = new BrowserWindow({ width: Math.round(z.w), height: Math.round(z.h), frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, focusable: !mini || !!OVED, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, title: 'Pathfinder overlay', webPreferences: { preload: path.join(__dirname, 'app', 'ovl-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' } });
+  ovW[kind] = w; w.ovReady = false; ovQ[kind] = [];
+  w.setAlwaysOnTop(true, 'screen-saver'); if (mini && !OVED) w.setIgnoreMouseEvents(true);
+  w.webContents.on('will-navigate', (ev) => ev.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  if (!mini) { w.on('blur', () => { if (!OV.pin) ovClose('panel'); else ovSoft(); }); w.on('focus', ovSoft); }
+  w.on('closed', () => { if (ovW[kind] === w) { ovW[kind] = null; ovQ[kind] = []; if (mini && OVED) ovArrangeEnd(false); } });
+  w.webContents.once('did-finish-load', () => { if (w.isDestroyed()) return; w.ovReady = true; ovQ[kind].splice(0).forEach((m) => w.webContents.send('ov:d', m)); });
+  w.loadFile(path.join(__dirname, 'app', 'ovl.html'), { query: { k: kind } }).catch(() => {});
+  return w;
+}
+const ovSend = (kind, m) => { const w = ovW[kind]; if (!w || w.isDestroyed()) return; if (w.ovReady) w.webContents.send('ov:d', m); else ovQ[kind].push(m); };
+const ovPage = (m) => { if (win && !win.isDestroyed()) win.webContents.send('ov:ui', m); };
+function ovClose(kind, now) {
+  const w = ovW[kind]; if (!w || w.isDestroyed()) return;
+  clearTimeout(ovKill[kind]); if (ovDrag && ovDrag.kind === kind) ovDrag = null;
+  if (w.isVisible()) w.hide();
+  if (kind === 'panel') ovPage({ a: 'closed' });
+  if (now) w.destroy(); else ovKill[kind] = setTimeout(() => { if (!w.isDestroyed() && !w.isVisible()) w.destroy(); }, kind === 'panel' ? 120000 : 20000);
+}
+function ovToggle() {
+  if (!OV.on || !win || win.isDestroyed()) return;
+  const o = ovW.panel; if (o && !o.isDestroyed() && o.isVisible()) { if (OV.pin && OV.thru && !o.isFocused()) { o.setIgnoreMouseEvents(false); o.focus(); } else ovClose('panel'); return; }
+  if (OVED) { ovArrangeEnd(false); return; }
+  const w = ovMake('panel'), z = ovSize('panel');
+  ovPlace('panel', z.w, z.h);
+  if (ovPanelData) ovSend('panel', ovPanelData);
+  w.setIgnoreMouseEvents(false); w.show(); w.focus(); ovSend('panel', { t: 'away', on: 0 }); ovPage({ a: 'open' }); ovTick();
+}
+function ovKeys(k) {
+  const { globalShortcut } = require('electron');
+  if (k === ovKeyNow) return true;
+  if (ovKeyNow) { try { globalShortcut.unregister(ovKeyNow); } catch (e) {   } ovKeyNow = ''; }
+  if (!k) return true;
+  try { if (globalShortcut.register(k, ovToggle)) { ovKeyNow = k; return true; } } catch (e) {   }
+  return false;
+}
+function ovQuit() { OV.on = false; OVED = null; ovDrag = null; clearTimeout(ovT); ovT = 0; ovKeys(''); ovClose('mini', true); ovClose('panel', true); }
+H('ov:cfg', (e, v) => {
+  OBJ(v); if (WEB) return { ok: false };
+  const was = OV.on, sig = (k) => JSON.stringify([OV.disp, ...k.map((q) => OV[q])]), PK = ['scale', 'corner', 'ppos', 'pw', 'ph'], MK = ['mscale', 'corner', 'mcorner', 'mpos', 'mw'], ps = sig(PK), ms = sig(MK);
+  const CN = ['tr', 'tl', 'br', 'bl', 'tc', 'bc'], num = (n, lo, hi) => (n ? Math.round(Math.max(lo, Math.min(hi, Number(n) || 0))) : 0);
+  const pos = (p) => (p && typeof p === 'object' && ['a', 'z', 'c'].includes(p.h) && ['a', 'z', 'c'].includes(p.v) ? { h: p.h, v: p.v, x: Math.max(0, Math.min(1, Number(p.x) || 0)), y: Math.max(0, Math.min(1, Number(p.y) || 0)) } : null);
+  OV = { on: !!v.on, pin: !!v.pin, thru: !!v.thru, lock: !!v.lock, corner: CN.includes(v.corner) ? v.corner : 'tr', mcorner: CN.includes(v.mcorner) ? v.mcorner : '', scale: INT(v.scale, 70, 160), mscale: INT(v.mscale || v.scale, 70, 160), disp: TXT(v.disp || '', 40), ppos: pos(v.ppos), mpos: pos(v.mpos), pw: num(v.pw, 300, 4000), ph: num(v.ph, 240, 4000), mw: num(v.mw, 240, 2000) };
+  const key = TXT(v.key || '', 40), { screen } = require('electron');
+  const good = !key || /^((Control|Alt|Shift|Super)\+)*([A-Z0-9]|F([1-9]|1\d|2[0-4])|Insert|Home|End|PageUp|PageDown|Delete|Backspace|Tab|Space|Up|Down|Left|Right|num[0-9]|[`\-=[\]\\;',./])$/.test(key);
+  if (!OV.on) { ovQuit(); PEEK = null; }
+  const keyOk = !OV.on || v.hold ? (ovKeys(''), true) : good && ovKeys(key);
+  if (OV.on && ms !== sig(MK) && ovW.mini && !ovW.mini.isDestroyed()) { if (OVED) { ovPlace('mini', ovSize('mini').w, ovW.mini.getBounds().height); ovSend('mini', { t: 'scale', scale: OV.mscale }); } else ovClose('mini', true); }
+  if (OV.on && ps !== sig(PK) && ovW.panel && !ovW.panel.isDestroyed()) { const z = ovSize('panel'); ovPlace('panel', z.w, z.h); }
+  if (OV.on && ovW.panel && !ovW.panel.isDestroyed() && ovW.panel.isVisible()) ovSoft();
+  if (OV.on && !was) { PEEK = null; ovTick(); }
+  const pid = screen.getPrimaryDisplay().id;
+  return { ok: true, keyOk, displays: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), n: 'Screen ' + (i + 1) + ' (' + d.size.width + ' x ' + d.size.height + (d.id === pid ? ', main' : '') + ')' })) };
+});
+const ovJson = (v, max) => { OBJ(v); if (JSON.stringify(v).length > max) throw new Error('Too much for the overlay.'); return v; };
+H('ov:mini', (e, v) => {
+  ovJson(v, 120000); if (!OV.on || OVED) return false;
+  const go = () => { ovMake('mini'); ovSend('mini', { ...v, scale: OV.mscale, corner: OV.mpos ? (OV.mpos.h === 'a' ? 'l' : 'r') : ovCorner('mini') }); return true; };
+  if (v.edit) { const back = ovPin() !== 2; ovClose('panel'); ovClose('mini', true); OVED = { back }; return go(); }
+  return (!v.force && win.isFocused()) || ovPin() === 0 ? false : go();
+});
+H('ov:panel', (e, v) => { ovPanelData = { ...ovJson(v, 900000), scale: OV.scale, lock: OV.lock ? 1 : 0 }; if (ovW.panel && !ovW.panel.isDestroyed()) ovSend('panel', ovPanelData); return true; });
+H('ov:toggle', () => { ovToggle(); return true; });
+ipcMain.on('ov:ev', (e, m) => {
+  const kind = ['mini', 'panel'].find((k) => ovW[k] && !ovW[k].isDestroyed() && ovW[k].webContents === e.sender); if (!kind || !m || typeof m !== 'object') return;
+  if (m.a === 'size' && kind === 'mini') { const h = Number(m.h) || 0; if (h < 2) { ovClose('mini'); return; } clearTimeout(ovKill.mini); if (ovDrag && ovDrag.kind === 'mini') { ovDrag.b.height = h; return; } ovPlace('mini', ovSize('mini').w, h); if (!ovW.mini.isVisible()) { if (OVED) { ovW.mini.show(); ovW.mini.focus(); } else ovW.mini.showInactive(); } return; }
+  if (m.a === 'drag') { if ((kind === 'mini' ? !OVED : OV.lock) || !(kind === 'mini' ? /^(move|e|w)$/ : /^(move|[ns]|[ns]?[ew])$/).test(String(m.k))) return; ovDrag = { kind, k: m.k, b: ovW[kind].getBounds(), c: require('electron').screen.getCursorScreenPoint() }; return; }
+  if (m.a === 'dragm') { if (ovDrag && ovDrag.kind === kind) ovDragAt(); return; }
+  if (m.a === 'drage') { if (ovDrag && ovDrag.kind === kind) ovDragEnd(); return; }
+  if (kind === 'mini') { if (OVED && m.a === 'done') ovArrangeEnd(true); else if (OVED && (m.a === 'msize' || m.a === 'mreset')) ovPage({ a: m.a, v: m.v > 0 ? 1 : -1 }); return; }
+  if (m.a === 'close') { ovClose('panel'); return; }
+  const s = (x) => (typeof x === 'string' ? x.slice(0, 200) : typeof x === 'number' || typeof x === 'boolean' ? x : undefined);
+  if (m.a === 'app') { ovClose('panel'); if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
+  ovPage({ a: s(m.a), k: s(m.k), v: s(m.v) });
+});
+H('ov:patterns', async () => {
+  const [d, m] = await Promise.all([trdefs(), acct()]), pr = await api(pbase(m) + '?components=900');
+  const R = (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {}, out = {};
+  for (const h in d.rec) {
+    const r = d.rec[h]; if (r.ty !== 'Weapon Pattern') continue;
+    const s = R[h]; if (!s) continue;
+    const o = (s.objectives || [])[0] || {}, need = o.completionValue || 5, p = Math.min(need, o.progress || 0), ok = !(s.state & 4) || p >= need ? 1 : 0;
+    if (!out[r.n] || ok > out[r.n][3] || p > out[r.n][0]) out[r.n] = [ok ? need : p, need, r.i || '', ok];
+  }
+  return out;
 });
 
 let MUS = null, muWin = null;
@@ -2375,7 +2662,7 @@ else if(k==='n'||k==='N')cmd('next');else if(k==='p'||k==='P')cmd('prev');});
 layout();
 <\/script>`;
 let muQuit = false;
-app.on('before-quit', () => { muQuit = true; });
+app.on('before-quit', () => { muQuit = true; if (VCS) { try { fs.writeFileSync(VCS.f, JSON.stringify(VCS.j)); } catch (e) {   } VCS = null; } });
 function muFade(w, a, b, ms, done) {
   const t0 = Date.now();
   try { w.setOpacity(a); } catch (e) {   }
@@ -2526,6 +2813,19 @@ H('tr:state', async () => {
   return { score: { active: p.activeScore || 0, lifetime: p.lifetimeScore || 0, legacy: p.legacyScore || 0 }, cat: p.recordCategoriesRootNodeHash, seals: p.recordSealsRootNodeHash, tracked: p.trackedRecordHash ? [p.trackedRecordHash] : [], recs };
 });
 
+H('pat:list', async () => {
+  const [d, c, m] = await Promise.all([trdefs(), coldefs(), acct()]), pr = await api(pbase(m) + '?components=900');
+  const R = (pr.profileRecords && pr.profileRecords.data && pr.profileRecords.data.records) || {}, src = {}, by = {};
+  if (!Object.keys(R).length) throw new Error('Bungie did not send your pattern progress. Try again in a minute.');
+  for (const h in c.col) { const x = c.col[h]; if (x.s) (src[x.n] = src[x.n] || new Set()).add(x.s); }
+  for (const h in d.rec) {
+    const r = d.rec[h], s = R[h]; if (r.ty !== 'Weapon Pattern' || !s) continue;
+    const o = (s.objectives || [])[0] || {}, need = o.completionValue || 5, ok = !(s.state & 4) || o.complete ? 1 : 0, p = ok ? need : Math.min(need, o.progress || 0);
+    if (!by[r.n] || ok > by[r.n].ok || p > by[r.n].p) by[r.n] = { n: r.n, i: r.i || '', p, m: need, ok, s: [...(src[r.n] || [])].slice(0, 6) };
+  }
+  return { list: Object.values(by) };
+});
+
 const CLAN = { g: null, at: 0, p: null, prof: {} };
 const bpath = (p) => (typeof p === 'string' && /^\/[\w./%-]{1,300}$/.test(p) ? p : '');
 const clanErr = (msg) => new Error(/scope/i.test(String(msg || '')) ? 'SCOPE' : String(msg || 'Bungie did not answer.'));
@@ -2627,6 +2927,20 @@ async function clanLoad(force) {
   try { CLAN.g = await CLAN.p; CLAN.at = Date.now(); CLAN.mid = String(M.membershipId); return CLAN.g; } finally { CLAN.p = null; }
 }
 H('clan:get', async (e, v) => clanLoad(!!(v && v.force)));
+H('clan:lfg', async (e, v) => {
+  OBJ(v); const b = { a: TXT(v.a, 10) };
+  if (v.id !== undefined) { b.id = TXT(v.id, 12); if (!/^[A-Za-z0-9]{5,12}$/.test(b.id)) throw bad(); }
+  if (v.who !== undefined) b.who = ID(v.who);
+  for (const [k, n] of [['k', 24], ['act', 60], ['note', 200]]) if (v[k] !== undefined) b[k] = TXT(v[k], n);
+  for (const k of ['at', 'size', 'cls']) if (v[k] !== undefined) { if (!Number.isSafeInteger(v[k])) throw bad(); b[k] = v[k]; }
+  if (v.alt) b.alt = 1;
+  const u = syncUrl(); if (!u) throw new Error('off');
+  await fresh(); await ensureM(); b.mt = Number(M.membershipType); b.mid = String(M.membershipId);
+  let r; try { r = await fetch(u.replace(/\/sync$/, '/lfg'), { method: 'POST', headers: { Authorization: 'Bearer ' + rd().tok.access, ...pfApp(), Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); } catch (er) { throw new Error('Could not reach Pathfinder. Check your internet and try again.'); }
+  const j = await readJson(r).catch(() => null);
+  if (!r.ok || !j || !Array.isArray(j.runs)) { const c = String((j && j.error) || ''); throw new Error(c === 'off' || c === 'not_found' || (!c && r.status === 404) ? 'off' : String((j && j.message) || 'Clan runs did not load. Try again in a minute.').slice(0, 200)); }
+  return { ...j, me: b.mid };
+});
 H('clan:prof', async (e, v) => {
   OBJ(v); const list = ARR(v.list, 120).map((x) => ({ mt: INT(x.mt, 1, 254), mid: ID(x.mid) }));
   const out = {};
@@ -2947,7 +3261,7 @@ let IDCP = null, IDV = '', idT = null;
 function idc() {
   if (!IDCP) IDCP = manifest().then((m) => m.version, () => '').then((v) => {
     IDV = v;
-    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); } } catch (e) {   }
+    try { const o = JSON.parse(fs.readFileSync(IDF(), 'utf8')); if (o && v && o.v === v) { Object.assign(ITD, o.it || {}); Object.assign(OBJD, o.ob || {}); Object.assign(ACTD, o.ac || {}); Object.assign(ATYPE, o.at || {}); Object.assign(OBJN, o.on || {}); Object.assign(VDEF, o.vd || {}); Object.assign(DSTN, o.ds || {}); } } catch (e) {   }
   });
   return IDCP;
 }
@@ -2960,7 +3274,9 @@ function idSave() {
     for (const k in OBJD) if (OBJD[k]) ob[k] = OBJD[k];
     for (const k in ACTD) if (ACTD[k].n || ACTD[k].img) ac[k] = ACTD[k];
     const on = {}; for (const k in OBJN) if (OBJN[k]) on[k] = OBJN[k];
-    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on })).catch(() => {});
+    const vd = {}, ds = {}; for (const k in VDEF) if (!VDEF[k].bad) vd[k] = VDEF[k];
+    for (const k in DSTN) if (DSTN[k]) ds[k] = DSTN[k];
+    fs.promises.writeFile(IDF(), JSON.stringify({ v: IDV, it, ob, ac, at: ATYPE, on, vd, ds })).catch(() => {});
   }, 1500);
 }
 async function itemInfo(h) {
@@ -2993,7 +3309,7 @@ async function actInfo(h) {
     }
     const rawN = dp.name || '', cz = /\s*[:\-]\s*customi[sz]e\s*$/i.test(rawN);
     return (ACTD[h] = { n: cz ? rawN.replace(/\s*[:\-]\s*customi[sz]e\s*$/i, '').trim() : rawN, cz: cz ? 1 : 0, d: dp.description || '', tn, lvl: x.activityLightLevel || 0, img: x.pgcrImage || '' });
-  } catch (e) { return (ACTD[h] = { n: '', d: '', tn: '', lvl: 0, img: '' }); }
+  } catch (e) { const no = { n: '', d: '', tn: '', lvl: 0, img: '' }, t = setTimeout(() => { if (ACTD[h] === no) delete ACTD[h]; }, 60000); if (t && t.unref) t.unref(); return (ACTD[h] = no); }
 }
 
 const MSD = {};
@@ -3203,11 +3519,12 @@ H('act:bounties', async (e, v) => {
 
 const VENDORS = { xur: 2190858386 }, VDEF = {};
 async function vendorDef(h) {
+  if (!VDEF[h]) await idc();
   if (VDEF[h]) return VDEF[h];
   try {
-    const x = await ent('DestinyVendorDefinition', h), dp = x.displayProperties || {};
+    const x = await ent('DestinyVendorDefinition', h), dp = x.displayProperties || {}; idSave();
     return (VDEF[h] = { n: dp.name || '', sub: dp.subtitle || '', id: x.vendorIdentifier || '', cats: (x.displayCategories || []).map((c) => (c.displayProperties && c.displayProperties.name) || ''), fail: x.failureStrings || [], dst: [...new Set((x.locations || []).map((q) => q.destinationHash).filter(Boolean))].slice(0, 4) });
-  } catch (e) { return (VDEF[h] = { n: '', sub: '', id: '', cats: [], fail: [], dst: [] }); }
+  } catch (e) { return (VDEF[h] = { n: '', sub: '', id: '', cats: [], fail: [], dst: [], bad: 1 }); }
 }
 const vtitle = (t) => String(t).toLowerCase().split('_').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 function vkind(d) {
@@ -3263,7 +3580,7 @@ H('arm:sets', async (e, v) => {
   return { items, sets: used };
 });
 const DSTN = {};
-async function dname(h) { if (DSTN[h] === undefined) { try { DSTN[h] = ((await ent('DestinyDestinationDefinition', h)).displayProperties || {}).name || ''; } catch (er) { DSTN[h] = ''; } } return DSTN[h]; }
+async function dname(h) { if (DSTN[h] === undefined) await idc(); if (DSTN[h] === undefined) { idSave(); try { DSTN[h] = ((await ent('DestinyDestinationDefinition', h)).displayProperties || {}).name || ''; } catch (er) { DSTN[h] = ''; } } return DSTN[h]; }
 H('act:xur', async (e, v) => {
   const m = await acct(), c = await pickChar(m, v && v.char ? ID(v.char) : '');
   const r = await api(pbase(m) + `Character/${c}/Vendors/?components=400`);
@@ -4362,12 +4679,36 @@ H('fd:weapon', async (e, v) => {
   let ar = []; try { const ad = await actsDefs(); hs.concat([h]).forEach((x) => (ad.rw && ad.rw[x] || []).forEach((a) => { if (!ar.includes(a)) ar.push(a); })); ar = ar.slice(0, 8); } catch (er) {   }
   return { h, ar, att: (df.att && df.att[String(d.n || '').toLowerCase()]) || [], lt: (await lootTables(df).catch(() => ({})))[String(d.n || '').toLowerCase()] || [], vs: ((await lvQuick(df)) || {})[String(d.n || '').toLowerCase()] || [], src, n: d.n, i: d.i || '', t: d.t || '', r: d.r || '', e: d.e || 0, ei: (df.dm && df.dm[d.e]) || '', am: d.am || 0, bt: d.bt || 0, bi: (df.bk && df.bk[d.bt]) || '', wm: fdWi(d) >= 0 ? df.W[fdWi(d)] || '' : '', fr, versions, cols: fdCols(df, h), stats: wStats(df, h), rv: d.rv || 0 };
 });
+H('fd:pop', async (e, v) => {
+  OBJ(v); const h = HASH(v.h), df = await defs(), cols = fdCols(df, h), r = v.noPop ? null : await ratGet(h);
+  const ex = ARR(v.ex || [], 2).map((q) => ARR(q, 40).map(HASH));
+  const t = r && r.seen ? (+r.seen.s || 0) + (+r.seen.p || 0) : 0, N = {}, C = cols.filter((c) => c.opts.length > 1);
+  for (const [n, q] of Object.entries((r && r.names) || {})) N[n] = q.s + q.p;
+  const top = (c, W, tot) => c.opts.map((o) => ({ n: o.n, i: o.i || '', pct: tot ? Math.round(((W[ratName(o.n)] || 0) / tot) * 100) : 0 })).filter((o) => o.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const pcts = (W, tot) => { const p = {}; if (tot) for (const [n, q] of Object.entries(W)) p[n] = Math.round((q / tot) * 100); return p; };
+  const out = C.map((c) => {
+    const pop = top(c, N, t);
+    return { l: c.label, pop, ex: ex.map((q) => { const w = new Set(q.map((x) => (df.p[x] ? ratName(df.p[x].n) : ''))); return c.opts.filter((o) => w.has(ratName(o.n))).slice(0, 3).map((o) => ({ n: o.n, i: o.i || '' })); }) };
+  });
+  const cb = r && r.combos && r.combos[0] && r.seen.s >= 30 ? { a: r.combos[0][3], b: r.combos[0][4], pct: Math.round((r.combos[0][2] / r.seen.s) * 100) } : null;
+  let by = null; if (r && r.by) { by = {}; for (const m of ['pve', 'pvp']) { const q = r.by[m]; by[m] = { t: q.n, cols: C.map((c) => ({ l: c.label, pop: top(c, q.names, q.n) })), pct: pcts(q.names, q.n) }; } }
+  return { t, cols: out, combo: cb, pct: pcts(N, t), by, on: !v.noPop && !!r };
+});
 let FDR = null;
+function wBase(df, h) {
+  const o = {}, rnd = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r; };
+  (wStats(df, h) || []).forEach((s) => {
+    const ip = s.ip || []; let v = Math.max(0, Math.round(s.b));
+    if (ip.length) { const b0 = Math.min(s.b, s.max || 100); let e = ip.findIndex((p) => p[0] > b0); if (e < 0) e = ip.length - 1; const a = ip[Math.max(0, e - 1)], b = ip[e], g = b[0] - a[0], w = g === 0 ? a[1] : a[1] + ((b0 - a[0]) / g) * (b[1] - a[1]); v = Math.max(0, /^magazine$/i.test(s.n) ? Math.round(w) : rnd(w)); }
+    if (v) o[s.n] = v;
+  });
+  return o;
+}
 function fdRollIx(df) {
   if (FDR && FDR.v === df.v) return FDR;
   const ws = fdGroups(df).map((g) => {
     const cols = fdCols(df, g.h).map((c) => ({ l: c.label, s: new Set(c.opts.map((o) => o.n.toLowerCase())) }));
-    return { g, cols, frl: (g.fr || '').toLowerCase() };
+    return { g, cols, frl: (g.fr || '').toLowerCase(), sv: wBase(df, g.h) };
   });
   return (FDR = { v: df.v, ws });
 }
@@ -4390,6 +4731,9 @@ H('fd:roll', async (e, v) => {
   const groups = ARR(v.groups || [], 6).map((gr) => ARR(gr, 12).map((n) => TXT(n, 80).trim().toLowerCase()).filter(Boolean)).filter((gr) => gr.length);
   const f = v.f && typeof v.f === 'object' ? v.f : {};
   const want = (k) => (f[k] === undefined || f[k] === '' ? null : String(f[k]));
+  const num = (x) => (x === '' || x === null || x === undefined || !Number.isFinite(+x) ? null : +x);
+  const sts = ARR(f.sts || [], 5).map((q) => { const a = ARR(q, 3); return [TXT(a[0], 40), num(a[1]), num(a[2])]; }).filter((q) => q[0]);
+  const sby = v.sby ? TXT(v.sby, 40) : '', sdir = v.sdir === 'asc' ? 1 : -1;
   const out = []; let total = 0;
   for (const w of R.ws) {
     const g = w.g;
@@ -4401,15 +4745,17 @@ H('fd:roll', async (e, v) => {
     if (want('fr') && g.fr !== want('fr')) continue;
     if (want('rel') && String(Math.floor((g.rv || 0) / 100)) !== want('rel')) continue;
     const cat = fdSrcCat(g); if (want('src') && cat !== want('src')) continue;
+    if (sts.some(([n, a, b]) => w.sv[n] === undefined || (a !== null && w.sv[n] < a) || (b !== null && w.sv[n] > b)) || (sby && w.sv[sby] === undefined)) continue;
     const mt = groups.length ? fdFit(w, groups) : [];
     if (!mt) continue;
     total++;
-    if (out.length < 400) out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]) });
+    out.push({ ...g, cat, mt: mt.map((m) => [m[1], m[2]]), sv: w.sv });
   }
-  out.sort((a, b) => (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  out.sort((a, b) => (sby ? (a.sv[sby] - b.sv[sby]) * sdir : 0) || (v.sort === 'new' ? (b.rv || 0) - (a.rv || 0) : 0) || (v.sort === 'type' ? a.t.localeCompare(b.t) : 0) || a.n.localeCompare(b.n));
+  out.length = Math.min(out.length, 400);
   await fdAddVs(df, out);
   const uniq = (fn) => [...new Set(R.ws.map((x) => fn(x.g)).filter((x) => x !== '' && x !== undefined && x !== null && x !== 0))];
-  return { total, weapons: out, facets: { t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
+  return { total, weapons: out, facets: { st: [...new Set(R.ws.flatMap((x) => Object.keys(x.sv)))].sort(), t: uniq((g) => g.t).sort(), fr: uniq((g) => g.fr).sort(), r: uniq((g) => g.r).sort(), rel: uniq((g) => Math.floor((g.rv || 0) / 100)).sort((a, b) => b - a), src: FD_SRC.map((x) => x[0]).concat('Other') } };
 });
 H('fd:names', async () => {
   const df = await defs(), X = fdIndex(df), out = [];

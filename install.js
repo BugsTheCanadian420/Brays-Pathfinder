@@ -134,6 +134,10 @@
     label: () => (phone() ? 'Install the app' : 'Get the PC app'),
     open: (anchor) => { if (phone()) banner(true); else pop(anchor); },
   };
+  if ('serviceWorker' in navigator && !window.__GT_DEV__) {
+    const reg = () => setTimeout(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {   }), 3000);
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+  }
   const start = () => { betaChip(); setTimeout(banner, 4000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__gtinstall = { banner, pcButton, state: () => ({ deferred: !!deferred, standalone: standalone(), phone: phone(), isIOS, isAndroid, inApp, isWin }) };

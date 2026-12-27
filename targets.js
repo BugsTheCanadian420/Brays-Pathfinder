@@ -74,11 +74,17 @@
   const hitBy = (x, id) => T.some((t) => t.id.toLowerCase() === id && matches(t, x));
   const items = () => { const d = V().D && V().D(); return (d && d.items) || []; };
   const hitsOf = (t) => items().filter((x) => matches(t, x));
-  window.__gtt = { get ver() { return ver; }, hit, hitBy, count: () => T.length };
+  const plain = (t, n) => t.k === 'w' && !(t.cols || []).length && String(t.name).toLowerCase() === n;
+  const star = (w) => {
+    const n = String(w.n || '').toLowerCase(); if (!n || !loaded) return false;
+    if (T.some((t) => plain(t, n))) { T = T.filter((t) => !plain(t, n)); persist().then(() => draw()); } else addItem({ id: uid(), k: 'w', name: String(w.n).slice(0, 80), i: String(w.i || ''), on: true, at: Date.now(), note: '', cols: [], cn: [] });
+    return true;
+  };
+  window.__gtt = { get ver() { return ver; }, hit, hitBy, count: () => T.length, star, names: () => new Set(T.filter((t) => t.k === 'w' && t.on !== false).map((t) => String(t.name).toLowerCase())) };
 
   const bump = () => { ver++; if (window.__gtRender) window.__gtRender(); };
   async function persist() {
-    try { T = await gt().tfSet({ t: T }); st.msg = ''; } catch (e) { st.msg = clean(e); }
+    try { T = await gt().tfSet({ t: T }); st.msg = ''; window.dispatchEvent(new Event('gttf')); } catch (e) { st.msg = clean(e); }
     bump(); draw();
   }
   async function load() {
@@ -86,6 +92,8 @@
     T.forEach((t) => { t.id = String(t.id).toLowerCase(); });
     loaded = true; bump(); draw();
   }
+
+  window.addEventListener('gtsynced', (e) => { if (e.detail.includes('gt.sl.lists')) order = lsGet('gt.sl.lists', []); if (e.detail.includes('shop')) load(); else if (e.detail.includes('gt.sl.lists')) draw(); });
 
   const s = document.createElement('section'); s.id = 'targets'; s.className = 'gdark'; vsec.parentNode.appendChild(s);
   const b = document.createElement('button'); b.textContent = 'Shopping'; b.dataset.t = 'targets';
@@ -107,7 +115,7 @@
 #targets .lbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0 10px;border-bottom:1px solid var(--g-line,#2b2e33);margin-bottom:12px}
 #targets button.lchip{display:inline-flex;gap:7px;align-items:center;border:1px solid #3a3d43;background:var(--g-btn,#202226);color:#cfd2d8;border-radius:16px;padding:5px 13px;cursor:pointer;font:inherit;font-size:13px;letter-spacing:0;text-transform:none}
 #targets button.lchip:hover{border-color:#8fb3d9;color:#fff}
-#targets button.lchip.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b);color:#fff}
+#targets button.lchip.on{border-color:#8fb3d9;background:var(--g-accent2,#2b4a6b);color:var(--g-on-accent,#fff)}
 #targets button.lchip i{font-style:normal;font-size:11.5px;color:#9fd3a8}
 #targets button.lchip.on i{color:#cfe9d4}
 #targets #tfln{width:200px}
@@ -187,7 +195,7 @@
     if (st.pick) return perkPicker();
     const q = st.q.toLowerCase();
     const types = [...new Set(L.weapons.map((w) => w.t))].sort();
-    const ws = L.weapons.filter((w) => (!st.type || w.t === st.type) && (!q || w.n.toLowerCase().includes(q)));
+    const ws = L.weapons.filter((w) => (!st.type || w.t === st.type) && (!q || gtLh(w.n).toLowerCase().includes(q)));
     return `<div class="tpn"><h3>Add a weapon to ${esc(addTo())}</h3><div class="trow"><input id="tfq" type="search" placeholder="Search weapons (for example: Yeartide Apex)" value="${esc(st.q)}"><select id="tft"><option value="">All types</option>${types.map((t) => `<option${t === st.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="mute">${ws.length} weapons</span><button class="tb" data-a="cancel">Cancel</button></div><div class="plist">${ws.slice(0, 150).map((w) => `<button class="pit" data-pk="${L.weapons.indexOf(w)}"><img src="${esc(img(w.i))}" alt=""><span>${esc(w.n)}<small>${esc(w.r)} ${esc(w.t)}</small></span></button>`).join('')}</div>${ws.length > 150 ? '<p class="note">Showing the first 150. Type more of the name to narrow it down.</p>' : ''}</div>`;
   }
   function perkPicker() {
@@ -204,11 +212,11 @@
     const tab = (m, n) => `<button class="lchip${A.mode === m ? ' on' : ''}" data-am="${m}">${n}</button>`;
     let pick = '', ready = true, title = '';
     if (A.mode === 'exo') {
-      const q = A.eq.toLowerCase(), es = ex.filter((e) => (A.cls < 0 || e.c === A.cls || e.c === 3) && (!q || e.n.toLowerCase().includes(q)));
+      const q = A.eq.toLowerCase(), es = ex.filter((e) => (A.cls < 0 || e.c === A.cls || e.c === 3) && (!q || gtLh(e.n).toLowerCase().includes(q)));
       const cur = ex.find((e) => e.k === A.ek); ready = !!cur; title = cur ? cur.n : '';
       pick = `<div class="trow"><input id="tfe" type="search" placeholder="Search exotics (for example: Celestial Nighthawk)" value="${esc(A.eq)}"><select id="tfec"><option value="-1">Every class</option>${CLS.map((c, i) => `<option value="${i}"${A.cls === i ? ' selected' : ''}>${c}</option>`).join('')}</select><span class="mute">${es.length} exotics</span></div>${ex.length ? `<div class="plist">${es.slice(0, 150).map((e) => `<button class="pit${e.k === A.ek ? ' on' : ''}" data-ek="${esc(e.k)}"><img src="${esc(img(e.i))}" alt=""><span>${esc(e.n)}<small>${esc(CLS[e.c] || 'Any class')} ${esc(slotName(e.b).toLowerCase())}</small></span></button>`).join('')}</div>` : '<p class="note">The exotic list is still loading. Restart Pathfinder if it stays empty.</p>'}`;
     } else if (A.mode === 'set') {
-      const q = A.gq.toLowerCase(), gs = L.groups.filter((g) => !q || g.n.toLowerCase().includes(q));
+      const q = A.gq.toLowerCase(), gs = L.groups.filter((g) => !q || gtLh(g.n).toLowerCase().includes(q));
       const cur = L.groups.find((g) => g.k === A.gk); ready = !!cur; title = cur ? cur.n : '';
       pick = `<div class="trow"><input id="tfg" type="search" placeholder="Search sets and raids (for example: Vault of Glass)" value="${esc(A.gq)}"><span class="mute">${gs.length} sets</span></div><div class="plist">${gs.slice(0, 120).map((g) => `<button class="pit${g.k === A.gk ? ' on' : ''}" data-gk="${esc(g.k)}"><span>${esc(g.n)}<small>${g.kind === 'Set' ? 'Armor set' : 'From this activity'} &middot; ${g.hs.length} pieces</small></span></button>`).join('')}</div>`;
     } else {

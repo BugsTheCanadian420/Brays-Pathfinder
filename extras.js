@@ -778,7 +778,7 @@ ${list.length ? `<div class="o2list">${list.slice(0, OP.shown).map((r, i) => res
         for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255, mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), sat = mx ? (mx - mn) / mx : 0, wt = a * sat * sat * (mx / 255); r += d[i] * wt; gg += d[i + 1] * wt; bb += d[i + 2] * wt; w += wt; }
         if (w < 1) return;
         const col = `rgb(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(bb / w)})`, o = COL(); o[key] = col; saveCOL(o);
-        s.querySelectorAll('.seal').forEach((n) => { if ((n.dataset.ic || n.querySelector('b').textContent) === key) n.style.setProperty('--sc', col); });
+        s.querySelectorAll('.seal').forEach((n) => { if ((n.dataset.ic || gtEn(n.querySelector('b'))) === key) n.style.setProperty('--sc', col); });
       } catch (e) {   }
     };
     img.src = src;
@@ -817,7 +817,8 @@ ${quick.length ? `<div class="tcol" style="margin-top:14px">Quick wins: almost d
   const WBK = new Set([1498876634, 2465295065, 953998645]);
   function exoLoad() {
     if (exoBusy || !window.gt.actExotics) return; exoBusy = true; exoErr = '';
-    window.gt.actExotics().then((r) => { EXO = r.items || []; }).catch((e) => { exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
+    let fresh = false; if (!EXO && window.gt.saved) window.gt.saved({ ch: 'act:exotics' }).then((o) => { if (o && !fresh && !EXO) { EXO = o.v.items || []; if (tab === 'exo') draw(); } }, () => {});
+    window.gt.actExotics().then((r) => { fresh = true; EXO = r.items || []; }).catch((e) => { fresh = true; if (!EXO) exoErr = String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }).finally(() => { exoBusy = false; if (tab === 'exo') draw(); });
   }
   let EXI = {};
   function exoClose() { const m = document.getElementById('exom'); if (m) m.remove(); document.removeEventListener('keydown', exoKey, true); }
@@ -876,7 +877,7 @@ html:has(#exom){overflow:hidden}
     const kinds = [['all', 'All'], ['w', 'Weapons'], ['0', CL[0]], ['1', CL[1]], ['2', CL[2]]];
     const list0 = EXO.filter((x) => exoF.kind === 'all' || (exoF.kind === 'w' ? WBK.has(x.b) : !WBK.has(x.b) && String(x.cl) === exoF.kind));
     const got = list0.filter((x) => x.got).length;
-    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (x.n + ' ' + (x.t || '')).toLowerCase().includes(q)));
+    const list = list0.filter((x) => (q || exoF.show === 'all' || (exoF.show === 'missing' ? !x.got : x.got)) && (!q || (gtLh(x.n) + ' ' + gtLh(x.t || '')).toLowerCase().includes(q)));
     const card = (x) => {
       const w = WBK.has(x.b), have = owned.has(x.n + '|' + (w ? 3 : x.cl));
       let cat = '';
@@ -1006,7 +1007,7 @@ html:has(#exom){overflow:hidden}
     const root = tab === 'seal' ? S.seals : S.cat;
     const sealIds = (DEF.node[S.seals] ? DEF.node[S.seals].c : []).filter((c) => DEF.node[c] && counts(c)[1]);
     const sealDone = sealIds.filter((c) => sealInfo(c).done).length, gilded = sealIds.filter((c) => sealInfo(c).gilded).length;
-    const qm = (h) => !q || ((DEF.rec[h].n + ' ' + DEF.rec[h].d).toLowerCase().includes(q));
+    const qm = (h) => !q || ((gtLh(DEF.rec[h].n) + ' ' + gtLh(DEF.rec[h].d)).toLowerCase().includes(q));
     const catIds = () => { const hit = Object.keys(DEF.node).filter((k) => /catalyst/i.test(DEF.node[k].n) && (DEF.node[k].r.length || DEF.node[k].c.length)); return [...new Set(hit.flatMap((k) => [...allRecs(+k, new Set(), new Set())]))].filter((h) => DEF.rec[h] && /catalyst/i.test(DEF.rec[h].n)); };
     if (q && !['cat', 'exo', 'trk', 'near', 'plan'].includes(tab)) {
       const ids = [...new Set([...allRecs(S.cat, new Set(), new Set()), ...allRecs(S.seals, new Set(), new Set()), ...catIds()])].filter((h) => pass(h) && qm(h));
@@ -1039,10 +1040,14 @@ html:has(#exom){overflow:hidden}
   }
   async function load(force) {
     if (loading) return; loading = true; err = ''; draw();
+    let quick = false;
     try {
+      const fr = window.gt.trState(); fr.catch(() => {});
+      const sv = !S && window.gt.saved ? window.gt.saved({ ch: 'tr:state' }).catch(() => null) : null;
       if (!DEF) { DEF = await window.gt.trDefs(); fillIcons(); }
-      S = await window.gt.trState(); Object.keys(memo).forEach((k) => delete memo[k]);
-    } catch (e) { err = 'Could not load triumphs: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
+      const o = sv && (await sv); if (o) { S = o.v; quick = true; draw(); }
+      S = await fr; Object.keys(memo).forEach((k) => delete memo[k]);
+    } catch (e) { if (!quick) err = 'Could not load triumphs: ' + String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     loading = false; draw();
   }
   s.addEventListener('click', (e) => {
@@ -1128,6 +1133,7 @@ html:has(#exom){overflow:hidden}
     guides: 'Raid, dungeon and exotic mission guides, encounter by encounter.',
     loadouts: 'Save full loadouts with subclass, mods and armor, then equip them in one click.',
     builds: 'Community builds you can import straight into your loadouts.',
+    weapons: 'God rolls, the Finder and the Wish list maker in one place.',
     godrolls: 'God rolls for every weapon and how close your copies are.',
     activity: 'Rotations, lost sectors, Xûr, bounties, vendors and your activity history.',
     finder: 'Look up any weapon or armor: perks, stats and where it drops.',
@@ -1142,7 +1148,7 @@ html:has(#exom){overflow:hidden}
     optimizer: 'Find the armor sets that hit the stats you want, with set bonuses and exotics.',
     wishmaker: 'Make your own wish lists of the rolls you want and share them.',
   };
-  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
+  const COL = { home: '#7ab8e8', vault: '#ceae33', guides: '#e8a53a', loadouts: '#7fb6e8', builds: '#e2675c', godrolls: '#b98cf0', weapons: '#b98cf0', activity: '#4fb6c9', finder: '#6aa6e0', clan: '#5fbf8f', triumphs: '#e8c74a', collections: '#5fb0d9', report: '#e5c158', targets: '#d36b8f', check: '#8fd16a', notes: '#c9a37a', organizer: '#9aa6b8', optimizer: '#7d8cf0', wishmaker: '#e07ab8' };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mono = (n) => String(n).split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const span = (ms) => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
@@ -1153,13 +1159,14 @@ html:has(#exom){overflow:hidden}
       + `<button class="hlv" data-hgo="rot" title="Open Rotations"><i class="hlk">Weekly reset</i><b>${span(wk - now)}</b><span>Featured raids, dungeons and Pantheon</span></button>`
       + `<button class="hlv${xur ? ' hxon' : ''}" data-hgo="xur" title="Open Xûr"><i class="hlk">Xûr</i><b>${xur ? 'Here now' : span(fri - now)}</b><span>${xur ? 'Leaves in ' + span(wk - now) : 'Until he arrives'}</span></button></div>`;
   };
-  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the top bar">Show on top bar</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
+  const barN = () => (document.documentElement.dataset.uin === 'orbit' ? 'menu' : 'top bar');
+  const card = (id, n, hid) => `<div class="hcard" data-ht="${esc(id)}" role="button" tabindex="0" style="--hc:${COL[id] || '#9aa6b8'}"><div class="hct"><span class="hmono">${esc(mono(n))}</span><h3>${esc(n)}</h3>${hid ? `<button type="button" class="hshow" data-hshow="${esc(id)}" title="Put ${esc(n)} back on the ${barN()}">Show on ${barN()}</button>` : ''}</div><p>${esc(DESC[id] || '')}</p><span class="go">Open &rsaquo;</span></div>`;
   const draw = () => {
     const L = (window.__gtnav && window.__gtnav.list ? window.__gtnav.list() : []).filter(([id]) => id !== 'hub' && id !== 'settings');
     const hid = L.filter((x) => x[2]), rest = L.filter((x) => !x[2]);
     s.innerHTML = `<div class="hhero"><div><h2>Pathfinder Tools</h2><p>Every tab, including the ones you've hidden.</p></div>${live()}<a class="hdisc" href="https://discord.gg/rJXsgHdcMY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.6 15.6 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.9 9.3 1.2 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.5-4.4-.8-8.3-2.9-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join our Discord</a></div>`
-      + `<div class="hhid"><div class="hsec"><h4>Hidden from your top bar</h4></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Nothing hidden. Tabs you hide in Settings, Appearance, Tabs end up here.</div>'}</div>`
-      + `<div class="hsec"><h4>On your top bar</h4></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
+      + `<div class="hhid"><div class="hsec"><h4>Hidden from your ${barN()}</h4></div>${hid.length ? `<div class="hgrid">${hid.map(([id, n]) => card(id, n, 1)).join('')}</div>` : '<div class="hempty">Nothing hidden. Tabs you hide in Settings, Appearance, Tabs end up here.</div>'}</div>`
+      + `<div class="hsec"><h4>On your ${barN()}</h4></div><div class="hgrid">${rest.map(([id, n]) => card(id, n, 0)).join('')}</div>`;
   };
   const openTab = (id) => { const nb = nav.querySelector('button[data-t="' + CSS.escape(id) + '"]'); if (nb) nb.click(); else if (window.show) window.show(id); window.scrollTo(0, 0); };
   s.addEventListener('click', (e) => {
@@ -1277,7 +1284,7 @@ html:has(#exom){overflow:hidden}
     if (!st.D || !st.S) return window.gtLoader ? window.gtLoader('Loading your collections', { slow: 'The first time, this downloads the collections list, so it can take a minute.' }) : '<div class="clempty">Loading your collections… the first time this downloads the collections list.</div>';
     const q = st.q.trim().toLowerCase();
     if (q.length >= 2) {
-      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && c.n.toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
+      const all = []; const walk = (h, d, trail) => { const n = st.D.node[h]; if (!n || d > 10) return; n.k.forEach((k) => { const c = st.D.col[k]; if (c && keep(k) && gtLh(c.n).toLowerCase().includes(q)) all.push(k); }); n.c.forEach((c) => walk(c, d + 1)); };
       walk(st.S.root, 0); walk(st.S.badges, 0);
       const list = [...new Set(all)].slice(0, 400);
       return list.length ? `<div class="clcrumb">${list.length}${list.length >= 400 ? '+' : ''} matching "${esc(st.q)}"</div><div class="clgrid">${list.map(item).join('')}</div>` : `<div class="clempty">Nothing in your collections matches "${esc(st.q)}".</div>`;
@@ -1304,8 +1311,15 @@ html:has(#exom){overflow:hidden}
   }
   async function load(force) {
     if (st.busy) return; st.busy = 1; st.err = ''; if (force) st.S = null; draw();
-    try { const [D, S] = await Promise.all([st.D ? Promise.resolve(st.D) : window.gt.colDefs(), window.gt.colState()]); st.D = D; st.S = S; CNT = {}; }
-    catch (e) { st.err = 'Could not load your collections: ' + clean(e); }
+    let quick = false;
+    try {
+      const fr = window.gt.colState(); fr.catch(() => {});
+      const sv = !force && !st.S && window.gt.saved ? window.gt.saved({ ch: 'col:state' }).catch(() => null) : null;
+      const D = st.D || (await window.gt.colDefs()); st.D = D;
+      const o = sv && (await sv); if (o) { st.S = o.v; CNT = {}; quick = true; draw(); }
+      st.S = await fr; CNT = {};
+    }
+    catch (e) { if (!quick) st.err = 'Could not load your collections: ' + clean(e); }
     st.busy = 0; draw();
   }
   const GEAR = /rifle|cannon|pistol|shotgun|bow|sword|glaive|launcher|machine gun|sidearm|submachine|trace|helmet|gauntlets|chest armor|leg armor|cloak|bond|mark|ornament/i;
@@ -1350,15 +1364,18 @@ html:has(#exom){overflow:hidden}
   const popH = (sz) => canPop() ? `<button type="button" class="mub mupop${M.popped ? ' on' : ''}" data-mua="popout" aria-pressed="${!!M.popped}" aria-label="${M.popped ? 'Close the pop-out player' : 'Pop out the player'}" title="${M.popped ? 'Close the pop-out player' : 'Pop out the player (stays on top of other windows)'}">${ic('popout', sz)}</button>` : '';
   const src = (s) => `${M.base}/music/${s.id}?tk=${encodeURIComponent(M.tk)}`;
   const cov = (s) => (s && s.c ? `${M.base}/music/c/${s.id}?tk=${encodeURIComponent(M.tk)}&v=${s.c}` : '');
+  const offH = () => (M.off ? '<p class="muoff">🔴 Music server offline. Playing the backup songs.</p>' : '');
   const song = () => M.songs.find((x) => x.id === M.cur) || null;
   const hue = (s) => { let h = 0; for (const c of String((s && s.t) || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const art = (s, cls) => { const u = cov(s); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${cls} mufake" style="--h:${hue(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>`; };
   const IC = {
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/>',
     prev: '<path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>', next: '<path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
     sh: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', rp: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    eq: '<path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3M2.5 14h5M9.5 8h5M16.5 16h5"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    up: '<path d="M7 14l5-5 5 5"/>', popout: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>', up: '<path d="M7 14l5-5 5 5"/>', popout: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="6" height="5" rx="1" fill="currentColor" stroke="none"/>', grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', heart: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/>', heartf: '<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6.1.2.4.2.5 0 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', list: '<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   };
   const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -1380,7 +1397,8 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 .mub.mupp{width:52px;height:52px;background:#fff;color:#111}.mub.mupp:hover{transform:scale(1.06);color:#000}
 :is(#gtmu,#music) .muvol{display:flex;align-items:center;gap:8px;margin-top:auto}:is(#gtmu,#music) .muvol .mu-rng{max-width:160px}
 :is(#gtmu,#music) .mulist{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
+#gtmuadm .musecpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}#gtmuadm .musecpick small{color:#8b8f97;font-size:12px;flex-basis:100%}#gtmuadm .musecb{display:inline-flex;vertical-align:-1px;margin-right:5px;color:#e8b84a}
+:is(#gtmu,#music) .muoff{margin:0 22px 8px;padding:6px 10px;border-radius:8px;background:rgba(220,60,60,.14);color:#ffb4b4;font-size:12.5px}:is(#gtmu,#music) .muhd{display:flex;align-items:center;gap:12px;padding:20px 22px 12px}:is(#gtmu,#music) .muhd h2{margin:0;font-size:22px;color:#fff;border:0!important;padding:0!important}:is(#gtmu,#music) .muhd small{color:#8b929c}:is(#gtmu,#music) .muhd .mub{margin-left:auto}
 :is(#gtmu,#music) .muq{padding:0 12px 16px;overflow:auto;flex:1}
 :is(#gtmu,#music) .mur{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto 54px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;cursor:pointer;color:#c9cdd4}
 :is(#gtmu,#music) .mur:hover{background:rgba(255,255,255,.06)}:is(#gtmu,#music) .mur.on{background:color-mix(in srgb,var(--g-accent,#1ed760) 8%,transparent)}:is(#gtmu,#music) .mur.on b{color:var(--g-accent,#1ed760)}
@@ -1426,13 +1444,13 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 .mulibh{margin:12px 10px 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7d8590}.mulibn{margin:6px 10px;font-size:12.5px;color:#7d8590;line-height:1.45}
 .mupf{display:flex;gap:6px;margin:10px 4px 0}.mupf input{flex:1;min-width:0;height:34px;margin:0!important}.mupf .g{height:34px}
 @media (max-width:1180px){#music .musplit{display:none}#music .mut{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:14px;height:auto}#music .mutn,#music .mutc{height:calc(100vh - 110px)}#music .mutsd{grid-column:1/-1}}
-@media (max-width:760px){#music .mut{grid-template-columns:1fr!important}#music .mutn{height:auto}#music .mutn .mubig{max-height:200px}#music .mutc{height:70vh}#music .muqs{width:100%}}
+@media (max-width:760px),(max-height:520px){#music .mut{grid-template-columns:1fr!important}#music .mutn{height:auto}#music .mutn .mubig{max-height:200px}#music .mutc{height:70vh}#music .muqs{width:100%}}
 /* add to a playlist */
 #mupop{position:fixed;z-index:9700;width:240px;max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#171a1f;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#c9cdd4;font-size:13.5px}
 #mupop b{display:block;margin:2px 4px 8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mupop p{margin:4px;color:#8b929c}
 #mupop button[data-mupt]{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer}#mupop button[data-mupt]:hover{background:rgba(255,255,255,.07)}#mupop button[data-mupt].on{color:var(--g-accent,#1ed760)}#mupop button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mupop form{display:flex;gap:6px;margin-top:8px}#mupop input{flex:1;min-width:0;height:32px;margin:0!important}#mupop .g{height:32px}
-#gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
+#gtmufab{position:fixed;right:110px;bottom:14px;z-index:44;width:36px;height:34px;display:flex;align-items:center;justify-content:center;background:#1d2026;color:#e6e7ea;border:1px solid #4a4d54;border-radius:18px;padding:0!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}#gtmufab:hover,#gtmufab.on{border-color:var(--g-accent,#8fb3d9);background:#26324a;color:var(--g-accent,#e6e7ea)}body.ovl #gtmufab{display:none}body:has(#vsheet .dp) #gtmufab{visibility:hidden}@media (max-width:760px),(max-height:520px){html.gtweb #gtmufab{bottom:calc(62px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%}}
 #gtmumini .mumart{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;cursor:pointer}
 #gtmumini .mumt{flex:1;min-width:0;cursor:pointer}#gtmumini .mumt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gtmumini .mumt small{display:block;font-size:11.5px;color:#9aa1ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gtmumini .mub{width:32px;height:32px}#gtmumini .mupop.on,#music .mupop.on,#gtmu .mupop.on{color:#c06bff}#gtmumini .mub.mupp{width:36px;height:36px}
@@ -1442,7 +1460,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 #gtmumini .mumgrip{flex:none;display:grid;place-items:center;width:18px;align-self:stretch;cursor:grab;color:#6f7680;touch-action:none;border-radius:6px}#gtmumini .mumgrip:hover{color:#fff;background:rgba(255,255,255,.06)}
 #gtmumini .mumrs{position:absolute;touch-action:none;z-index:2}#gtmumini .mumrs.e{top:0;right:0;width:7px;height:100%;cursor:ew-resize}#gtmumini .mumrs.c{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.28) 60%,transparent 60%,transparent 72%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.28) 82%,transparent 82%)}
 #gtmumini.sized .mumart{width:calc(var(--mh,60px) - 16px);height:calc(var(--mh,60px) - 16px)}#gtmumini.sized .mumt b{font-size:clamp(13px,calc(var(--mh,60px) / 4.2),18px)}#gtmumini.tight .mumv{display:none}
-@media (max-width:760px){:is(#gtmu,#music) .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}:is(#gtmu,#music) .munow{flex-direction:row;flex-wrap:wrap;padding:16px}:is(#gtmu,#music) .munow .mubig{width:96px}:is(#gtmu,#music) .muvol{display:none}#gtmumini .mumv{display:none}}
+@media (max-width:760px),(max-height:520px){:is(#gtmu,#music) .mup{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 32px)}:is(#gtmu,#music) .munow{flex-direction:row;flex-wrap:wrap;padding:16px}:is(#gtmu,#music) .munow .mubig{width:96px}:is(#gtmu,#music) .muvol{display:none}#gtmumini .mumv{display:none}}
 :root[data-anim="off"] .mub:hover{transform:none}
 /* Founder > Music player */
 #gtmuadm .mudz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px;border:2px dashed rgba(255,255,255,.18);border-radius:14px;text-align:center;cursor:pointer;color:#c9cdd4;transition:border-color .15s,background .15s}
@@ -1450,7 +1468,7 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
 #gtmuadm .mudz.over,#gtmuadm .mudz:hover{border-color:var(--g-accent,#1ed760);background:color-mix(in srgb,var(--g-accent,#1ed760) 6%,transparent)}
 #gtmuadm .mumeter{margin:12px 0;font-size:12.5px;color:#9aa1ab}#gtmuadm .mumeter div{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}#gtmuadm .mumeter i{display:block;height:100%;background:var(--g-accent,#1ed760)}
 #gtmuadm .muup{display:flex;flex-direction:column;gap:4px;margin:8px 0}#gtmuadm .muup div{font-size:12.5px;color:#c9cdd4}#gtmuadm .muup .bad{color:#ff9b93}#gtmuadm .muup .ok{color:#7fe0a3}
-#gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
+#gtmuadm .muar{display:grid;grid-template-columns:18px 40px minmax(0,1fr) minmax(0,.8fr) auto auto auto auto auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--g-line,#2b2e33);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
 #gtmuadm .muar.dragging{opacity:.4}#gtmuadm .muar.over{outline:2px dashed var(--g-accent,#1ed760)}
 #gtmuadm .muar .grip{cursor:grab;color:#6f7680;letter-spacing:-2px}#gtmuadm .muar .muth{width:40px;height:40px;border-radius:5px;object-fit:cover;cursor:pointer}
 #gtmuadm .muar input{height:32px;margin:0!important;font-size:13px;min-width:0}
@@ -1463,7 +1481,20 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--g-accent,#1ed760) var(
    full-screen player (big cover, seek, controls, up next). The phone-only parts are hidden on bigger screens. */
 :is(#gtmu,#music) .munow .mubig.mufake{display:grid!important;place-items:center}
 .mumbar,.mumchips,.mufullh,.mumnew{display:none}.mumbarw{display:contents}
-@media (max-width:760px){
+/* library chips (All songs, Favourites, playlists, + New) */
+.mumchips{gap:8px;overflow-x:auto;scrollbar-width:none!important;margin:2px -14px 0;padding:2px 24px 6px 14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.mumchips::-webkit-scrollbar{display:none!important}
+.mumchip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#e6e7ea;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;max-width:200px}
+.mumchip span{overflow:hidden;text-overflow:ellipsis}.mumchip svg{flex:none}.mumchip.on{background:var(--mua);color:var(--muon)}.mumchip:focus-visible{outline:2px solid var(--mua)}
+.mumnew{gap:8px;margin:2px 0 4px}.mumnew input{flex:1;min-width:0;height:38px;margin:0!important}.mumnew .g{height:38px}
+@media (max-width:1180px),(max-height:520px){.mumchips{display:flex}.mumnew:not([hidden]){display:flex}}
+/* tablets and small windows: the library is the row of buttons above the songs (it used to sit below the page, out of sight) */
+@media (min-width:761px) and (min-height:521px) and (max-width:1180px){#music .mutsd{display:none}#music .mumchips{margin:0;padding:2px 28px 10px 22px;flex:none}#music .mumnew{padding:0 22px 8px}#music .muctl{gap:4px}#music .muctl .mub{flex:none}#music .muctl .mub:not(.mupp){width:32px}}
+#music .mutlb .g{white-space:nowrap;flex:none}#music .mutlb{flex-wrap:wrap}
+/* list or grid: the two buttons next to the search box (gt.mu.vw, kept on this device) */
+#music .musrow{display:flex;align-items:center;gap:8px}#music .musrow .muqs{flex:0 1 auto;min-width:0}
+#music .muvw{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.07)}
+#music .muvw button{all:unset;box-sizing:border-box;display:grid!important;place-items:center;width:32px;height:28px;border-radius:7px!important;color:#9aa1ab;cursor:pointer}#music .muvw button:hover{color:#fff}#music .muvw button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;color:#fff}#music .muvw button:focus-visible{outline:2px solid var(--mua,var(--g-accent,#1ed760))}
+@media (max-width:760px),(max-height:520px){
 :is(#gtmu,#music,#gtmumini){--mua:var(--g-accent,#1ed760);--muon:var(--g-on-accent,#0a0d12)}
 input.mu-rng:hover{background:linear-gradient(90deg,var(--mua) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))!important}
 :is(#gtmu,#music) .mu-rng::-webkit-slider-thumb{opacity:1}
@@ -1495,11 +1526,6 @@ input.mu-rng:hover{background:linear-gradient(90deg,var(--mua) var(--p,0%),rgba(
 #music .mutlb .g[data-mupdel]{font-size:12px;padding:6px 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px;color:#c9cdd4}
 #music .mutlb .g[data-mupdel].bad{border-color:#ff6b61!important;color:#ff9b93}
 #music .muqs{width:100%;height:40px;border-radius:8px!important}
-/* library chips (All songs, Favourites, playlists, + New) */
-.mumchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -14px 0;padding:2px 14px 6px}.mumchips::-webkit-scrollbar{display:none}
-.mumchip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#e6e7ea;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;max-width:200px}
-.mumchip span{overflow:hidden;text-overflow:ellipsis}.mumchip svg{flex:none}.mumchip.on{background:var(--mua);color:var(--muon)}.mumchip:focus-visible{outline:2px solid var(--mua)}
-.mumnew:not([hidden]){display:flex;gap:8px;margin:2px 0 4px}.mumnew input{flex:1;min-width:0;height:38px;margin:0!important}.mumnew .g{height:38px}
 /* the bottom bar: what is playing, tap it for the full player */
 .mumbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9300;display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;height:58px;padding:0 6px 0 8px;border-radius:10px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(90deg,hsl(var(--h,210) 38% 22%),hsl(var(--h,210) 30% 15%));box-shadow:0 10px 30px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
 .mumbar .mumart{width:42px;height:42px;border-radius:5px;object-fit:cover}
@@ -1567,38 +1593,98 @@ body:has(#gtmu) :is(#gtnfab,#gtmufab,#gthfab,#gtfnfab){visibility:hidden}
 #gtmumini .mbr .mumv{display:flex;align-items:center;gap:4px;width:130px}
 #gtmumini .mub.muhf.on{color:#ff6a2b!important;border:0!important;background:none!important;box-shadow:none!important}
 #gtmumini .mub.on1{position:relative}#gtmumini .mub.on1::after{content:'1';position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;line-height:1}
-@media (min-width:761px){
-#gtmumini{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:72px!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.6fr) minmax(0,1fr);gap:16px;padding:0 16px!important;border-radius:0!important;border:0!important;border-top:1px solid rgba(255,255,255,.08)!important;background:rgba(10,12,16,.96)!important;box-shadow:0 -10px 30px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:mbin .22s ease-out}
-@keyframes mbin{from{transform:translateY(100%)}to{transform:none}}
+@media (min-width:761px) and (min-height:521px){
+/* a floating bar with round ends; each style draws its own edge and colours (beta.css) */
+#gtmumini{left:14px!important;right:14px!important;top:auto!important;bottom:12px!important;width:auto!important;height:72px!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.6fr) minmax(0,1fr);gap:16px;padding:0 20px 0 12px!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.12);background:rgba(12,14,19,.94);box-shadow:0 18px 44px -10px rgba(0,0,0,.75),0 4px 14px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:mbin .22s ease-out}
+#gtmumini .mbart .mumart{border-radius:15px!important}
+@keyframes mbin{from{transform:translateY(calc(100% + 12px))}to{transform:none}}
 :root[data-anim=off] #gtmumini{animation:none}
-body:has(#gtmumini) main{padding-bottom:80px}
-body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-74px)}
+body:has(#gtmumini) main{padding-bottom:94px}
+body:has(#gtmumini) #vnote#vnote{bottom:96px!important}
+/* Orbit: the music player is the top row of the tab dock, so the two are one piece. It takes its width from the dock (anchor);
+   a browser that can't do that gets a separate rounded bar just above the tabs. The corner buttons stay down beside the dock. */
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini):not(.ovl){padding-bottom:calc(186px * var(--dk))}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini):not(.ovl)::after{height:calc(200px * var(--dk))}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) #gtmumini{left:0!important;right:0!important;margin:0 auto;bottom:calc(106px * var(--dk))!important;width:min(1180px,calc(100vw - 64px))!important;height:calc(64px * var(--dk))!important;padding:0 calc(16px * var(--dk)) 0 calc(10px * var(--dk))!important;border:1px solid var(--b-line2);background:var(--dockbg);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);animation-name:mbor}
+@keyframes mbor{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) #gtmumini>div{zoom:var(--dk)}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) :is(#gtmp,#gtpfm,#vnote#vnote,#gtse){bottom:calc(180px * var(--dk))!important}
+@supports (width:anchor-size(--pfdock width)){
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) header.gtbar{anchor-name:--pfdock;min-width:calc(min(820px,100vw - 64px) / var(--dk))!important}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) header.gtbar::before{border-radius:0 0 26px 26px;border-top-color:rgba(255,255,255,.07);box-shadow:0 26px 60px -12px rgba(0,0,0,.8)}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) #gtmumini{width:anchor-size(--pfdock width)!important;bottom:calc(96px * var(--dk))!important;border-bottom:0;border-radius:calc(26px * var(--dk)) calc(26px * var(--dk)) 0 0!important;box-shadow:0 1px 0 rgba(255,255,255,.1) inset!important}
 }
-@media (min-width:761px) and (max-width:1000px){#gtmumini .mbr .mumv{width:90px}#gtmumini .mbb{gap:2px}}
-/* phones: like Spotify's, a rounded bar tinted with the song's colour sitting just above the tab bar; the whole bar opens the
-   full player, with the heart and play/pause on the right and a thin progress line along its bottom edge */
-@media (max-width:760px){
-#gtmumini{touch-action:pan-x;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;height:64px!important;padding:0 8px 0 10px!important;border-radius:12px!important;border:0!important;cursor:pointer;background:linear-gradient(90deg,hsl(var(--h,210) 40% 24%),hsl(var(--h,210) 32% 16%))!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;-webkit-tap-highlight-color:transparent;animation:mbup .2s ease-out;transition:background .4s}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:none}
+body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-84px)}
+}
+/* a small window: Orbit's dock needs the width, so the corner buttons go above it */
+@media (min-width:761px) and (min-height:521px) and (max-width:1250px){
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) header.gtbar{max-width:calc(100vw - 64px)!important}
+:root[data-ui="beta"][data-uin="orbit"]:not(.gtnarrow) body:has(#gtmumini) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-156px)}
+}
+@media (min-width:761px) and (min-height:521px) and (max-width:1000px){#gtmumini .mbr .mumv{width:90px}#gtmumini .mbb{gap:2px}}
+/* phones and small windows: the same floating bar with round ends and each style's own colours and edge (beta.css), with fewer
+   buttons. The whole bar opens the full player; the progress is a thin line along its bottom edge */
+@media (max-width:760px),(max-height:520px){
+#gtmumini{touch-action:pan-x;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;height:68px!important;padding:0 14px 0 10px!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.12);cursor:pointer;background:rgba(12,14,19,.96);box-shadow:0 18px 44px -10px rgba(0,0,0,.75),0 4px 14px rgba(0,0,0,.35)!important;-webkit-tap-highlight-color:transparent;animation:mbup .2s ease-out}
+:root[data-ui="beta"][data-uin="orbit"] :is(#gtmumini,#music .mumbar,#gtmu .mumbar){border:1px solid var(--b-line2);background:var(--dockbg);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
 @keyframes mbup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 :root[data-anim=off] #gtmumini{animation:none}
 #gtmumini:active{filter:brightness(.92)}
-#gtmumini .mbl{gap:12px}#gtmumini .mbart .mumart{width:44px!important;height:44px!important;border-radius:6px}
+#gtmumini .mbl{gap:12px}#gtmumini .mbart .mumart{width:46px!important;height:46px!important;border-radius:15px}
 #gtmumini .mumt{flex:1}#gtmumini .mumt b{font-size:14.5px;font-weight:600;line-height:1.3}#gtmumini .mumt small{font-size:12.5px;line-height:1.35;margin-top:1px;color:rgba(255,255,255,.72)}#gtmumini .mumt:hover b{text-decoration:none}
 #gtmumini .mbl .muhf{flex:none;width:40px!important;height:40px!important;color:#fff}
-#gtmumini .mbb{gap:0}#gtmumini .mbb .mub:not(.mupp),#gtmumini .mbp span,#gtmumini .mbr{display:none!important}
-#gtmumini .mub.mupp{width:44px!important;height:44px!important;background:none!important;color:#fff!important;border:0!important;box-shadow:none!important}#gtmumini .mub.mupp svg{width:22px;height:22px}
-#gtmumini .mbp{position:absolute;left:12px;right:12px;bottom:3px;max-width:none;pointer-events:none}
-#gtmumini .mbp .mumprog,#gtmumini .mbp .mumprog:hover{height:2px!important;border-radius:1px;background:rgba(255,255,255,.22)}#gtmumini .mbp .mumprog i{background:#fff!important}
+#gtmumini .mbb{gap:2px}#gtmumini .mbb :is([data-mua=sh],[data-mua=rp]),#gtmumini .mbp span,#gtmumini .mbr{display:none!important}#gtmumini .mub[data-mua=prev]{display:grid!important}
+#gtmumini .mub.mupp{width:40px!important;height:40px!important;background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important}#gtmumini .mub.mupp svg{width:18px;height:18px}
+#gtmumini .mbp{position:absolute;left:26px;right:26px;width:auto;bottom:4px;max-width:none;pointer-events:none}
+#gtmumini .mbp .mumprog,#gtmumini .mbp .mumprog:hover{height:2px!important;border-radius:1px;background:rgba(255,255,255,.18)}
 /* the website's tab bar along the bottom: the player bars sit just above it instead of on top of it */
 body:has(#gtw-tabs) #gtmumini,body:has(#gtw-tabs) #music .mumbar{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
-#music .mumbar{height:64px;padding:0 8px 0 10px;border-radius:12px;gap:12px;grid-template-columns:44px minmax(0,1fr) auto auto}#music .mumbar .mumart{width:44px;height:44px;border-radius:6px}#music .mumbar b{font-size:14.5px;line-height:1.3}#music .mumbar small{font-size:12.5px}
+#music .mumbar{height:68px;box-sizing:border-box;padding:0 14px 0 10px;border-radius:26px;gap:2px;grid-template-columns:46px minmax(0,1fr) repeat(4,auto)}#music .mumbar .mumart{width:46px;height:46px;border-radius:15px}#music .mumbar .mumart+div{padding:0 6px 0 10px;min-width:0}#music .mumbar .mumbp{left:26px;right:26px;bottom:4px}#music .mumbar b{font-size:14.5px;line-height:1.3}#music .mumbar small{font-size:12.5px}
 body:has(#gtw-tabs):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-80px)!important}
 body:has(#gtmumini) main{padding-bottom:84px}
-:is(#music,#gtmu) .mumbar .mub.mupp{border:0!important;box-shadow:none!important;background:none!important;color:#fff!important}
+:is(#music,#gtmu) .mumbar .mub.mupp{background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important}:is(#music,#gtmu) .mumbar .mub.mupp svg{width:18px;height:18px}
+:is(#music,#gtmu) .mumbar .mub{border-radius:50%!important;padding:0!important;min-width:0!important}:is(#music,#gtmu) .mumbar .mub:not(.mupp){width:38px;border:0!important;background:none!important;box-shadow:none!important}
 /* the website's "Install Pathfinder" card (install.js) stacks above the player bar, and Notes/Help above both */
 body:has(#gtw-tabs):has(#gtmumini,#music.on .mumbar) #gtinstb{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
 body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#gthfab,#gtfnfab){transform:translateY(-172px)!important}
 }
+/* a small window with a bit more room gets shuffle, repeat, the equalizer, the pop-out and stop back */
+@media (min-width:600px) and (max-width:760px),(min-width:600px) and (max-height:520px){
+#gtmumini{grid-template-columns:minmax(0,1fr) auto auto!important;gap:10px!important}
+#gtmumini .mbb :is([data-mua=sh],[data-mua=rp]){display:grid!important}#gtmumini .mbr{display:flex!important}
+}
+/* the grid view: cover tiles */
+#music .mut[data-vw="grid"] .mutl{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;align-content:start}
+#music .mut[data-vw="grid"] .mutl>:is(.mufind,.muempty){grid-column:1/-1}
+#music .mut[data-vw="grid"] .mur{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 10px;border-radius:12px;background:rgba(255,255,255,.045);min-width:0}
+#music .mut[data-vw="grid"] .mur .muth{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+#music .mut[data-vw="grid"] .mur .muth.mufake svg{width:34%;height:34%}
+#music .mut[data-vw="grid"] .mur>div{min-width:0}#music .mut[data-vw="grid"] .mur>div small{padding-right:40px}
+#music .mut[data-vw="grid"] .mur>i{display:none}#music .mut[data-vw="grid"] .mur>em{display:block;position:absolute;right:10px;bottom:11px;font-size:12px}
+#music .mut[data-vw="grid"] .muacts{position:absolute;top:13px;right:13px;padding:2px;border-radius:999px;background:rgba(10,11,20,.72);opacity:0;transition:opacity .15s}
+#music .mut[data-vw="grid"] .mur:is(:hover,:focus-visible,:focus-within) .muacts,#music .mut[data-vw="grid"] .muacts:has(.muhf.on){opacity:1}
+@media (max-width:760px),(max-height:520px),(hover:none){#music .mut[data-vw="grid"] .muacts{opacity:1}#music .mut[data-vw="grid"] .muacts .mub{opacity:1;width:32px;height:32px}}
+/* the full-screen player covers the whole phone: the app's top bar sat over its Close button */
+@media (max-width:760px),(max-height:520px){body:has(#music.on .mufull) :is(header.gtbar,#gtw-tabs,#gtinstb,#gtnfab,#gthfab,#gtfnfab,#gtmufab){visibility:hidden!important}}
+/* phones: search box full width with the switch beside it, a round play button, and a sideways full-screen player */
+@media (max-width:760px),(max-height:520px){#music .mutlh{flex-wrap:nowrap}#music .musrow .muqs{flex:1;width:auto}#music .muvw button{width:36px;height:34px}#music .mutlb .g[data-muplay=list]{border-radius:50%!important;align-content:center;justify-content:center;line-height:0}}
+@media (max-height:520px) and (min-width:600px){:is(#gtmu,#music) .mufull .munow{display:grid!important;grid-template-columns:min(52vh,260px) minmax(0,1fr);gap:8px 22px;align-content:start}:is(#gtmu,#music) .mufull .munow>:is(.mufullh,.muup2){grid-column:1/-1}:is(#gtmu,#music) .mufull .munow .mubig{width:100%!important;grid-row:2/span 3;margin:0}:is(#gtmu,#music) .mufull .munow>:is(.mubar,.muctl){grid-column:2}}
+/* the equalizer (EQ button in the player) */
+.mub.mueqb{flex:none}#music .muvol .mueqb,#gtmu .muvol .mueqb{margin-left:auto;display:inline-flex;align-items:center;gap:7px;width:auto;height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.07)}:is(#music,#gtmu) .muvol .mueqb:hover{transform:none;background:rgba(255,255,255,.13)}
+:is(#gtmu,#music) .mufullh .mueqb{justify-self:end}
+#mueq{position:fixed;z-index:9710;box-sizing:border-box;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:16px 18px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--b-acc,#7ab8e8) 40%,rgba(255,255,255,.12));background:linear-gradient(160deg,color-mix(in srgb,var(--b-acc,#7ab8e8) 13%,#14161c),#111319 55%);box-shadow:0 26px 70px rgba(0,0,0,.7),0 0 40px -14px var(--b-acc,#7ab8e8);color:#c9cdd4;font-size:13.5px}
+#mueq .eqh{display:flex;align-items:center;gap:10px;margin:0 0 12px}#mueq .eqh h3{margin:0;padding:0!important;border:0!important;font-size:18px;color:#fff}#mueq .eqh small{flex:1;min-width:0;color:#9aa1ab;font-size:12.5px}
+#mueq .eqx{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#cfd3da;cursor:pointer}#mueq .eqx:hover{background:rgba(255,255,255,.1);color:#fff}
+#mueq .eqsw{all:unset;box-sizing:border-box;flex:none;position:relative;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.18);cursor:pointer;transition:background .15s}#mueq .eqsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}#mueq .eqsw[aria-checked=true]{background:var(--b-acc,#7ab8e8)}#mueq .eqsw[aria-checked=true]::after{transform:translateX(20px)}#mueq :is(.eqsw,.eqp,.eqx):focus-visible{outline:2px solid #fff;outline-offset:2px}
+#mueq .eqps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#mueq .eqp{all:unset;box-sizing:border-box;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:#cfd3da;background:rgba(255,255,255,.07);cursor:pointer}#mueq .eqp:hover{background:rgba(255,255,255,.14);color:#fff}#mueq .eqp.on{background:var(--b-acc,#7ab8e8);color:var(--g-on-accent,#15171b)}
+#mueq .eqg{position:relative;height:96px;margin:0 0 6px;border-radius:12px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.09)) 0 50%/100% 1px no-repeat,rgba(0,0,0,.3)}#mueq .eqg :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%;display:block}
+#mueq .eqb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}#mueq .eqb label{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;font-size:11.5px;color:#9aa1ab;font-variant-numeric:tabular-nums}#mueq .eqb b{font-size:12px;font-weight:650;color:#fff}
+#mueq .eqb input{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;box-sizing:border-box;width:26px!important;height:140px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 50% 50%/14px 2px no-repeat,linear-gradient(0deg,var(--b-acc,#7ab8e8) var(--p,50%),rgba(255,255,255,.17) var(--p,50%)) 50% 0/4px 100% no-repeat!important;cursor:ns-resize;touch-action:none;outline:none}
+#mueq .eqb input::-webkit-slider-runnable-track{background:none;border:0}#mueq .eqb input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--b-acc,#7ab8e8) 60%,transparent),0 3px 8px rgba(0,0,0,.6)}#mueq .eqb input::-moz-range-track{background:none}#mueq .eqb input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff}#mueq .eqb input:focus-visible::-webkit-slider-thumb{outline:2px solid #fff;outline-offset:3px}
+#mueq.off :is(.eqg,.eqb){opacity:.5}#mueq .eqf{margin:12px 0 0;color:#8f96a1;font-size:12.5px;line-height:1.45}
+@media (max-width:760px),(max-height:520px){#mueq{left:0!important;right:0;top:auto!important;bottom:0;width:100%;max-height:92vh;border-radius:20px 20px 0 0;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px))}#mueq .eqps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px}#mueq .eqp{flex:none;padding:9px 14px}#mueq .eqb label{font-size:10.5px}#mueq .eqb b{font-size:11px}}
+@media (max-height:520px){#mueq .eqg{display:none}#mueq .eqb input{height:96px!important}}
 `;
   document.head.appendChild(css);
 
@@ -1643,6 +1729,107 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
       navigator.mediaSession.setActionHandler('previoustrack', prev); navigator.mediaSession.setActionHandler('nexttrack', () => next(false));
     } catch (e) {   }
   }
+  const EQF = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], EQL = ['32', '64', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'], EQQ = 1.1;
+  const EQP = [['flat', 'Flat', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ['bass', 'Bass boost', [6, 6, 4.5, 2, 0, 0, 0, 0, 0, 0]], ['deep', 'Deep bass', [8, 5, 1.5, -1, -1, 0, 0, 0, 0, 0]], ['treble', 'Treble boost', [0, 0, 0, 0, 0, 0.5, 2, 4, 5, 5.5]],
+    ['vocal', 'Vocals', [-3, -2, -1, 1, 3, 4, 3.5, 2, 0, -1]], ['rock', 'Rock', [4.5, 3.5, 2, 0, -1.5, -1, 1, 3, 4, 4]], ['hip', 'Hip-hop', [6, 5, 2, 2.5, -1, -1, 1, 0, 2, 3]], ['edm', 'Electronic', [5, 4.5, 1, 0, -2, 1, 0.5, 1.5, 4, 5]],
+    ['ac', 'Acoustic', [3, 3, 2, 1, 1.5, 1.5, 2.5, 2.5, 2, 1]], ['small', 'Small speakers', [-6, -2, 4, 4, 1.5, 0, 1, 2.5, 3, 2]], ['night', 'Late night', [-5, -4, -2, 0, 1.5, 2, 1.5, 0, -2, -3]]];
+  const eqN = (a) => (Array.isArray(a) && a.length === 10 ? a.map((x) => Math.max(-12, Math.min(12, Math.round((Number(x) || 0) * 2) / 2))) : null);
+  const EQ = (() => { let o = {}; try { o = JSON.parse(ls('gt.mu.eq') || '{}') || {}; } catch (e) {   } const c = eqN(o.c), p = EQP.find((x) => x[0] === o.p); return { on: !!o.on, c, p: p ? p[0] : c ? 'own' : 'flat' }; })();
+  const eqG = () => (EQ.p === 'own' && EQ.c ? EQ.c : (EQP.find((x) => x[0] === EQ.p) || EQP[0])[2]);
+  const eqSave = () => ls('gt.mu.eq', JSON.stringify({ on: EQ.on ? 1 : 0, p: EQ.p, c: EQ.c }));
+  let EC = null;
+  if (EQ.on) A.crossOrigin = 'anonymous';
+  function eqDb(f, g) {
+    let db = 0; const w = (2 * Math.PI * f) / 48000, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+    g.forEach((v, i) => {
+      if (!v) return; const K = 10 ** (v / 40), w0 = (2 * Math.PI * EQF[i]) / 48000, al = Math.sin(w0) / (2 * EQQ), b = -2 * Math.cos(w0);
+      const m = (x, z) => (x + b * c1 + z * c2) ** 2 + (b * s1 + z * s2) ** 2;
+      db += 10 * Math.log10(m(1 + al * K, 1 - al * K) / m(1 + al / K, 1 - al / K));
+    });
+    return db;
+  }
+  const eqX = (t) => 25 * 720 ** t;
+  function eqPeak(g) { let m = 0; for (let i = 0; i <= 90; i++) m = Math.max(m, eqDb(eqX(i / 90), g)); return m; }
+  function eqApply() {
+    if (!EC) return; const g = EQ.on ? eqG() : EQP[0][2], t = EC.x.currentTime;
+    EC.f.forEach((n, i) => n.gain.setTargetAtTime(g[i], t, 0.03));
+    EC.pre.gain.setTargetAtTime(10 ** ((-0.6 * eqPeak(g) - EC.mk) / 20), t, 0.03);
+  }
+  function eqBuild() {
+    if (EC) return true; const AC = window.AudioContext || window.webkitAudioContext; if (!AC || A.crossOrigin !== 'anonymous') return false;
+    try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {   }
+      const x = new AC({ latencyHint: 'playback' }), s = x.createMediaElementSource(A), pre = x.createGain(), an = x.createAnalyser(), lim = x.createDynamicsCompressor();
+      const f = EQF.map((h) => { const n = x.createBiquadFilter(); n.type = 'peaking'; n.frequency.value = h; n.Q.value = EQQ; return n; });
+      lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.15;
+      an.fftSize = 2048; an.smoothingTimeConstant = 0.8;
+      [s, pre, ...f, lim, an, x.destination].reduce((a, b) => { a.connect(b); return b; });
+      EC = { x, pre, f, an, mk: 1.14 };
+      eqApply();
+    } catch (e) { return false; }
+    return true;
+  }
+  const eqWake = () => { if (EC && EC.x.state !== 'running') EC.x.resume().catch(() => {}); };
+  A.addEventListener('play', () => { if (EQ.on) eqBuild(); eqWake(); eqDraw0(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !A.paused) eqWake(); if (!document.hidden) eqDraw0(); });
+  document.addEventListener('pointerdown', () => { if (EC && !A.paused) eqWake(); }, true);
+  function eqOn(on) {
+    EQ.on = on; eqSave();
+    if (on && A.crossOrigin !== 'anonymous') {
+      A.crossOrigin = 'anonymous'; const s = song();
+      if (s && A.src) { const at = A.currentTime, was = !A.paused; A.addEventListener('loadedmetadata', () => { if (at > 0.5) A.currentTime = at; }, { once: true }); A.src = src(s); if (was) A.play().catch(() => {}); }
+    } else if (on && !A.paused) { eqBuild(); eqWake(); }
+    eqApply();
+  }
+  const eqBtn = (label, sz) => `<button type="button" class="mub mueqb${EQ.on ? ' on' : ''}" data-mua="eq" aria-haspopup="dialog" aria-expanded="${!!document.getElementById('mueq')}" aria-label="Equalizer" title="Equalizer">${ic('eq', sz || 16)}${label ? '<span>Equalizer</span>' : ''}</button>`;
+  const eqV = (v) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + String(Math.abs(v));
+  function eqCurve() {
+    const g = eqG(), pt = []; for (let i = 0; i <= 80; i++) pt.push((i * 5) + ',' + (48 - Math.max(-14, Math.min(14, eqDb(eqX(i / 80), g))) * 3.1).toFixed(1));
+    return `<path d="M0,48 L${pt.join(' L')} L400,48 Z" style="fill:var(--b-acc,#7ab8e8);fill-opacity:.2"/><polyline points="${pt.join(' ')}" style="fill:none;stroke:var(--b-acc,#7ab8e8);stroke-width:2.5px" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  }
+  function eqRef() {
+    const p = document.getElementById('mueq'); if (!p) return; const g = eqG();
+    p.classList.toggle('off', !EQ.on); const sw = p.querySelector('.eqsw'); sw.setAttribute('aria-checked', EQ.on);
+    p.querySelector('.eqg svg').innerHTML = eqCurve();
+    p.querySelectorAll('[data-eqb]').forEach((r, i) => { if (Number(r.value) !== g[i]) r.value = g[i]; r.style.setProperty('--p', ((g[i] + 12) / 24) * 100 + '%'); r.setAttribute('aria-valuetext', eqV(g[i]) + ' dB'); r.parentElement.querySelector('b').textContent = eqV(g[i]); });
+    p.querySelectorAll('[data-eqp]').forEach((b) => { const on = b.dataset.eqp === EQ.p; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.mueqb').forEach((b) => b.classList.toggle('on', EQ.on));
+    eqDraw0();
+  }
+  function eqClose(back) { const p = document.getElementById('mueq'); if (!p) return; p.remove(); document.querySelectorAll('.mueqb').forEach((b) => b.setAttribute('aria-expanded', 'false')); if (back) { const b = [...document.querySelectorAll('.mueqb')].find((x) => x.offsetParent); if (b) b.focus(); } }
+  function eqOpen(btn) {
+    if (document.getElementById('mueq')) { eqClose(); return; }
+    const p = document.createElement('div'); p.id = 'mueq'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Equalizer');
+    p.innerHTML = `<div class="eqh"><h3>Equalizer</h3><small>Saved on this device</small><button type="button" class="eqsw" role="switch" data-mua="eqsw" aria-checked="${EQ.on}" aria-label="Equalizer on or off"></button><button type="button" class="eqx" data-mua="eqx" aria-label="Close" title="Close">${ic('x', 16)}</button></div>
+<div class="eqps" role="group" aria-label="Ready-made sounds">${EQP.map((x) => `<button type="button" class="eqp" data-eqp="${x[0]}">${x[1]}</button>`).join('')}<button type="button" class="eqp" data-eqp="own">My sound</button></div>
+<div class="eqg" aria-hidden="true"><canvas></canvas><svg viewBox="0 0 400 96" preserveAspectRatio="none"></svg></div>
+<div class="eqb">${EQL.map((l, i) => `<label data-notr><b>0</b><input type="range" data-eqb="${i}" min="-12" max="12" step="0.5" aria-orientation="vertical" aria-label="${l} Hz"><span>${l}</span></label>`).join('')}</div>
+<p class="eqf">Bass is on the left, treble on the right. Move any slider and it's kept as My sound. Double-click a slider to put it back to 0.</p>`;
+    document.body.appendChild(p); eqRef(); eqPlace(btn); document.querySelectorAll('.mueqb').forEach((b) => b.setAttribute('aria-expanded', 'true'));
+    p.querySelector('.eqsw').focus({ preventScroll: true });
+  }
+  function eqPlace(btn) {
+    const p = document.getElementById('mueq'), r = btn && btn.getBoundingClientRect(); if (!p || !r) return; const w = p.offsetWidth, h = p.offsetHeight;
+    const bar = btn.closest('#gtmumini');
+    const m = btn.closest('.munow'), q = m && m.getBoundingClientRect();
+    if (q && q.right + 12 + w < innerWidth - 8) { p.style.left = q.right + 12 + 'px'; p.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.bottom - h)) + 'px'; return; }
+    p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    p.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top > h + 18 ? (bar ? bar.getBoundingClientRect().top : r.top) - h - 10 : r.bottom + 10)) + 'px';
+  }
+  window.addEventListener('resize', () => { const b = [...document.querySelectorAll('.mueqb')].find((x) => x.offsetParent); if (document.getElementById('mueq')) { if (b) eqPlace(b); else eqClose(); } });
+  let eqR = 0;
+  function eqDraw0() { if (!eqR) eqR = requestAnimationFrame(eqTick); }
+  function eqTick() {
+    eqR = 0; const c = document.querySelector('#mueq canvas'); if (!c) return; const g = c.getContext('2d'), W = c.clientWidth, H = c.clientHeight;
+    if (!W) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g.clearRect(0, 0, W, H);
+    if (!EC || !EQ.on || A.paused || document.hidden || document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const d = EC.d || (EC.d = new Uint8Array(EC.an.frequencyBinCount)), n = 48, hz = EC.x.sampleRate / EC.an.fftSize; EC.an.getByteFrequencyData(d);
+    g.fillStyle = 'rgba(255,255,255,.17)';
+    for (let i = 0; i < n; i++) { const a = Math.max(1, Math.floor(eqX(i / n) / hz)), b = Math.max(a + 1, Math.ceil(eqX((i + 1) / n) / hz)); let m = 0; for (let j = a; j < b && j < d.length; j++) m = Math.max(m, d[j]); const y = (m / 255) * H * 0.95; g.fillRect((i * W) / n + 1, H - y, W / n - 2, y); }
+    eqDraw0();
+  }
+  function eqSet(i, v) { const g = eqG().slice(); g[i] = v; EQ.c = eqN(g); EQ.p = 'own'; if (!EQ.on) eqOn(true); else { eqSave(); eqApply(); } eqRef(); }
+  document.addEventListener('dblclick', (e) => { const r = e.target.closest && e.target.closest('#mueq [data-eqb]'); if (r) eqSet(Number(r.dataset.eqb), 0); });
   function prog() {
     const d = A.duration || (song() && song().d) || 0, t = A.currentTime || 0, p = d ? (t / d) * 100 : 0;
     document.querySelectorAll('[data-museek]').forEach((r) => { if (!M.seek) { r.max = String(d || 1); r.value = String(t); r.style.setProperty('--p', p + '%'); } });
@@ -1658,9 +1845,10 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
       const o = JSON.parse(localStorage.getItem(LIBK) || '{}') || {};
       return {
         fav: Array.isArray(o.fav) ? o.fav.filter((x) => SID.test(x)) : [],
+        sa: o.sa ? 1 : 0,
         pl: Array.isArray(o.pl) ? o.pl.filter((p) => p && typeof p.n === 'string' && Array.isArray(p.s)).slice(0, 50).map((p) => ({ id: /^[a-z0-9]{4,12}$/.test(p.id) ? p.id : rid(), n: p.n.slice(0, 40), s: p.s.filter((x) => SID.test(x)) })) : [],
       };
-    } catch (e) { return { fav: [], pl: [] }; }
+    } catch (e) { return { fav: [], pl: [], sa: 0 }; }
   }
   const saveLib = (L) => { try { localStorage.setItem(LIBK, JSON.stringify(L)); } catch (e) {   } };
   const isFav = (id) => lib().fav.includes(id);
@@ -1668,9 +1856,10 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
     const L = lib(), have = new Set(M.songs.map((x) => x.id));
     if (v === 'fav') return L.fav.filter((id) => have.has(id));
     if (v && v.startsWith('pl:')) { const p = L.pl.find((x) => x.id === v.slice(3)); return p ? p.s.filter((id) => have.has(id)) : []; }
-    return M.songs.map((x) => x.id);
+    if (v === 'sec') return M.songs.filter((x) => x.sec).map((x) => x.id);
+    return (L.sa ? M.songs : M.songs.filter((x) => !x.sec)).map((x) => x.id);
   }
-  const viewName = (v) => (v === 'fav' ? 'Favourites' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
+  const viewName = (v) => (v === 'fav' ? 'Favourites' : v === 'sec' ? 'Secret' : v && v.startsWith('pl:') ? ((lib().pl.find((x) => x.id === v.slice(3)) || {}).n || 'Playlist') : 'All songs');
   function playOrder() { const ids = viewIds(M.ctx || 'all'); return ids.length && (!M.cur || ids.includes(M.cur)) ? ids : order(); }
   M.view = 'all'; M.ctx = 'all'; M.q = ''; M.fq = '';
   const volH = () => `<button type="button" class="mub" data-mua="mute" aria-label="${muted || A.volume === 0 ? 'Unmute' : 'Mute'}">${ic(muted || A.volume === 0 ? 'mute' : 'vol')}</button><input type="range" class="mu-rng" data-muvol min="0" max="1" step="0.01" value="${muted ? 0 : A.volume}" style="--p:${(muted ? 0 : A.volume) * 100}%" aria-label="Volume">`;
@@ -1692,29 +1881,29 @@ body:has(#gtw-tabs):has(#gtinstb):has(#gtmumini,#music.on .mumbar) :is(#gtnfab,#
   }
   function nowH() {
     const s = song(), d = A.duration || (s && s.d) || 0;
-    return `<div class="mufullh"><button type="button" class="mub" data-mua="unfull" aria-label="Close the player">${ic('down', 26)}</button><span><small>Playing from</small><b>${esc(viewName(M.ctx || 'all'))}</b></span><span></span></div>${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
-<div><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
+    return `<div class="mufullh"><button type="button" class="mub" data-mua="unfull" aria-label="Close the player">${ic('down', 26)}</button><span><small>Playing from</small><b>${esc(viewName(M.ctx || 'all'))}</b></span>${eqBtn(0, 20)}</div>${s ? art(s, 'mubig') : `<span class="mubig mufake" style="--h:210">${ic('note', 64)}</span>`}
+<div${s ? ' data-notr' : ''}><h3>${s ? esc(s.t) : 'Nothing playing'}</h3><small>${s ? esc(s.a || 'Unknown artist') : M.songs.length ? 'Pick a song, or press play' : ''}</small></div>
 <div class="mubar"><span data-mut>${fmt(A.currentTime)}</span><input type="range" class="mu-rng" data-museek min="0" max="${d || 1}" step="0.5" value="${A.currentTime || 0}" style="--p:${d ? (A.currentTime / d) * 100 : 0}%" aria-label="Song position"><span data-mud>${fmt(d)}</span></div>
 <div class="muctl"><button type="button" class="mub${M.shuffle ? ' on' : ''}" data-mua="sh" aria-label="Shuffle" aria-pressed="${M.shuffle}" title="Shuffle">${ic('sh')}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev')}</button>${ppH(1)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next')}</button><button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}" title="Repeat: ${M.rep === 'one' ? 'this song' : M.rep === 'all' ? 'all songs' : 'off'}">${ic('rp')}</button>${s ? `<button type="button" class="mub muhf${isFav(s.id) ? ' on' : ''}" data-mufav="${s.id}" aria-label="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}" title="${isFav(s.id) ? 'Remove from favourites' : 'Add to favourites'}">${ic(isFav(s.id) ? 'heartf' : 'heart')}</button>` : ''}${popH()}</div>
-${upNextH()}<div class="muvol">${volH()}</div>`;
+${upNextH()}<div class="muvol">${volH()}${eqBtn(1)}</div>`;
   }
-  const mob = () => window.matchMedia('(max-width:760px)').matches;
+  const mob = () => window.matchMedia('(max-width:760px),(max-height:520px)').matches;
   function barH() {
     const s = song(); if (!s) return '';
     const d = A.duration || s.d || 0, p = d ? (A.currentTime / d) * 100 : 0, fav = isFav(s.id);
-    return `<div class="mumbar" data-mua="full" role="button" tabindex="0" aria-label="Open the player" style="--h:${hue(s)}">${art(s, 'mumart')}<div><b>${esc(s.t)}</b><small>${esc(s.a || 'Unknown artist')}</small></div><button type="button" class="mub muhf${fav ? ' on' : ''}" data-mufav="${s.id}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ic(fav ? 'heartf' : 'heart', 20)}</button>${ppH(0).replace(ic(A.paused ? 'play' : 'pause', 16), ic(A.paused ? 'play' : 'pause', 22))}<div class="mumbp"><i style="width:${p}%"></i></div></div>`;
+    return `<div class="mumbar" data-mua="full" role="button" tabindex="0" aria-label="Open the player" style="--h:${hue(s)}">${art(s, 'mumart')}<div><b>${esc(s.t)}</b><small>${esc(s.a || 'Unknown artist')}</small></div><button type="button" class="mub muhf${fav ? ' on' : ''}" data-mufav="${s.id}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ic(fav ? 'heartf' : 'heart', 18)}</button><button type="button" class="mub" data-mua="prev" aria-label="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip">${ic('next', 16)}</button><div class="mumbp"><i style="width:${p}%"></i></div></div>`;
   }
   function chipsH() {
     const L = lib(), c = (v, name, icon) => `<button type="button" class="mumchip${M.view === v ? ' on' : ''}" data-muv="${esc(v)}">${icon ? ic(icon, 14) : ''}<span>${esc(name)}</span></button>`;
-    return c('all', 'All songs') + c('fav', 'Favourites', 'heartf') + L.pl.map((p) => c('pl:' + p.id, p.n, 'list')).join('')
+    return c('all', 'All songs') + (M.songs.some((x) => x.sec) ? c('sec', 'Secret', 'lock') : '') + c('fav', 'Favourites', 'heartf') + L.pl.map((p) => c('pl:' + p.id, p.n, 'list')).join('')
       + `<button type="button" class="mumchip${M.newPl ? ' on' : ''}" data-mua="newpl" aria-expanded="${!!M.newPl}">${ic('plus', 14)}<span>New playlist</span></button>`;
   }
   const newPlH = () => `<form class="mumnew" data-muplnew${M.newPl ? '' : ' hidden'}><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form>`;
   function panel() {
     const s = song();
-    const list = !M.songs.length ? emptyH() : M.songs.map((x, i) => rowH(x, i, 'all')).join('');
+    const pub = lib().sa ? M.songs : M.songs.filter((x) => !x.sec), list = !pub.length ? emptyH() : pub.map((x, i) => rowH(x, i, 'all')).join('');
     return `<div class="mup${M.full ? ' mufull' : ''}" role="dialog" aria-modal="true" aria-label="Music player"><div class="munow" style="--h:${hue(s)}">${nowH()}</div>
-<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${M.songs.length} song${M.songs.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
+<div class="mulist"><div class="muhd"><h2>Pathfinder music</h2><small>${pub.length} song${pub.length === 1 ? '' : 's'}</small><button type="button" class="mub" data-mua="close" aria-label="Close">${ic('x')}</button></div>${offH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq">${list}</div></div>${barH()}</div>`;
   }
   function tabListH() {
     if (!M.songs.length) return emptyH();
@@ -1736,19 +1925,21 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   const findH = (ids) => `<div class="mufind"><h3>${ids.length ? 'Find more for this playlist' : "Let's find something for your playlist"}</h3><input type="search" class="muqs" data-mufq placeholder="Search for songs or artists" value="${esc(M.fq)}" aria-label="Search songs to add"><div class="mufr">${findRowsH(ids)}</div></div>`;
   function tabHeadH() {
     const v = M.view, n = viewIds(v).length, pl = v.startsWith('pl:');
-    return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
+    return `<h2>${esc(viewName(v))}</h2><small>${n} song${n === 1 ? '' : 's'}</small><span class="mutlb"><button type="button" class="g" data-muplay="list"${n ? '' : ' disabled'}>${ic('play', 14)} Play</button><button type="button" class="g" data-muplay="shuffle"${n > 1 ? '' : ' disabled'}>${ic('sh', 14)} Shuffle</button>${v === 'all' && M.songs.some((x) => x.sec) ? `<button type="button" class="g${lib().sa ? ' on' : ''}" data-musa aria-pressed="${!!lib().sa}" title="Show your secret songs in All songs too (just for you)">${ic('lock', 14)} Secret: ${lib().sa ? 'shown' : 'hidden'}</button>` : ''}${pl ? `<button type="button" class="g${M.delArm === v ? ' bad' : ''}" data-mupdel="${esc(v.slice(3))}">${M.delArm === v ? 'Press again to delete' : 'Delete playlist'}</button>` : ''}</span>`;
   }
   function tabSideH() {
     const L = lib(), item = (v, name, n, icon) => `<button type="button" class="mulib${M.view === v ? ' on' : ''}${M.ctx === v && song() ? ' pl' : ''}" data-muv="${esc(v)}">${ic(icon, 16)}<span>${esc(name)}</span><small>${n}</small></button>`;
-    return item('all', 'All songs', M.songs.length, 'note') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
+    return item('all', 'All songs', viewIds('all').length, 'note') + (M.songs.some((x) => x.sec) ? item('sec', 'Secret', viewIds('sec').length, 'lock') : '') + item('fav', 'Favourites', viewIds('fav').length, 'heartf')
       + (L.pl.length ? '<div class="mulibh">Playlists</div>' + L.pl.map((p) => item('pl:' + p.id, p.n, viewIds('pl:' + p.id).length, 'list')).join('') : '<p class="mulibn">No playlists yet. Make one below, then add songs with +.</p>');
   }
+  const vw = () => { const v = ls('gt.mu.vw'); return v === 'grid' || v === 'list' ? v : /^(bray|manta|beta)$/.test(document.documentElement.dataset.uin) && innerWidth > 1180 && innerHeight > 520 ? 'grid' : 'list'; };
+  const vwH = () => `<span class="muvw" role="group" aria-label="How songs are shown">${[['list', 'List view', 'list'], ['grid', 'Grid view', 'grid']].map(([k, n, i]) => `<button type="button" data-muvw="${k}" aria-pressed="${vw() === k}" aria-label="${n}" title="${n}">${ic(i, 17)}</button>`).join('')}</span>`;
   function tabHTML() {
     const s = song();
     let cw = null; try { cw = JSON.parse(localStorage.getItem('gt.mu.cols') || 'null'); } catch (e) {   }
     const cst = cw && cw.f && cw.l > 0 && cw.r > 0 ? ` style="--mul:${(cw.l * 100).toFixed(2)}%;--mur:${(cw.r * 100).toFixed(2)}%"` : '';
-    return `<div class="mut${M.full ? ' mufull' : ''}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
-<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs"></div><div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+    return `<div class="mut${M.full ? ' mufull' : ''}" data-vw="${vw()}"${cst}><div class="munow mutn" style="--h:${hue(s)}">${nowH()}</div><span class="musplit" data-musp="l" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
+<div class="mutc"><div class="mutlh"><div class="mutlt">${tabHeadH()}</div><div class="musrow"><input type="search" class="muqs" data-muq placeholder="Search songs or artists" value="${esc(M.q)}" aria-label="Search songs">${vwH()}</div></div>${offH()}<div class="mumchips">${chipsH()}</div>${newPlH()}${M.err && M.songs.length ? `<p class="muempty" style="padding:6px 20px">${esc(M.err)}</p>` : ''}<div class="muq mutl">${tabListH()}</div></div><span class="musplit" data-musp="r" title="Drag to resize (double-click: back to normal)" aria-hidden="true"></span>
 <div class="mutsd"><h3>Your library</h3><div class="mutsdl">${tabSideH()}</div><form class="mupf" data-muplnew><input type="text" maxlength="40" placeholder="New playlist name" aria-label="New playlist name"><button type="submit" class="g">Create</button></form><p class="mulibn">Favourites and playlists are yours. With Sync on (Settings > Accounts), they follow you to your other devices.</p></div><div class="mumbarw">${barH()}</div></div>`;
   }
   function tabDraw(tb) {
@@ -1759,7 +1950,8 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
     const l = root.querySelector('.mutl'); if (l) { const y = l.scrollTop, fq = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-mufq]'); l.innerHTML = tabListH(); l.scrollTop = y; if (fq) { const f = l.querySelector('[data-mufq]'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
     const sd = root.querySelector('.mutsdl'); if (sd) sd.innerHTML = tabSideH();
     root.classList.toggle('mufull', !!M.full);
-    const ch = root.querySelector('.mumchips'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = chipsH(); ch.scrollLeft = x; }
+    root.dataset.vw = vw(); root.querySelectorAll('[data-muvw]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.muvw === vw()));
+    const ch = root.querySelector('.mumchips'); if (ch) { const x = ch.scrollLeft; ch.innerHTML = chipsH(); ch.scrollLeft = x; const on = ch.querySelector('.mumchip.on[data-muv]'); if (on && ch.dataset.v !== M.view) { const p = on.offsetLeft - ch.offsetLeft; if (p < x || p + on.offsetWidth > x + ch.clientWidth - 30) ch.scrollLeft = Math.max(0, p - 14); } ch.dataset.v = M.view; }
     const nf = root.querySelector('.mumnew'); if (nf) nf.hidden = !M.newPl;
     const bw = root.querySelector('.mumbarw'); if (bw) bw.innerHTML = barH();
   }
@@ -1786,7 +1978,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
       + `<button type="button" class="mub" data-mua="prev" aria-label="Back" title="Back">${ic('prev', 16)}</button>${ppH(0)}<button type="button" class="mub" data-mua="next" aria-label="Skip" title="Skip">${ic('next', 16)}</button>`
       + `<button type="button" class="mub${M.rep !== 'off' ? ' on' : ''}${M.rep === 'one' ? ' on1' : ''}" data-mua="rp" aria-label="${rpL}" title="${rpL}">${ic('rp', 16)}</button></div>`
       + `<div class="mbp"><span data-mut>${fmt(A.currentTime)}</span><div class="mumprog" data-museek2 title="Click or drag to jump"><i></i></div><span data-mud>${fmt(A.duration || s.d || 0)}</span></div></div>`
-      + `<div class="mbr"><div class="mumv">${volH()}</div>${popH(16)}<button type="button" class="mub" data-mua="stop" aria-label="Stop" title="Stop">${ic('x', 15)}</button></div>`;
+      + `<div class="mbr"><div class="mumv">${volH()}</div>${eqBtn(0)}${popH(16)}<button type="button" class="mub" data-mua="stop" aria-label="Stop" title="Stop">${ic('x', 15)}</button></div>`;
   }
   const tabOn = () => { const t = document.getElementById('music'); return !!(t && t.classList.contains('on')); };
   function draw() {
@@ -1858,7 +2050,14 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   A.addEventListener('timeupdate', () => pushState(false));
   function open() { M.open = true; draw(); load(); }
   function close() { M.open = false; M.full = false; draw(); }
-  window.__gtMusic = { open, can: allowed, barOn, barSet };
+  { let t = 0, sent = '';
+    const tell = (jump) => { clearTimeout(t); t = setTimeout(() => {
+      const s = song(), on = !!s && !A.paused && allowed(), k = on ? s.id : ''; if (!gt.muNow || (k === sent && !(jump && on)) ) return; sent = k;
+      Promise.resolve(gt.muNow(on ? { id: s.id, left: Math.max(0, Math.round((A.duration || s.d || 0) - A.currentTime)) } : { id: '' })).catch(() => { sent = '?'; });
+    }, 1500); };
+    ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => tell(n === 'play'))); A.addEventListener('seeked', () => tell(true)); }
+  window.__gtMusic = { open, reload: async (n) => { M.busy = 0; await load(true); if (!M.sec && (n || 0) < 3) setTimeout(() => window.__gtMusic.reload((n || 0) + 1), 25000); }, cover: (id) => { const s = M.songs.find((x) => x.id === id); return s ? cov(s) : ''; }, can: allowed, barOn, barSet, cmd: muCmd, now: () => { const s = allowed() ? song() : null; return s ? { t: s.t, a: s.a || 'Unknown artist', c: cov(s), p: !A.paused, sec: !!s.sec, cur: A.currentTime || 0, d: A.duration || s.d || 0 } : null; } };
+  ['play', 'pause', 'emptied'].forEach((n) => A.addEventListener(n, () => setTimeout(() => window.dispatchEvent(new Event('gtmusic')), 0)));
   {
     const nav = document.getElementById('nav'), vsec = document.getElementById('vault');
     if (nav && vsec) {
@@ -1887,19 +2086,25 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   document.addEventListener('click', (e) => {
     if (popFor && !e.target.closest('#mupop,[data-muadd]')) popClose();
-    const r = e.target.closest('#gtmu,#gtmumini,#music,#mupop'); if (!r) return;
+    if (!e.target.closest('#mueq,.mueqb,.munow,.mumbar,#gtmumini')) eqClose();
+    const r = e.target.closest('#gtmu,#gtmumini,#music,#mupop,#mueq'); if (!r) return;
+    const ep = e.target.closest('[data-eqp]'); if (ep) { if (ep.dataset.eqp === 'own' && !EQ.c) EQ.c = eqG().slice(); EQ.p = ep.dataset.eqp;
+      if (!EQ.on) eqOn(true); else { eqSave(); eqApply(); } eqRef(); return; }
     if (e.target.id === 'gtmu') { close(); return; }
     const fv = e.target.closest('[data-mufav]'); if (fv) { const id = fv.dataset.mufav, L = lib(), k = L.fav.indexOf(id); if (k < 0) L.fav.unshift(id); else L.fav.splice(k, 1); saveLib(L); draw(); return; }
     const ad = e.target.closest('[data-muadd]'); if (ad) { if (popFor === ad.dataset.muadd) { popClose(); return; } popFor = ad.dataset.muadd; const b = ad.getBoundingClientRect(); popAt = { x: b.right, y: b.bottom }; popDraw(); popDraw(); return; }
     const pt = e.target.closest('[data-mupt]'); if (pt) { const L = lib(), p = L.pl.find((x) => x.id === pt.dataset.mupt); if (p) { const k = p.s.indexOf(popFor); if (k < 0) p.s.push(popFor); else p.s.splice(k, 1); saveLib(L); } popDraw(); draw(); return; }
     const pa2 = e.target.closest('[data-mupladd]'); if (pa2) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p && !p.s.includes(pa2.dataset.mupladd)) { p.s.push(pa2.dataset.mupladd); saveLib(L); } draw(); return; }
     const rm = e.target.closest('[data-murm]'); if (rm) { const L = lib(), p = L.pl.find((x) => 'pl:' + x.id === M.view); if (p) { p.s = p.s.filter((x) => x !== rm.dataset.murm); saveLib(L); } draw(); return; }
+    if (e.target.closest('[data-musa]')) { const L = lib(); L.sa = L.sa ? 0 : 1; saveLib(L); draw(); return; }
     const lv = e.target.closest('[data-muv]'); if (lv) { M.view = lv.dataset.muv; M.fq = ''; M.delArm = ''; const l = document.querySelector('#music .mutl'); if (l) l.scrollTop = 0; draw(); return; }
     const pd = e.target.closest('[data-mupdel]'); if (pd) { const v = 'pl:' + pd.dataset.mupdel; if (M.delArm !== v) { M.delArm = v; draw(); return; } const L = lib(); L.pl = L.pl.filter((x) => x.id !== pd.dataset.mupdel); saveLib(L); M.delArm = ''; if (M.ctx === v) M.ctx = 'all'; M.view = 'all'; draw(); return; }
     const pa = e.target.closest('[data-muplay]'); if (pa) { const ids = viewIds(M.view); if (!ids.length) return; M.ctx = M.view; if (pa.dataset.muplay === 'shuffle') { M.shuffle = true; ls('gt.mu.sh', 1); play(ids[Math.floor(Math.random() * ids.length)]); } else { if (M.shuffle) { M.shuffle = false; ls('gt.mu.sh', 0); } play(ids[0]); } return; }
     const p = e.target.closest('[data-mup]'); if (p) { if (p.dataset.muv0) M.ctx = p.dataset.muv0; if (p.dataset.mup === M.cur) { if (e.detail < 2) toggle(); } else play(p.dataset.mup); return; }
+    const vb = e.target.closest('[data-muvw]'); if (vb) { ls('gt.mu.vw', vb.dataset.muvw); draw(); return; }
     const b = e.target.closest('[data-mua]'); if (!b) return; const a = b.dataset.mua;
     if (a === 'pp') toggle(); else if (a === 'next') next(false); else if (a === 'prev') prev();
+    else if (a === 'eq') eqOpen(b); else if (a === 'eqx') eqClose(true); else if (a === 'eqsw') { eqOn(!EQ.on); eqRef(); }
     else if (a === 'popout') { if (!canPop()) return; if (!M.popped && !song()) { M.err = 'Play a song first, then pop the player out.'; draw(); return; } pushState(true); gt.muPop(!M.popped); }
     else if (a === 'sh') { M.shuffle = !M.shuffle; ls('gt.mu.sh', M.shuffle ? 1 : 0); draw(); }
     else if (a === 'rp') { M.rep = M.rep === 'off' ? 'all' : M.rep === 'all' ? 'one' : 'off'; ls('gt.mu.rp', M.rep); draw(); }
@@ -1912,6 +2117,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && popFor) { popClose(); return; }
+    if (e.key === 'Escape' && document.getElementById('mueq')) { eqClose(true); return; }
     if (e.key === 'Escape' && M.full) { M.full = false; draw(); return; }
     if (e.key === 'Escape' && M.open) { close(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.mumbar')) { e.preventDefault(); M.full = true; draw(); return; }
@@ -1926,6 +2132,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   });
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.eqb !== undefined) { eqSet(Number(t.dataset.eqb), Number(t.value)); return; }
     if (t.dataset && t.dataset.mufq !== undefined) { M.fq = t.value; const r = document.querySelector('#music .mufr'); if (r) r.innerHTML = findRowsH(viewIds(M.view)); return; }
     if (t.dataset && t.dataset.muq !== undefined) { M.q = t.value; const l = document.querySelector('#music .mutl'); if (l) l.innerHTML = tabListH(); return; }
     if (t.dataset && t.dataset.muvol !== undefined) { A.volume = Number(t.value); muted = false; A.muted = false; ls('gt.mu.vol', A.volume); document.querySelectorAll('[data-muvol]').forEach((x) => { if (x !== t) x.value = t.value; x.style.setProperty('--p', Number(t.value) * 100 + '%'); }); return; }
@@ -2000,6 +2207,35 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   const tailId3 = (u) => { for (const end of [u.length, u.length - 128]) { const f = end - 10; if (f > 10 && u[f] === 0x33 && u[f + 1] === 0x44 && u[f + 2] === 0x49) { const n = ((u[f + 6] & 0x7f) << 21) | ((u[f + 7] & 0x7f) << 14) | ((u[f + 8] & 0x7f) << 7) | (u[f + 9] & 0x7f), st = f - n - 10; if (st >= 0) return id3(u.subarray(st, end)); } } return {}; };
   const readTags = (u) => (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33 ? id3(u) : u[0] === 0x66 && u[1] === 0x4C ? flactags(u) : u[4] === 0x66 && u[5] === 0x74 ? mp4tags(u) : tailId3(u));
   async function coverFrom(blob) { const bm = await createImageBitmap(blob); const n = Math.min(400, bm.width, bm.height), c = document.createElement('canvas'); c.width = n; c.height = n; const s = Math.min(bm.width, bm.height); c.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); let d = c.toDataURL('image/webp', 0.85); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', 0.85); return d; }
+  function muGenCover(t, a, seed) {
+    let h = 2166136261 >>> 0; for (const ch of String(t) + '|' + String(a) + '|' + seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const R = () => { h = (h + 0x6D2B79F5) >>> 0; let x = h; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const N = 400, c = document.createElement('canvas'); c.width = N; c.height = N; const g = c.getContext('2d');
+    const h0 = Math.floor(R() * 360), sp = 30 + R() * 140, hs = [h0, (h0 + sp) % 360, (h0 + sp * 2) % 360];
+    const bg = g.createLinearGradient(0, 0, N, N); bg.addColorStop(0, `hsl(${hs[0]},45%,9%)`); bg.addColorStop(1, `hsl(${hs[1]},50%,16%)`); g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    g.globalCompositeOperation = 'screen'; g.filter = 'blur(38px)';
+    for (let i = 0, n = 4 + Math.floor(R() * 3); i < n; i++) { const x = R() * N, y = R() * N, r = 70 + R() * 150, hh = hs[i % 3]; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `hsla(${hh},${75 + R() * 20}%,${50 + R() * 12}%,.95)`); rg.addColorStop(1, `hsla(${hh},80%,50%,0)`); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.filter = 'none';
+    const style = Math.floor(R() * 4);
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1.4;
+    if (style === 0) { const cx = R() * N, cy = R() * N; for (let r = 20; r < 560; r += 14 + R() * 10) { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); } }
+    else if (style === 1) { const f = 0.01 + R() * 0.02, amp = 10 + R() * 30, ph = R() * 6; for (let y = -40; y < N + 40; y += 12) { g.beginPath(); for (let x = 0; x <= N; x += 8) g.lineTo(x, y + Math.sin(x * f + ph + y * 0.02) * amp); g.stroke(); } }
+    else if (style === 2) { g.globalCompositeOperation = 'overlay'; for (let i = 0; i < 7; i++) { g.fillStyle = `hsla(${hs[i % 3]},90%,${R() < .5 ? 70 : 30}%,.35)`; g.save(); g.translate(R() * N, R() * N); g.rotate(R() * 6.3); const w = 60 + R() * 220; g.fillRect(-w / 2, -6 - R() * 30, w, 12 + R() * 60); g.restore(); } }
+    else { const cx = N / 2 + (R() - .5) * 120, cy = N * .42 + (R() - .5) * 80, r = 70 + R() * 50; g.globalCompositeOperation = 'source-over'; const sg = g.createLinearGradient(0, cy - r, 0, cy + r); sg.addColorStop(0, `hsl(${hs[2]},90%,68%)`); sg.addColorStop(1, `hsl(${hs[0]},85%,45%)`); g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.fillStyle = `hsla(${hs[0]},45%,9%,.9)`; for (let i = 0; i < 6; i++) g.fillRect(cx - r, cy + r * (0.15 + i * 0.15), r * 2, 3 + i * 1.6); }
+    g.globalCompositeOperation = 'source-over';
+    const id = g.getImageData(0, 0, N, N), d = id.data; for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(id, 0, 0);
+    const vg = g.createRadialGradient(N / 2, N / 2, N * .35, N / 2, N / 2, N * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, N, N);
+    const sh = g.createLinearGradient(0, N * .55, 0, N); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = sh; g.fillRect(0, N * .55, N, N * .45);
+    const title = String(t || 'Untitled').trim(), words = title.split(/\s+/), lines = []; let fs = 46;
+    g.textBaseline = 'alphabetic';
+    for (; fs >= 22; fs -= 2) { g.font = `800 ${fs}px system-ui, "Segoe UI", sans-serif`; lines.length = 0; let ln = ''; for (const w of words) { const tt = ln ? ln + ' ' + w : w; if (g.measureText(tt).width > N - 56 && ln) { lines.push(ln); ln = w; } else ln = tt; } lines.push(ln); if (lines.length <= 3 && lines.every((l) => g.measureText(l).width <= N - 56)) break; }
+    g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14;
+    const ah = a ? 30 : 0; let y = N - 30 - ah - (lines.length - 1) * fs * 1.05;
+    for (const l of lines.slice(0, 3)) { g.fillText(l, 28, y); y += fs * 1.05; }
+    if (a) { g.font = `600 18px system-ui, "Segoe UI", sans-serif`; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(String(a).toUpperCase().split('').join('\u200a'), 29, N - 28); }
+    g.shadowBlur = 0; return c;
+  }
+  const genBlob = (s) => new Promise((ok) => muGenCover(s.t, s.a, Date.now() + Math.random()).toBlob(ok, 'image/png'));
   const dur = (blob) => new Promise((ok) => { const u = URL.createObjectURL(blob), a = new Audio(); a.preload = 'metadata'; const done = (v) => { URL.revokeObjectURL(u); ok(v); }; a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0); a.onerror = () => done(0); setTimeout(() => done(0), 8000); a.src = u; });
   async function addFiles(files) {
     for (const f of files) UP.push({ f, n: f.name, st: 'Waiting', cls: '' });
@@ -2014,7 +2250,7 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
         const buf = await f.arrayBuffer(); let tag = {}; try { tag = readTags(new Uint8Array(buf)); } catch (er) { tag = {}; }
         const base = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ').trim(), m = /^(.+?)\s+-\s+(.+)$/.exec(base);
         const t = (tag.t || (m ? m[2] : base) || 'Untitled').slice(0, 80), a = (tag.a || (m ? m[1] : '')).slice(0, 60), d = await dur(f);
-        const r = await gt.muAdd({ buf, t, a, d }); Object.assign(M, r, { at: Date.now(), err: '' });
+        const r = await gt.muAdd({ buf, t, a, d, s: UPSEC && M.sec ? 1 : 0 }); Object.assign(M, r, { at: Date.now(), err: '' });
         let cv = tag.pic ? 'cover from the file' : 'no cover in the file: add one with Change cover';
         if (tag.pic) { try { const ns = r.songs[r.songs.length - 1]; Object.assign(M, await gt.muCover({ id: ns.id, img: await coverFrom(tag.pic) })); } catch (er) { cv = 'the cover in the file could not be used (' + clean(er) + ')'; } }
         it.st = 'Added (' + cv + ')'; it.cls = 'ok';
@@ -2034,17 +2270,33 @@ ${upNextH()}<div class="muvol">${volH()}</div>`;
   }
   window.__gtMusicCover = setCover;
   let dragId = '';
+  let genBusy = false;
+  let aiT = 0;
+  function aiWatch() { clearTimeout(aiT); aiT = setTimeout(async () => { try { const r = await gt.muAi({}); await load(true); if (r.queued) { MUOK = 'Deki is making covers: ' + r.queued + ' to go.' + (r.last ? ' ' + r.last : ''); aiWatch(); } else MUOK = r.last || 'Covers done.'; admFill(); } catch (e) {   } }, 20000); }
+  let MVS = null, mvBusy = false;
+  const mvLoad = async () => { if (!gt.muMove || !M.sec || M.host !== 'deki') { MVS = null; admFill(); return; } try { MVS = await gt.muMove({}); } catch (e) { MVS = null; } admFill(); };
+  const mvHTML = () => (!MVS || MVS.ready ? '' : `<div class="muedbar"><span class="mute">${mvBusy ? `Copying songs: ${MVS.have} of ${MVS.total} done. Keep this open.` : `Move the music from Deki's PC to Cloudflare: ${MVS.have} of ${MVS.total} songs copied. Nothing changes for players until every song is there.`}</span><button type="button" class="b" data-mumove="go"${mvBusy ? ' disabled' : ''}>${mvBusy ? 'Copying…' : MVS.have ? 'Carry on' : 'Start the move'}</button></div>`);
+  async function mvRun(back) {
+    if (mvBusy) return; mvBusy = true; M.err = ''; MUOK = ''; let bad = ''; admFill();
+    try {
+      if (back) { await gt.muMove({ back: 1 }); MUOK = 'Music plays from Deki\'s PC again.'; }
+      else { let n = 0; do { MVS = await gt.muMove({ go: 1 }); admFill(); } while (!MVS.ready && ++n < 2000); if (MVS.ready) MUOK = 'All ' + MVS.total + ' songs are on Cloudflare and playing from there.'; }
+    } catch (er) { bad = 'The move stopped: ' + clean(er); }
+    mvBusy = false; await load(true); await mvLoad(); if (bad) M.err = bad; admFill(); draw();
+  }
+  let UPSEC = false;
+  const gb = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + ' GB' : mb(b));
   let MUED = false, MUALL = false, UPALL = false;
   function admHTML() {
     const used = M.used || 0, max = M.max || 419430400;
-    const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
+    const ro = (MUALL ? M.songs : M.songs.slice(0, 5)).map((s) => `<div class="muar ro" data-murow="${s.id}"><span></span>${art(s, 'muth')}<b class="mut">${s.sec ? '<span class="musecb" title="Secret: only people the Secret music switch allows see it">' + ic('lock', 12) + '</span>' : ''}${esc(s.t)}</b><span class="mua">${esc(s.a || 'Unknown artist')}</span><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><span></span><span></span></div>`).join('');
     const SH = MUALL ? M.songs : M.songs.slice(0, 5), more = M.songs.length > 5 ? `<button type="button" class="g mumore" data-mumore="songs">${MUALL ? 'Show fewer' : 'Show all ' + M.songs.length + ' songs'}</button>` : '';
-    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
+    const rows = (!MUED ? ro : SH.map((s) => `<div class="muar" data-muid="${s.id}"><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span><label title="Click to change the cover" style="cursor:pointer">${art(s, 'muth')}<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><input type="text" maxlength="80" value="${esc(s.t)}" data-mut1="${s.id}" aria-label="Title"><input type="text" maxlength="60" value="${esc(s.a)}" placeholder="Artist" data-mua1="${s.id}" aria-label="Artist"><small>${s.d ? fmt(s.d) + ' · ' : ''}${mb(s.sz || 0)}${s.by ? ' · ' + esc(s.by) : ''}</small><label class="g mucovb" title="Pick a picture, or drop one on this row">Change cover<input type="file" accept="image/*" data-mucov="${s.id}" hidden></label><button type="button" class="g" data-mugen="${s.id}" title="${M.host === 'deki' && M.where !== 'cf' ? 'Deki makes an AI picture for this song (press again later for a different one)' : 'Make a pattern cover for this song (press again for a different one)'}">Generate cover</button>${M.sec ? `<button type="button" class="g" data-musect="${s.id}" title="${s.sec ? 'Secret now: only people the Secret music switch allows see it' : 'Public now: everyone who can use the player sees it'}">${s.sec ? ic('lock', 12) + ' Make public' : 'Make secret'}</button>` : ''}<button type="button" class="g" data-mudel="${s.id}" aria-label="Remove ${esc(s.t)}">Remove</button></div>`).join('')) + more;
     return `<p class="mute">Everyone the switch above allows can play these from the top-right menu (Music). Only founders and the owner can add or change songs.</p>
-<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
+${M.sec ? `<div class="musecpick"><span>Add new songs as</span><div class="admseg" role="group" aria-label="Add new songs as"><button type="button" data-musecup="0" class="${UPSEC ? '' : 'on'}" aria-pressed="${!UPSEC}">Public</button><button type="button" data-musecup="1" class="${UPSEC ? 'on' : ''}" aria-pressed="${UPSEC}">${ic('lock', 12)} Secret</button></div><small>${UPSEC ? 'Only people the Secret music switch allows will see them (in Music &gt; Secret).' : 'Everyone who can use the player will see them.'}</small></div>` : ''}<label class="mudz" data-mudz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drag songs here, or click to choose</b><small>MP3, M4A, OGG, FLAC or WAV, up to ${mb(M.per || 15728640)} each. Title, artist and cover come from the file's tags.</small><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.flac,.wav" multiple data-mufile hidden></label>
 ${UP.length ? `<div class="muup">${(UPALL ? UP.slice().reverse() : UP.slice(-5).reverse()).map((u) => `<div class="${u.cls}">${esc(u.n)}: ${esc(u.st)}</div>`).join('')}<div class="muupb">${UP.length > 5 ? `<button type="button" class="g mumore" data-mumore="up">${UPALL ? 'Show fewer' : 'Show all ' + UP.length}</button>` : ''}${UP.some((u) => u.cls) && !upBusy ? '<button type="button" class="g mumore" data-mumore="clr">Clear</button>' : ''}</div></div>` : ''}
-<div class="mumeter">${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>
-${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${M.songs.length ? `<div class="muedbar"><span class="mute">${MUED ? 'Editing: rename, drag to reorder, change covers or remove.' : 'Songs are locked so nothing changes by accident.'}</span><button type="button" class="g${MUED ? ' on' : ''}" data-mued aria-pressed="${MUED}">${MUED ? 'Done editing' : 'Edit songs'}</button></div>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
+<div class="mumeter">${M.host === 'deki' ? `${M.songs.length} song${M.songs.length === 1 ? '' : 's'}${M.songs.some((x) => x.sec) ? ' (' + M.songs.filter((x) => x.sec).length + ' secret)' : ''} · ${gb(used)} of ${gb(max)} used (on ${M.where === 'cf' ? 'Cloudflare' : 'Deki\'s PC'})` : `${M.songs.length} of 80 songs · ${mb(used)} of ${mb(max)} used (kept inside Cloudflare's free plan)`}<div><i style="width:${Math.min(100, (used / max) * 100)}%"></i></div></div>${mvHTML()}
+${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUOK)}</p>` : ''}${M.songs.length ? `<div class="muedbar"><span class="mute">${MUED ? 'Editing: rename, drag to reorder, change covers or remove.' : 'Songs are locked so nothing changes by accident.'}</span>${MUED && M.songs.some((x) => !x.c) ? `<button type="button" class="g" data-mugenall>Generate covers for ${M.songs.filter((x) => !x.c).length} without one</button>` : ''}<button type="button" class="g${MUED ? ' on' : ''}" data-mued aria-pressed="${MUED}">${MUED ? 'Done editing' : 'Edit songs'}</button></div>` : ''}${rows || (M.at ? '<p class="mute">No songs yet.</p>' : '<p class="mute">Loading…</p>')}`;
   }
   function admFill() { const el = document.getElementById('gtmuadm'); if (el) { const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') return; el.innerHTML = admHTML(); el.dataset.f = '1'; } }
   let bfBusy = false;
@@ -2060,7 +2312,7 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUO
     }
     bfBusy = false;
   }
-  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(backfill); } }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { const el = document.getElementById('gtmuadm'); if (el && !el.dataset.f) { el.dataset.f = '1'; el.innerHTML = admHTML(); load(true).then(() => { mvLoad(); return backfill(); }); } }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', async (e) => {
     const t = e.target; if (!t.closest || !t.closest('#gtmuadm')) return;
     if (t.dataset.mufile !== undefined && t.files.length) { addFiles([...t.files]); t.value = ''; return; }
@@ -2069,6 +2321,20 @@ ${M.err ? `<p class="bad">${esc(M.err)}</p>` : MUOK ? `<p class="muok">${esc(MUO
   });
   document.addEventListener('click', async (e) => {
     const mo = e.target.closest('#gtmuadm [data-mumore]'); if (mo) { const k = mo.dataset.mumore; if (k === 'songs') MUALL = !MUALL; else if (k === 'up') UPALL = !UPALL; else { for (let i = UP.length - 1; i >= 0; i--) if (UP[i].cls) UP.splice(i, 1); UPALL = false; } admFill(); return; }
+    const mv = e.target.closest('#gtmuadm [data-mumove]'); if (mv) { const back = mv.dataset.mumove === 'back'; if (back && !confirm('Play music from Deki\'s PC again? Songs added since the move only show up when you move back to Cloudflare.')) return; mvRun(back); return; }
+    const gn = e.target.closest('#gtmuadm [data-mugen],#gtmuadm [data-mugenall]');
+    if (gn && MUED && M.host === 'deki' && M.where !== 'cf' && gt.muAi) {
+      const ids = gn.dataset.mugen ? [gn.dataset.mugen] : M.songs.filter((x) => !x.c).map((x) => x.id);
+      try { const r = await gt.muAi({ ids }); M.err = ''; MUOK = 'Deki is making ' + (ids.length === 1 ? 'a cover' : ids.length + ' covers') + (r.key ? '.' : ' (about 45 seconds each).') + ' They show up as they finish' + (ids.length === 1 ? '; press again later for a different one.' : '.'); aiWatch(); } catch (er) { M.err = 'Not started: ' + clean(er); }
+      admFill(); return;
+    }
+    if (gn && MUED && !genBusy) {
+      const list = gn.dataset.mugen ? M.songs.filter((x) => x.id === gn.dataset.mugen) : M.songs.filter((x) => !x.c); genBusy = true; let n = 0;
+      for (const s of list) { MUOK = 'Making a cover for "' + s.t + '"…'; M.err = ''; admFill(); try { Object.assign(M, await gt.muCover({ id: s.id, img: await coverFrom(await genBlob(s)) })); n++; } catch (er) { M.err = 'Cover not saved for "' + s.t + '": ' + clean(er); break; } }
+      genBusy = false; if (!M.err) MUOK = list.length === 1 ? 'New cover for "' + list[0].t + '". Press Generate cover again for a different one.' : 'Made ' + n + ' cover' + (n === 1 ? '' : 's') + '.'; admFill(); draw(); return;
+    }
+    const sp = e.target.closest('#gtmuadm [data-musecup]'); if (sp) { UPSEC = sp.dataset.musecup === '1'; admFill(); return; }
+    const sc = e.target.closest('#gtmuadm [data-musect]'); if (sc && MUED) { const s = M.songs.find((x) => x.id === sc.dataset.musect); if (!s) return; try { Object.assign(M, await gt.muMeta({ id: s.id, sec: !s.sec })); M.err = ''; MUOK = '"' + s.t + '" is ' + (s.sec ? 'public' : 'secret') + ' now.'; } catch (er) { M.err = 'Not changed: ' + clean(er); } admFill(); draw(); return; }
     if (e.target.closest('#gtmuadm [data-mued]')) { MUED = !MUED; const ae = document.activeElement; if (ae && ae.blur) ae.blur(); admFill(); return; }
     const d = e.target.closest('#gtmuadm [data-mudel]'); if (!d || !MUED) return;
     const s = M.songs.find((x) => x.id === d.dataset.mudel); if (!s || !confirm('Remove "' + s.t + '" for everyone?')) return;

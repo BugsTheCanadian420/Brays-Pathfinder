@@ -41,6 +41,7 @@
   }
   let LS = null;
   const all = () => { if (!LS) { try { const a = JSON.parse(localStorage.getItem(KEY())); LS = Array.isArray(a) ? a.map(norm).filter(Boolean) : []; } catch (e) { LS = []; } } return LS; };
+  window.addEventListener('gtsynced', (e) => { if (e.detail.includes('loadouts')) { LS = null; const b = document.querySelector('#nav button.on[data-t=loadouts]'); if (b && !document.querySelector('#loadouts :is(input,textarea):focus')) render(); } });
   const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(all())); } catch (e) {   } };
   const b64e = (s) => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i++) o += String.fromCharCode(u[i]); return btoa(o); };
   const b64d = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new TextDecoder().decode(u); };
@@ -237,7 +238,7 @@
     const det = AP.det, n = det.socks.length, pk = AP.picks;
     const allp = [...new Set(det.socks.flatMap((q) => q.opts))].filter((h) => { const p = plugOf(h); return p && !/^empty\b/i.test(p.n || ''); });
     const card = (h) => { const p = plugOf(h); return `<div class="apc${pk.includes(h) ? ' on' : ''}" data-h="${h}" data-tiph="${h}"><span class="ap">${p.i ? `<img src="${esc(V.icon(p.i))}" alt="">` : ''}</span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span></div>`; };
-    const shown = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (p.n + ' ' + p.d).toLowerCase().includes(apq)); });
+    const shown = allp.filter((h) => { const p = plugOf(h); return p && (!apq || (gtLh(p.n) + ' ' + gtLh(p.d)).toLowerCase().includes(apq)); });
     const rows = [3, 2, 1].map((t) => [t, aSort(shown.filter((h) => (plugOf(h) || {}).t === t))]).filter((r) => r[1].length);
     const rest = shown.filter((h) => !(plugOf(h) || {}).t);
     const cards = rows.length ? rows.map(([t, hs]) => `<div class="aptr"><span class="aptd" title="Row ${t}">${'&#9670;'.repeat(t)}</span><div class="aptg">${hs.map(card).join('')}</div></div>`).join('') + (rest.length ? `<div class="aptr"><span class="aptd"></span><div class="aptg">${rest.map(card).join('')}</div></div>` : '') : shown.map(card).join('');
@@ -978,7 +979,7 @@
     }
     let list = cand(b, d);
     if (qq && window.__gtx) list = list.filter((x) => window.__gtx.match(x, qq.toLowerCase()));
-    else if (qq) list = list.filter((x) => (x.n + ' ' + x.t).toLowerCase().includes(qq.toLowerCase()));
+    else if (qq) list = list.filter((x) => (gtLh(x.n) + ' ' + gtLh(x.t)).toLowerCase().includes(qq.toLowerCase()));
     const cur = d.it.find((q) => q.b === b);
     return list.slice(0, 300).map((x) => `<div class="dl-pi${cur && cur.id === x.id ? ' on' : ''}" data-ed="choose" data-id="${esc(x.id)}">${V.tile(x).replace(/ fade(?=[" ])/, '')}</div>`).join('') || '<p class="mute">Nothing in your inventory fits this slot.</p>';
   }
@@ -1217,7 +1218,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
   function modpList() {
     if (!mod.opts) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods…'}</p>`;
     const en = ed && ed.d.it.find((q) => q.b === mod.b), cur = en && (en.m || []).find((p) => p[0] === mod.si), qq = mod.q.trim().toLowerCase();
-    const list = mod.opts.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq));
+    const list = mod.opts.filter((o) => !qq || (gtLh(o.n) + ' ' + gtLh(o.d || '')).toLowerCase().includes(qq));
     return list.map((o) => {
       const lock = mod.known && !o.own && !o.em;
       return `<button class="dl-mo${cur && cur[1] === o.h ? ' on' : ''}${lock ? ' lock' : ''}" data-md="mpset" data-h="${o.h}" title="${esc(o.n + (o.d ? '\n' + o.d : '') + (lock ? '\nNot unlocked on this account yet' + (o.src ? ': ' + o.src : '.') : ''))}">${mIcon(o.i)}<span><b>${esc(o.em ? 'Empty socket (remove the mod)' : o.n)}</b>${o.d && !o.em ? `<small>${esc(String(o.d).slice(0, 110))}</small>` : ''}${lock ? '<small class="dl-mol">Not unlocked yet</small>' : ''}</span></button>`;
@@ -1271,7 +1272,7 @@ ${pn('dl-p-art', 'Artifact', `<div class="dl-artrow">${d.ai && d.ai.i ? `<span c
     if (!mod.cats) return `<p class="mute">${mod.msg ? esc(mod.msg) : 'Loading the mods that fit this armor…'}</p>`;
     const qq = mod.q.trim().toLowerCase();
     return mod.cats.map((c) => {
-      const list = c.list.filter((o) => !qq || (o.n + ' ' + (o.d || '')).toLowerCase().includes(qq)); if (!list.length) return '';
+      const list = c.list.filter((o) => !qq || (gtLh(o.n) + ' ' + gtLh(o.d || '')).toLowerCase().includes(qq)); if (!list.length) return '';
       const free = mselFree(c);
       return `<div class="dl-msg"><div class="dl-msh"><b>${esc(c.name)}</b><small>${free > 0 ? free + ' of ' + (c.slots - mselHand(c)) + ' free' : 'all ' + (c.slots - mselHand(c)) + ' taken'}${mselHand(c) ? ' &middot; ' + mselHand(c) + ' set one by one' : ''}</small></div><div class="dl-msgrid">${list.map((o) => {
         const lock = c.known && !o.own, n2 = mod.pick.filter((p) => p[0] === o.h && p[3] === c.k).length;
@@ -1603,7 +1604,7 @@ ${(() => { const BD = window.__gtBD; if (!BD) return ''; const ch = (k, label, c
   const shown = (cls) => {
     const f = FILT.trim().toLowerCase();
     let a = all().filter((l) => l.c === 3 || l.c === cls);
-    if (f) a = a.filter((l) => (l.n + ' ' + l.o + ' ' + l.it.map((q) => q.n).join(' ')).toLowerCase().includes(f));
+    if (f) a = a.filter((l) => (l.n + ' ' + l.o + ' ' + l.it.map((q) => gtLh(q.n)).join(' ')).toLowerCase().includes(f));
     return a.sort((x, y) => (SORT === 'name' ? x.n.localeCompare(y.n) : y.t - x.t));
   };
   const statsOf = (xs) => {
@@ -1822,7 +1823,7 @@ ${art ? `<div class="dl-mrow"><span class="dl-gl">Artifact &middot; ${esc(AR.ite
 #dlmod .dl-url{width:100%;box-sizing:border-box;font:13px ui-monospace,Consolas,monospace;padding:9px 10px;background:#0e1013;border:1px solid #3a3d43;border-radius:3px;color:#fff}
 .dl-wpk{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px}.dl-wpk img{width:22px;height:22px;border-radius:50%;border:1px solid #3a3d43}.dl-wpk button{padding:2px 8px!important;font-size:11.5px!important}
 .dl-wpc{margin:0 0 10px}.dl-wpc small{display:block;font-size:11.5px;color:#9aa0a8;margin:0 0 5px;letter-spacing:.04em}.dl-wpc>div{display:flex;flex-wrap:wrap;gap:5px}.dl-wpo{display:inline-flex!important;align-items:center;gap:6px;padding:4px 10px 4px 4px!important;border-radius:999px!important;font-size:12.5px!important}.dl-wpo img{width:26px;height:26px;border-radius:50%;display:block}.dl-wpo.on{border-color:var(--g-accent,#e8b84a)!important;background:color-mix(in srgb,var(--g-accent,#e8b84a) 20%,transparent)!important;color:#fff!important}
-.dl-src{display:inline-flex;margin-left:10px;gap:0}.dl-src button{border-radius:0!important;padding:4px 10px!important}.dl-src button:first-child{border-radius:6px 0 0 6px!important}.dl-src button:last-child{border-radius:0 6px 6px 0!important}.dl-src button.on{background:var(--g-accent2,#3a6ea5)!important;color:#fff!important;border-color:transparent!important}
+.dl-src{display:inline-flex;margin-left:10px;gap:0}.dl-src button{border-radius:0!important;padding:4px 10px!important}.dl-src button:first-child{border-radius:6px 0 0 6px!important}.dl-src button:last-child{border-radius:0 6px 6px 0!important}.dl-src button.on{background:var(--g-accent2,#3a6ea5)!important;color:var(--g-on-accent,#fff)!important;border-color:transparent!important}
 .dl-pa{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px;border:1px solid transparent;border-radius:8px;cursor:pointer;min-width:0}.dl-pa:hover,.dl-pa:focus-visible,.dl-pa.on{border-color:var(--g-accent,#e8b84a);background:rgba(255,255,255,.04);outline:0}.dl-pa span{grid-row:1/3;width:44px;height:44px;border:2px solid #3a3d43;border-radius:4px;overflow:hidden;background:#0d0f13}.dl-pa img{width:100%;height:100%;display:block}.dl-pa b{font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dl-pa small{font-size:11.5px;color:#9aa0a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dlpl:has(.dl-pa){display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px}.dl-bhint{margin:0 0 10px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--g-accent,#e8b84a) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--g-accent,#e8b84a) 10%,transparent);font-size:13px;color:#e6e7ea}
 .dl-shin{max-width:min(620px,94vw)}.dl-bdp{max-width:min(560px,94vw)}.dl-bdl{display:flex;flex-direction:column;gap:5px;margin:10px 0 0;font-size:12.5px;color:#cfd2d8}.dl-bdl input,.dl-bdl select,.dl-bdl textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px}.dl-bdl textarea{resize:vertical;min-height:84px}.dl-bdts{display:flex;flex-wrap:wrap;gap:6px}.dl-bdt{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--g-line,#2b2e33);border-radius:999px;cursor:pointer;font-size:12.5px;color:#cfd2d8;user-select:none}.dl-bdt input{position:absolute;opacity:0;pointer-events:none}.dl-bdt.on{border-color:var(--g-accent,#e8b84a);color:#fff;background:color-mix(in srgb,var(--g-accent,#e8b84a) 18%,transparent)}.dl-bdt.gd.on{border-color:#3f9a64;background:rgba(63,154,100,.2)}.dl-bdt.bd.on{border-color:#a64b4b;background:rgba(166,75,75,.22)}.dl-bdt em{font-style:normal;font-weight:700;font-size:11px;min-width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g-accent,#e8b84a);color:#111}.dl-bdp{max-height:88vh;overflow:auto}.dl-bdt:focus-within{outline:2px solid var(--g-accent,#e8b84a);outline-offset:2px}.dl-hst{margin:10px 0 0;font-size:12.5px;line-height:1.5}.dl-hst .g{margin-left:6px;padding:3px 10px;font-size:12px}.dl-shin h4{margin:6px 0 2px;font-size:11px;letter-spacing:0;text-transform:none;color:#8b8f97}
@@ -2011,7 +2012,7 @@ box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:tra
       if (wep || armor || x.b === SUBB) detOf(x).then((d) => { if (my === seq) fill(el, ownedHTML(x, d || { groups: [], stats: [] })); });
       else fill(el, ownedHTML(x, { groups: [], stats: [] }));
     } else {
-      const h = +el.dataset.h, e = { n: el.dataset.n || (el.querySelector('b') || {}).textContent || '', t: el.dataset.t || '', r: el.dataset.r || '', i: el.dataset.i || '' }, armor = el.dataset.ar === '1';
+      const h = +el.dataset.h, e = { n: el.dataset.n || gtEn(el.querySelector('b')) || '', t: el.dataset.t || '', r: el.dataset.r || '', i: el.dataset.i || '' }, armor = el.dataset.ar === '1';
       fill(el, anyHTML(e, undefined, armor));
       anyOf(h, armor).then((w) => { if (my === seq) fill(el, anyHTML(e, w, armor)); });
     }

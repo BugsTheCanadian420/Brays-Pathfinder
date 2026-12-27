@@ -1,1 +1,1 @@
-window.__GT_VER__="0.3.70";
+window.__GT_VER__="0.3.71";
